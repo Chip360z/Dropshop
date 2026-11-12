@@ -1,0 +1,702 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <script src="./js/device-mode.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>MIX-PROMOÇÃO - Loja</title>
+
+  <!-- CSS reaproveitado -->
+  <link rel="stylesheet" href="/css/style-index.css" />
+  <link rel="stylesheet" href="/css/style-vitrine.css" />
+  <link rel="stylesheet" href="./css/marca-dagua.css" />
+  <link rel="stylesheet" href="/css/bannerpromo.css" />
+  <link rel="stylesheet" href="/css/carrinho.css" />
+  <link rel="stylesheet" href="/css/loja.css" />
+  <link rel="stylesheet" href="/css/menu.css" />
+  <link rel="stylesheet" href="/css/logo.css" />
+  <link rel="stylesheet" href="/css/statusLogin.css" />
+  <link rel="stylesheet" href="/css/desconto.css" />
+  <link rel="stylesheet" href="/css/minhaConta.css" />
+  <link rel="stylesheet" href="/css/btn-topo.css" />
+  <link rel="stylesheet" href="/css/footer.css" />
+
+  <!-- Ícones Font Awesome -->
+  <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="/css/responsive.css" />
+  <link rel="stylesheet" href="/css/chatbot-widget.css" />
+  <link rel="stylesheet" href="./css/responsive-universal.css" />
+  <link rel="stylesheet" href="./css/tema-mobile.css" />
+</head>
+
+<body>
+
+  <!-- Cabeçalho -->
+  <header class="site-header">
+    <div style="display:flex; align-items:center; gap:10px;">
+<button id="menuToggle" class="menu-toggle" style="margin-right:0;" aria-label="Abrir menu"><i class="fa-solid fa-bars"></i></button>
+<div class="logo">
+      <span class="logo-icon">🛒</span>
+      <span class="logo-text">
+        <span class="mix">MIX</span><span class="promocao">PROMOÇÃO</span>
+      </span>
+    </div>
+    </div>
+
+    <!-- Menu -->
+    <nav class="menu" aria-label="Menu principal">
+      <ul>
+        <li><a href="index.html"><i class="fa-solid fa-house menu-link-icon" aria-hidden="true"></i><span>Início</span></a></li>
+        <li><a href="loja.html" class="active"><i class="fa-solid fa-store menu-link-icon" aria-hidden="true"></i><span>Nossa Loja</span></a></li>
+        <li><a href="QuemSomos.html"><i class="fa-solid fa-circle-info menu-link-icon" aria-hidden="true"></i><span>Sobre</span></a></li>
+        <li><a href="termos-de-servico.html"><i class="fa-solid fa-file-contract menu-link-icon" aria-hidden="true"></i><span>Termos de Serviço</span></a></li>
+        <li><a href="ajuda.html"><i class="fa-solid fa-circle-question menu-link-icon" aria-hidden="true"></i><span>Ajuda</span></a></li>
+      </ul>
+    </nav>
+
+    <!-- Status admin -->
+    
+    
+
+    <!-- Carrinho -->
+    <a href="carrinho.html" class="cart-icon" aria-label="Carrinho de Compras">
+      <i class="fas fa-shopping-cart"></i>
+      <span id="cart-count">0</span>
+    </a>
+  </header>
+
+  <!-- Hero da Loja -->
+  <section class="loja-hero">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <span class="hero-badge"><i class="fa-solid fa-fire"></i> Ofertas Exclusivas</span>
+      <h1 class="hero-titulo">Nossa <span>Loja</span></h1>
+      <p class="hero-subtitulo">Encontre os melhores produtos com preços imbatíveis. Aproveite promoções todos os dias!</p>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <i class="fa-solid fa-box-open"></i>
+          <span><strong id="heroTotalProdutos">0</strong> Produtos</span>
+        </div>
+        <div class="hero-stat">
+          <i class="fa-solid fa-truck-fast"></i>
+          <span>Frete Grátis +R$100</span>
+        </div>
+        <div class="hero-stat">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span>Compra Segura</span>
+        </div>
+        <div class="hero-stat">
+          <i class="fa-solid fa-credit-card"></i>
+          <span>Até 12x s/ juros</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Frete -->
+  <div class="banner-frete">
+    <span class="icon">🚚🛒</span>
+    <span class="texto">Frete Grátis em compras acima de R$ 100,00!</span>
+  </div>
+
+  <!-- Vitrine -->
+  <main>
+    <section class="admin-loja-hero" id="adminLojaHero" style="display:none;">
+      <div class="admin-loja-hero-icon"><i class="fa-solid fa-store"></i></div>
+      <div class="admin-loja-hero-content">
+        <span class="admin-loja-badge">Gerenciamento</span>
+        <h1>Gerenciar Produtos</h1>
+        <p>Cadastre, edite, organize a vitrine e acompanhe os produtos da loja no mesmo padrão visual da área administrativa.</p>
+        <div class="admin-loja-hero-actions">
+          <a href="admin-area.html" class="admin-loja-back">
+            <i class="fa-solid fa-arrow-left"></i>
+            Voltar para Área Admin
+          </a>
+          <button type="button" id="adminHeroNovoProduto" class="admin-loja-primary">
+            <i class="fa-solid fa-plus"></i>
+            Novo Produto
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="vitrine-home">
+
+      <!-- Breadcrumb -->
+      <div class="loja-breadcrumb">
+        <a href="index.html"><i class="fa-solid fa-house"></i> Início</a>
+        <i class="fa-solid fa-chevron-right"></i>
+        <span>Nossa Loja</span>
+      </div>
+
+      <!-- Barra de ferramentas da loja -->
+      <div class="loja-toolbar">
+        <div class="toolbar-esquerda">
+          <div class="busca-container">
+            <i class="fa-solid fa-magnifying-glass busca-icon"></i>
+            <input type="text" id="buscaProduto" placeholder="Buscar produtos..." autocomplete="off">
+          </div>
+        </div>
+        <div class="toolbar-direita">
+          <button type="button" id="btnToolbarNovoProduto" class="btn-toolbar-novo-produto" style="display:none;" title="Cadastrar novo produto">
+            <i class="fa-solid fa-plus"></i> Novo Produto
+          </button>
+          <div class="ordenar-container">
+            <label for="ordenarPor"><i class="fa-solid fa-arrow-down-wide-short"></i></label>
+            <select id="ordenarPor">
+              <option value="padrao">Ordenar por</option>
+              <option value="menor-preco">Menor preço</option>
+              <option value="maior-preco">Maior preço</option>
+              <option value="nome-az">Nome A-Z</option>
+              <option value="nome-za">Nome Z-A</option>
+              <option value="desconto">Maior desconto</option>
+            </select>
+          </div>
+          <span id="contadorProdutos" class="contador-produtos"></span>
+        </div>
+      </div>
+
+      <!-- Layout Principal: Sidebar de Categorias (esquerda) + Vitrine de Produtos (direita) -->
+      <div class="loja-layout">
+        <!-- Coluna Esquerda: Categorias na lateral -->
+        <aside class="loja-sidebar">
+          <div class="categorias-container categorias-lateral">
+            <div class="cat-sidebar-title">
+              <i class="fa-solid fa-list"></i> Categorias
+            </div>
+            <button class="categoria-btn active" data-categoria="todos">
+              <i class="fa-solid fa-border-all"></i>
+              <span>Todos</span>
+            </button>
+            <button class="categoria-btn" data-categoria="eletronicos">
+              <i class="fa-solid fa-laptop"></i>
+              <span>Eletrônicos</span>
+            </button>
+            <button class="categoria-btn" data-categoria="informatica">
+              <i class="fa-solid fa-computer"></i>
+              <span>Informática</span>
+            </button>
+            <button class="categoria-btn" data-categoria="eletrica">
+              <i class="fa-solid fa-bolt"></i>
+              <span>Elétrica</span>
+            </button>
+            <button class="categoria-btn" data-categoria="moda">
+              <i class="fa-solid fa-shirt"></i>
+              <span>Moda</span>
+            </button>
+            <button class="categoria-btn" data-categoria="moda-infantil">
+              <i class="fa-solid fa-child"></i>
+              <span>Moda Infantil</span>
+            </button>
+            <button class="categoria-btn" data-categoria="acessorios">
+              <i class="fa-solid fa-glasses"></i>
+              <span>Acessórios</span>
+            </button>
+            <button class="categoria-btn" data-categoria="casa">
+              <i class="fa-solid fa-house-chimney"></i>
+              <span>Casa & Decoração</span>
+            </button>
+            <button class="categoria-btn" data-categoria="esportes">
+              <i class="fa-solid fa-futbol"></i>
+              <span>Esportes</span>
+            </button>
+            <button class="categoria-btn" data-categoria="beleza">
+              <i class="fa-solid fa-spa"></i>
+              <span>Beleza</span>
+            </button>
+            <button class="categoria-btn" data-categoria="brinquedos">
+              <i class="fa-solid fa-gamepad"></i>
+              <span>Brinquedos</span>
+            </button>
+            <button class="categoria-btn" data-categoria="outros">
+              <i class="fa-solid fa-box"></i>
+              <span>Outros</span>
+            </button>
+          </div>
+        </aside>
+
+        <!-- Coluna Direita: Subcategorias, Vitrine e Paginação -->
+        <div class="loja-conteudo">
+          <!-- Subcategorias dinâmicas -->
+          <div id="subcategorias-dinamicas" style="display:none; margin: 0 0 16px 0; gap: 10px; flex-wrap: wrap; justify-content: flex-start;"></div>
+
+          <div class="acoes-vitrine">
+            <button id="btnNovaVitrine" class="btn-adicionar" style="display:none;">
+              ➕ Adicionar Nova Vitrine
+            </button>
+          </div>
+
+          <!-- Mensagem quando não encontra nada -->
+          <div id="semResultados" class="sem-resultados" style="display:none;">
+            <i class="fa-solid fa-face-sad-tear"></i>
+            <h3>Nenhum produto encontrado</h3>
+            <p>Tente buscar com outras palavras ou selecione outra categoria.</p>
+          </div>
+
+          <!-- Grade de produtos (até 4 por linha) -->
+          <div id="vitrine-container" class="vitrine"></div>
+
+          <!-- Paginação -->
+          <div id="paginacao" class="paginacao"></div>
+        </div>
+      </div>
+
+      <script>
+        // Mapeamento de subcategorias para filtros e cadastro
+        window.subcategoriasPorCategoria = {
+          eletronicos: [
+            { value: 'celulares', label: 'Celulares e Smartphones' },
+            { value: 'fones', label: 'Fones de Ouvido' },
+            { value: 'smartwatches', label: 'Smartwatches' },
+            { value: 'carregadores', label: 'Carregadores e Cabos' },
+            { value: 'caixas-som', label: 'Caixas de Som' },
+            { value: 'acessorios-tech', label: 'Acessórios Tech' }
+          ],
+          informatica: [
+            { value: 'notebooks', label: 'Notebooks' },
+            { value: 'mouses-teclados', label: 'Mouses e Teclados' },
+            { value: 'headsets', label: 'Headsets' },
+            { value: 'monitores', label: 'Monitores' },
+            { value: 'armazenamento', label: 'Armazenamento (SSD/HD)' },
+            { value: 'cabos-adaptadores', label: 'Cabos e Adaptadores' }
+          ],
+          eletrica: [
+            { value: 'ferramentas', label: 'Ferramentas' },
+            { value: 'iluminacao', label: 'Iluminação' },
+            { value: 'fios-cabos', label: 'Fios e Cabos' },
+            { value: 'tomadas', label: 'Tomadas' },
+            { value: 'interruptores', label: 'Interruptores' },
+            { value: 'lampadas', label: 'Lâmpadas' },
+            { value: 'disjuntores', label: 'Disjuntores' },
+            { value: 'acessorios-eletrica', label: 'Acessórios Elétricos' }
+          ],
+          moda: [
+            { value: 'roupas-femininas', label: 'Roupas Femininas' },
+            { value: 'roupas-masculinas', label: 'Roupas Masculinas' },
+            { value: 'calcados', label: 'Calçados' },
+            { value: 'bolsas-mochilas', label: 'Bolsas e Mochilas' },
+            { value: 'acessorios-moda', label: 'Acessórios' },
+            { value: 'relogios', label: 'Relógios' },
+            { value: 'oculos', label: 'Óculos' }
+          ],
+          'moda-infantil': [
+            { value: 'bebes', label: 'Bebês (0 a 24 meses)' },
+            { value: 'meninas', label: 'Meninas' },
+            { value: 'meninos', label: 'Meninos' },
+            { value: 'calcados-infantis', label: 'Calçados Infantis' },
+            { value: 'acessorios-infantis', label: 'Acessórios Infantis' }
+          ],
+          acessorios: [
+            { value: 'relogios', label: 'Relógios' },
+            { value: 'oculos', label: 'Óculos de Sol e Grau' },
+            { value: 'bolsas-mochilas', label: 'Bolsas e Mochilas' },
+            { value: 'carteiras', label: 'Carteiras' },
+            { value: 'cintos', label: 'Cintos' },
+            { value: 'bones-chapeus', label: 'Bonés e Chapéus' },
+            { value: 'bijuterias-joias', label: 'Bijuterias e Joias' },
+            { value: 'acessorios-celular', label: 'Acessórios para Celular' },
+            { value: 'lencos-cachecois', label: 'Lenços e Cachecóis' },
+            { value: 'diversos', label: 'Diversos' }
+          ],
+          casa: [
+            { value: 'cozinha', label: 'Cozinha e Utensílios' },
+            { value: 'decoracao', label: 'Decoração' },
+            { value: 'cama-mesa-banho', label: 'Cama, Mesa e Banho' },
+            { value: 'organizacao', label: 'Organização' },
+            { value: 'jardim', label: 'Jardim e Área Externa' }
+          ],
+          esportes: [
+            { value: 'fitness', label: 'Fitness e Musculação' },
+            { value: 'ciclismo', label: 'Ciclismo' },
+            { value: 'corrida', label: 'Corrida e Caminhada' },
+            { value: 'futebol', label: 'Futebol' },
+            { value: 'camping', label: 'Camping e Aventura' }
+          ],
+          beleza: [
+            { value: 'skincare', label: 'Cuidados com a Pele' },
+            { value: 'cabelos', label: 'Cabelos' },
+            { value: 'maquiagem', label: 'Maquiagem' },
+            { value: 'perfumes', label: 'Perfumes' },
+            { value: 'higiene', label: 'Higiene Pessoal' }
+          ],
+          brinquedos: [
+            { value: 'educativos', label: 'Educativos e Pedagógicos' },
+            { value: 'jogos-tabuleiro', label: 'Jogos de Tabuleiro' },
+            { value: 'bonecos-figuras', label: 'Bonecos e Figuras de Ação' },
+            { value: 'carrinhos-veiculos', label: 'Carrinhos e Veículos' },
+            { value: 'blocos-montar', label: 'Blocos de Montar' }
+          ],
+          outros: [
+            { value: 'papelaria', label: 'Papelaria e Escritório' },
+            { value: 'pet-shop', label: 'Pet Shop' },
+            { value: 'automotivo', label: 'Automotivo' },
+            { value: 'livros', label: 'Livros' },
+            { value: 'diversos', label: 'Diversos' }
+          ]
+        };
+
+        // Função global para filtrar por subcategoria
+        window.filtrarProdutosPorSubcat = function(cat, subcat) {
+          if (!window.produtos || !Array.isArray(window.produtos)) {
+            try {
+              window.produtos = JSON.parse(localStorage.getItem("loja")) || [];
+            } catch (_) { window.produtos = []; }
+          }
+          window.subcategoriaAtiva = subcat;
+          if (typeof montarVitrine === 'function') {
+            montarVitrine(1);
+          }
+        };
+
+        document.addEventListener('DOMContentLoaded', function() {
+          const catBtns = document.querySelectorAll('.categorias-lateral .categoria-btn');
+          const subcatDiv = document.getElementById('subcategorias-dinamicas');
+          if (!subcatDiv) return;
+
+          catBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+              const cat = btn.getAttribute('data-categoria');
+              if (window.subcategoriasPorCategoria && window.subcategoriasPorCategoria[cat]) {
+                subcatDiv.innerHTML = '';
+                // Botão 'Todos'
+                const btnTodos = document.createElement('button');
+                btnTodos.className = 'categoria-btn subcategoria-btn active';
+                btnTodos.setAttribute('data-value', 'todos');
+                btnTodos.textContent = 'Todos';
+                btnTodos.addEventListener('click', function() {
+                  subcatDiv.querySelectorAll('.subcategoria-btn').forEach(b => b.classList.remove('active'));
+                  btnTodos.classList.add('active');
+                  window.filtrarProdutosPorSubcat(cat, 'todos');
+                });
+                subcatDiv.appendChild(btnTodos);
+
+                window.subcategoriasPorCategoria[cat].forEach(sub => {
+                  const b = document.createElement('button');
+                  b.className = 'categoria-btn subcategoria-btn';
+                  b.setAttribute('data-value', sub.value);
+                  b.textContent = sub.label;
+                  b.addEventListener('click', function() {
+                    subcatDiv.querySelectorAll('.subcategoria-btn').forEach(btnItem => btnItem.classList.remove('active'));
+                    b.classList.add('active');
+                    window.filtrarProdutosPorSubcat(cat, sub.value);
+                  });
+                  subcatDiv.appendChild(b);
+                });
+                subcatDiv.style.display = 'flex';
+                window.subcategoriaAtiva = 'todos';
+                window.filtrarProdutosPorSubcat(cat, 'todos');
+              } else {
+                subcatDiv.style.display = 'none';
+                subcatDiv.innerHTML = '';
+                window.subcategoriaAtiva = 'todos';
+              }
+            });
+          });
+        });
+      </script>
+
+    </section>
+  </main>
+
+
+
+  <!-- Popup Editar / Cadastrar Produto -->
+  <div id="popupEditar">
+    <div class="conteudo-popup">
+      <span id="fecharEditar" style="float: right; cursor: pointer; font-size: 28px; color: #aaa;" title="Fechar janela">&times;</span>
+      <h2 id="tituloPopupEditar">Cadastrar Novo Produto</h2>
+
+      <!-- Seletor de Categorias / Abas -->
+      <div class="categoria-selector">
+        <div class="categoria-card active" data-categoria="vitrine">
+          <div class="categoria-icon">📦</div>
+          <div class="categoria-title">Dados da Vitrine</div>
+          <div class="categoria-desc">Nome, preços e desconto</div>
+        </div>
+        <div class="categoria-card" data-categoria="detalhes">
+          <div class="categoria-icon">📋</div>
+          <div class="categoria-title">Detalhes do Produto</div>
+          <div class="categoria-desc">Descrição, mídia e galeria</div>
+        </div>
+      </div>
+
+      <!-- Conteúdo das Categorias -->
+      <div class="categoria-content">
+        <!-- Categoria Vitrine -->
+        <div id="categoria-vitrine" class="categoria-section active">
+          <div class="vitrine-stack">
+            <div class="vitrine-subsection">
+              <div class="vitrine-subsection-title"><i class="fa-solid fa-box"></i> Identificação do Produto</div>
+              <div class="form-grid form-grid-vitrine">
+                <div class="form-group full-width">
+                  <label for="editNome">Nome do Produto: <span style="color: #ef4444;">*</span></label>
+                  <input type="text" id="editNome" placeholder="Ex: Teclado Mecânico Gamer RGB" required>
+                </div>
+                <div class="form-group full-width">
+                  <label for="editSku"><i class="fa-solid fa-barcode"></i> Código SKU do Produto:</label>
+                  <div style="display: flex; gap: 8px; align-items: center;">
+                    <input type="text" id="editSku" placeholder="Ex: SKU-0001" style="flex: 1; font-weight: 600; font-family: 'Courier New', Courier, monospace;">
+                    <button type="button" id="btnGerarSku" title="Gerar novo código SKU automaticamente" style="padding: 9px 14px; background: #e0e7ff; color: #4338ca; border: 1px solid #c7d2fe; border-radius: 8px; cursor: pointer; font-size: 0.85rem; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;">
+                      <i class="fa-solid fa-arrows-rotate"></i> Gerar SKU
+                    </button>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="editCategoria">Categoria Principal: <span style="color: #ef4444;">*</span></label>
+                  <select id="editCategoria">
+                    <option value="eletronicos">Eletrônicos</option>
+                    <option value="informatica">Informática</option>
+                    <option value="eletrica">Elétrica</option>
+                    <option value="moda">Moda</option>
+                    <option value="moda-infantil">Moda Infantil</option>
+                    <option value="acessorios">Acessórios</option>
+                    <option value="casa">Casa & Decoração</option>
+                    <option value="esportes">Esportes</option>
+                    <option value="beleza">Beleza</option>
+                    <option value="brinquedos">Brinquedos</option>
+                    <option value="outros">Outros</option>
+                  </select>
+                </div>
+                <div class="form-group" id="grupoQuantidade">
+                  <label for="editQuantidade">Quantidade em Estoque: <span style="color: #ef4444;">*</span></label>
+                  <input type="number" id="editQuantidade" min="1" value="1" required>
+                </div>
+                <div class="form-group full-width" id="grupoSubcategoria" style="display:none;">
+                  <label for="editSubcategoria">Subcategoria Específica:</label>
+                  <select id="editSubcategoria"></select>
+                </div>
+                <div class="form-group full-width" style="margin-top: 4px;">
+                  <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; color: #1e40af; background: #eff6ff; padding: 8px 12px; border-radius: 8px; border: 1px solid #bfdbfe;">
+                    <input type="checkbox" id="editInternacional" style="width: 18px; height: 18px; accent-color: #2563eb; cursor: pointer;">
+                    <span><i class="fa-solid fa-plane-departure" style="color: #2563eb;"></i> Compra Internacional (exibir selo "Internacional" abaixo do SKU)</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="vitrine-subsection">
+              <div class="vitrine-subsection-title"><i class="fa-solid fa-tag"></i> Precificação e Descontos</div>
+              <div class="form-grid form-grid-vitrine">
+                <div class="form-group">
+                  <label for="editPrecoAntigo">Preço Original ("De: R$"):</label>
+                  <input type="text" id="editPrecoAntigo" placeholder="Ex: R$ 199,90">
+                </div>
+                <div class="form-group">
+                  <label for="editPrecoAtual">Preço de Venda ("Por: R$"): <span style="color: #ef4444;">*</span></label>
+                  <input type="text" id="editPrecoAtual" placeholder="Ex: R$ 149,90" required>
+                </div>
+                <div class="form-group full-width">
+                  <label for="editDesconto">Desconto Automático Calculado:</label>
+                  <input type="text" id="editDesconto" readonly placeholder="Calculado automaticamente ao informar os preços...">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Categoria Detalhes -->
+        <div id="categoria-detalhes" class="categoria-section">
+          <div class="detalhes-stack">
+            <div class="detalhes-subsection">
+              <div class="detalhes-subsection-title"><i class="fa-solid fa-image"></i> Imagem Principal & Mídia</div>
+              <div class="form-grid form-grid-detalhes">
+                <div class="form-group full-width">
+                  <label for="editImagem">URL da Imagem Principal: <span style="color: #ef4444;">*</span></label>
+                  <input type="text" id="editImagem" placeholder="https://exemplo.com/foto-produto.jpg">
+                </div>
+                <div class="form-group">
+                  <label for="editNomeDetalhes">Subtítulo / Modelo:</label>
+                  <input type="text" id="editNomeDetalhes" placeholder="Ex: Edição Especial 2026">
+                </div>
+                <div class="form-group">
+                  <label for="editVideo">URL do Vídeo Demonstrativo (YouTube/MP4):</label>
+                  <input type="text" id="editVideo" placeholder="https://youtube.com/watch?v=...">
+                </div>
+              </div>
+            </div>
+
+            <div class="detalhes-subsection">
+              <div class="detalhes-subsection-title"><i class="fa-solid fa-file-lines"></i> Descrição & Condições</div>
+              <div class="form-grid form-grid-detalhes">
+                <div class="form-group full-width">
+                  <div class="label-with-ia-btn">
+                    <label for="editDescricao">Descrição Completa do Produto:</label>
+                    <button type="button" id="btnGerarDescricaoIA" class="btn-gerar-ia" title="Gerar descrição vendedora completa com emojis via Inteligência Artificial">
+                      <i class="fa-solid fa-wand-magic-sparkles"></i>
+                      <span>Gerar com IA</span>
+                    </button>
+                  </div>
+                  <textarea id="editDescricao" rows="7" placeholder="Descreva os diferenciais, materiais, dimensões e garantia do item..."></textarea>
+                  <small class="ia-hint-text"><i class="fa-solid fa-wand-magic-sparkles"></i> Clique em <strong>Gerar com IA</strong> para criar uma descrição detalhada com emojis baseada nas informações e fotos do produto.</small>
+                </div>
+                <div class="form-group full-width">
+                  <label for="editPagamento">Condições de Pagamento (uma por linha):</label>
+                  <textarea id="editPagamento" rows="3" placeholder="💳 Cartão de crédito (até 12x)&#10;📱 PIX com 10% OFF&#10;🏦 Boleto bancário à vista"></textarea>
+                </div>
+              </div>
+            </div>
+
+            <div class="detalhes-subsection">
+              <div class="detalhes-subsection-title"><i class="fa-solid fa-images"></i> Galeria Complementar & Variantes de Cores</div>
+              <div class="form-group full-width">
+                <label>Fotos Extras / Cores em Miniatura (cada foto vira uma opção de cor no seletor):</label>
+                <div class="imagens-extras-grid">
+                  <input type="text" id="editImagemExtra1" placeholder="URL Foto Extra 1 (Cor 2)">
+                  <input type="text" id="editImagemExtra2" placeholder="URL Foto Extra 2 (Cor 3)">
+                  <input type="text" id="editImagemExtra3" placeholder="URL Foto Extra 3 (Cor 4)">
+                  <input type="text" id="editImagemExtra4" placeholder="URL Foto Extra 4 (Cor 5)">
+                  <input type="text" id="editImagemExtra5" placeholder="URL Foto Extra 5 (Cor 6)">
+                </div>
+              </div>
+            </div>
+
+            <div class="detalhes-subsection">
+              <div class="detalhes-subsection-title"><i class="fa-solid fa-palette"></i> Personalização de Cores e Tamanhos</div>
+              <div class="form-grid form-grid-detalhes">
+                <div class="form-group full-width">
+                  <label for="editCores"><i class="fa-solid fa-palette"></i> Nomes das Cores (separados por vírgula):</label>
+                  <input type="text" id="editCores" placeholder="Ex: 1, 2, 3, 4, 5, 6 ou Preto, Branco, Azul, Vermelho">
+                  <small style="color: #64748b; font-size: 0.78rem;">Se vazio, usará 1, 2, 3... correspondentes a cada foto.</small>
+                </div>
+                <div class="form-group full-width" id="grupoEditTamanhos">
+                  <label for="editTamanhos"><i class="fa-solid fa-ruler-combined"></i> Tamanhos Disponíveis (apenas para roupas/calçados):</label>
+                  <input type="text" id="editTamanhos" placeholder="Ex: 120, 100, 110, 130, 140, 150, 160, XXS, XS, S, M, L, XL, XXL, XXXL, 4XL, 5XL, 6XL">
+                  <small style="color: #64748b; font-size: 0.78rem;">Produtos da categoria Acessórios exibem apenas cores (tamanhos são ocultos).</small>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" id="btnSalvar" class="btn-salvar-principal">💾 Salvar Produto</button>
+      </div>
+
+      <button type="button" id="btnTopoPopupEditar" class="btn-topo-popup" aria-label="Voltar ao topo da edição" title="Voltar ao topo">
+        <i class="fas fa-arrow-up"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Rodapé -->
+  <footer class="site-footer">
+    <div class="footer-top-bar"></div>
+
+    <!-- Barra de Vantagens e Confiança -->
+    <div class="footer-features">
+      <div class="footer-features-inner">
+        <div class="feature-item">
+          <div class="feature-icon"><i class="fa-solid fa-truck-fast"></i></div>
+          <div class="feature-text">
+            <h4>Frete Grátis</h4>
+            <p>Em compras acima de R$ 100</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon"><i class="fa-solid fa-shield-halved"></i></div>
+          <div class="feature-text">
+            <h4>Compra 100% Segura</h4>
+            <p>Seus dados protegidos por SSL</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon"><i class="fa-solid fa-credit-card"></i></div>
+          <div class="feature-text">
+            <h4>Até 12x no Cartão</h4>
+            <p>Ou com desconto no PIX</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon"><i class="fa-solid fa-rotate-left"></i></div>
+          <div class="feature-text">
+            <h4>Troca Sem Complicação</h4>
+            <p>7 dias para trocas fáceis</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-main">
+      <div class="footer-brand">
+        <div class="footer-logo">
+          <span class="footer-logo-icon">🛒</span>
+          <span class="footer-logo-text"><span class="mix">MIX</span><span class="promo">PROMOÇÃO</span></span>
+        </div>
+        <p class="footer-desc">Os melhores produtos, tecnologia e tendências com preços imbatíveis e entrega garantida para todo o Brasil.</p>
+        <div class="footer-social">
+          <a href="#" aria-label="Instagram" title="Instagram"><i class="fab fa-instagram"></i></a>
+          <a href="#" aria-label="WhatsApp" title="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+          <a href="#" aria-label="Facebook" title="Facebook"><i class="fab fa-facebook-f"></i></a>
+          <a href="#" aria-label="Twitter" title="Twitter"><i class="fab fa-twitter"></i></a>
+        </div>
+      </div>
+
+      <div class="footer-links">
+        <h4><i class="fa-solid fa-compass"></i> Navegação</h4>
+        <ul>
+          <li><a href="./index.html"><i class="fa-solid fa-chevron-right"></i> Início</a></li>
+          <li><a href="./loja.html"><i class="fa-solid fa-chevron-right"></i> Nossa Loja</a></li>
+          <li><a href="./QuemSomos.html"><i class="fa-solid fa-chevron-right"></i> Sobre Nós</a></li>
+          <li><a href="./contato.html"><i class="fa-solid fa-chevron-right"></i> Fale Conosco</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-links">
+        <h4><i class="fa-solid fa-headset"></i> Atendimento</h4>
+        <ul>
+          <li><a href="./ajuda.html"><i class="fa-solid fa-chevron-right"></i> Central de Ajuda</a></li>
+          <li><a href="./termos-de-servico.html"><i class="fa-solid fa-chevron-right"></i> Termos de Serviço</a></li>
+          <li><a href="./carrinho.html"><i class="fa-solid fa-chevron-right"></i> Meu Carrinho</a></li>
+          <li><a href="./meu-perfil.html"><i class="fa-solid fa-chevron-right"></i> Minha Conta</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-links footer-seguranca">
+        <h4><i class="fa-solid fa-lock"></i> Segurança & Selos</h4>
+        <div class="seguranca-item"><i class="fa-solid fa-shield-check"></i> <span>Site 100% Criptografado</span></div>
+        <div class="seguranca-item"><i class="fa-solid fa-circle-check"></i> <span>Google Safe Browsing</span></div>
+        <div class="seguranca-item"><i class="fa-solid fa-award"></i> <span>Qualidade Garantida</span></div>
+        <div class="seguranca-badges">
+          <span class="badge-seguro"><i class="fa-solid fa-lock"></i> SSL 256-BIT</span>
+          <span class="badge-seguro"><i class="fa-solid fa-shield"></i> COMPRA SEGURA</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="footer-bottom-inner">
+        <div class="footer-bottom-left">
+          <p>&copy; 2026 MIX-PROMOÇÃO. Todos os direitos reservados.</p>
+          <span class="footer-legal">CNPJ: 00.000.000/0001-00 • Mix Promoção E-commerce Ltda.</span>
+        </div>
+        <div class="footer-pagamentos">
+          <span>Formas de Pagamento:</span>
+          <div class="pagamento-icones">
+            <span class="badge-pagamento pix" title="PIX"><i class="fab fa-pix"></i> PIX</span>
+            <i class="fab fa-cc-visa" title="Visa"></i>
+            <i class="fab fa-cc-mastercard" title="Mastercard"></i>
+            <i class="fab fa-cc-amex" title="American Express"></i>
+            <i class="fa-solid fa-barcode" title="Boleto Bancário"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="/js/VoltaraoTopo.js"></script>
+  <script src="/js/script-vitrine.js"></script>
+  <script src="/js/statusLogin.js"></script>
+  <script src="/js/responsive-nav.js"></script>
+  <script src="/js/popupEditar.js"></script>
+  <script src="/js/meu-perfil.js"></script>
+  <script src="/js/logo.js"></script>
+  <script src="/js/btn-topo.js"></script>
+  <script src="/js/bloquear-copia.js"></script>
+  <script src="/js/promo-carousel.js"></script>
+  <script src="/js/loja.js"></script>
+  <script src="/js/chatbot-widget.js"></script>
+</body>
+</html>

@@ -1,0 +1,952 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <script src="./js/device-mode.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>MIX-PROMOÇÃO — Gestão do Banco de Dados & Nuvem</title>
+
+  <!-- CSS Base do Projeto -->
+  <link rel="stylesheet" href="./css/style-index.css" />
+  <link rel="stylesheet" href="./css/menu.css" />
+  <link rel="stylesheet" href="./css/logo.css" />
+  <link rel="stylesheet" href="./css/statusLogin.css" />
+  <link rel="stylesheet" href="./css/minhaConta.css" />
+  <link rel="stylesheet" href="./css/btn-topo.css" />
+  <link rel="stylesheet" href="./css/footer.css" />
+
+  <!-- CSS Específico do Studio de Banco de Dados -->
+  <link rel="stylesheet" href="./css/admin-banco-dados.css" />
+
+  <!-- Ícones Font Awesome e Responsividade -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="./css/responsive.css" />
+  <link rel="stylesheet" href="./css/responsive-universal.css" />
+  <link rel="stylesheet" href="./css/tema-mobile.css" />
+</head>
+<body class="db-admin-body">
+
+  <!-- CABEÇALHO ADMINISTRATIVO PADRONIZADO -->
+  <header class="site-header">
+    <div style="display:flex; align-items:center; gap:10px;">
+      <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-label="Abrir Menu">
+        <span class="hamburger-box">
+          <span class="hamburger-inner"></span>
+        </span>
+        <span class="menu-toggle-label">MENU</span>
+      </button>
+
+      <div class="logo">
+        <span class="logo-icon">🛒</span>
+        <span class="logo-text">
+          <span class="mix">MIX</span><span class="promocao">PROMOÇÃO</span>
+        </span>
+      </div>
+    </div>
+
+    <!-- Navegação de Acesso Rápido -->
+    <nav class="menu" aria-label="Menu principal">
+      <ul>
+        <li><a href="./admin-area.html"><i class="fa-solid fa-gauge-high menu-link-icon"></i><span>Painel Admin</span></a></li>
+        <li><a href="./admin-pedidos.html"><i class="fa-solid fa-boxes-stacked menu-link-icon"></i><span>Pedidos</span></a></li>
+        <li><a href="./admin-chat-center.html"><i class="fa-solid fa-comments menu-link-icon"></i><span>Chat & Atendimento</span></a></li>
+        <li><a href="./loja.html"><i class="fa-solid fa-store menu-link-icon"></i><span>Ver Loja</span></a></li>
+      </ul>
+    </nav>
+
+    <!-- Botões do Topo Direito -->
+    <div style="display:flex; align-items:center; gap:12px;">
+      <a href="./admin-area.html" class="btn-db-action" style="padding:6px 12px; font-size:0.85rem;">
+        <i class="fa-solid fa-arrow-left"></i> Painel Geral
+      </a>
+    </div>
+  </header>
+
+  <!-- HERO EXECUTIVO & KPIS DO BANCO DE DADOS -->
+  <section class="db-hero-section">
+    <div class="db-hero-top">
+      <div class="db-title-group">
+        <h1><i class="fa-solid fa-database"></i> Gestão do Banco de Dados & Nuvem</h1>
+        <p>Monitore conexões, explore todas as 13 tabelas em tempo real, configure bancos na nuvem e gere backups seguros.</p>
+      </div>
+      <div class="db-hero-actions">
+        <button class="btn-db-action" onclick="carregarStatusBanco(); carregarTabelas();" title="Recarregar Métricas">
+          <i class="fa-solid fa-rotate"></i> Atualizar Status
+        </button>
+        <a href="/api/admin/database/export-sql" class="btn-db-action primary" download title="Download do Banco Completo">
+          <i class="fa-solid fa-file-arrow-down"></i> Backup SQL
+        </a>
+      </div>
+    </div>
+
+    <!-- RIBBON DE KPIS -->
+    <div class="db-kpi-ribbon">
+      <div class="db-kpi-card">
+        <div class="db-kpi-icon emerald"><i class="fa-solid fa-signal"></i></div>
+        <div class="db-kpi-info">
+          <span class="db-kpi-value" id="kpiStatusConexao">Carregando...</span>
+          <span class="db-kpi-label" id="kpiLatencia">Ping: -- ms</span>
+        </div>
+      </div>
+
+      <div class="db-kpi-card">
+        <div class="db-kpi-icon cyan"><i class="fa-solid fa-cloud"></i></div>
+        <div class="db-kpi-info">
+          <span class="db-kpi-value" id="kpiTipoBanco">MySQL</span>
+          <span class="db-kpi-label" id="kpiHostBanco">Host: --</span>
+        </div>
+      </div>
+
+      <div class="db-kpi-card">
+        <div class="db-kpi-icon purple"><i class="fa-solid fa-table"></i></div>
+        <div class="db-kpi-info">
+          <span class="db-kpi-value" id="kpiTotalTabelas">0</span>
+          <span class="db-kpi-label">Tabelas Ativas</span>
+        </div>
+      </div>
+
+      <div class="db-kpi-card">
+        <div class="db-kpi-icon amber"><i class="fa-solid fa-hard-drive"></i></div>
+        <div class="db-kpi-info">
+          <span class="db-kpi-value" id="kpiTamanhoBanco">0.00 MB</span>
+          <span class="db-kpi-label">Tamanho em Disco</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BARRA DE ABAS PRINCIPAIS DO STUDIO -->
+  <div class="db-tabs-bar" role="tablist">
+    <button class="db-tab-btn active" id="tabBtnExplorer" onclick="trocarAbaStudio('explorer')">
+      <i class="fa-solid fa-table-cells"></i> Explorador de Tabelas
+    </button>
+    <button class="db-tab-btn" id="tabBtnCloud" onclick="trocarAbaStudio('cloud')">
+      <i class="fa-solid fa-cloud-arrow-up"></i> Conectar Banco em Nuvem
+    </button>
+    <button class="db-tab-btn" id="tabBtnBackups" onclick="trocarAbaStudio('backups')">
+      <i class="fa-solid fa-download"></i> Backups & Exportação
+    </button>
+    <button class="db-tab-btn" id="tabBtnQuery" onclick="trocarAbaStudio('query')">
+      <i class="fa-solid fa-terminal"></i> Console de Consultas (SQL)
+    </button>
+  </div>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <main class="db-main-content">
+
+    <!-- ====================================================================
+         ABA 1: EXPLORADOR DE TABELAS
+         ==================================================================== -->
+    <section class="db-panel active" id="panelExplorer">
+      <div class="db-explorer-layout">
+        
+        <!-- Sidebar com a Lista de Tabelas -->
+        <aside class="db-tables-sidebar">
+          <div class="db-tables-sidebar-header">
+            <h3><i class="fa-solid fa-cubes"></i> Tabelas (<span id="sidebarTotalCount">0</span>)</h3>
+            <button class="btn-db-action" style="padding:4px 8px; font-size:0.75rem;" onclick="carregarTabelas()" title="Atualizar Lista">
+              <i class="fa-solid fa-rotate-right"></i>
+            </button>
+          </div>
+          <input type="text" class="db-table-filter-input" id="filtroTabelasInput" placeholder="Filtrar tabelas..." oninput="filtrarListaTabelas()">
+          <ul class="db-tables-list" id="listaTabelasUl">
+            <li style="color:var(--db-muted); text-align:center; padding:10px;">Carregando tabelas...</li>
+          </ul>
+        </aside>
+
+        <!-- Área de Dados da Tabela Selecionada -->
+        <div class="db-table-viewer">
+          <div class="db-viewer-top">
+            <div class="db-table-title-wrap">
+              <h2 id="currentTableName"><i class="fa-solid fa-table" style="color:var(--db-cyan);"></i> Selecione uma tabela</h2>
+              <span id="currentTableStats">0 colunas • 0 registros</span>
+            </div>
+            <div class="db-viewer-toolbar">
+              <input type="text" class="db-search-input" id="buscaRegistrosInput" placeholder="Pesquisar nesta tabela..." onkeydown="if(event.key==='Enter') buscarRegistrosTabela()">
+              <button class="btn-db-action" onclick="buscarRegistrosTabela()">
+                <i class="fa-solid fa-magnifying-glass"></i>
+              </button>
+              <button class="btn-db-action" onclick="recarregarTabelaAtiva()" title="Recarregar Dados">
+                <i class="fa-solid fa-rotate"></i>
+              </button>
+              <button class="btn-db-action" onclick="exportarTabelaAtivaJson()" title="Exportar Tabela em JSON">
+                <i class="fa-solid fa-file-code"></i> JSON
+              </button>
+            </div>
+          </div>
+
+          <!-- Tabela de Dados Dinâmica -->
+          <div class="db-grid-scroll">
+            <table class="db-data-table" id="gradeDadosTable">
+              <thead id="gradeHead">
+                <tr><th>Selecione uma tabela na lateral</th></tr>
+              </thead>
+              <tbody id="gradeBody">
+                <tr><td style="text-align:center; padding:30px; color:var(--db-muted);">Clique em uma das tabelas na lateral esquerda para visualizar os registros em tempo real.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Controles de Paginação -->
+          <div class="db-pagination">
+            <span style="font-size:0.86rem; color:var(--db-muted);" id="paginacaoInfo">Exibindo registros</span>
+            <div style="display:flex; gap:8px;">
+              <button class="db-page-btn" id="btnPaginaAnt" onclick="mudarPaginaTabela(-1)"><i class="fa-solid fa-chevron-left"></i> Anterior</button>
+              <button class="db-page-btn" id="btnPaginaProx" onclick="mudarPaginaTabela(1)">Próximo <i class="fa-solid fa-chevron-right"></i></button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         ABA 2: CONECTAR BANCO EM NUVEM (CLOUD STUDIO)
+         ==================================================================== -->
+    <section class="db-panel" id="panelCloud">
+      <div class="cloud-studio-grid">
+        
+        <!-- Cartão 1: Conexão & Teste -->
+        <div class="cloud-card">
+          <h3><i class="fa-solid fa-cloud"></i> Configurar Banco de Dados em Nuvem</h3>
+          <p>
+            Conecte seu backend Node.js a um banco de dados MySQL hospedado na nuvem para ter acesso remoto de qualquer lugar sem depender do MySQL local.
+          </p>
+
+          <div class="cloud-provider-chips">
+            <span class="provider-chip"><i class="fa-solid fa-bolt" style="color:#00d0ff;"></i> TiDB Cloud <span class="provider-badge-free">5GB Free</span></span>
+            <span class="provider-chip"><i class="fa-solid fa-server" style="color:#10b981;"></i> Aiven MySQL <span class="provider-badge-free">Free Tier</span></span>
+            <span class="provider-chip"><i class="fa-solid fa-train" style="color:#a855f7;"></i> Railway <span class="provider-badge-free">Free</span></span>
+            <span class="provider-chip"><i class="fa-solid fa-feather" style="color:#f59e0b;"></i> Clever Cloud <span class="provider-badge-free">Free MySQL</span></span>
+          </div>
+
+          <!-- Opção A: Connection String -->
+          <div class="form-group-db">
+            <label><i class="fa-solid fa-link"></i> Opção 1: Connection String (URI Completa)</label>
+            <input type="text" class="form-control-db" id="cloudUriInput" value="mysql://4DGXnfwvehq4msn.root:EJeB1R2qPDjdvhjI@gateway01.ap-northeast-1.prod.aws.tidbcloud.com:4000/mix_promocao" placeholder="mysql://usuario:senha@gateway01.us-east-1.prod.aws.tidbcloud.com:4000/mix_promocao">
+            <small style="color:var(--db-muted); font-size:0.8rem; margin-top:4px; display:block;">URI TiDB Cloud configurada. SSL gerenciado automaticamente.</small>
+          </div>
+
+          <div style="text-align:center; color:var(--db-muted); margin:12px 0; font-weight:700;">— OU PREENCHA OS CAMPOS SEPARADOS —</div>
+
+          <!-- Opção B: Campos Separados -->
+          <div style="display:grid; grid-template-columns: 2fr 1fr; gap:12px;">
+            <div class="form-group-db">
+              <label>Host da Nuvem</label>
+              <input type="text" class="form-control-db" id="cloudHostInput" value="gateway01.ap-northeast-1.prod.aws.tidbcloud.com" placeholder="gateway01.ap-northeast-1.prod.aws.tidbcloud.com">
+            </div>
+            <div class="form-group-db">
+              <label>Porta</label>
+              <input type="number" class="form-control-db" id="cloudPortInput" placeholder="4000" value="4000">
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+            <div class="form-group-db">
+              <label>Usuário</label>
+              <input type="text" class="form-control-db" id="cloudUserInput" value="4DGXnfwvehq4msn.root" placeholder="seu_usuario.root">
+            </div>
+            <div class="form-group-db">
+              <label>Senha</label>
+              <input type="password" class="form-control-db" id="cloudPassInput" value="EJeB1R2qPDjdvhjI" placeholder="sua_senha_segura">
+            </div>
+          </div>
+
+          <div class="form-group-db">
+            <label>Nome do Banco de Dados</label>
+            <input type="text" class="form-control-db" id="cloudDbNameInput" placeholder="mix_promocao" value="mix_promocao">
+          </div>
+
+          <!-- BOTÕES DE AÇÃO: TESTAR, ATIVAR E LOCALHOST -->
+          <div style="display:flex; flex-direction:column; gap:10px; margin-top:20px;">
+            <div style="display:flex; gap:10px;">
+              <button class="btn-db-action primary" style="flex:1; justify-content:center; padding:12px;" onclick="testarConexaoNuvem()">
+                <i class="fa-solid fa-plug-circle-check"></i> Testar Conexão
+              </button>
+              <button class="btn-db-action emerald" style="flex:1; justify-content:center; padding:12px;" onclick="aplicarConexaoNuvem()">
+                <i class="fa-solid fa-cloud-bolt"></i> Ativar e Conectar no Node.js
+              </button>
+            </div>
+            <button class="btn-db-action" style="justify-content:center; padding:10px; opacity:0.85;" onclick="aplicarConexaoLocal()">
+              <i class="fa-solid fa-desktop"></i> Usar Localhost (MySQL local: 3306)
+            </button>
+          </div>
+
+          <!-- Caixa de Feedback -->
+          <div class="connection-feedback-box" id="feedbackTesteConexao"></div>
+        </div>
+
+        <!-- Cartão 2: Migração & Sincronização em 1 Clique -->
+        <div class="cloud-card">
+          <h3><i class="fa-solid fa-arrows-rotate"></i> Sincronizar Tudo para a Nuvem</h3>
+          <p>
+            Com este recurso, o servidor lê <strong>todas as 13 tabelas locais</strong> com seus registros atuais e transfere automaticamente para o seu banco na nuvem, criando a estrutura completa com chaves primárias e relacionamentos.
+          </p>
+
+          <div style="background:rgba(6,15,30,0.6); border:1px solid var(--db-border); border-radius:12px; padding:18px; margin-bottom:20px;">
+            <h4 style="color:var(--db-cyan); margin:0 0 10px; font-size:1rem;"><i class="fa-solid fa-circle-info"></i> O que será transferido:</h4>
+            <ul style="margin:0; padding-left:20px; color:var(--db-text); font-size:0.9rem; line-height:1.7;">
+              <li>Tabelas de Produtos e Estoque com fotos e categorias</li>
+              <li>Clientes cadastrados, credenciais e endereços</li>
+              <li>Histórico de Compras e Pedidos</li>
+              <li>Admins e permissões da equipe</li>
+              <li>Histórico do Chat e atendimentos do SAC</li>
+              <li>Campanhas promocionais geradas por IA</li>
+            </ul>
+          </div>
+
+          <button class="btn-db-action emerald" style="width:100%; justify-content:center; padding:14px; font-size:1rem;" onclick="sincronizarTabelasParaNuvem()">
+            <i class="fa-solid fa-cloud-arrow-up"></i> Sincronizar Banco Local para a Nuvem Agora
+          </button>
+
+          <div class="connection-feedback-box" id="feedbackSincronizacao"></div>
+
+          <!-- Dica & Caixa DATABASE_URL -->
+          <div style="margin-top:25px; background:#040914; border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:16px;">
+            <strong style="color:var(--db-cyan); display:block; margin-bottom:6px; font-size:0.88rem;"><i class="fa-solid fa-terminal"></i> DATABASE_URL no Servidor Node.js:</strong>
+            <p style="color:var(--db-muted); font-size:0.84rem; margin:0 0 8px; line-height:1.5;">
+              Para conectar o servidor diretamente por Connection String, você pode salvar e conectar agora:
+            </p>
+            <div style="display:flex; gap:8px;">
+              <input type="text" class="form-control-db" id="quickDatabaseUrlInput" value="mysql://4DGXnfwvehq4msn.root:EJeB1R2qPDjdvhjI@gateway01.ap-northeast-1.prod.aws.tidbcloud.com:4000/mix_promocao" style="font-size:0.8rem; font-family:monospace;">
+              <button class="btn-db-action emerald" onclick="salvarEConectarQuickUrl()" style="white-space:nowrap; padding:8px 14px;">
+                <i class="fa-solid fa-floppy-disk"></i> Salvar e Conectar no Servidor
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         ABA 3: BACKUPS & EXPORTAÇÃO
+         ==================================================================== -->
+    <section class="db-panel" id="panelBackups">
+      <div class="backup-grid">
+
+        <div class="backup-card">
+          <div>
+            <div class="backup-card-icon"><i class="fa-solid fa-file-code"></i></div>
+            <h3>Dump SQL Completo (.sql)</h3>
+            <p>
+              Arquivo SQL padrão universal contendo instruções <code>DROP TABLE</code>, <code>CREATE TABLE</code> e <code>INSERT INTO</code> de todas as 13 tabelas do projeto. Compatível com phpMyAdmin, MySQL Workbench, DBeaver e qualquer serviço em nuvem.
+            </p>
+          </div>
+          <a href="/api/admin/database/export-sql" class="btn-db-action primary" download style="justify-content:center; padding:12px;">
+            <i class="fa-solid fa-download"></i> Baixar Arquivo .SQL
+          </a>
+        </div>
+
+        <div class="backup-card">
+          <div>
+            <div class="backup-card-icon" style="color:var(--db-emerald);"><i class="fa-solid fa-database"></i></div>
+            <h3>Backup em Formato JSON (.json)</h3>
+            <p>
+              Exporta todos os registros das tabelas estruturados em formato JSON legível. Excelente para integrações, análises com Python, IA ou migrações para bancos NoSQL.
+            </p>
+          </div>
+          <a href="/api/admin/database/export-json" class="btn-db-action emerald" download style="justify-content:center; padding:12px;">
+            <i class="fa-solid fa-download"></i> Baixar Arquivo .JSON
+          </a>
+        </div>
+
+        <div class="backup-card">
+          <div>
+            <div class="backup-card-icon" style="color:var(--db-purple);"><i class="fa-solid fa-shield-halved"></i></div>
+            <h3>Segurança & Criptografia</h3>
+            <p>
+              Todos os backups gerados pelo servidor passam por validação de integridade. As senhas de usuários são mantidas com hash seguro e os campos de mídia em base64/BLOB são preservados integralmente.
+            </p>
+          </div>
+          <button class="btn-db-action" style="justify-content:center; padding:12px;" onclick="carregarStatusBanco()">
+            <i class="fa-solid fa-check"></i> Verificar Integridade do Banco
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         ABA 4: CONSOLE DE CONSULTAS SQL (QUERY RUNNER)
+         ==================================================================== -->
+    <section class="db-panel" id="panelQuery">
+      <div class="sql-console-wrap">
+        <h3 style="color:#ffffff; margin:0 0 10px; font-size:1.25rem;"><i class="fa-solid fa-terminal" style="color:var(--db-cyan);"></i> Editor de Consultas SQL</h3>
+        <p style="color:var(--db-muted); margin:0 0 16px; font-size:0.92rem;">Execute consultas <code>SELECT</code>, <code>SHOW</code> ou <code>DESCRIBE</code> para inspecionar métricas customizadas diretamente:</p>
+
+        <textarea class="sql-editor-textarea" id="sqlEditorTextarea">SELECT id, nome, preco_atual, categoria, quantidade FROM produtos ORDER BY id DESC LIMIT 10;</textarea>
+
+        <div class="sql-quick-queries">
+          <span style="font-size:0.82rem; color:var(--db-muted); align-self:center;">Exemplos rápidos:</span>
+          <button class="sql-quick-btn" onclick="inserirQueryRapida('SELECT id, nome, preco_atual, categoria, quantidade FROM produtos ORDER BY id DESC LIMIT 10;')">Top 10 Produtos</button>
+          <button class="sql-quick-btn" onclick="inserirQueryRapida('SELECT id, cliente_nome, total, status, data_pedido FROM pedidos ORDER BY id DESC LIMIT 10;')">Últimos Pedidos</button>
+          <button class="sql-quick-btn" onclick="inserirQueryRapida('SELECT id, nome, email, telefone, criado_em FROM clientes ORDER BY id DESC LIMIT 10;')">Clientes Cadastrados</button>
+          <button class="sql-quick-btn" onclick="inserirQueryRapida('SELECT table_name, table_rows, round(((data_length + index_length) / 1024 / 1024), 2) AS `tamanho_mb` FROM information_schema.TABLES WHERE table_schema = \'mix_promocao\';')">Uso por Tabela (MB)</button>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
+          <button class="btn-db-action primary" onclick="executarQuerySql()">
+            <i class="fa-solid fa-play"></i> Executar Consulta SQL
+          </button>
+          <span id="queryResultadoInfo" style="font-size:0.85rem; color:var(--db-muted);">Pronto para executar.</span>
+        </div>
+
+        <!-- Grade de Resultados da Consulta -->
+        <div class="db-grid-scroll" style="max-height:400px;">
+          <table class="db-data-table" id="queryResultTable">
+            <thead id="queryResultHead"><tr><th>Resultado</th></tr></thead>
+            <tbody id="queryResultBody">
+              <tr><td style="color:var(--db-muted); padding:20px; text-align:center;">Nenhuma consulta executada ainda.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL DE DETALHES DE REGISTRO / JSON -->
+  <div class="db-modal-overlay" id="detalhesModal" onclick="if(event.target===this) fecharModalDetalhes()">
+    <div class="db-modal-content">
+      <div class="db-modal-header">
+        <h3 id="modalDetalhesTitulo"><i class="fa-solid fa-file-lines" style="color:var(--db-cyan);"></i> Detalhes do Campo</h3>
+        <button class="db-modal-close" onclick="fecharModalDetalhes()">&times;</button>
+      </div>
+      <div class="db-modal-body">
+        <pre id="modalDetalhesPre"></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- RODAPÉ ADMINISTRATIVO -->
+  <footer class="footer-main" style="margin-top:60px;">
+    <div class="footer-container">
+      <div class="footer-col-about">
+        <div class="logo">
+          <span class="logo-icon">🛒</span>
+          <span class="logo-text"><span class="mix">MIX</span><span class="promocao">PROMOÇÃO</span></span>
+        </div>
+        <p class="footer-desc">Painel Administrativo Master &bull; Gestão do Banco de Dados &bull; Modo Híbrido (Local / Nuvem)</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-bottom-inner">
+        <p>&copy; 2026 MIX-PROMOÇÃO. Studio do Banco de Dados.</p>
+      </div>
+    </div>
+  </footer>
+
+    <!-- JAVASCRIPT DO STUDIO DO BANCO DE DADOS -->
+  <script>
+    let tabelasCache = [];
+    let tabelaAtivaNome = '';
+    let paginaAtual = 1;
+    let totalPaginas = 1;
+    let buscaAtual = '';
+
+    // Determina a URL base da API Node.js (se estiver rodando via Live Server :5501/:5500, conecta na porta 3000)
+    function getApiBaseUrl() {
+      if (window.location.port && window.location.port !== '3000') {
+        return `${window.location.protocol}//${window.location.hostname}:3000`;
+      }
+      return '';
+    }
+
+    // Helper robusto para chamadas de API com parsing e erro humanizado
+    async function fetchJson(endpoint, options = {}) {
+      const url = `${getApiBaseUrl()}${endpoint}`;
+      const res = await fetch(url, options);
+      const text = await res.text();
+      let data;
+      try {
+        data = JSON.parse(text);
+      } catch (err) {
+        if (!res.ok) {
+          throw new Error(`Servidor Node.js retornou status ${res.status}. Certifique-se de que o backend está rodando na porta 3000.`);
+        }
+        throw new Error(`Resposta inválida da API: ${text.substring(0, 120)}`);
+      }
+      return data;
+    }
+
+    // Controle de Abas
+    function trocarAbaStudio(aba) {
+      const tabs = ['explorer', 'cloud', 'backups', 'query'];
+      tabs.forEach(t => {
+        const btn = document.getElementById('tabBtn' + t.charAt(0).toUpperCase() + t.slice(1));
+        const panel = document.getElementById('panel' + t.charAt(0).toUpperCase() + t.slice(1));
+        if (btn && panel) {
+          if (t === aba) {
+            btn.classList.add('active');
+            panel.classList.add('active');
+          } else {
+            btn.classList.remove('active');
+            panel.classList.remove('active');
+          }
+        }
+      });
+    }
+
+    // Carregar Métricas e Status do Banco
+    async function carregarStatusBanco() {
+      try {
+        const data = await fetchJson('/api/admin/database/status');
+        if (data.sucesso && data.conectado) {
+          const elStatus = document.getElementById('kpiStatusConexao');
+          const elLatencia = document.getElementById('kpiLatencia');
+          const elTipo = document.getElementById('kpiTipoBanco');
+          const elHost = document.getElementById('kpiHostBanco');
+          const elTotal = document.getElementById('kpiTotalTabelas');
+          const elTamanho = document.getElementById('kpiTamanhoBanco');
+
+          elStatus.innerHTML = `<span style="color:#10b981;">🟢 Conectado</span>`;
+          elLatencia.textContent = `Ping: ${data.latenciaMs} ms (${data.versao})`;
+          elTipo.textContent = data.tipo;
+          elHost.textContent = `Host: ${data.host}:${data.porta}`;
+          elTotal.textContent = data.totalTabelas;
+          elTamanho.textContent = data.tamanhoMb;
+        } else {
+          document.getElementById('kpiStatusConexao').innerHTML = `<span style="color:#f43f5e;">🔴 Desconectado</span>`;
+        }
+      } catch (err) {
+        console.warn('Erro ao obter status do banco:', err);
+        document.getElementById('kpiStatusConexao').innerHTML = `<span style="color:#f43f5e;">🔴 Offline</span>`;
+        document.getElementById('kpiLatencia').textContent = 'Inicie o servidor Node na porta 3000';
+      }
+    }
+
+    // Carregar Lista de Tabelas
+    async function carregarTabelas() {
+      try {
+        const data = await fetchJson('/api/admin/database/tables');
+        if (data.sucesso && data.tabelas) {
+          tabelasCache = data.tabelas;
+          document.getElementById('sidebarTotalCount').textContent = tabelasCache.length;
+          renderizarListaTabelas(tabelasCache);
+
+          if (!tabelaAtivaNome && tabelasCache.length > 0) {
+            const defaultTable = tabelasCache.find(t => t.nome === 'produtos') || tabelasCache[0];
+            selecionarTabela(defaultTable.nome);
+          }
+        } else {
+          document.getElementById('listaTabelasUl').innerHTML = `<li style="color:#f43f5e; text-align:center; padding:10px;">${data.erro || 'Nenhuma tabela encontrada'}</li>`;
+        }
+      } catch (err) {
+        console.error('Erro ao listar tabelas:', err);
+        document.getElementById('listaTabelasUl').innerHTML = `<li style="color:#f43f5e; text-align:center; padding:10px;">Falha: ${err.message}</li>`;
+      }
+    }
+
+    // Renderizar Lista Lateral
+    function renderizarListaTabelas(lista) {
+      const ul = document.getElementById('listaTabelasUl');
+      ul.innerHTML = '';
+      if (!lista.length) {
+        ul.innerHTML = '<li style="color:var(--db-muted); text-align:center; padding:10px;">Nenhuma tabela encontrada.</li>';
+        return;
+      }
+
+      lista.forEach(t => {
+        const li = document.createElement('li');
+        const btn = document.createElement('button');
+        btn.className = 'db-table-item-btn' + (t.nome === tabelaAtivaNome ? ' active' : '');
+        btn.innerHTML = `
+          <span><i class="fa-solid fa-table" style="margin-right:8px; opacity:0.7;"></i> ${t.nome}</span>
+          <span class="db-badge-count">${t.totalLinhas}</span>
+        `;
+        btn.onclick = () => selecionarTabela(t.nome);
+        li.appendChild(btn);
+        ul.appendChild(li);
+      });
+    }
+
+    // Filtrar Tabelas na Barra de Busca da Sidebar
+    function filtrarListaTabelas() {
+      const q = document.getElementById('filtroTabelasInput').value.toLowerCase().trim();
+      const filtradas = tabelasCache.filter(t => t.nome.toLowerCase().includes(q));
+      renderizarListaTabelas(filtradas);
+    }
+
+    // Selecionar uma Tabela
+    function selecionarTabela(nome) {
+      tabelaAtivaNome = nome;
+      paginaAtual = 1;
+      buscaAtual = '';
+      document.getElementById('buscaRegistrosInput').value = '';
+
+      document.querySelectorAll('.db-table-item-btn').forEach(btn => {
+        if (btn.textContent.includes(nome)) {
+          btn.classList.add('active');
+        } else {
+          btn.classList.remove('active');
+        }
+      });
+
+      carregarDadosTabelaAtiva();
+    }
+
+    // Carregar Dados da Tabela Ativa via API
+    async function carregarDadosTabelaAtiva() {
+      if (!tabelaAtivaNome) return;
+      const head = document.getElementById('gradeHead');
+      const body = document.getElementById('gradeBody');
+      head.innerHTML = '<tr><th>Carregando estrutura...</th></tr>';
+      body.innerHTML = '<tr><td style="text-align:center; padding:30px; color:var(--db-muted);"><i class="fa-solid fa-spinner fa-spin"></i> Carregando registros...</td></tr>';
+
+      try {
+        const url = `/api/admin/database/table/${tabelaAtivaNome}?page=${paginaAtual}&limit=20&busca=${encodeURIComponent(buscaAtual)}`;
+        const data = await fetchJson(url);
+
+        if (data.sucesso) {
+          totalPaginas = data.totalPaginas || 1;
+          document.getElementById('currentTableName').innerHTML = `<i class="fa-solid fa-table" style="color:var(--db-cyan);"></i> ${data.tabela}`;
+          document.getElementById('currentTableStats').textContent = `${data.colunas.length} colunas • ${data.total} registros encontrados`;
+          document.getElementById('paginacaoInfo').textContent = `Página ${data.page} de ${totalPaginas} (${data.total} registros)`;
+
+          document.getElementById('btnPaginaAnt').disabled = (data.page <= 1);
+          document.getElementById('btnPaginaProx').disabled = (data.page >= totalPaginas);
+
+          // Renderizar Cabeçalho
+          head.innerHTML = '';
+          const trHead = document.createElement('tr');
+          data.colunas.forEach(col => {
+            const th = document.createElement('th');
+            th.innerHTML = `${col.nome} <span style="font-size:0.7rem; opacity:0.6; font-weight:normal;">(${col.tipo})</span>`;
+            trHead.appendChild(th);
+          });
+          head.appendChild(trHead);
+
+          // Renderizar Linhas
+          body.innerHTML = '';
+          if (!data.registros.length) {
+            body.innerHTML = `<tr><td colspan="${data.colunas.length}" style="text-align:center; padding:30px; color:var(--db-muted);">Nenhum registro encontrado nesta tabela.</td></tr>`;
+            return;
+          }
+
+          data.registros.forEach(row => {
+            const tr = document.createElement('tr');
+            data.colunas.forEach(col => {
+              const td = document.createElement('td');
+              const val = row[col.nome];
+
+              if (val === null || val === undefined) {
+                td.innerHTML = '<span style="color:var(--db-muted); opacity:0.6;">NULL</span>';
+              } else if (typeof val === 'object' || String(val).startsWith('{') || String(val).startsWith('[')) {
+                const btnView = document.createElement('button');
+                btnView.className = 'btn-db-action';
+                btnView.style.padding = '2px 8px';
+                btnView.style.fontSize = '0.75rem';
+                btnView.innerHTML = '<i class="fa-solid fa-code"></i> Ver JSON';
+                btnView.onclick = () => abrirModalDetalhes(`${tabelaAtivaNome} &bull; ${col.nome}`, JSON.stringify(val, null, 2));
+                td.appendChild(btnView);
+              } else if (String(val).length > 60) {
+                const preview = String(val).substring(0, 55) + '...';
+                const link = document.createElement('a');
+                link.href = '#';
+                link.style.color = 'var(--db-cyan)';
+                link.textContent = preview;
+                link.onclick = (e) => {
+                  e.preventDefault();
+                  abrirModalDetalhes(`${tabelaAtivaNome} &bull; ${col.nome}`, String(val));
+                };
+                td.appendChild(link);
+              } else {
+                td.textContent = String(val);
+              }
+              tr.appendChild(td);
+            });
+            body.appendChild(tr);
+          });
+        } else {
+          body.innerHTML = `<tr><td style="color:#f43f5e; padding:20px;">Erro: ${data.mensagem || 'Falha ao carregar'}</td></tr>`;
+        }
+      } catch (err) {
+        body.innerHTML = `<tr><td style="color:#f43f5e; padding:20px;">Erro: ${err.message}</td></tr>`;
+      }
+    }
+
+    function recarregarTabelaAtiva() {
+      carregarDadosTabelaAtiva();
+    }
+
+    function buscarRegistrosTabela() {
+      buscaAtual = document.getElementById('buscaRegistrosInput').value.trim();
+      paginaAtual = 1;
+      carregarDadosTabelaAtiva();
+    }
+
+    function mudarPaginaTabela(delta) {
+      paginaAtual += delta;
+      if (paginaAtual < 1) paginaAtual = 1;
+      if (paginaAtual > totalPaginas) paginaAtual = totalPaginas;
+      carregarDadosTabelaAtiva();
+    }
+
+    // Modal de Detalhes
+    function abrirModalDetalhes(titulo, conteudo) {
+      document.getElementById('modalDetalhesTitulo').innerHTML = `<i class="fa-solid fa-file-lines" style="color:var(--db-cyan);"></i> ${titulo}`;
+      document.getElementById('modalDetalhesPre').textContent = conteudo;
+      document.getElementById('detalhesModal').classList.add('active');
+    }
+
+    function fecharModalDetalhes() {
+      document.getElementById('detalhesModal').classList.remove('active');
+    }
+
+    // Exportar Tabela Ativa em JSON
+    async function exportarTabelaAtivaJson() {
+      if (!tabelaAtivaNome) return;
+      try {
+        const data = await fetchJson(`/api/admin/database/table/${tabelaAtivaNome}?limit=100`);
+        const blob = new Blob([JSON.stringify(data.registros, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `tabela_${tabelaAtivaNome}.json`;
+        a.click();
+      } catch (err) {
+        alert('Erro ao exportar: ' + err.message);
+      }
+    }
+
+    // Testar Conexão com Nuvem
+    async function testarConexaoNuvem() {
+      const box = document.getElementById('feedbackTesteConexao');
+      box.className = 'connection-feedback-box';
+      box.style.display = 'block';
+      box.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Testando conexão com o banco na nuvem...';
+
+      const uri = document.getElementById('cloudUriInput').value.trim();
+      const host = document.getElementById('cloudHostInput').value.trim();
+      const port = document.getElementById('cloudPortInput').value.trim();
+      const user = document.getElementById('cloudUserInput').value.trim();
+      const password = document.getElementById('cloudPassInput').value;
+      const database = document.getElementById('cloudDbNameInput').value.trim();
+
+      if (!uri && !host) {
+        box.className = 'connection-feedback-box error';
+        box.innerHTML = '<strong><i class="fa-solid fa-circle-exclamation"></i> Atenção:</strong> Informe a Connection String (URI) ou o Host da Nuvem antes de testar.';
+        return;
+      }
+
+      try {
+        const data = await fetchJson('/api/admin/database/test-connection', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ uri, host, port, user, password, database, ssl: true })
+        });
+
+        if (data.sucesso) {
+          box.className = 'connection-feedback-box success';
+          box.innerHTML = `<strong><i class="fa-solid fa-circle-check"></i> Sucesso!</strong> ${data.mensagem} Latência: <strong>${data.latenciaMs} ms</strong>. Total de tabelas na nuvem: <strong>${data.totalTabelas}</strong>.`;
+        } else {
+          box.className = 'connection-feedback-box error';
+          box.innerHTML = `<strong><i class="fa-solid fa-circle-exclamation"></i> Falha:</strong> ${data.mensagem}`;
+        }
+      } catch (err) {
+        box.className = 'connection-feedback-box error';
+        box.innerHTML = `<strong><i class="fa-solid fa-circle-exclamation"></i> Erro:</strong> ${err.message}`;
+      }
+    }
+
+    // Ativar e Conectar no Node.js
+    async function aplicarConexaoNuvem() {
+      const box = document.getElementById('feedbackTesteConexao');
+      box.className = 'connection-feedback-box';
+      box.style.display = 'block';
+      box.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Ativando conexão no servidor Node.js...';
+
+      const uri = document.getElementById('cloudUriInput').value.trim();
+      const host = document.getElementById('cloudHostInput').value.trim();
+      const port = document.getElementById('cloudPortInput').value.trim();
+      const user = document.getElementById('cloudUserInput').value.trim();
+      const password = document.getElementById('cloudPassInput').value;
+      const database = document.getElementById('cloudDbNameInput').value.trim() || 'mix_promocao';
+
+      try {
+        const data = await fetchJson('/api/admin/database/apply-connection', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ uri, host, port, user, password, database, ssl: true })
+        });
+
+        if (data.sucesso) {
+          box.className = 'connection-feedback-box success';
+          box.innerHTML = `<strong><i class="fa-solid fa-circle-check"></i> Conectado com Sucesso!</strong> ${data.mensagem}<br>Banco de Dados ativo: <strong>${data.database}</strong> (${data.totalTabelas} tabelas).`;
+          await carregarStatusBanco();
+          await carregarTabelas();
+        } else {
+          box.className = 'connection-feedback-box error';
+          box.innerHTML = `<strong><i class="fa-solid fa-circle-exclamation"></i> Falha:</strong> ${data.mensagem}`;
+        }
+      } catch (err) {
+        box.className = 'connection-feedback-box error';
+        box.innerHTML = `<strong><i class="fa-solid fa-circle-exclamation"></i> Erro:</strong> ${err.message}`;
+      }
+    }
+
+    // Voltar para Localhost
+    async function aplicarConexaoLocal() {
+      if (!confirm('Deseja alternar a conexão do Node.js de volta para o MySQL Local (localhost:3306)?')) return;
+      const box = document.getElementById('feedbackTesteConexao');
+      box.className = 'connection-feedback-box';
+      box.style.display = 'block';
+      box.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Alternando para Localhost...';
+
+      try {
+        const data = await fetchJson('/api/admin/database/apply-connection', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ host: 'localhost', port: 3306, user: 'root', password: '', database: 'mix_promocao', ssl: false })
+        });
+
+        if (data.sucesso) {
+          box.className = 'connection-feedback-box success';
+          box.innerHTML = `<strong><i class="fa-solid fa-circle-check"></i> Localhost Ativado!</strong> ${data.mensagem}`;
+          await carregarStatusBanco();
+          await carregarTabelas();
+        } else {
+          box.className = 'connection-feedback-box error';
+          box.innerHTML = `<strong><i class="fa-solid fa-circle-exclamation"></i> Falha:</strong> ${data.mensagem}`;
+        }
+      } catch (err) {
+        box.className = 'connection-feedback-box error';
+        box.innerHTML = `<strong><i class="fa-solid fa-circle-exclamation"></i> Erro:</strong> ${err.message}`;
+      }
+    }
+
+    // Salvar e Conectar via DATABASE_URL
+    async function salvarEConectarQuickUrl() {
+      const uri = document.getElementById('quickDatabaseUrlInput').value.trim();
+      if (!uri) return alert('Por favor, informe a DATABASE_URL');
+      document.getElementById('cloudUriInput').value = uri;
+      await aplicarConexaoNuvem();
+    }
+
+    // Sincronizar Tudo para a Nuvem
+    async function sincronizarTabelasParaNuvem() {
+      const uri = document.getElementById('cloudUriInput').value.trim();
+      const host = document.getElementById('cloudHostInput').value.trim();
+      const port = document.getElementById('cloudPortInput').value.trim();
+      const user = document.getElementById('cloudUserInput').value.trim();
+      const password = document.getElementById('cloudPassInput').value;
+      const database = document.getElementById('cloudDbNameInput').value.trim();
+
+      if (!uri && !host) {
+        alert('Por favor, informe a Connection String (URI) ou o Host da Nuvem antes de sincronizar.');
+        return;
+      }
+
+      if (!confirm('Deseja iniciar a migração de todas as 13 tabelas e registros locais para o banco na nuvem configurado?')) return;
+
+      const box = document.getElementById('feedbackSincronizacao');
+      box.className = 'connection-feedback-box';
+      box.style.display = 'block';
+      box.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Migrando tabelas e registros para a nuvem... Por favor aguarde.';
+
+      try {
+        const data = await fetchJson('/api/admin/database/sync-to-cloud', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ uri, host, port, user, password, database, ssl: true })
+        });
+
+        if (data.sucesso) {
+          box.className = 'connection-feedback-box success';
+          let html = `<strong><i class="fa-solid fa-circle-check"></i> Sincronização Concluída!</strong> ${data.mensagem}<br><br><ul style="margin:0; padding-left:20px;">`;
+          data.relatorio.forEach(r => {
+            html += `<li><strong>${r.tabela}</strong>: ${r.copiadosNaCloud} registros copiados</li>`;
+          });
+          html += '</ul>';
+          box.innerHTML = html;
+        } else {
+          box.className = 'connection-feedback-box error';
+          box.innerHTML = `<strong><i class="fa-solid fa-circle-exclamation"></i> Falha:</strong> ${data.mensagem}`;
+        }
+      } catch (err) {
+        box.className = 'connection-feedback-box error';
+        box.innerHTML = `<strong><i class="fa-solid fa-circle-exclamation"></i> Erro:</strong> ${err.message}`;
+      }
+    }
+
+    // Console SQL
+    function inserirQueryRapida(sql) {
+      document.getElementById('sqlEditorTextarea').value = sql;
+      executarQuerySql();
+    }
+
+    async function executarQuerySql() {
+      const sql = document.getElementById('sqlEditorTextarea').value.trim();
+      if (!sql) return;
+      const info = document.getElementById('queryResultadoInfo');
+      const head = document.getElementById('queryResultHead');
+      const body = document.getElementById('queryResultBody');
+
+      info.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Executando consulta...';
+      head.innerHTML = '';
+      body.innerHTML = '<tr><td style="color:var(--db-muted); padding:20px; text-align:center;">Processando...</td></tr>';
+
+      try {
+        const data = await fetchJson('/api/admin/database/execute-query', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query: sql })
+        });
+
+        if (data.sucesso) {
+          info.innerHTML = `<span style="color:#10b981;">Sucesso!</span> ${data.totalLinhas} linhas retornadas em ${data.tempoMs} ms.`;
+
+          // Cabeçalho
+          const trHead = document.createElement('tr');
+          data.colunas.forEach(c => {
+            const th = document.createElement('th');
+            th.textContent = c;
+            trHead.appendChild(th);
+          });
+          head.appendChild(trHead);
+
+          // Linhas
+          body.innerHTML = '';
+          if (!data.resultados.length) {
+            body.innerHTML = `<tr><td colspan="${data.colunas.length}" style="text-align:center; padding:20px; color:var(--db-muted);">Nenhum resultado retornado.</td></tr>`;
+            return;
+          }
+
+          data.resultados.forEach(row => {
+            const tr = document.createElement('tr');
+            data.colunas.forEach(c => {
+              const td = document.createElement('td');
+              td.textContent = row[c] !== null && row[c] !== undefined ? String(row[c]) : 'NULL';
+              tr.appendChild(td);
+            });
+            body.appendChild(tr);
+          });
+        } else {
+          info.innerHTML = `<span style="color:#f43f5e;">Erro</span>`;
+          body.innerHTML = `<tr><td style="color:#f43f5e; padding:20px;">${data.mensagem}</td></tr>`;
+        }
+      } catch (err) {
+        info.innerHTML = `<span style="color:#f43f5e;">Erro</span>`;
+        body.innerHTML = `<tr><td style="color:#f43f5e; padding:20px;">${err.message}</td></tr>`;
+      }
+    }
+
+    // Inicialização ao Carregar
+    window.addEventListener('DOMContentLoaded', () => {
+      // Ajustar links de download de backup para apontar para a porta do backend
+      document.querySelectorAll('a[href*="/api/admin/database/"]').forEach(a => {
+        const path = a.getAttribute('href');
+        a.href = `${getApiBaseUrl()}${path}`;
+      });
+
+      carregarStatusBanco();
+      carregarTabelas();
+    });
+  </script>
+
+  <!-- Scripts Globais -->
+  <script src="./js/statusLogin.js"></script>
+  <script src="./js/btn-topo.js"></script>
+  <script src="./js/responsive-nav.js"></script>
+</body>
+</html>

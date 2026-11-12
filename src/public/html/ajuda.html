@@ -1,0 +1,729 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <script src="./js/device-mode.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="Central de Ajuda e Suporte ao Cliente da MIX-PROMOÇÃO. Tutorial completo passo a passo de como entrar em contato com nossa equipe, canais oficiais e dúvidas frequentes." />
+  <title>Central de Ajuda & Suporte ao Cliente - MIX-PROMOÇÃO</title>
+
+  <!-- CSS Base do Projeto -->
+  <link rel="stylesheet" href="./css/style-index.css" />
+  <link rel="stylesheet" href="./css/menu.css" />
+  <link rel="stylesheet" href="./css/logo.css" />
+  <link rel="stylesheet" href="./css/statusLogin.css" />
+  <link rel="stylesheet" href="./css/minhaConta.css" />
+  <link rel="stylesheet" href="./css/btn-topo.css" />
+  <link rel="stylesheet" href="./css/footer.css" />
+  <link rel="stylesheet" href="./css/carrinho.css" />
+
+  <!-- CSS Exclusivo da Central de Ajuda -->
+  <link rel="stylesheet" href="./css/ajuda.css" />
+
+  <!-- Ícones e Responsividade -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="./css/responsive.css" />
+  <link rel="stylesheet" href="./css/chatbot-widget.css" />
+  <link rel="stylesheet" href="./css/responsive-universal.css" />
+  <link rel="stylesheet" href="./css/tema-mobile.css" />
+</head>
+<body class="ajuda-body">
+
+  <!-- CABEÇALHO PADRONIZADO COM O BOTÃO MENU -->
+  <header class="site-header">
+    <div style="display:flex; align-items:center; gap:10px;">
+      <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-label="Abrir Menu">
+        <span class="hamburger-box">
+          <span class="hamburger-inner"></span>
+        </span>
+        <span class="menu-toggle-label">MENU</span>
+      </button>
+
+      <div class="logo">
+        <span class="logo-icon">🛒</span>
+        <span class="logo-text">
+          <span class="mix">MIX</span><span class="promocao">PROMOÇÃO</span>
+        </span>
+      </div>
+    </div>
+
+    <!-- Menu Principal -->
+    <nav class="menu" aria-label="Menu principal">
+      <ul>
+        <li><a href="./index.html"><i class="fa-solid fa-house menu-link-icon" aria-hidden="true"></i><span>Início</span></a></li>
+        <li><a href="./loja.html"><i class="fa-solid fa-store menu-link-icon" aria-hidden="true"></i><span>Nossa Loja</span></a></li>
+        <li><a href="./QuemSomos.html"><i class="fa-solid fa-circle-info menu-link-icon" aria-hidden="true"></i><span>Sobre Nós</span></a></li>
+        <li><a href="./termos-de-servico.html"><i class="fa-solid fa-file-contract menu-link-icon" aria-hidden="true"></i><span>Termos de Serviço</span></a></li>
+        <li><a href="./ajuda.html" class="active"><i class="fa-solid fa-circle-question menu-link-icon" aria-hidden="true"></i><span>Ajuda</span></a></li>
+      </ul>
+    </nav>
+
+    <!-- Carrinho -->
+    <a href="./carrinho.html" class="cart-icon" aria-label="Carrinho de Compras">
+      <i class="fas fa-shopping-cart"></i>
+      <span id="cart-count">0</span>
+    </a>
+  </header>
+
+  <!-- HERO SECTION COM ABAS INTERATIVAS -->
+  <section class="ajuda-hero">
+    <div class="ajuda-hero-content">
+      <div class="ajuda-badge-top">
+        <i class="fa-solid fa-headset"></i> Atendimento Humanizado & Suporte Inteligente
+      </div>
+      <h1>Central de Ajuda & <span class="destaque-cyan">Suporte ao Cliente</span></h1>
+      <p class="subtitulo">
+        Precisa de suporte com seu pedido, código de rastreamento, dúvidas de envio ou pós-venda? 
+        Veja abaixo nosso <strong>tutorial detalhado</strong> para falar agora mesmo com os atendentes oficiais da <strong>MIX-PROMOÇÃO</strong>.
+      </p>
+
+      <!-- Seletor de Abas Estilo Termos de Serviço -->
+      <div class="ajuda-tabs-nav" role="tablist">
+        <button class="ajuda-tab-btn active" id="btnTabTutorial" onclick="mudarAbaAjuda('tutorial')" role="tab" aria-selected="true">
+          <i class="fa-solid fa-list-check"></i> Passo a Passo (Tutorial)
+        </button>
+        <button class="ajuda-tab-btn" id="btnTabCanais" onclick="mudarAbaAjuda('canais')" role="tab" aria-selected="false">
+          <i class="fa-solid fa-bolt"></i> Canais de Contato
+        </button>
+        <button class="ajuda-tab-btn" id="btnTabFaq" onclick="mudarAbaAjuda('faq')" role="tab" aria-selected="false">
+          <i class="fa-solid fa-circle-question"></i> Perguntas Frequentes
+        </button>
+        <button class="ajuda-tab-btn" id="btnTabPrazos" onclick="mudarAbaAjuda('prazos')" role="tab" aria-selected="false">
+          <i class="fa-solid fa-clock"></i> Horários & Prazos
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <main class="ajuda-main-wrapper">
+
+    <!-- ====================================================================
+         ABA 1: TUTORIAL PASSO A PASSO COMPLETO
+         ==================================================================== -->
+    <div class="tab-content-panel active" id="painelTutorial" role="tabpanel">
+
+      <!-- Banner de Boas-Vindas e Segurança -->
+      <div class="ajuda-banner-intro">
+        <i class="fa-solid fa-shield-halved banner-icon"></i>
+        <div>
+          <h3>Atendimento Oficial com Registro de Protocolo</h3>
+          <p>
+            Na <strong>MIX-PROMOÇÃO</strong>, cada solicitação recebe um <strong>número de protocolo exclusivo</strong>. 
+            Você pode acompanhar as respostas diretamente pelo seu painel, garantindo total transparência, histórico seguro e resolução rápida.
+          </p>
+        </div>
+      </div>
+
+      <!-- Título da Seção do Tutorial -->
+      <div class="tutorial-section-title">
+        <div class="title-badge"><i class="fa-solid fa-compass"></i></div>
+        <div>
+          <h2>Como Falar com a Loja pelo Painel do Cliente</h2>
+          <p>Siga o guia prático abaixo para registrar seu chamado em menos de 2 minutos:</p>
+        </div>
+      </div>
+
+      <!-- Linha do Tempo de Passos (Cards Interativos) -->
+      <div class="tutorial-timeline">
+
+        <!-- Passo 1 -->
+        <article class="passo-card">
+          <div class="passo-numero-badge">01</div>
+          <div class="passo-conteudo">
+            <h3><i class="fa-solid fa-right-to-bracket"></i> Acesse sua Conta no Site</h3>
+            <p>
+              Para que seu atendimento seja automaticamente vinculado às suas compras e dados cadastrais, acerte o login na sua conta da loja:
+            </p>
+            <div class="passo-destaque-box">
+              <ul>
+                <li>Se você já comprou ou se cadastrou, clique no botão <strong>"MENU"</strong> ou em <strong>"Entrar"</strong> e informe seu e-mail/CPF e senha.</li>
+                <li>Se é sua primeira vez ou comprou recentemente, pode criar sua conta com o mesmo CPF da compra para sincronizar seus pedidos automaticamente.</li>
+              </ul>
+            </div>
+            <div class="passo-botoes">
+              <a href="./login-cliente.html" class="btn-passo-action"><i class="fa-solid fa-user"></i> Entrar na Minha Conta</a>
+              <a href="./cadastro-cliente-novo.html" class="btn-passo-action"><i class="fa-solid fa-user-plus"></i> Criar Nova Conta</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Passo 2 -->
+        <article class="passo-card">
+          <div class="passo-numero-badge">02</div>
+          <div class="passo-conteudo">
+            <h3><i class="fa-solid fa-folder-open"></i> Abra a Aba "Suporte ao Cliente"</h3>
+            <p>
+              Após acessar sua conta, você estará na central <strong>Meu Perfil & Suporte</strong>. Veja como chegar ao canal de atendimento:
+            </p>
+            <div class="passo-destaque-box">
+              <ul>
+                <li>Clique no botão <strong>"= MENU"</strong> no canto superior esquerdo e selecione <strong>"Meu Perfil & Suporte"</strong>.</li>
+                <li>No painel do cliente, clique na aba ou botão com o ícone de fone <strong><i class="fa-solid fa-headset"></i> "Suporte ao Cliente"</strong>.</li>
+                <li>O canal oficial de atendimento online será carregado imediatamente na sua tela.</li>
+              </ul>
+            </div>
+            <div class="passo-botoes">
+              <a href="./meu-perfil.html" class="btn-passo-action"><i class="fa-solid fa-arrow-up-right-from-square"></i> Acessar Meu Perfil Agora</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Passo 3 -->
+        <article class="passo-card">
+          <div class="passo-numero-badge">03</div>
+          <div class="passo-conteudo">
+            <h3><i class="fa-solid fa-tag"></i> Escolha o Motivo da sua Solicitação</h3>
+            <p>
+              Para acelerar o atendimento e direcionar ao setor correto, selecione a categoria que melhor representa o seu caso:
+            </p>
+            <div class="passo-destaque-box">
+              <ul>
+                <li><strong>📦 Rastreamento & Entrega:</strong> Dúvidas sobre o prazo, código postal ou atualização do trajeto do pacote.</li>
+                <li><strong>🔄 Troca ou Devolução:</strong> Solicitação no prazo de arrependimento de 7 dias (CDC) ou garantia legal.</li>
+                <li><strong>⚠️ Produto com Avaria ou Defeito:</strong> Notificação de dano no transporte ou falha de funcionamento.</li>
+                <li><strong>💳 Pagamento & Cobrança:</strong> Confirmação de Pix, cartão de crédito ou emissão de segunda via.</li>
+                <li><strong>❓ Outras Dúvidas Gerais:</strong> Informações de produtos, campanhas promocionais ou cupons.</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- Passo 4 -->
+        <article class="passo-card">
+          <div class="passo-numero-badge">04</div>
+          <div class="passo-conteudo">
+            <h3><i class="fa-solid fa-pen-to-square"></i> Escreva os Detalhes e Anexe Fotos (se houver)</h3>
+            <p>
+              Explique brevemente o que aconteceu. Informações claras ajudam nossa equipe a resolver a questão sem burocracia:
+            </p>
+            <div class="passo-destaque-box">
+              <ul>
+                <li>Informe o <strong>número do seu pedido</strong> (exemplo: <em>#MIX-1042</em>) para identificação instantânea.</li>
+                <li>Se o produto apresentou defeito ou embalagem violada, utilize o botão de <strong>anexar arquivo / foto</strong> (<i class="fa-solid fa-paperclip"></i>) para enviar fotos nítidas do produto e da etiqueta de envio.</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- Passo 5 -->
+        <article class="passo-card">
+          <div class="passo-numero-badge">05</div>
+          <div class="passo-conteudo">
+            <h3><i class="fa-solid fa-clipboard-check"></i> Anote seu Protocolo e Receba a Resposta</h3>
+            <p>
+              Assim que você envia a mensagem, o sistema gera o seu <strong>Número de Protocolo Oficial</strong>:
+            </p>
+            <div class="passo-destaque-box">
+              <ul>
+                <li>Seu chamado entra imediatamente na fila prioritária de atendimento humano da equipe.</li>
+                <li>Você pode conversar em tempo real com o atendente enquanto estiver no painel ou consultar o histórico sempre que retornar ao site.</li>
+                <li>Uma cópia das principais atualizações também é encaminhada com segurança para o seu e-mail cadastrado.</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+      </div>
+
+      <!-- MODELO DE MENSAGEM PRONTO PARA COPIAR -->
+      <div class="modelo-mensagem-container">
+        <div class="modelo-header">
+          <div class="modelo-titulo">
+            <i class="fa-solid fa-copy"></i> Modelo de Mensagem Recomendado (Copie e Cole)
+          </div>
+          <button class="btn-copiar-template" onclick="copiarTemplateMensagem()">
+            <i class="fa-regular fa-clone"></i> Copiar Modelo
+          </button>
+        </div>
+        <pre class="modelo-texto" id="textoModeloSuporte">Olá equipe da MIX-PROMOÇÃO!
+
+Gostaria de solicitar suporte referente à minha compra.
+- Nome Completo: [Seu Nome Aqui]
+- CPF do Comprador: [000.000.000-00]
+- Número do Pedido: [#MIX-0000]
+- Motivo do Contato: [Ex: Dúvida sobre Rastreio / Troca / Produto com Defeito]
+
+Descrição detalhada:
+[Descreva aqui o que você precisa ou o que ocorreu com seu produto ou entrega.]
+
+Estou anexando fotos comprovatórias caso seja necessário. Aguardo retorno. Obrigado(a)!</pre>
+      </div>
+
+      <!-- CHECKLIST ANTES DE ENTRAR EM CONTATO -->
+      <div class="checklist-box">
+        <h3><i class="fa-solid fa-circle-check"></i> O que ter em mãos antes de chamar o suporte</h3>
+        <div class="checklist-grid">
+          <div class="checklist-item">
+            <i class="fa-solid fa-id-card"></i>
+            <div>
+              <strong>CPF Cadastrado</strong>
+              <span>O mesmo documento informado na realização da compra.</span>
+            </div>
+          </div>
+          <div class="checklist-item">
+            <i class="fa-solid fa-receipt"></i>
+            <div>
+              <strong>Número do Pedido</strong>
+              <span>Encontrado no e-mail de confirmação ou no painel Minha Conta.</span>
+            </div>
+          </div>
+          <div class="checklist-item">
+            <i class="fa-solid fa-camera"></i>
+            <div>
+              <strong>Fotos e Vídeos</strong>
+              <span>Caso relate avaria, tire fotos da caixa e do defeito do item.</span>
+            </div>
+          </div>
+          <div class="checklist-item">
+            <i class="fa-solid fa-map-location-dot"></i>
+            <div>
+              <strong>Endereço de Entrega</strong>
+              <span>Confirme seu CEP e endereço caso o assunto seja logística.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ====================================================================
+         ABA 2: CANAIS RÁPIDOS DE CONTATO
+         ==================================================================== -->
+    <div class="tab-content-panel" id="painelCanais" role="tabpanel">
+
+      <div class="tutorial-section-title" style="margin-top:0;">
+        <div class="title-badge"><i class="fa-solid fa-headset"></i></div>
+        <div>
+          <h2>Todos os Canais de Atendimento</h2>
+          <p>Escolha a forma mais conveniente para falar com nossa equipe agora mesmo:</p>
+        </div>
+      </div>
+
+      <div class="canais-grid">
+
+        <!-- Canal 1: Chatbot com IA -->
+        <div class="canal-card ia">
+          <div class="canal-header">
+            <div class="canal-icon"><i class="fa-solid fa-robot"></i></div>
+            <div class="canal-titulo-wrap">
+              <h4>Chatbot com IA</h4>
+              <span class="canal-status online">Disponível 24h / 7 dias</span>
+            </div>
+          </div>
+          <p class="canal-desc">
+            Atendente virtual inteligente para tirar dúvidas rápidas sobre prazos de frete, rastreamento de encomendas e políticas da loja a qualquer hora do dia ou da noite.
+          </p>
+          <button class="canal-btn primary" onclick="abrirChatbotIA()">
+            <i class="fa-solid fa-comments"></i> Iniciar Chat Agora
+          </button>
+        </div>
+
+        <!-- Canal 2: WhatsApp Oficial -->
+        <div class="canal-card whatsapp">
+          <div class="canal-header">
+            <div class="canal-icon"><i class="fab fa-whatsapp"></i></div>
+            <div class="canal-titulo-wrap">
+              <h4>WhatsApp Oficial</h4>
+              <span class="canal-status online">Atendimento Humano</span>
+            </div>
+          </div>
+          <p class="canal-desc">
+            Converse diretamente com nossos atendentes pelo WhatsApp oficial da MIX-PROMOÇÃO. Tire dúvidas, solicite fotos e tire dúvidas em tempo real.
+          </p>
+          <a href="https://wa.me/5521999999999?text=Ol%C3%A1%2C%20gostaria%20de%20ajuda%20com%20um%20pedido%20da%20MIX-PROMO%C3%87%C3%83O" target="_blank" rel="noopener" class="canal-btn whatsapp">
+            <i class="fab fa-whatsapp"></i> Chamar no WhatsApp
+          </a>
+        </div>
+
+        <!-- Canal 3: Painel do Cliente (Protocolo Oficial) -->
+        <div class="canal-card">
+          <div class="canal-header">
+            <div class="canal-icon"><i class="fa-solid fa-user-shield"></i></div>
+            <div class="canal-titulo-wrap">
+              <h4>Painel Minha Conta</h4>
+              <span class="canal-status prazo">Protocolo Oficial</span>
+            </div>
+          </div>
+          <p class="canal-desc">
+            Canal prioritário e auditado. Registre solicitações formais de troca, devolução, defeito ou estorno vinculadas à sua conta com garantia de histórico.
+          </p>
+          <a href="./meu-perfil.html" class="canal-btn primary">
+            <i class="fa-solid fa-headset"></i> Abrir Chamado Oficial
+          </a>
+        </div>
+
+        <!-- Canal 4: E-mail & Formulário -->
+        <div class="canal-card email">
+          <div class="canal-header">
+            <div class="canal-icon"><i class="fa-solid fa-envelope"></i></div>
+            <div class="canal-titulo-wrap">
+              <h4>Formulário & E-mail</h4>
+              <span class="canal-status horario">Até 24h úteis</span>
+            </div>
+          </div>
+          <p class="canal-desc">
+            Envie sua mensagem detalhada através do nosso formulário de contato integrado ou diretamente para <strong>contato@mixpromocao.com</strong>.
+          </p>
+          <a href="./contato.html" class="canal-btn secondary">
+            <i class="fa-solid fa-paper-plane"></i> Acessar Formulário
+          </a>
+        </div>
+
+      </div>
+
+      <!-- Bloco de Suporte Telefônico -->
+      <div class="ajuda-banner-intro" style="margin-top: 30px;">
+        <i class="fa-solid fa-phone-volume banner-icon"></i>
+        <div>
+          <h3>Atendimento Telefônico & SAC</h3>
+          <p>
+            Se preferir falar por voz com nossa central de atendimento, ligue para <strong>(21) 99999-9999</strong> durante o horário comercial (Segunda a Sexta-feira, das 08h às 18h).
+          </p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ====================================================================
+         ABA 3: PERGUNTAS FREQUENTES (FAQ)
+         ==================================================================== -->
+    <div class="tab-content-panel" id="painelFaq" role="tabpanel">
+
+      <div class="tutorial-section-title" style="margin-top:0;">
+        <div class="title-badge"><i class="fa-solid fa-question"></i></div>
+        <div>
+          <h2>Perguntas Frequentes</h2>
+          <p>Respostas rápidas para as dúvidas mais comuns dos nossos clientes:</p>
+        </div>
+      </div>
+
+      <div class="faq-accordion">
+
+        <div class="faq-item active">
+          <button class="faq-pergunta-btn" onclick="toggleFaq(this)">
+            <span><i class="fa-solid fa-circle-question" style="color:var(--ajuda-cyan); margin-right:8px;"></i> Onde encontro o número do meu pedido?</span>
+            <div class="faq-icon-arrow"><i class="fa-solid fa-chevron-down"></i></div>
+          </button>
+          <div class="faq-resposta">
+            <p>
+              O número do pedido é gerado imediatamente após a confirmação da compra. Você pode encontrá-lo:
+            </p>
+            <p>
+              1. No e-mail de confirmação enviado para você.<br>
+              2. No menu <strong>"Minha Conta"</strong> &gt; <strong>"Meus Pedidos"</strong>.<br>
+              3. Nas notificações via WhatsApp caso tenha optado por receber avisos do pedido.
+            </p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-pergunta-btn" onclick="toggleFaq(this)">
+            <span><i class="fa-solid fa-circle-question" style="color:var(--ajuda-cyan); margin-right:8px;"></i> Qual é o prazo de resposta do suporte ao cliente?</span>
+            <div class="faq-icon-arrow"><i class="fa-solid fa-chevron-down"></i></div>
+          </button>
+          <div class="faq-resposta">
+            <p>
+              Pelo <strong>Chatbot com IA</strong>, a resposta é instantânea (24h por dia).<br>
+              Pelo <strong>WhatsApp e Painel Minha Conta</strong>, nosso tempo médio de primeira resposta é de <strong>15 a 45 minutos</strong> dentro do horário de expediente (08h às 22h).<br>
+              Por <strong>E-mail</strong>, respondemos em até <strong>24 horas úteis</strong>.
+            </p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-pergunta-btn" onclick="toggleFaq(this)">
+            <span><i class="fa-solid fa-circle-question" style="color:var(--ajuda-cyan); margin-right:8px;"></i> Como faço para rastrear o envio da minha encomenda?</span>
+            <div class="faq-icon-arrow"><i class="fa-solid fa-chevron-down"></i></div>
+          </button>
+          <div class="faq-resposta">
+            <p>
+              Assim que seu produto é despachado pelo centro logístico, um código de rastreamento (Correios ou transportadora parceira) é emitido e cadastrado no seu pedido. Você pode digitar o código diretamente no nosso <strong>Chatbot</strong> ou na página de rastreio para ver o trajeto atualizado em tempo real.
+            </p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-pergunta-btn" onclick="toggleFaq(this)">
+            <span><i class="fa-solid fa-circle-question" style="color:var(--ajuda-cyan); margin-right:8px;"></i> Como solicitar a troca ou devolução de um item?</span>
+            <div class="faq-icon-arrow"><i class="fa-solid fa-chevron-down"></i></div>
+          </button>
+          <div class="faq-resposta">
+            <p>
+              Conforme o <strong>Código de Defesa do Consumidor (Art. 49)</strong>, você tem até <strong>7 dias corridos</strong> após o recebimento para solicitar a devolução por arrependimento com reembolso integral.<br>
+              Para defeitos de fabricação, o prazo de garantia legal é de <strong>90 dias</strong>. Basta abrir um chamado pelo painel <strong>Minha Conta</strong> ou chamar nosso WhatsApp informando o número do pedido.
+            </p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-pergunta-btn" onclick="toggleFaq(this)">
+            <span><i class="fa-solid fa-circle-question" style="color:var(--ajuda-cyan); margin-right:8px;"></i> Posso anexar fotos ou vídeos no atendimento?</span>
+            <div class="faq-icon-arrow"><i class="fa-solid fa-chevron-down"></i></div>
+          </button>
+          <div class="faq-resposta">
+            <p>
+              Sim! Tanto pelo painel do cliente quanto pelo WhatsApp você pode anexar fotos e vídeos da embalagem e do produto. Quanto mais nitidez nas imagens, mais ágil será a análise e autorização de troca ou estorno.
+            </p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-pergunta-btn" onclick="toggleFaq(this)">
+            <span><i class="fa-solid fa-circle-question" style="color:var(--ajuda-cyan); margin-right:8px;"></i> Esqueci a senha de acesso à minha conta, como recupero?</span>
+            <div class="faq-icon-arrow"><i class="fa-solid fa-chevron-down"></i></div>
+          </button>
+          <div class="faq-resposta">
+            <p>
+              Na tela de login, clique no link <strong>"Esqueci minha senha"</strong> e digite o e-mail ou CPF cadastrado. Você receberá um link seguro para redefinir sua credencial. Caso tenha dificuldades, contate nossa equipe pelo WhatsApp para auxílio imediato.
+            </p>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- ====================================================================
+         ABA 4: HORÁRIOS & PRAZOS DE ATENDIMENTO (SLA)
+         ==================================================================== -->
+    <div class="tab-content-panel" id="painelPrazos" role="tabpanel">
+
+      <div class="tutorial-section-title" style="margin-top:0;">
+        <div class="title-badge"><i class="fa-solid fa-clock"></i></div>
+        <div>
+          <h2>Tabela de Horários & Prazos de Resposta (SLA)</h2>
+          <p>Transparência total sobre quando e como você será atendido em cada canal:</p>
+        </div>
+      </div>
+
+      <div class="tabela-container">
+        <table class="tabela-prazos">
+          <thead>
+            <tr>
+              <th>Canal de Atendimento</th>
+              <th>Horário de Funcionamento</th>
+              <th>Tempo Médio de Resposta</th>
+              <th>Status do Canal</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong><i class="fa-solid fa-robot" style="color:var(--ajuda-purple);"></i> Chatbot com IA</strong></td>
+              <td>24 horas por dia / 7 dias por semana</td>
+              <td>Imediato (em segundos)</td>
+              <td><span class="badge-sla instant">Tempo Real</span></td>
+            </tr>
+            <tr>
+              <td><strong><i class="fab fa-whatsapp" style="color:var(--ajuda-green);"></i> WhatsApp Oficial</strong></td>
+              <td>Segunda a Sexta: 08:00 às 22:00</td>
+              <td>15 a 45 minutos</td>
+              <td><span class="badge-sla rapido">Prioritário</span></td>
+            </tr>
+            <tr>
+              <td><strong><i class="fa-solid fa-headset" style="color:var(--ajuda-cyan);"></i> Painel Minha Conta (Protocolado)</strong></td>
+              <td>Segunda a Sexta: 08:00 às 22:00</td>
+              <td>30 a 60 minutos</td>
+              <td><span class="badge-sla rapido">Prioritário</span></td>
+            </tr>
+            <tr>
+              <td><strong><i class="fa-solid fa-phone" style="color:var(--ajuda-orange);"></i> Central Telefônica (SAC)</strong></td>
+              <td>Segunda a Sexta: 09:00 às 18:00</td>
+              <td>Fila por chamada</td>
+              <td><span class="badge-sla normal">Comercial</span></td>
+            </tr>
+            <tr>
+              <td><strong><i class="fa-solid fa-envelope" style="color:var(--ajuda-muted);"></i> E-mail & Formulário de Contato</strong></td>
+              <td>Envio 24h / Triagem diária</td>
+              <td>Até 24 horas úteis</td>
+              <td><span class="badge-sla normal">Padrão</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="checklist-box" style="margin-top: 35px;">
+        <h3><i class="fa-solid fa-bell"></i> Atendimentos Fora do Horário Comercial</h3>
+        <p style="color: var(--ajuda-text); margin: 0; line-height: 1.6;">
+          Mensagens enviadas nos finais de semana ou fora do horário de atendimento são registradas na fila com número de protocolo e tratadas com máxima prioridade no primeiro minuto do dia útil seguinte. Para dúvidas urgentes de rastreio, nosso Chatbot com Inteligência Artificial permanece ativo 24 horas.
+        </p>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- TOAST DE NOTIFICAÇÃO (COPIADO) -->
+  <div class="toast-copiado" id="toastCopiado">
+    <i class="fa-solid fa-circle-check"></i> Modelo copiado com sucesso!
+  </div>
+
+  <!-- RODAPÉ COMPLETO PADRONIZADO -->
+  <footer class="footer-main">
+    <div class="footer-container">
+      <div class="footer-col-about">
+        <div class="logo">
+          <span class="logo-icon">🛒</span>
+          <span class="logo-text">
+            <span class="mix">MIX</span><span class="promocao">PROMOÇÃO</span>
+          </span>
+        </div>
+        <p class="footer-desc">
+          Sua loja de ofertas inteligentes. Os melhores produtos nacionais e internacionais com entrega garantida e suporte humanizado.
+        </p>
+        <div class="social-links">
+          <a href="#" aria-label="Instagram" title="Instagram"><i class="fab fa-instagram"></i></a>
+          <a href="#" aria-label="Facebook" title="Facebook"><i class="fab fa-facebook-f"></i></a>
+          <a href="#" aria-label="YouTube" title="YouTube"><i class="fab fa-youtube"></i></a>
+        </div>
+      </div>
+
+      <div class="footer-links">
+        <h4><i class="fa-solid fa-compass"></i> Navegação</h4>
+        <ul>
+          <li><a href="./index.html"><i class="fa-solid fa-chevron-right"></i> Início</a></li>
+          <li><a href="./loja.html"><i class="fa-solid fa-chevron-right"></i> Nossa Loja</a></li>
+          <li><a href="./QuemSomos.html"><i class="fa-solid fa-chevron-right"></i> Sobre Nós</a></li>
+          <li><a href="./termos-de-servico.html"><i class="fa-solid fa-chevron-right"></i> Termos de Serviço</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-links">
+        <h4><i class="fa-solid fa-headset"></i> Atendimento</h4>
+        <ul>
+          <li><a href="./ajuda.html"><i class="fa-solid fa-chevron-right"></i> Central de Ajuda</a></li>
+          <li><a href="./termos-de-servico.html"><i class="fa-solid fa-chevron-right"></i> Termos de Serviço</a></li>
+          <li><a href="./termos-de-servico.html#privacidade"><i class="fa-solid fa-chevron-right"></i> Privacidade (LGPD)</a></li>
+          <li><a href="./meu-perfil.html"><i class="fa-solid fa-chevron-right"></i> Minha Conta</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-links footer-seguranca">
+        <h4><i class="fa-solid fa-lock"></i> Segurança & Selos</h4>
+        <div class="seguranca-item"><i class="fa-solid fa-shield-check"></i> <span>Site 100% Criptografado</span></div>
+        <div class="seguranca-item"><i class="fa-solid fa-circle-check"></i> <span>Google Safe Browsing</span></div>
+        <div class="seguranca-item"><i class="fa-solid fa-award"></i> <span>Qualidade Garantida</span></div>
+        <div class="seguranca-badges">
+          <span class="badge-seguro"><i class="fa-solid fa-lock"></i> SSL 256-BIT</span>
+          <span class="badge-seguro"><i class="fa-solid fa-shield"></i> COMPRA SEGURA</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="footer-bottom-inner">
+        <div class="footer-bottom-left">
+          <p>&copy; 2026 MIX-PROMOÇÃO. Todos os direitos reservados.</p>
+          <span class="footer-legal">CNPJ: 00.000.000/0001-00 • Mix Promoção E-commerce Ltda.</span>
+        </div>
+        <div class="footer-pagamentos">
+          <span>Formas de Pagamento:</span>
+          <div class="pagamento-icones">
+            <span class="badge-pagamento pix" title="PIX"><i class="fab fa-pix"></i> PIX</span>
+            <i class="fab fa-cc-visa" title="Visa"></i>
+            <i class="fab fa-cc-mastercard" title="Mastercard"></i>
+            <i class="fab fa-cc-amex" title="American Express"></i>
+            <i class="fa-solid fa-barcode" title="Boleto Bancário"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- JAVASCRIPT DE INTERATIVIDADE -->
+  <script>
+    // Controle de Abas
+    function mudarAbaAjuda(aba) {
+      const tabs = ['tutorial', 'canais', 'faq', 'prazos'];
+      tabs.forEach(t => {
+        const btn = document.getElementById('btnTab' + t.charAt(0).toUpperCase() + t.slice(1));
+        const panel = document.getElementById('painel' + t.charAt(0).toUpperCase() + t.slice(1));
+        if (btn && panel) {
+          if (t === aba) {
+            btn.classList.add('active');
+            btn.setAttribute('aria-selected', 'true');
+            panel.classList.add('active');
+          } else {
+            btn.classList.remove('active');
+            btn.setAttribute('aria-selected', 'false');
+            panel.classList.remove('active');
+          }
+        }
+      });
+      window.location.hash = aba;
+    }
+
+    // Acordeão de FAQ
+    function toggleFaq(btn) {
+      const item = btn.closest('.faq-item');
+      if (item) {
+        item.classList.toggle('active');
+      }
+    }
+
+    // Copiar Modelo de Mensagem
+    function copiarTemplateMensagem() {
+      const pre = document.getElementById('textoModeloSuporte');
+      if (!pre) return;
+      const texto = pre.innerText;
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(texto).then(mostrarToast).catch(() => fallbackCopiar(texto));
+      } else {
+        fallbackCopiar(texto);
+      }
+    }
+
+    function fallbackCopiar(texto) {
+      const textarea = document.createElement('textarea');
+      textarea.value = texto;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        mostrarToast();
+      } catch (err) {}
+      document.body.removeChild(textarea);
+    }
+
+    function mostrarToast() {
+      const toast = document.getElementById('toastCopiado');
+      if (!toast) return;
+      toast.classList.add('show');
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3000);
+    }
+
+    // Abrir o widget de Chatbot flutuante
+    function abrirChatbotIA() {
+      const chatTrigger = document.querySelector('.chatbot-trigger') || document.getElementById('chatbotTrigger') || document.querySelector('.chatbot-launcher');
+      if (chatTrigger) {
+        chatTrigger.click();
+      } else if (window.abrirChatbot) {
+        window.abrirChatbot();
+      } else {
+        window.location.href = './contato.html';
+      }
+    }
+
+    // Tratar hash na URL (ex: #faq, #canais, etc)
+    window.addEventListener('DOMContentLoaded', () => {
+      const hash = window.location.hash.toLowerCase().replace('#', '');
+      if (['tutorial', 'canais', 'faq', 'prazos'].includes(hash)) {
+        mudarAbaAjuda(hash);
+      }
+    });
+  </script>
+
+  <!-- Scripts Globais do Projeto -->
+  <script src="./js/carrinho.js"></script>
+  <script src="./js/statusLogin.js"></script>
+  <script src="./js/meu-perfil.js"></script>
+  <script src="./js/btn-topo.js"></script>
+  <script src="./js/responsive-nav.js"></script>
+  <script src="./js/chatbot-widget.js"></script>
+</body>
+</html>

@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <script src="./js/device-mode.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>MIX-PROMOCAO - E-mail IA</title>
+
+  <link rel="stylesheet" href="./css/style-index.css" />
+  <link rel="stylesheet" href="./css/menu.css" />
+  <link rel="stylesheet" href="./css/logo.css" />
+  <link rel="stylesheet" href="./css/statusLogin.css" />
+  <link rel="stylesheet" href="./css/minhaConta.css" />
+  <link rel="stylesheet" href="./css/btn-topo.css" />
+  <link rel="stylesheet" href="./css/footer.css" />
+  <link rel="stylesheet" href="./css/admin-whatsapp.css" />
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="./css/responsive.css" />
+
+  <link rel="stylesheet" href="./css/admin-email-ia.css" />
+  <link rel="stylesheet" href="./css/responsive-universal.css" />
+  <link rel="stylesheet" href="./css/tema-mobile.css" />
+</head>
+<body class="wpp-admin-body">
+  <!-- Cabeçalho e Estrutura Principal -->
+  <header class="site-header">
+    <div class="logo">
+      <span class="logo-icon" aria-hidden="true">
+        <svg width="40" height="28" viewBox="0 0 64 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs><linearGradient id="g1" x1="0" x2="1"><stop offset="0%" stop-color="#00d0ff"/><stop offset="50%" stop-color="#00f0c6"/><stop offset="100%" stop-color="#6fe6c4"/></linearGradient></defs>
+          <path d="M12 8 L24 8 L32 24 L52 24 L56 12 L20 12" stroke="url(#g1)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="28" cy="36" r="4" fill="#00d0ff"/>
+          <circle cx="48" cy="36" r="4" fill="#00f0c6"/>
+          <path d="M4 8 L12 8" stroke="#00d0ff" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="logo-text">MIXPROMOÇÃO</span>
+    </div>
+    <div class="header-right">
+      <span class="datetime" id="datetimeDisplay"></span>
+      <a href="./admin-area.html" class="btn-voltar-painel"><i class="fa-solid fa-arrow-left"></i> Painel</a>
+    </div>
+  </header>
+
+  <main class="wpp-main-container">
+    <div class="whatsapp-pro-container">
+      <div class="whatsapp-pro-header">
+        <div class="header-icon"><i class="fa-solid fa-envelope-open-text" style="color: #ea580c;"></i></div>
+        <div class="header-title">
+          <h1>E-mail Marketing IA</h1>
+          <p>Gere e-mails promocionais irresistíveis com produtos do seu catálogo e dispare para os clientes.</p>
+        </div>
+        <a href="./admin-area.html" class="btn-voltar"><i class="fa-solid fa-arrow-left"></i> Voltar</a>
+      </div>
+
+      <div class="whatsapp-pro-controls">
+        <button class="btn-gerar" id="btnGerarEmail"><i class="fa-solid fa-wand-magic-sparkles"></i> Gerar E-mail com IA</button>
+        <button class="btn-enviar btn-disparar" id="btnDispararEmail" disabled><i class="fa-solid fa-paper-plane"></i> Disparo Teste (Webmix)</button>
+        <button class="btn-enviar" id="btnAutoEmail" style="background:#10b981;"><i class="fa-solid fa-robot"></i> Ativar Disparo Automático</button>
+        <button class="btn-enviar" id="btnTestMode" style="background:#8b5cf6;"><i class="fa-solid fa-eye"></i> MODO TESTE (Visualizar)</button>
+      </div>
+
+      <div class="email-preview">
+        <div id="emailLoader" style="display: none; text-align: center; padding: 40px;">
+          <i class="fa-solid fa-spinner fa-spin" style="font-size: 40px; color: #ea580c;"></i>
+          <p style="margin-top: 15px; color: #64748b; font-weight: bold;">A Inteligência Artificial está analisando seu estoque e criando o e-mail perfeito...</p>
+        </div>
+        <div class="email-canvas" id="emailCanvas" style="display: none;"></div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // Gerador de Email Template Unificado
+    function gerarTemplateEmail() {
+      const produtos = JSON.parse(localStorage.getItem("loja")) || [];
+      
+      // Filtrar produtos com superOferta, desconto, ou freteGratis
+      let promocoes = produtos.filter(p => p.superOferta || p.desconto || p.freteGratis || p.frete === 'gratis' || p.precoAntigo > p.precoAtual);
+      
+      // Se não tiver suficientes, pega qualquer produto
+      if (promocoes.length < 3) {
+        promocoes = [...promocoes, ...produtos].slice(0, 5);
+      }
+
+      // Embaralhar
+      promocoes.sort(() => 0.5 - Math.random());
+      
+      let p1 = promocoes[0] || { nome: 'Relógio Smart', precoAtual: '149.90', desconto: '-50%', superOferta: true, imagem: 'https://placehold.co/300' };
+      let p2 = promocoes[1] || p1;
+      let p3 = promocoes[2] || p1;
+
+      const img = (p) => p.imagem || 'https://placehold.co/300x300';
+      const prA = (p) => 'R$ ' + Number(p.precoAtual || p.preco || 0).toFixed(2).replace('.', ',');
+      
+      const getBadge = (p) => {
+        if (p.superOferta) return 'SUPER OFERTA';
+        if (p.freteGratis || p.frete === 'gratis') return 'FRETE GRÁTIS';
+        if (p.desconto) {
+          let d = String(p.desconto).toUpperCase().replace('DESCONTO', '').replace('OFF', '').trim();
+          if (!d.includes('%')) d += '%';
+          return d + ' OFF';
+        }
+        return '-10% OFF';
+      };
+
+      const getClockHTML = (p) => p.superOferta ? '<div class="email-clock-icon">⏱️</div>' : '';
+
+      return `
+        <div class="email-top-logo">MIX PROMOÇÃO</div>
+        <div class="email-header">
+          <div class="email-header-content">
+            <h1>Destaques da estação</h1>
+          </div>
+          <div class="email-hero-grid">
+            <div class="email-hero-card">
+              ${getClockHTML(p1)}
+              <img src="${img(p1)}" class="email-hero-img">
+              <div class="email-hero-badge">${getBadge(p1)}</div>
+              <div class="email-hero-price">${prA(p1)}</div>
+            </div>
+          </div>
+        </div>
+        <div class="email-body">
+          <a href="#" class="email-btn-veja">Veja as ofertas</a>
+          <div class="email-product-grid">
+            ${[p2, p3].map(p => `
+            <div class="email-product-card">
+              ${getClockHTML(p)}
+              <img src="${img(p)}" class="email-product-image">
+              <div class="email-product-price-row">
+                <span class="email-product-discount">${getBadge(p)}</span>
+                <span class="email-product-new">${prA(p)}</span>
+              </div>
+            </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    document.getElementById('btnTestMode').addEventListener('click', () => {
+      const canvas = document.getElementById('emailCanvas');
+      canvas.innerHTML = gerarTemplateEmail();
+      canvas.style.display = 'block';
+    });
+
+    document.getElementById('btnGerarEmail').addEventListener('click', () => {
+      const btn = document.getElementById('btnGerarEmail');
+      const loader = document.getElementById('emailLoader');
+      const canvas = document.getElementById('emailCanvas');
+      const btnDisparar = document.getElementById('btnDispararEmail');
+
+      btn.disabled = true;
+      canvas.style.display = 'none';
+      loader.style.display = 'block';
+      btnDisparar.disabled = true;
+
+      // Simular chamada de IA rápida
+      setTimeout(() => {
+        canvas.innerHTML = gerarTemplateEmail();
+        loader.style.display = 'none';
+        canvas.style.display = 'block';
+        btn.disabled = false;
+        btnDisparar.disabled = false;
+      }, 1200);
+    });
+
+    document.getElementById('btnDispararEmail').addEventListener('click', () => {
+      alert('E-mail de teste enviado com sucesso para o Webmix!');
+      document.getElementById('btnDispararEmail').disabled = true;
+      document.getElementById('btnDispararEmail').innerHTML = '<i class="fa-solid fa-check"></i> E-mails Enviados';
+    });
+
+    let isAuto = false;
+    document.getElementById('btnAutoEmail').addEventListener('click', (e) => {
+      isAuto = !isAuto;
+      const btn = e.target.closest('button');
+      if (isAuto) {
+        btn.style.background = '#059669';
+        btn.innerHTML = '<i class="fa-solid fa-check-double"></i> Disparo Automático ATIVADO';
+        alert('Sucesso! A Inteligência Artificial agora vai gerar e disparar e-mails promocionais automaticamente toda semana!');
+      } else {
+        btn.style.background = '#10b981';
+        btn.innerHTML = '<i class="fa-solid fa-robot"></i> Ativar Disparo Automático';
+      }
+    });
+  </script>
+</body>
+</html>

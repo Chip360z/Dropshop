@@ -1,0 +1,717 @@
+@import url("./tema-mobile.css") (max-width: 767px);
+
+/* ---------- FIX: espaço vazio no hero do painel (celular/tablet) ----------
+   O flex-basis (ex.: 450px) virava ALTURA quando o container empilhava em coluna. */
+@media (max-width: 991px) {
+  .admin-area-hero-layout,
+  .admin-area-hero > div[class*="layout"] {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 16px !important;
+    min-height: 0 !important;
+    height: auto !important;
+  }
+  .admin-area-hero-copy,
+  .admin-area-hero-profile,
+  .admin-area-hero-meta,
+  .admin-hero-content {
+    flex: 0 0 auto !important;
+    flex-basis: auto !important;
+    min-height: 0 !important;
+    height: auto !important;
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+  .admin-area-hero { padding: 20px 16px !important; margin-bottom: 18px !important; }
+  .admin-hero-content { margin-bottom: 0 !important; }
+  .admin-area-hero-profile { padding: 14px 16px !important; gap: 14px !important; }
+  .admin-area-main { padding: 16px 12px 40px !important; }
+}
+
+/* =====================================================================
+   responsive-universal.css
+   Adaptação global: celulares Android/iOS, tablets, notebooks, desktops, TVs/4K.
+   Carregada POR ÚLTIMO em todas as páginas para complementar os CSS de cada tela.
+   ===================================================================== */
+
+/* ---------- Base segura (iOS/Android) ---------- */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  scroll-behavior: smooth;
+}
+html, body { max-width: 100%; overflow-x: hidden; }
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  /* Notch do iPhone / barras do Android */
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+*, *::before, *::after { box-sizing: border-box; }
+img, video, canvas, iframe, embed, object { max-width: 100%; }
+img, video { height: auto; }
+table { max-width: 100%; }
+p, li, td, th, h1, h2, h3, h4, a, span, label { overflow-wrap: anywhere; }
+pre, code { white-space: pre-wrap; word-break: break-word; }
+
+/* Alvos de toque confortáveis em telas touch */
+@media (hover: none) and (pointer: coarse) {
+  button, [role="button"], .btn, a.btn, select, input[type="button"], input[type="submit"],
+  .menu a, .pill-filter, .wpp-tab-btn {
+    min-height: 44px;
+  }
+  input[type="checkbox"], input[type="radio"] { min-width: 20px; min-height: 20px; }
+}
+
+/* iOS dá zoom automático em inputs < 16px: evita isso */
+@media (max-width: 1024px) {
+  input, select, textarea { font-size: 16px !important; }
+}
+
+/* ---------- TV / telas muito grandes (2K, 4K) ---------- */
+@media (min-width: 1600px) {
+  html { font-size: 17px; }
+  .container, main, .wpp-main-container, .admin-container { max-width: 1520px; margin-left: auto; margin-right: auto; }
+}
+@media (min-width: 2200px) {
+  html { font-size: 20px; }
+  .container, main, .wpp-main-container, .admin-container { max-width: 1900px; }
+}
+
+/* ---------- Notebook / tablet paisagem (<= 1199px) ---------- */
+@media (max-width: 1199px) {
+  .container { padding-left: 14px; padding-right: 14px; }
+  [class*="grid"] { min-width: 0; }
+}
+
+/* ---------- Tablet (<= 991px) ---------- */
+@media (max-width: 991px) {
+  .site-header {
+    flex-wrap: wrap;
+    padding: 10px 14px;
+    row-gap: 8px;
+    padding-top: calc(10px + env(safe-area-inset-top));
+  }
+  .header-right-controls { flex-wrap: wrap; gap: 8px; margin-left: auto; }
+  .header-clock-badge { display: none; }
+
+  /* Layouts de 2+ colunas viram 1 coluna */
+  .wpp-layout-manual,
+  .mockup-layout,
+  .db-explorer-layout,
+  .group-settings-grid,
+  .target-radio-grid,
+  .envio-cards-grid,
+  [class*="-two-col"], [class*="split"] {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .wpp-layout-manual, .mockup-layout { display: grid; gap: 16px; }
+
+  /* Painéis admin: grades de KPIs em 2 colunas */
+  .wpp-hero-kpis, .kpi-grid, .db-kpi-grid, [class*="kpis"] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px;
+  }
+  .five-products-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+
+/* ---------- Celular (<= 767px) ---------- */
+@media (max-width: 767px) {
+  html { font-size: 15px; }
+  h1 { font-size: clamp(1.35rem, 6vw, 1.9rem) !important; line-height: 1.2; }
+  h2 { font-size: clamp(1.15rem, 5vw, 1.5rem) !important; }
+  h3 { font-size: 1.05rem; }
+
+  /* Cabeçalho */
+  .site-header { justify-content: space-between; }
+  .logo-text { font-size: 1.05rem; }
+  .menu { order: 3; width: 100%; }
+  .menu ul { flex-wrap: wrap; justify-content: flex-start; }
+  .header-right-controls .btn-header-back span,
+  .header-right-controls .btn-header-exit span { display: none; }
+
+  /* Tudo em 1 coluna */
+  .wpp-hero-kpis, .kpi-grid, .db-kpi-grid, [class*="kpis"],
+  .five-products-grid, .group-settings-grid, .target-radio-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .vitrine { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px; }
+
+  /* Cartões e seções com respiro menor */
+  .wpp-glass-card, .card, section { padding-left: 12px; padding-right: 12px; }
+  .wpp-main-container, main { padding-left: 10px; padding-right: 10px; }
+
+  /* Botões em linha viram coluna cheia */
+  .mockup-action-buttons, .db-header-actions, .manual-dispatch-actions,
+  .hero-btns, .card-header-flex, .db-card-header {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px;
+  }
+  .mockup-action-buttons > *, .db-header-actions > *, .manual-dispatch-actions > *,
+  .btn-wpp-primary, .btn-wpp-secondary, .btn-save-group {
+    width: 100%;
+    justify-content: center;
+  }
+
+  /* Barras de abas / filtros rolam na horizontal em vez de quebrar */
+  .wpp-tabs-nav, .filter-pills-row, .modo-envio-pills-row, .tabs, .tab-list {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    gap: 8px;
+  }
+  .wpp-tabs-nav > *, .filter-pills-row > *, .modo-envio-pills-row > * { flex: 0 0 auto; }
+
+  /* Celular mockup não estoura a tela */
+  .whatsapp-phone, .phone-frame, .mockup-phone-wrap { max-width: 100%; margin-left: auto; margin-right: auto; }
+
+  /* Rodapé */
+  .footer-main { flex-direction: column; padding: 16px; }
+  .footer-bottom-inner { text-align: center; }
+}
+
+/* ---------- Celulares pequenos (<= 480px) ---------- */
+@media (max-width: 480px) {
+  html { font-size: 14px; }
+  .vitrine { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px; }
+  .btn-header-back, .btn-header-exit { padding: 8px 10px; }
+  .wpp-glass-card, .card { border-radius: 12px; }
+}
+
+/* ---------- Tabelas: rolagem horizontal em qualquer tela pequena ---------- */
+.table-responsive-wrapper, .table-responsive, .db-grade-wrap, .tabela-wrap, .table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+@media (max-width: 991px) {
+  .wpp-table-executiva, .db-data-table, table.tabela, table.admin-table {
+    min-width: 640px;
+  }
+  /* Tabelas soltas dentro de páginas: viram rolagem horizontal */
+  main table:not([class]) { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+
+/* ---------- Modais: cabem em qualquer tela ---------- */
+.wpp-modal-backdrop, .modal, .modal-backdrop, [class*="modal-overlay"] {
+  padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+}
+.wpp-modal-box, .modal-content, .modal-box {
+  max-width: 100%;
+  max-height: 92vh;
+  max-height: 92dvh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+@media (max-width: 767px) {
+  .wpp-modal-box, .modal-content, .modal-box { width: 100% !important; border-radius: 14px; }
+  .wpp-modal-footer, .modal-footer { flex-direction: column; gap: 8px; }
+  .wpp-modal-footer > *, .modal-footer > * { width: 100%; }
+}
+
+/* ---------- Paisagem em celular (altura pequena) ---------- */
+@media (max-height: 480px) and (orientation: landscape) {
+  .site-header { padding-top: 6px; padding-bottom: 6px; }
+  .wpp-modal-box, .modal-content { max-height: 96dvh; }
+}
+
+/* ---------- Movimento reduzido ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+/* Impressão */
+@media print {
+  .site-header, .site-footer, .menu-toggle { display: none !important; }
+}
+
+/* =====================================================================
+   PAINEL ADMIN (admin-area.html) - AJUSTE COMPLETO PARA CELULAR/TABLET
+   ===================================================================== */
+@media (max-width: 991px) {
+  /* Cabeçalho: logo + menu hambúrguer + botão sair sem sobreposição */
+  header.site-header {
+    padding: 10px 12px !important;
+    padding-top: calc(10px + env(safe-area-inset-top)) !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    position: sticky !important;
+  }
+  #adminBadgeExit, .admin-badge-exit, #btnExitHeader, .btn-header-exit {
+    position: static !important;
+    transform: none !important;
+    padding: 8px 12px !important;
+    font-size: 0.85rem !important;
+    margin-left: auto;
+  }
+  #adminBadgeExit:hover, .admin-badge-exit:hover, #btnExitHeader:hover, .btn-header-exit:hover {
+    transform: none !important;
+  }
+  .site-header .logo-text { font-size: 1.05rem !important; }
+  .site-header .menu { order: 3; width: 100%; }
+  .site-header .menu.open ul {
+    position: static !important;
+    flex-direction: column;
+    width: 100%;
+    background: rgba(255,255,255,0.04) !important;
+    border-radius: 12px;
+    padding: 6px !important;
+    box-shadow: none !important;
+  }
+  .site-header .menu.open ul li, .site-header .menu.open ul a { width: 100%; }
+
+  /* Hero */
+  .admin-hero-top { flex-direction: column !important; align-items: flex-start !important; gap: 8px !important; margin-bottom: 14px !important; padding-bottom: 12px !important; }
+  .admin-area-eyebrow { font-size: 0.7rem !important; padding: 5px 10px !important; }
+  .admin-hero-date { font-size: 0.78rem !important; padding: 5px 10px !important; }
+  .admin-area-hero-copy h1, .admin-area-hero h1 { font-size: 1.45rem !important; margin-bottom: 8px !important; }
+  .admin-area-hero-copy p, .admin-area-hero p { font-size: 0.92rem !important; line-height: 1.5 !important; }
+
+  /* Card do perfil: foto + dados lado a lado, compacto */
+  .admin-area-hero-profile { flex-wrap: nowrap !important; align-items: center !important; }
+  .admin-area-hero-photo-control,
+  .admin-area-hero-photo, .admin-area-hero-photo-icon {
+    width: 68px !important; height: 68px !important; max-width: 68px !important; max-height: 68px !important;
+  }
+  .admin-area-hero-photo-icon { font-size: 1.7rem !important; }
+  .admin-area-hero-meta { min-width: 0; flex: 1 1 auto !important; width: auto !important; }
+  .admin-area-hero-meta strong, #funcionarioHeroNome { font-size: 1.1rem !important; word-break: break-word; }
+  .admin-area-hero-upload-btn { padding: 6px 12px !important; font-size: 0.78rem !important; }
+
+  /* KPIs */
+  .admin-hero-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; padding-top: 14px !important; }
+  .kpi-chip { padding: 10px 12px !important; gap: 10px !important; border-radius: 14px !important; }
+  .kpi-icon { width: 36px !important; height: 36px !important; font-size: 1rem !important; }
+  .kpi-value { font-size: 0.98rem !important; }
+  .kpi-label { font-size: 0.66rem !important; }
+
+  /* Filtros: uma faixa que rola na horizontal */
+  .admin-filters-bar {
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 6px 8px !important;
+    margin-bottom: 16px !important;
+  }
+  .admin-filters-bar::-webkit-scrollbar { display: none; }
+  .filter-tab { flex: 0 0 auto !important; padding: 9px 14px !important; font-size: 0.84rem !important; white-space: nowrap; }
+
+  /* Grade de cards: 2 colunas no tablet */
+  .admin-area-grid { gap: 14px !important; }
+  .admin-card { padding: 18px 16px !important; border-radius: 16px !important; }
+  .admin-card:hover { transform: none !important; }
+  .admin-card:hover .admin-card-icon { transform: none !important; }
+  .admin-card-header { margin-bottom: 12px !important; }
+  .admin-card-icon { width: 46px !important; height: 46px !important; font-size: 1.25rem !important; border-radius: 14px !important; }
+  .admin-card h2 { font-size: 1.08rem !important; }
+  .admin-card p { font-size: 0.88rem !important; margin-bottom: 14px !important; }
+  .admin-card-link { width: 100%; padding: 12px 14px !important; }
+
+  /* Segurança e notas */
+  .admin-area-security-banner { margin-top: 22px !important; padding: 18px 16px !important; gap: 14px !important; }
+  .security-banner-icon { width: 52px !important; height: 52px !important; font-size: 1.4rem !important; }
+  .security-banner-content h3 { font-size: 1.02rem !important; }
+  .security-banner-content p { font-size: 0.86rem !important; }
+  .sec-tag { font-size: 0.74rem !important; padding: 5px 10px !important; }
+  .admin-area-notes { padding: 18px 16px !important; margin-top: 18px !important; }
+  .admin-area-notes ul { font-size: 0.88rem !important; padding-left: 18px !important; }
+}
+
+/* Celular: tudo em UMA coluna */
+@media (max-width: 767px) {
+  .admin-area-grid { grid-template-columns: minmax(0, 1fr) !important; }
+  .admin-area-main { padding: 14px 10px 36px !important; }
+  .admin-area-hero { border-radius: 18px !important; }
+  .admin-area-hero-profile { border-radius: 18px !important; }
+}
+
+/* Celulares pequenos */
+@media (max-width: 400px) {
+  .admin-hero-kpis { grid-template-columns: minmax(0, 1fr) !important; }
+  .admin-area-hero-photo-control,
+  .admin-area-hero-photo, .admin-area-hero-photo-icon {
+    width: 58px !important; height: 58px !important; max-width: 58px !important; max-height: 58px !important;
+  }
+  .admin-area-hero-copy h1, .admin-area-hero h1 { font-size: 1.28rem !important; }
+}
+
+/* Rodapé em qualquer celular */
+@media (max-width: 767px) {
+  .site-footer .footer-main { flex-direction: column !important; gap: 16px !important; padding: 18px 14px !important; }
+  .site-footer .footer-brand, .site-footer [class*="footer-col"] { width: 100% !important; }
+}
+
+/* Centraliza a barra superior do hero (selo "Painel Administrativo" + data) no celular */
+@media (max-width: 991px) {
+  .admin-hero-top {
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+  }
+  .admin-area-eyebrow,
+  .admin-hero-date {
+    justify-content: center !important;
+    align-self: center !important;
+    max-width: 100%;
+    text-align: center;
+  }
+}
+
+/* Botões de filtro dos módulos: todos visíveis (sem cortar) em Android, iOS e tablets */
+@media (max-width: 991px) {
+  .admin-filters-bar {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    overflow: visible !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    padding: 10px !important;
+  }
+  .filter-tab {
+    flex: 1 1 calc(50% - 8px) !important;
+    min-width: 0 !important;
+    justify-content: center !important;
+    text-align: center;
+    white-space: normal !important;
+    border: 1px solid #e2e8f0 !important;
+    background: #f8fafc !important;
+    min-height: 46px;
+  }
+  .filter-tab.active { background: #0f172a !important; border-color: #0f172a !important; }
+  /* "Todos os Módulos" ocupa a linha inteira */
+  .filter-tab[data-filter="all"] { flex: 1 1 100% !important; }
+}
+@media (min-width: 600px) and (max-width: 991px) {
+  /* Tablet: 3 por linha */
+  .filter-tab { flex: 1 1 calc(33.333% - 8px) !important; }
+  .filter-tab[data-filter="all"] { flex: 1 1 100% !important; }
+}
+@media (max-width: 360px) {
+  .filter-tab { font-size: 0.78rem !important; padding: 8px 8px !important; gap: 5px !important; }
+}
+
+/* =====================================================================
+   PÁGINA INICIAL (index.html) - CELULAR E TABLET
+   ===================================================================== */
+@media (max-width: 991px) {
+  /* Cabeçalho */
+  .site-header { padding: 10px 12px !important; padding-top: calc(10px + env(safe-area-inset-top)) !important; gap: 10px !important; }
+  .site-header .logo { font-size: 1.15rem !important; }
+  .cart-icon { margin-left: auto; min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+
+  /* Hero: título quebra em linhas (antes era forçado em linha única) */
+  .hero-index { padding: 48px 16px 64px !important; }
+  .hero-index h1,
+  .hero-index h1 .no-break {
+    white-space: normal !important;
+    font-size: clamp(1.45rem, 6.2vw, 2.3rem) !important;
+    line-height: 1.2 !important;
+    overflow-wrap: break-word;
+    margin-bottom: 14px !important;
+  }
+  .hero-index p { font-size: 1rem !important; margin-bottom: 24px !important; line-height: 1.55 !important; }
+  .hero-badge { font-size: 0.72rem !important; padding: 6px 14px !important; margin-bottom: 16px !important; }
+  .hero-btns { flex-direction: column !important; align-items: center !important; gap: 12px !important; }
+  .btn-hero-primary, .btn-hero-secondary {
+    width: 100% !important; max-width: 340px !important; justify-content: center !important; padding: 14px 20px !important;
+  }
+
+  /* Destaques rápidos */
+  .destaques-rapidos { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; margin: -28px 12px 0 !important; border-radius: 14px !important; }
+  .destaque-item { padding: 16px 12px !important; gap: 10px !important; border-right: 1px solid #f1f5f9 !important; border-bottom: 1px solid #f1f5f9 !important; }
+  .destaque-item:nth-child(2n) { border-right: none !important; }
+  .destaque-item:nth-last-child(-n+2) { border-bottom: none !important; }
+  .destaque-icon { width: 40px !important; height: 40px !important; }
+  .destaque-item strong { font-size: 0.82rem !important; }
+  .destaque-item span { font-size: 0.72rem !important; }
+
+  /* Carrossel de promoções (slides) */
+  .promo-carousel { width: 100% !important; max-width: 100% !important; overflow: hidden; margin-left: auto; margin-right: auto; }
+  .promo-slide img { width: 100% !important; height: 100% !important; min-height: 200px; object-fit: cover; }
+  .promo-slide-overlay { padding: 16px !important; }
+  .promo-slide-overlay h3 { font-size: 1.15rem !important; }
+  .promo-slide-overlay p { font-size: 0.85rem !important; margin: 0 !important; }
+  .promo-slide-badge { font-size: 0.7rem !important; padding: 4px 10px !important; }
+  .promo-carousel-btn { width: 38px !important; height: 38px !important; }
+
+  /* Produtos em destaque */
+  .carrossel-promocoes { margin-top: 24px !important; margin-bottom: 32px !important; padding: 0 !important; }
+  .carrossel-container { padding: 24px 0 !important; border-radius: 16px !important; margin-bottom: 20px !important; }
+  .carrossel-container::before, .carrossel-container::after { width: 28px !important; }
+  .carrossel-titulo { padding: 0 14px 16px !important; }
+  .carrossel-titulo p { font-size: 0.85rem !important; }
+  .carrossel-vitrines { min-height: 0 !important; padding: 8px 12px !important; }
+  .carrossel-vitrines .card-produto {
+    flex: 0 0 220px !important; width: 220px !important; min-width: 220px !important; max-width: 220px !important;
+    margin-right: 14px !important; border-radius: 14px !important;
+  }
+  .carrossel-vitrines .card-produto:hover { transform: none !important; }
+  .carrossel-vitrines .card-imagem-container { height: 160px !important; }
+  .carrossel-vitrines .card-produto h3 { font-size: 0.9rem !important; }
+  .carrossel-vitrines .preco { font-size: 1.1rem !important; }
+  /* No toque não existe "passar o mouse": permite deslizar com o dedo sem travar */
+  .carrossel-container { touch-action: pan-y; }
+
+  /* Rodapé */
+  .site-footer { margin-top: 56px !important; }
+  .footer-features-inner { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 12px !important; padding: 0 12px !important; }
+  .feature-item { padding: 12px !important; gap: 10px !important; }
+  .feature-text h4 { font-size: 0.85rem !important; }
+  .feature-text p { font-size: 0.74rem !important; }
+  .footer-main { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 24px !important; padding: 32px 16px !important; justify-items: stretch !important; }
+  .footer-brand { grid-column: 1 / -1; text-align: center; }
+  .footer-brand .footer-logo, .footer-social { justify-content: center; }
+  .footer-links { max-width: 100% !important; }
+  .footer-bottom-inner { flex-direction: column !important; gap: 12px !important; text-align: center; }
+  .footer-pagamentos { flex-direction: column; gap: 6px !important; }
+  .pagamento-icones { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+}
+
+/* Celular (<= 600px): rodapé em 1 coluna, destaques mais compactos */
+@media (max-width: 600px) {
+  .footer-features-inner { grid-template-columns: minmax(0, 1fr) !important; }
+  .footer-main { grid-template-columns: minmax(0, 1fr) !important; text-align: center; }
+  .footer-links { text-align: center !important; }
+  .footer-links h4::after { left: 50% !important; transform: translateX(-50%); }
+  .footer-links ul li a { justify-content: center; }
+  .footer-seguranca .seguranca-item, .seguranca-badges { justify-content: center; }
+  .carrossel-vitrines .card-produto {
+    flex: 0 0 190px !important; width: 190px !important; min-width: 190px !important; max-width: 190px !important;
+  }
+  .carrossel-vitrines .card-imagem-container { height: 140px !important; }
+}
+
+/* Telas muito pequenas (<= 380px): destaques em 1 coluna */
+@media (max-width: 380px) {
+  .destaques-rapidos { grid-template-columns: minmax(0, 1fr) !important; }
+  .destaque-item { border-right: none !important; border-bottom: 1px solid #f1f5f9 !important; }
+  .destaque-item:last-child { border-bottom: none !important; }
+}
+
+/* =====================================================================
+   TEMAS POR APARELHO (usa os atributos criados por js/device-mode.js)
+   html[data-device="mobile" | "tablet" | "desktop"]
+   ===================================================================== */
+
+/* Cabeçalho: nunca quebra o carrinho para a linha de baixo (corrige print do celular) */
+@media (max-width: 991px) {
+  .site-header { flex-wrap: nowrap !important; align-items: center !important; }
+  body:has(.admin-area-main) header.site-header,
+  body:has(.wpp-main-container) header.site-header { flex-wrap: wrap !important; }
+  .site-header > div:first-child { min-width: 0; flex: 1 1 auto; }
+  .cart-icon { flex: 0 0 auto; position: static !important; margin-left: auto; }
+  .site-header .logo { min-width: 0; }
+  .site-header .logo-text { white-space: nowrap; }
+}
+@media (max-width: 480px) {
+  .menu-toggle { padding: 8px 10px !important; margin-right: 6px !important; font-size: 0.8rem !important; }
+  .site-header .logo-text { font-size: 0.95rem !important; }
+  .site-header .logo-icon { font-size: 1.1rem; }
+}
+
+/* ---------- TEMA CELULAR ---------- */
+html[data-device="mobile"] body { font-size: 15px; }
+html[data-device="mobile"] .cart-icon { font-size: 1.3rem; }
+html[data-device="mobile"] .btn-topo, html[data-device="mobile"] #btnTopo { right: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); }
+/* Altura "real" da tela em celular (sem a barra do navegador) */
+html[data-device="mobile"] .hero-full, html[data-device="mobile"] .full-height { min-height: calc(var(--vh, 1vh) * 100); }
+
+/* ---------- TEMA TABLET ---------- */
+html[data-device="tablet"] body { font-size: 15.5px; }
+html[data-device="tablet"] .container,
+html[data-device="tablet"] main { max-width: 960px; margin-left: auto; margin-right: auto; }
+html[data-device="tablet"] .menu-toggle { display: inline-flex !important; }
+html[data-device="tablet"][data-orientation="landscape"] .admin-area-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+
+/* ---------- TEMA DESKTOP ---------- */
+html[data-device="desktop"] .menu-toggle { display: none !important; }
+html[data-device="desktop"] .carrossel-vitrines .card-produto:hover { transform: translateY(-6px); }
+
+/* ---------- Toque (celular/tablet): sem efeitos de "hover" que travam ---------- */
+html[data-touch="true"] .admin-card:hover,
+html[data-touch="true"] .card-produto:hover,
+html[data-touch="true"] .kpi-chip:hover { transform: none !important; }
+
+/* =====================================================================
+   CABEÇALHO DA LOJA (celular e tablet): menu + logo à esquerda, carrinho à direita,
+   SEMPRE na mesma linha. Usa grade para ignorar qualquer flex/posição antiga.
+   ===================================================================== */
+@media (max-width: 991px) {
+  body:not(:has(.admin-area-main)):not(:has(.wpp-main-container)) header.site-header {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    grid-auto-flow: row;
+    align-items: center !important;
+    justify-content: stretch !important;
+    column-gap: 10px !important;
+    row-gap: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    flex-direction: row !important;
+    padding: 10px 12px !important;
+    padding-top: calc(10px + env(safe-area-inset-top)) !important;
+  }
+  body:not(:has(.admin-area-main)):not(:has(.wpp-main-container)) header.site-header > div:first-child {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    min-width: 0;
+    grid-column: 1;
+    margin: 0 !important;
+  }
+  body:not(:has(.admin-area-main)):not(:has(.wpp-main-container)) header.site-header .cart-icon,
+  body:not(:has(.admin-area-main)):not(:has(.wpp-main-container)) header.site-header > a[href*="carrinho"] {
+    grid-column: 2;
+    grid-row: 1;
+    position: relative !important;
+    inset: auto !important;
+    transform: none !important;
+    margin: 0 !important;
+    align-self: center !important;
+    justify-self: end !important;
+    width: 44px; height: 44px;
+    display: inline-flex !important;
+    align-items: center; justify-content: center;
+    font-size: 1.35rem;
+  }
+  /* Logo: não deixa estourar nem quebrar */
+  header.site-header .logo { margin: 0 !important; min-width: 0; flex: 0 1 auto; }
+  header.site-header .logo-text { white-space: nowrap; font-size: clamp(0.9rem, 4.2vw, 1.15rem) !important; }
+  header.site-header .menu-toggle { flex: 0 0 auto; margin: 0 !important; }
+}
+
+/* =====================================================================
+   BANCO DE DADOS (admin-banco-dados) - BARRAS DE ROLAGEM DA TABELA
+   Barra superior + inferior sincronizadas, sempre visíveis, e tabela
+   que NÃO estoura a página (antes as colunas ficavam cortadas).
+   ===================================================================== */
+.db-explorer-layout { grid-template-columns: 280px minmax(0, 1fr) !important; }
+.db-table-viewer { min-width: 0 !important; max-width: 100%; overflow: hidden; }
+.db-explorer-layout.fullscreen-view { grid-template-columns: minmax(0, 1fr) !important; }
+.db-explorer-layout.fullscreen-view .db-tables-sidebar { display: none !important; }
+
+/* Barra de rolagem SUPERIOR */
+.db-top-scrollbar-wrap { margin: 0 0 8px; }
+.db-top-scrollbar {
+  overflow-x: scroll !important;
+  overflow-y: hidden;
+  height: 18px;
+  border-radius: 10px;
+  background: rgba(0, 208, 255, 0.07);
+  border: 1px solid rgba(0, 208, 255, 0.25);
+}
+.db-scroll-hint { margin-top: 8px; font-size: 0.82rem; color: #94a3b8; }
+
+/* Área da tabela (barra de rolagem INFERIOR) */
+.db-grid-scroll {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: scroll !important;   /* barra sempre visível */
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+  max-height: 60vh;
+}
+.db-data-table {
+  width: max-content !important;   /* a tabela cresce para mostrar todas as colunas */
+  min-width: 100%;
+}
+
+/* Barras de rolagem visíveis e grossas (estilo neon) */
+.db-top-scrollbar, .db-grid-scroll { scrollbar-width: auto; scrollbar-color: #00d0ff #0c1a32; }
+.db-top-scrollbar::-webkit-scrollbar, .db-grid-scroll::-webkit-scrollbar { height: 16px; width: 14px; }
+.db-top-scrollbar::-webkit-scrollbar-track, .db-grid-scroll::-webkit-scrollbar-track { background: #0c1a32; border-radius: 10px; }
+.db-top-scrollbar::-webkit-scrollbar-thumb, .db-grid-scroll::-webkit-scrollbar-thumb {
+  background: linear-gradient(90deg, #00d0ff, #6366f1);
+  border-radius: 10px;
+  border: 3px solid #0c1a32;
+}
+.db-top-scrollbar::-webkit-scrollbar-thumb:hover, .db-grid-scroll::-webkit-scrollbar-thumb:hover { background: #00f0c6; }
+
+/* Celular / tablet: explorador em 1 coluna e botões que quebram linha */
+@media (max-width: 991px) {
+  .db-explorer-layout { grid-template-columns: minmax(0, 1fr) !important; }
+  .db-tables-list { max-height: 220px; }
+  .db-viewer-toolbar { width: 100%; }
+  .db-search-input { min-width: 0; flex: 1 1 160px; }
+  .db-top-scrollbar, .db-grid-scroll { scrollbar-width: auto; }
+  .db-top-scrollbar::-webkit-scrollbar, .db-grid-scroll::-webkit-scrollbar { height: 14px; }
+}
+
+/* =====================================================================
+   CARDS DE PRODUTO (loja / vitrine) - TEMA CELULAR E TABLET
+   Computador (>= 1025px) continua com 4 colunas como sempre.
+   ===================================================================== */
+
+/* TABLET (768px a 1024px): 3 colunas */
+@media (min-width: 768px) and (max-width: 1024px) {
+  .vitrine, #vitrine-container {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 16px !important;
+  }
+  .vitrine-home { padding: 20px 16px !important; }
+  .card-produto .card-imagem-container { height: 200px; }
+}
+
+/* CELULAR (até 767px): 2 colunas com cartão compacto */
+@media (max-width: 767px) {
+  .vitrine-home { padding: 14px 10px !important; }
+  .vitrine, #vitrine-container {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+  .vitrine .card-produto, #vitrine-container .card-produto {
+    border-radius: 16px !important;
+    min-width: 0;
+  }
+  .vitrine .card-produto:hover { transform: none !important; }
+  .vitrine .card-imagem-container { height: 150px !important; }
+  .vitrine .card-imagem-container .imagem-principal { padding: 8px; }
+
+  /* Selos de desconto / frete menores para caber lado a lado */
+  .vitrine .card-badges-topo { top: 8px !important; left: 8px !important; right: 8px !important; gap: 4px !important; }
+  .vitrine .desconto-tag, .vitrine .frete-gratis-tag, .vitrine [class*="frete"] {
+    font-size: 0.6rem !important; padding: 3px 7px !important; letter-spacing: 0 !important; gap: 3px !important;
+  }
+
+  /* Textos do card */
+  .vitrine .card-produto-info, .vitrine .card-produto > div:not(.card-imagem-container) { padding-left: 10px; padding-right: 10px; }
+  .vitrine .card-produto h3 { font-size: 0.86rem !important; line-height: 1.3 !important; }
+  .vitrine .preco-antigo { font-size: 0.74rem !important; }
+  .vitrine .preco { font-size: 1.05rem !important; }
+  .vitrine [class*="sku"], .vitrine [class*="categoria"], .vitrine [class*="nacional"], .vitrine [class*="origem"] {
+    font-size: 0.66rem !important; padding: 3px 8px !important;
+  }
+  .vitrine [class*="pagamento"], .vitrine [class*="parcel"], .vitrine [class*="pix"] { font-size: 0.7rem !important; }
+
+  /* Botões do card: largura total e fáceis de tocar */
+  .vitrine .card-produto button,
+  .vitrine .card-produto a.btn-detalhes,
+  .vitrine .card-produto [class*="btn-"] {
+    width: 100%;
+    min-height: 42px;
+    font-size: 0.82rem !important;
+    padding: 9px 10px !important;
+    border-radius: 12px !important;
+    justify-content: center;
+  }
+}
+
+/* Celulares bem estreitos: 1 coluna para o cartão não ficar espremido */
+@media (max-width: 359px) {
+  .vitrine, #vitrine-container { grid-template-columns: minmax(0, 1fr) !important; }
+}
+
+/* Garantia geral: nada passa da largura da tela (todas as páginas) */
+@media (max-width: 1024px) {
+  body > *, main, section, .container { max-width: 100%; }
+  img, video, iframe, canvas, table { max-width: 100%; }
+  .popup-conteudo, .modal-content, .wpp-modal-box { max-width: 95vw; }
+}

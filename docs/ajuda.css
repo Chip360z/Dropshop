@@ -1,0 +1,821 @@
+/* ==========================================================================
+   MIX-PROMOÇÃO — CENTRAL DE AJUDA & SUPORTE AO CLIENTE
+   Design Moderno, Responsivo, Dark Mode Futurista (Glow Ciano/Azul)
+   Harmonizado com a página de Termos de Serviço
+   ========================================================================== */
+
+:root {
+  --ajuda-bg: #060f1e;
+  --ajuda-surface: #0c1a30;
+  --ajuda-card: #112340;
+  --ajuda-card-hover: #162c52;
+  --ajuda-border: rgba(0, 208, 255, 0.2);
+  --ajuda-border-glow: rgba(0, 208, 255, 0.5);
+  --ajuda-cyan: #00d0ff;
+  --ajuda-green: #25d366;
+  --ajuda-purple: #8b5cf6;
+  --ajuda-orange: #f59e0b;
+  --ajuda-text: #f1f5f9;
+  --ajuda-muted: #94a3b8;
+  --ajuda-primary: #0284c7;
+  --ajuda-badge: rgba(0, 208, 255, 0.12);
+}
+
+body.ajuda-body {
+  background-color: var(--ajuda-bg);
+  color: var(--ajuda-text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+/* ===== HERO HEADER ===== */
+.ajuda-hero {
+  background: radial-gradient(circle at 50% 20%, rgba(2, 132, 199, 0.25) 0%, rgba(6, 15, 30, 0.98) 75%),
+              linear-gradient(180deg, #0a172a 0%, #060f1e 100%);
+  padding: 55px 20px 45px;
+  text-align: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  position: relative;
+}
+
+.ajuda-hero-content {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.ajuda-badge-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--ajuda-badge);
+  border: 1px solid var(--ajuda-border);
+  color: var(--ajuda-cyan);
+  padding: 6px 18px;
+  border-radius: 30px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 18px;
+  box-shadow: 0 0 15px rgba(0, 208, 255, 0.15);
+}
+
+.ajuda-hero h1 {
+  font-size: 2.5rem;
+  font-weight: 800;
+  margin: 0 0 16px;
+  color: #ffffff;
+  line-height: 1.25;
+}
+
+.ajuda-hero h1 span.destaque-cyan {
+  background: linear-gradient(135deg, #00d0ff 0%, #00f0c6 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.ajuda-hero p.subtitulo {
+  font-size: 1.1rem;
+  color: var(--ajuda-muted);
+  line-height: 1.6;
+  margin: 0 auto 32px;
+  max-width: 720px;
+}
+
+/* ===== ABAS DE NAVEGAÇÃO (TABS) ===== */
+.ajuda-tabs-nav {
+  display: inline-flex;
+  background: rgba(12, 26, 48, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 50px;
+  padding: 6px;
+  gap: 8px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.ajuda-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 26px;
+  border-radius: 40px;
+  border: none;
+  background: transparent;
+  color: var(--ajuda-muted);
+  font-size: 0.98rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.25s ease;
+}
+
+.ajuda-tab-btn:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.ajuda-tab-btn.active {
+  background: linear-gradient(135deg, #0284c7 0%, #00d0ff 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 20px rgba(0, 208, 255, 0.35);
+}
+
+/* ===== CONTEÚDO PRINCIPAL ===== */
+.ajuda-main-wrapper {
+  max-width: 1080px;
+  margin: 40px auto 80px;
+  padding: 0 20px;
+}
+
+.tab-content-panel {
+  display: none;
+}
+
+.tab-content-panel.active {
+  display: block;
+  animation: fadeIn 0.35s ease forwards;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== BANNER INFORMATIVO DE BOAS-VINDAS ===== */
+.ajuda-banner-intro {
+  background: linear-gradient(135deg, rgba(2, 132, 199, 0.15) 0%, rgba(12, 26, 48, 0.9) 100%);
+  border: 1px solid var(--ajuda-border);
+  border-left: 5px solid var(--ajuda-cyan);
+  border-radius: 14px;
+  padding: 24px 28px;
+  margin-bottom: 35px;
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+}
+
+.ajuda-banner-intro i.banner-icon {
+  font-size: 2rem;
+  color: var(--ajuda-cyan);
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+
+.ajuda-banner-intro h3 {
+  margin: 0 0 8px;
+  color: #ffffff;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.ajuda-banner-intro p {
+  margin: 0;
+  color: var(--ajuda-text);
+  font-size: 0.98rem;
+  line-height: 1.6;
+}
+
+/* ===== SEÇÃO DE CANAIS RÁPIDOS (GRID) ===== */
+.canais-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+  margin-bottom: 40px;
+}
+
+.canal-card {
+  background: var(--ajuda-card);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.canal-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, transparent, var(--card-accent, var(--ajuda-cyan)), transparent);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.canal-card:hover {
+  transform: translateY(-5px);
+  border-color: var(--ajuda-border-glow);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.4), 0 0 20px rgba(0, 208, 255, 0.15);
+  background: var(--ajuda-card-hover);
+}
+
+.canal-card:hover::before {
+  opacity: 1;
+}
+
+.canal-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.canal-icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 12px;
+  background: rgba(0, 208, 255, 0.12);
+  color: var(--ajuda-cyan);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  flex-shrink: 0;
+}
+
+.canal-card.whatsapp .canal-icon {
+  background: rgba(37, 211, 102, 0.15);
+  color: #25d366;
+}
+
+.canal-card.ia .canal-icon {
+  background: rgba(139, 92, 246, 0.15);
+  color: #a78bfa;
+}
+
+.canal-card.email .canal-icon {
+  background: rgba(245, 158, 11, 0.15);
+  color: #f59e0b;
+}
+
+.canal-titulo-wrap h4 {
+  margin: 0;
+  font-size: 1.15rem;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.canal-status {
+  font-size: 0.78rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.canal-status.online { color: #25d366; }
+.canal-status.online::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #25d366;
+  box-shadow: 0 0 8px #25d366;
+  display: inline-block;
+}
+
+.canal-status.prazo { color: var(--ajuda-cyan); }
+.canal-status.horario { color: var(--ajuda-muted); }
+
+.canal-desc {
+  font-size: 0.92rem;
+  color: var(--ajuda-muted);
+  line-height: 1.5;
+  margin: 0 0 20px;
+  flex-grow: 1;
+}
+
+.canal-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 11px 16px;
+  border-radius: 10px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.25s ease;
+  box-sizing: border-box;
+}
+
+.canal-btn.primary {
+  background: linear-gradient(135deg, #0284c7 0%, #00d0ff 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 15px rgba(0, 208, 255, 0.25);
+}
+
+.canal-btn.primary:hover {
+  filter: brightness(1.1);
+  transform: translateY(-2px);
+}
+
+.canal-btn.whatsapp {
+  background: #25d366;
+  color: #ffffff;
+  box-shadow: 0 4px 15px rgba(37, 211, 102, 0.25);
+}
+
+.canal-btn.whatsapp:hover {
+  background: #22c35e;
+  transform: translateY(-2px);
+}
+
+.canal-btn.secondary {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.15);
+}
+
+.canal-btn.secondary:hover {
+  background: rgba(255, 255, 255, 0.15);
+  transform: translateY(-2px);
+}
+
+/* ===== TUTORIAL PASSO A PASSO (TIMELINE / CARDS) ===== */
+.tutorial-section-title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 45px 0 25px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding-bottom: 15px;
+}
+
+.tutorial-section-title .title-badge {
+  background: rgba(0, 208, 255, 0.15);
+  color: var(--ajuda-cyan);
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  flex-shrink: 0;
+}
+
+.tutorial-section-title h2 {
+  font-size: 1.6rem;
+  color: #ffffff;
+  margin: 0;
+}
+
+.tutorial-section-title p {
+  margin: 4px 0 0;
+  color: var(--ajuda-muted);
+  font-size: 0.95rem;
+}
+
+.tutorial-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  position: relative;
+}
+
+.passo-card {
+  background: var(--ajuda-card);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 18px;
+  padding: 30px;
+  display: flex;
+  gap: 25px;
+  align-items: flex-start;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.passo-card:hover {
+  border-color: var(--ajuda-border-glow);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  background: var(--ajuda-card-hover);
+}
+
+.passo-numero-badge {
+  background: linear-gradient(135deg, #0284c7 0%, #00d0ff 100%);
+  color: #ffffff;
+  font-size: 1.25rem;
+  font-weight: 800;
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 4px 18px rgba(0, 208, 255, 0.35);
+}
+
+.passo-conteudo {
+  flex-grow: 1;
+}
+
+.passo-conteudo h3 {
+  font-size: 1.3rem;
+  color: #ffffff;
+  margin: 0 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.passo-conteudo h3 i {
+  color: var(--ajuda-cyan);
+  font-size: 1.15rem;
+}
+
+.passo-conteudo p {
+  color: var(--ajuda-text);
+  font-size: 0.98rem;
+  line-height: 1.65;
+  margin: 0 0 16px;
+}
+
+.passo-destaque-box {
+  background: rgba(6, 15, 30, 0.65);
+  border: 1px solid rgba(0, 208, 255, 0.18);
+  border-radius: 12px;
+  padding: 16px 20px;
+  margin-top: 14px;
+}
+
+.passo-destaque-box ul {
+  margin: 0;
+  padding-left: 20px;
+  color: var(--ajuda-muted);
+}
+
+.passo-destaque-box li {
+  margin: 6px 0;
+  font-size: 0.94rem;
+}
+
+.passo-destaque-box strong {
+  color: #ffffff;
+}
+
+.passo-botoes {
+  display: flex;
+  gap: 12px;
+  margin-top: 18px;
+  flex-wrap: wrap;
+}
+
+.btn-passo-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(0, 208, 255, 0.12);
+  border: 1px solid var(--ajuda-border);
+  color: var(--ajuda-cyan);
+  padding: 9px 18px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.btn-passo-action:hover {
+  background: var(--ajuda-cyan);
+  color: #060f1e;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(0, 208, 255, 0.3);
+}
+
+/* ===== MODELO DE MENSAGEM COM CÓPIA RÁPIDA ===== */
+.modelo-mensagem-container {
+  background: #091325;
+  border: 1px solid var(--ajuda-border);
+  border-radius: 16px;
+  padding: 24px 28px;
+  margin: 30px 0;
+  position: relative;
+}
+
+.modelo-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.modelo-titulo {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--ajuda-cyan);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-copiar-template {
+  background: linear-gradient(135deg, #0284c7 0%, #00d0ff 100%);
+  color: #ffffff;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.2s ease;
+}
+
+.btn-copiar-template:hover {
+  filter: brightness(1.15);
+  transform: translateY(-2px);
+}
+
+.modelo-texto {
+  background: #040914;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  padding: 18px;
+  color: #cbd5e1;
+  font-family: monospace;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  margin: 0;
+  user-select: all;
+}
+
+/* ===== CARD CHECKLIST ANTES DE ENTRAR EM CONTATO ===== */
+.checklist-box {
+  background: linear-gradient(135deg, #112340 0%, #0d1e38 100%);
+  border: 1px solid var(--ajuda-border);
+  border-radius: 18px;
+  padding: 28px;
+  margin-top: 35px;
+}
+
+.checklist-box h3 {
+  color: #ffffff;
+  font-size: 1.25rem;
+  margin: 0 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.checklist-box h3 i {
+  color: var(--ajuda-green);
+}
+
+.checklist-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.checklist-item {
+  background: rgba(6, 15, 30, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.checklist-item i {
+  color: var(--ajuda-green);
+  font-size: 1.15rem;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.checklist-item strong {
+  display: block;
+  color: #ffffff;
+  font-size: 0.95rem;
+  margin-bottom: 4px;
+}
+
+.checklist-item span {
+  color: var(--ajuda-muted);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+/* ===== FAQ / PERGUNTAS FREQUENTES (ACORDEÃO MODERNO) ===== */
+.faq-accordion {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 25px;
+}
+
+.faq-item {
+  background: var(--ajuda-card);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  overflow: hidden;
+  transition: all 0.25s ease;
+}
+
+.faq-item:hover {
+  border-color: var(--ajuda-border);
+}
+
+.faq-item.active {
+  border-color: var(--ajuda-border-glow);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+}
+
+.faq-pergunta-btn {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  padding: 20px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #ffffff;
+  font-size: 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+  gap: 15px;
+  transition: color 0.2s ease;
+}
+
+.faq-pergunta-btn:hover {
+  color: var(--ajuda-cyan);
+}
+
+.faq-item.active .faq-pergunta-btn {
+  color: var(--ajuda-cyan);
+}
+
+.faq-icon-arrow {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  color: var(--ajuda-cyan);
+  transition: transform 0.3s ease;
+  flex-shrink: 0;
+}
+
+.faq-item.active .faq-icon-arrow {
+  transform: rotate(180deg);
+  background: var(--ajuda-cyan);
+  color: #060f1e;
+}
+
+.faq-resposta {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.35s ease, padding 0.35s ease;
+  padding: 0 24px;
+  background: rgba(6, 15, 30, 0.4);
+}
+
+.faq-item.active .faq-resposta {
+  max-height: 450px;
+  padding: 16px 24px 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.faq-resposta p {
+  color: var(--ajuda-text);
+  font-size: 0.96rem;
+  line-height: 1.65;
+  margin: 0 0 10px;
+}
+
+.faq-resposta p:last-child {
+  margin-bottom: 0;
+}
+
+/* ===== TABELA DE PRAZOS & HORÁRIOS ===== */
+.tabela-container {
+  overflow-x: auto;
+  border-radius: 14px;
+  border: 1px solid var(--ajuda-border);
+  background: var(--ajuda-card);
+  margin-top: 24px;
+}
+
+.tabela-prazos {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.tabela-prazos th {
+  background: rgba(12, 26, 48, 0.95);
+  color: var(--ajuda-cyan);
+  padding: 16px 20px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid var(--ajuda-border);
+}
+
+.tabela-prazos td {
+  padding: 16px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 0.95rem;
+  color: var(--ajuda-text);
+}
+
+.tabela-prazos tr:last-child td {
+  border-bottom: none;
+}
+
+.tabela-prazos tr:hover td {
+  background: rgba(0, 208, 255, 0.04);
+}
+
+.badge-sla {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.badge-sla.instant {
+  background: rgba(37, 211, 102, 0.15);
+  color: #25d366;
+}
+
+.badge-sla.rapido {
+  background: rgba(0, 208, 255, 0.15);
+  color: #00d0ff;
+}
+
+.badge-sla.normal {
+  background: rgba(245, 158, 11, 0.15);
+  color: #f59e0b;
+}
+
+/* ===== TOAST NOTIFICAÇÃO ===== */
+.toast-copiado {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: #0284c7;
+  color: #ffffff;
+  padding: 12px 24px;
+  border-radius: 30px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), 0 0 20px rgba(0, 208, 255, 0.5);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  z-index: 99999;
+}
+
+.toast-copiado.show {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+  visibility: visible;
+}
+
+/* ===== RESPONSIVIDADE ===== */
+@media (max-width: 768px) {
+  .ajuda-hero h1 { font-size: 1.85rem; }
+  .ajuda-hero p.subtitulo { font-size: 0.98rem; }
+  .ajuda-tabs-nav { flex-direction: column; width: 100%; border-radius: 16px; }
+  .ajuda-tab-btn { justify-content: center; width: 100%; }
+  .passo-card { flex-direction: column; gap: 16px; padding: 22px; }
+  .passo-numero-badge { width: 44px; height: 44px; font-size: 1.1rem; }
+  .canais-grid { grid-template-columns: 1fr; }
+  .checklist-grid { grid-template-columns: 1fr; }
+  .ajuda-banner-intro { flex-direction: column; gap: 12px; }
+}

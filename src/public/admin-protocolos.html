@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <script src="./js/device-mode.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>MIX-PROMOÇÃO — Gestão de Protocolos SAC (Administrador)</title>
+
+  <link rel="stylesheet" href="./css/style-index.css" />
+  <link rel="stylesheet" href="./css/menu.css" />
+  <link rel="stylesheet" href="./css/logo.css" />
+  <link rel="stylesheet" href="./css/statusLogin.css" />
+  <link rel="stylesheet" href="./css/minhaConta.css" />
+  <link rel="stylesheet" href="./css/btn-topo.css" />
+  <link rel="stylesheet" href="./css/footer.css" />
+  <link rel="stylesheet" href="./css/funcionario-protocolos.css" />
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="./css/responsive.css" />
+  <link rel="stylesheet" href="./css/responsive-universal.css" />
+  <link rel="stylesheet" href="./css/tema-mobile.css" />
+</head>
+<body>
+  <!-- Cabeçalho Executivo -->
+  <header class="site-header">
+    <div class="logo">
+      <span class="logo-icon">🛒</span>
+      <span class="logo-text">
+        <span class="mix">MIX</span><span class="promocao">PROMOÇÃO</span>
+      </span>
+    </div>
+
+    <!-- Data e Horário em tempo real -->
+    <div class="prot-header-center">
+      <span class="badge-live-date" id="dataSAC" title="Data do Sistema">
+        <i class="fa-regular fa-calendar-days"></i>
+        <span id="dataSACTexto">--/--/----</span>
+      </span>
+      <span class="badge-live-clock" id="relogioSAC" title="Horário de Brasília em tempo real">
+        <i class="fa-regular fa-clock"></i>
+        <span id="relogioSACHora">--:--:--</span>
+      </span>
+    </div>
+
+    <!-- Atalhos e Saída -->
+    <div class="prot-header-right">
+      <a href="./admin-chat-center.html" class="btn-hdr-link" title="Central de Atendimento ao Vivo">
+        <i class="fa-solid fa-headset"></i>
+        <span>Central Chat</span>
+      </a>
+      <a href="./admin-reclamacoes.html" class="btn-hdr-link" title="Central de Reclamações">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <span>Reclamações</span>
+      </a>
+      <a href="./admin-area.html" id="btnNavArea" class="btn-hdr-link" title="Painel Administrativo">
+        <i class="fa-solid fa-gauge-high"></i>
+        <span>Painel Admin</span>
+      </a>
+      <button id="btnExitHeader" class="btn-header-exit" type="button" title="Sair do painel" aria-label="Sair">
+        <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
+        <span>Sair</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="protocolos-main">
+
+    <!-- Hero Section Executiva -->
+    <section class="protocolos-hero">
+      <div class="protocolos-hero-copy">
+        <div class="protocolos-eyebrow">
+          <i class="fa-solid fa-file-shield" aria-hidden="true"></i>
+          <span>Gestão & Rastreamento de Chamados SAC</span>
+        </div>
+        <h1>Gestão de Protocolos <span class="highlight-text">MIX-PROMOÇÃO</span></h1>
+        <p>Consulte, filtre e acompanhe em tempo real o histórico e o andamento de todos os chamados e manifestações abertos com os clientes.</p>
+      </div>
+
+      <div class="protocolos-hero-badge">
+        <div class="protocolos-status-pill">
+          <span class="dot-online"></span>
+          <span>Central Operacional Ativa</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Grid de KPIs Executivos -->
+    <section class="protocolos-kpi-grid">
+      <div class="prot-kpi-card kpi-total">
+        <div class="prot-kpi-icon"><i class="fa-solid fa-file-lines"></i></div>
+        <div class="prot-kpi-info">
+          <span class="prot-kpi-label">Total de Protocolos</span>
+          <span class="prot-kpi-value" id="kpiTotalProt">0</span>
+          <span class="prot-kpi-sub">Total de chamados no sistema</span>
+        </div>
+      </div>
+
+      <div class="prot-kpi-card kpi-abertos">
+        <div class="prot-kpi-icon"><i class="fa-solid fa-bell"></i></div>
+        <div class="prot-kpi-info">
+          <span class="prot-kpi-label">Em Aberto</span>
+          <span class="prot-kpi-value" id="kpiAbertoProt">0</span>
+          <span class="prot-kpi-sub">Aguardando tratativa inicial</span>
+        </div>
+      </div>
+
+      <div class="prot-kpi-card kpi-andamento">
+        <div class="prot-kpi-icon"><i class="fa-solid fa-spinner fa-spin-pulse"></i></div>
+        <div class="prot-kpi-info">
+          <span class="prot-kpi-label">Em Andamento</span>
+          <span class="prot-kpi-value" id="kpiAndamentoProt">0</span>
+          <span class="prot-kpi-sub">Com a equipe operacional</span>
+        </div>
+      </div>
+
+      <div class="prot-kpi-card kpi-resolvidos">
+        <div class="prot-kpi-icon"><i class="fa-solid fa-circle-check"></i></div>
+        <div class="prot-kpi-info">
+          <span class="prot-kpi-label">Resolvidos / Finalizados</span>
+          <span class="prot-kpi-value" id="kpiResolvidoProt">0</span>
+          <span class="prot-kpi-sub">Chamados solucionados</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Barra de Controle, Pesquisa e Filtros -->
+    <section class="protocolos-toolbar">
+      <div class="protocolos-search-wrap">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="buscaProtocolo" class="protocolos-search-input" placeholder="Buscar por protocolo, CPF do cliente, nome, e-mail ou categoria..." autocomplete="off" />
+      </div>
+
+      <!-- Filtros por Status -->
+      <div class="protocolos-filtros">
+        <button class="filtro-prot-btn ativo" data-filtro="todos">
+          <i class="fa-solid fa-list-check"></i> Todos
+          <span class="filtro-prot-badge" id="badgeProtTodos">0</span>
+        </button>
+        <button class="filtro-prot-btn" data-filtro="Aberto">
+          <i class="fa-solid fa-bell"></i> Abertos
+          <span class="filtro-prot-badge" id="badgeProtAberto">0</span>
+        </button>
+        <button class="filtro-prot-btn" data-filtro="Em Andamento">
+          <i class="fa-solid fa-spinner"></i> Em Andamento
+          <span class="filtro-prot-badge" id="badgeProtAndamento">0</span>
+        </button>
+        <button class="filtro-prot-btn" data-filtro="Aguardando Cliente">
+          <i class="fa-solid fa-clock-rotate-left"></i> Aguardando
+          <span class="filtro-prot-badge" id="badgeProtAguardando">0</span>
+        </button>
+        <button class="filtro-prot-btn" data-filtro="Resolvido">
+          <i class="fa-solid fa-circle-check"></i> Resolvidos
+          <span class="filtro-prot-badge" id="badgeProtResolvido">0</span>
+        </button>
+      </div>
+
+      <!-- Ações da Barra -->
+      <div class="protocolos-toolbar-actions">
+        <button id="btnAtualizarProtocolos" class="btn-prot-action" title="Atualizar Lista de Protocolos">
+          <i class="fa-solid fa-arrows-rotate"></i>
+          <span>Atualizar</span>
+        </button>
+        <a href="./admin-chat-center.html" class="btn-prot-action btn-chat-cta" title="Ir para o Chat de Atendimento ao Vivo">
+          <i class="fa-solid fa-comments"></i>
+          <span>Abrir Atendimento</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- Lista de Protocolos -->
+    <section class="protocolos-lista" id="listaProtocolos">
+      <div class="protocolos-vazio" id="msgVazio">
+        <i class="fa-solid fa-file-shield"></i>
+        <h3>Carregando Protocolos...</h3>
+        <p>Aguarde um momento enquanto os chamados são sincronizados com o banco de dados.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal de Detalhes e Atualização de Status -->
+  <div class="modal-overlay" id="modalDetalhesProtocolo" style="display:none;" aria-hidden="true">
+    <div class="modal-prot-conteudo" role="dialog" aria-modal="true">
+      <button class="modal-fechar" id="fecharModalProt" title="Fechar">&times;</button>
+
+      <div class="modal-prot-header">
+        <i class="fa-solid fa-file-pen"></i>
+        <div>
+          <h2>Atualizar Chamado / Protocolo</h2>
+          <span id="modProtNumero" style="font-family:monospace; color:#38bdf8; font-weight:800;">-</span>
+        </div>
+      </div>
+
+      <form id="formDetalhesProtocolo" class="modal-prot-body">
+        <div style="background:rgba(8,18,38,0.7); border:1px solid rgba(56,189,248,0.2); border-radius:12px; padding:12px 16px; font-size:0.88rem; display:flex; flex-direction:column; gap:4px;">
+          <div><strong style="color:#94a3b8;">Cliente:</strong> <span id="modProtCliente" style="color:#ffffff; font-weight:700;">-</span></div>
+          <div><strong style="color:#94a3b8;">Categoria:</strong> <span id="modProtCategoria" style="color:#bae6fd;">-</span></div>
+        </div>
+
+        <div class="modal-grid-2">
+          <div class="modal-form-group">
+            <label for="modProtStatus"><i class="fa-solid fa-tag"></i> Alterar Status:</label>
+            <select id="modProtStatus" required>
+              <option value="Aberto">Aberto (Em análise pelo SAC)</option>
+              <option value="Em Andamento">Em Andamento (Com equipe operacional)</option>
+              <option value="Aguardando Cliente">Aguardando Resposta do Cliente</option>
+              <option value="Resolvido">Resolvido / Finalizado no Atendimento</option>
+            </select>
+          </div>
+
+          <div class="modal-form-group">
+            <label for="modProtPrioridade"><i class="fa-solid fa-triangle-exclamation"></i> Alterar Prioridade:</label>
+            <select id="modProtPrioridade" required>
+              <option value="Normal">Normal (Até 48h úteis)</option>
+              <option value="Alta">Alta (Até 24h úteis)</option>
+              <option value="Urgente">Urgente (Imediato / Crítico)</option>
+              <option value="Baixa">Baixa (Informativo)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="modal-form-group">
+          <label for="modProtNovaNota"><i class="fa-solid fa-comment-dots"></i> Adicionar Despacho / Resposta ao Histórico:</label>
+          <textarea id="modProtNovaNota" rows="3" placeholder="Digite uma nova tratativa, resposta enviada ao cliente ou nota interna..."></textarea>
+        </div>
+
+        <div class="modal-prot-footer">
+          <button type="submit" class="btn-salvar-prot" id="btnSalvarDetalhesProt">
+            <i class="fa-solid fa-check"></i> Salvar Atualização
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-bottom">
+      <p>&copy; 2026 MIX-PROMOÇÃO. Todos os direitos reservados. Painel de Protocolos & SAC.</p>
+    </div>
+  </footer>
+
+  <!-- SCRIPTS -->
+  <script src="./js/statusLogin.js"></script>
+  <script src="./js/logo.js"></script>
+  <script src="./js/funcionario-protocolos.js"></script>
+  <script src="./js/responsive-nav.js"></script>
+</body>
+</html>

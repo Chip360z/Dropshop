@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 600" width="100%" height="100%">
+  <defs>
+    <linearGradient id="promoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a" />
+      <stop offset="50%" stop-color="#1e293b" />
+      <stop offset="100%" stop-color="#0284c7" />
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(255, 255, 255, 0.04)" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1400" height="600" fill="url(#promoGrad)" />
+  <rect width="1400" height="600" fill="url(#grid)" />
+  <circle cx="700" cy="260" r="70" fill="rgba(255, 255, 255, 0.08)" />
+  <text x="700" y="275" font-family="'Segoe UI', Roboto, sans-serif" font-size="46" font-weight="bold" fill="#38bdf8" text-anchor="middle">MIX-PROMOÇÃO</text>
+  <text x="700" y="340" font-family="'Segoe UI', Roboto, sans-serif" font-size="20" fill="#94a3b8" text-anchor="middle">Ofertas e Novidades Exclusivas</text>
+</svg>

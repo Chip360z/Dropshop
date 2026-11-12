@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <script src="./js/device-mode.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Rastreamento em Tempo Real - MIX-PROMOÇÃO</title>
+  
+  <!-- CSS Base do Projeto -->
+  <link rel="stylesheet" href="./css/style-index.css" />
+  <link rel="stylesheet" href="./css/menu.css" />
+  <link rel="stylesheet" href="./css/logo.css" />
+  <link rel="stylesheet" href="./css/carrinho.css" />
+  <link rel="stylesheet" href="./css/footer.css" />
+
+  <!-- FontAwesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <!-- Leaflet CSS para o Mapa em Tempo Real -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <style>
+    body {
+      background-color: #f8fafc;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    
+    /* Cabeçalho Elegante */
+    .rastreio-header-bar {
+      background: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 14px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .rastreio-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+    .rastreio-brand-icon {
+      font-size: 1.6rem;
+    }
+    .rastreio-brand-text {
+      font-weight: 800;
+      font-size: 1.3rem;
+      color: #0f172a;
+    }
+    .rastreio-brand-text .mix { color: #2563eb; }
+    .rastreio-brand-text .promocao { color: #dc2626; }
+
+    .rastreio-nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn-voltar-perfil {
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      padding: 9px 18px;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+    .btn-voltar-perfil:hover {
+      background: #e2e8f0;
+      color: #0f172a;
+      transform: translateX(-2px);
+    }
+    .btn-ir-loja {
+      background: #0284c7;
+      color: #ffffff;
+      border: none;
+      padding: 9px 18px;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+    .btn-ir-loja:hover {
+      background: #0369a1;
+      transform: translateY(-1px);
+    }
+
+    /* Container Principal */
+    .rastreio-main-container {
+      max-width: 1100px;
+      margin: 28px auto;
+      padding: 0 20px;
+    }
+    .breadcrumb-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      color: #64748b;
+      margin-bottom: 20px;
+    }
+    .breadcrumb-bar a {
+      color: #0284c7;
+      text-decoration: none;
+    }
+    .breadcrumb-bar a:hover {
+      text-decoration: underline;
+    }
+
+    .rastreio-hero-card {
+      background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+      color: #ffffff;
+      padding: 38px 28px;
+      border-radius: 20px;
+      box-shadow: 0 8px 28px rgba(2, 132, 199, 0.22);
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .rastreio-hero-card h1 {
+      font-size: 2.1rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+    .rastreio-hero-card p {
+      font-size: 1.05rem;
+      opacity: 0.92;
+      margin-bottom: 24px;
+    }
+    .rastreio-search-bar {
+      display: flex;
+      max-width: 650px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 50px;
+      padding: 6px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.18);
+    }
+    .rastreio-search-bar input {
+      flex: 1;
+      border: none;
+      outline: none;
+      padding: 14px 22px;
+      border-radius: 50px;
+      font-size: 1.05rem;
+      color: #1e293b;
+    }
+    .rastreio-search-bar button {
+      background: #0284c7;
+      color: #ffffff;
+      border: none;
+      padding: 14px 28px;
+      border-radius: 50px;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .rastreio-search-bar button:hover {
+      background: #0369a1;
+    }
+
+    /* Dev / Test Mode Chips (visível apenas para testes locais) */
+    .dev-chips-container {
+      display: none; /* Ativado via JS no localhost */
+      margin-top: 16px;
+      background: rgba(255,255,255,0.15);
+      padding: 10px 16px;
+      border-radius: 30px;
+      backdrop-filter: blur(4px);
+    }
+    .chips-flex {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .chip-btn {
+      background: rgba(255,255,255,0.25);
+      color: #ffffff;
+      border: 1px solid rgba(255,255,255,0.4);
+      padding: 5px 14px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+    .chip-btn:hover {
+      background: rgba(255,255,255,0.45);
+    }
+
+    /* Tela de Estado Inicial (sem código carregado) */
+    .estado-inicial-box {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 50px 30px;
+      text-align: center;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+      border: 1px solid #e2e8f0;
+      margin-bottom: 28px;
+    }
+    .estado-inicial-icon {
+      font-size: 3.5rem;
+      color: #0284c7;
+      margin-bottom: 16px;
+    }
+    .estado-inicial-box h3 {
+      font-size: 1.4rem;
+      color: #0f172a;
+      margin-bottom: 8px;
+    }
+    .estado-inicial-box p {
+      color: #64748b;
+      max-width: 550px;
+      margin: 0 auto;
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+
+    /* Card do Mapa */
+    .mapa-card {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+      border: 1px solid #e2e8f0;
+      margin-bottom: 28px;
+      display: none; /* Exibido quando houver código */
+    }
+    .mapa-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .mapa-header h3 {
+      font-size: 1.25rem;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    #mapaRastreio {
+      height: 420px;
+      width: 100%;
+      border-radius: 14px;
+      z-index: 1;
+      border: 1px solid #cbd5e1;
+    }
+
+    /* Timeline e Status */
+    .rastreio-status-card {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+      border: 1px solid #e2e8f0;
+      margin-bottom: 28px;
+      display: none; /* Exibido quando houver código */
+    }
+    .status-topo {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 18px;
+      border-bottom: 1px solid #f1f5f9;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .badge-tipo-envio {
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .badge-inter { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    .badge-nac { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
+    
+    .timeline-rastreio {
+      position: relative;
+      margin-top: 24px;
+      padding-left: 30px;
+    }
+    .timeline-rastreio::before {
+      content: '';
+      position: absolute;
+      left: 11px;
+      top: 10px;
+      bottom: 10px;
+      width: 3px;
+      background: #cbd5e1;
+    }
+    .timeline-step {
+      position: relative;
+      margin-bottom: 24px;
+    }
+    .timeline-step:last-child {
+      margin-bottom: 0;
+    }
+    .step-icon {
+      position: absolute;
+      left: -30px;
+      top: 0;
+      width: 25px;
+      height: 25px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      color: #64748b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      z-index: 2;
+    }
+    .step-active .step-icon {
+      background: #0284c7;
+      color: #ffffff;
+      box-shadow: 0 0 0 4px #e0f2fe;
+    }
+    .step-content {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      padding: 14px 18px;
+      border-radius: 12px;
+    }
+    .step-active .step-content {
+      background: #f0f9ff;
+      border-color: #bae6fd;
+    }
+    .step-title {
+      font-weight: 700;
+      color: #0f172a;
+      font-size: 1rem;
+      margin-bottom: 4px;
+    }
+    .step-desc {
+      color: #475569;
+      font-size: 0.9rem;
+    }
+    .step-date {
+      color: #94a3b8;
+      font-size: 0.8rem;
+      margin-top: 4px;
+    }
+  </style>
+  <link rel="stylesheet" href="./css/responsive-universal.css" />
+  <link rel="stylesheet" href="./css/tema-mobile.css" />
+</head>
+<body>
+
+  <!-- Top Header de Navegação -->
+  <header class="rastreio-header-bar">
+    <a href="./index.html" class="rastreio-brand">
+      <span class="rastreio-brand-icon">🛒</span>
+      <span class="rastreio-brand-text"><span class="mix">MIX</span><span class="promocao">PROMOÇÃO</span></span>
+    </a>
+
+    <div class="rastreio-nav-actions">
+      <a href="./meu-perfil.html" class="btn-voltar-perfil"><i class="fa-solid fa-arrow-left"></i> Voltar ao Meu Perfil</a>
+      <a href="./loja.html" class="btn-ir-loja"><i class="fa-solid fa-store"></i> Ir para a Loja</a>
+    </div>
+  </header>
+
+  <div class="rastreio-main-container">
+    <!-- Breadcrumb -->
+    <div class="breadcrumb-bar">
+      <a href="./index.html"><i class="fa-solid fa-house"></i> Início</a>
+      <span>/</span>
+      <a href="./meu-perfil.html">Meu Perfil</a>
+      <span>/</span>
+      <span style="color:#0f172a; font-weight:600;">Rastreamento em Tempo Real</span>
+    </div>
+
+    <!-- Hero Card de Rastreamento -->
+    <div class="rastreio-hero-card">
+      <h1><i class="fa-solid fa-earth-americas"></i> Rastreamento de Encomendas</h1>
+      <p>Digite o código de rastreio recebido no pedido para acompanhar a localização no mapa em tempo real.</p>
+      
+      <div class="rastreio-search-bar">
+        <input type="text" id="codigoRastreioInput" placeholder="Digite seu código ou pedido (Ex: NL849302948BR)" />
+        <button id="btnBuscarRastreio"><i class="fa-solid fa-magnifying-glass"></i> Rastrear</button>
+      </div>
+
+      <!-- Dev mode chips (visível apenas no localhost para testes do desenvolvedor) -->
+      <div class="dev-chips-container" id="devChipsBox">
+        <div class="chips-flex">
+          <span style="font-size:0.8rem; opacity:0.9;">🧪 Modo de Teste Local:</span>
+          <button class="chip-btn" data-codigo="NL849302948BR">✈️ Testar Internacional (China ➡️ Brasil)</button>
+          <button class="chip-btn" data-codigo="BR109283746BR">🚚 Testar Nacional (SP ➡️ RJ)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Estado Inicial (quando nenhum código for informado) -->
+    <div class="estado-inicial-box" id="estadoInicialBox">
+      <div class="estado-inicial-icon"><i class="fa-solid fa-box-open"></i></div>
+      <h3>Aguardando Código de Rastreio</h3>
+      <p>Informe o código de rastreamento do seu pedido no campo acima para visualizar a localização geográfica em tempo real e o histórico completo da entrega.</p>
+    </div>
+
+    <!-- Card com o Mapa em Tempo Real -->
+    <div class="mapa-card" id="mapaCard">
+      <div class="mapa-header">
+        <h3 id="mapaTitulo"><i class="fa-solid fa-map-location-dot" style="color:#0284c7;"></i> Localização do Pacote no Mapa</h3>
+        <span id="mapaBadgeOrigem" class="badge-tipo-envio badge-inter"><i class="fa-solid fa-plane"></i> Rota Internacional</span>
+      </div>
+      <div id="mapaRastreio"></div>
+    </div>
+
+    <!-- Detalhes do Status & Timeline de Rastreamento -->
+    <div class="rastreio-status-card" id="cardStatusRastreio">
+      <div class="status-topo">
+        <div>
+          <span style="font-size:0.85rem; color:#64748b; font-weight:600;">CÓDIGO DE RASTREIO</span>
+          <h2 id="rastreioCodigoTexto" style="color:#0f172a; margin:2px 0;">--</h2>
+        </div>
+        <div style="text-align:right;">
+          <span style="font-size:0.85rem; color:#64748b; font-weight:600;">PREVISÃO DE ENTREGA</span>
+          <div id="rastreioPrevisaoTexto" style="font-size:1.1rem; font-weight:700; color:#0284c7;"><i class="fa-solid fa-calendar-check"></i> --</div>
+        </div>
+      </div>
+
+      <h4 style="margin: 20px 0 10px; color:#334155; font-size:1.05rem;"><i class="fa-solid fa-route"></i> Histórico de Movimentação</h4>
+      
+      <div class="timeline-rastreio" id="timelineConteudo">
+        <!-- Renderizado dinamicamente via JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- Script de Rastreamento -->
+  <script src="./js/rastreio.js"></script>
+</body>
+</html>

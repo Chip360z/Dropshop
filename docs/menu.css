@@ -1,0 +1,860 @@
+/* Itens lado a lado */
+.menu ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+}
+
+.menu ul li {
+  margin: 0;
+}
+
+/* Botões principais */
+.menu ul li a {
+  text-decoration: none;
+  color: #fff;
+  font-weight: bold;
+  font-size: 16px;
+  padding: 12px 20px;
+  border-radius: 6px;
+  transition: background 0.3s ease, color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+  position: relative;
+  background: rgba(255,255,255,0.1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* Evita quebra de linha especificamente para os links 'Trocas e Devoluções' e 'Nossa Loja' */
+.menu ul li a[href="trocas-devolucoes.html"],
+.menu ul li a[href="html/trocas-devolucoes.html"],
+.menu ul li a[href="loja.html"],
+.menu ul li a[href="html/loja.html"] {
+  white-space: nowrap;
+}
+
+.menu-link-icon {
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+/* Efeito hover com animação */
+.menu ul li a:hover {
+  background: #fff;
+  color: #2a5298;
+  transform: translateY(-3px) scale(1.05);
+  box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+}
+
+/* Efeito underline animado */
+.menu ul li a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0; /* 🔹 alinhado na base */
+  width: 0%;
+  height: 3px;
+  background: #ffcc00;
+  transition: width 0.3s ease;
+}
+
+.menu ul li a:hover::after {
+  width: 100%;
+}
+
+/* Destaque quando a página atual corresponder ao link */
+.menu ul li a.menu-active {
+  background: linear-gradient(90deg,#6366f1 0%, #7c3aed 60%);
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 30px rgba(99,102,241,0.22);
+}
+.menu ul li a.menu-active::after { width: 100%; background: rgba(255,255,255,0.18); }
+
+.btn-login {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.1em;
+  font-weight: bold;
+  padding: 12px 24px;
+  justify-content: center;
+  white-space: nowrap !important;
+  word-break: keep-all;
+  flex-shrink: 0;
+  gap: 6px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  padding: 10px 16px;
+  border: none;              /* remove borda padrão */
+  outline: none;             /* remove linha de foco */
+  border-radius: 8px;
+  cursor: pointer;
+  color: #fff;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  text-decoration: none;     /* remove sublinhado se for <a> */
+  line-height: 1.2;
+}
+
+
+/* Botão Cliente (azul) */
+.btn-login.cliente {
+  background: linear-gradient(135deg, #3498db, #2980b9);
+}
+
+/* Botão Administrativo (vermelho) */
+.btn-login.admin {
+  background: linear-gradient(135deg, #e74c3c, #c0392b);
+}
+
+/* Botão Funcionário (verde) */
+.btn-login.funcionario {
+  background: linear-gradient(135deg, #16a34a, #15803d);
+}
+
+/* Hover com sombra */
+.btn-login:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+}
+
+/* 🔹 Efeito de brilho animado */
+.btn-login::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -75%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(
+    120deg,
+    rgba(255,255,255,0.2) 0%,
+    rgba(255,255,255,0.6) 50%,
+    rgba(255,255,255,0.2) 100%
+  );
+  transform: skewX(-25deg);
+}
+
+/* Animação do brilho */
+.btn-login:hover::after {
+  animation: shine 1s forwards;
+}
+
+@keyframes shine {
+  0% { left: -75%; }
+  100% { left: 125%; }
+}
+
+
+/* 🔹 Responsividade */
+@media (max-width: 768px) {
+  /* Mobile: esconder menu por padrão e usar toggle */
+  .menu {
+    position: relative;
+  }
+  .menu ul {
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+    align-items: center;
+    width: 100%;
+    margin: 12px 0 0 0;
+    padding: 12px 0;
+    background: transparent;
+  }
+  .menu.open ul,
+  .menu ul.open {
+    display: flex;
+  }
+
+}
+
+/* Área de usuário logado / botões de login */
+#areaUsuario {
+  margin-left: auto; /* joga para o canto direito */
+  display: flex;
+  align-items: center;
+  gap: 12px; /* espaço entre os botões */
+}
+
+/* Botões de login */
+.btn-login,
+#loginButtons .btn-login {
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  outline: none;
+  transition: all 0.3s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap !important;
+  word-break: keep-all;
+  flex-shrink: 0;
+  gap: 6px;
+  text-decoration: none;
+  line-height: 1.2;
+}
+
+.btn-login.cliente {
+  background-color: #2196f3;
+  color: #fff;
+}
+.btn-login.cliente:hover {
+  background-color: #1976d2;
+}
+
+.btn-login.admin {
+  background-color: #f44336;
+  color: #fff;
+}
+.btn-login.admin:hover {
+  background-color: #d32f2f;
+}
+
+.btn-login.funcionario {
+  background-color: #16a34a;
+  color: #fff;
+}
+
+.btn-login.funcionario:hover {
+  background-color: #166534;
+}
+
+/* Carrinho à direita */
+.cart-icon {
+  color: #fff;
+  font-size: 1.4rem;
+  position: relative;
+  cursor: pointer;
+}
+.cart-icon .badge {
+  position: absolute;
+  top: -6px;
+  right: -10px;
+  background: #f44336;
+  color: #fff;
+  font-size: 12px;
+  font-weight: bold;
+  border-radius: 50%;
+  padding: 2px 6px;
+}
+
+/* Garante posicionamento correto dos botões de login e status no header */
+header.site-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 20px;
+}
+
+header.site-header .menu {
+  flex: 1 1 auto;
+}
+
+#loginButtons {
+  margin-left: auto;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  gap: 8px;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+header.site-header #clienteStatus {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+header.site-header #logoutBtn {
+  margin-left: 8px;
+  margin-right: 6px;
+  flex-shrink: 0;
+}
+
+/* Estilo para o botão 'Minha Conta' criado dinamicamente */
+.btn-minha-conta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  background: linear-gradient(135deg,#2c3e50,#34495e);
+  color: #fff;
+  border-radius: 8px;
+  text-decoration: none;
+  white-space: nowrap; /* evita quebra de linha */
+  min-width: 140px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-minha-conta i { font-size: 1rem; line-height:1; }
+.btn-minha-conta:hover { transform: translateY(-2px); box-shadow: 0 6px 12px rgba(0,0,0,0.25); }
+
+/* Ajuste fino responsivo para os botões de login sem quebra de linha */
+@media (max-width: 768px) {
+  #loginButtons {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .btn-login,
+  #loginButtons .btn-login {
+    font-size: 0.88rem;
+    padding: 8px 12px;
+    white-space: nowrap !important;
+  }
+}
+
+@media (max-width: 480px) {
+  #loginButtons {
+    justify-content: center;
+    gap: 4px;
+    width: 100%;
+  }
+  .btn-login,
+  #loginButtons .btn-login {
+    font-size: 0.82rem;
+    padding: 7px 9px;
+    gap: 4px;
+    white-space: nowrap !important;
+  }
+}
+
+
+/* ==========================================================================
+   BOTÃO HAMBÚRGUER (MENU TOGGLE) & SIDE DRAWER (PAINEL LATERAL)
+   ========================================================================== */
+
+/* Botão hambúrguer ultra visível no header */
+.menu-toggle {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: #ffffff;
+  font-size: 0.95rem;
+  font-weight: 700;
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  z-index: 1000;
+  margin-right: 12px;
+  user-select: none;
+}
+
+.menu-toggle:hover {
+  background: #ffffff;
+  color: #1e3c72;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.menu-toggle:focus {
+  outline: 2px solid #ffcc00;
+  outline-offset: 2px;
+}
+
+/* Ícone Hambúrguer (3 Barras horizontais) */
+.hamburger-box {
+  width: 20px;
+  height: 16px;
+  display: inline-block;
+  position: relative;
+}
+
+.hamburger-inner,
+.menu-toggle .hamburger-line {
+  display: block;
+  width: 20px;
+  height: 2px;
+  background-color: currentColor;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  transition: background-color 0.2s ease;
+  border-radius: 2px;
+}
+
+.hamburger-inner::before,
+.hamburger-inner::after,
+.menu-toggle .hamburger-line::before,
+.menu-toggle .hamburger-line::after {
+  content: '';
+  display: block;
+  width: 20px;
+  height: 2px;
+  background-color: currentColor;
+  position: absolute;
+  left: 0;
+  transition: transform 0.25s ease;
+  border-radius: 2px;
+}
+
+.hamburger-inner::before,
+.menu-toggle .hamburger-line::before {
+  top: -6px;
+}
+
+.hamburger-inner::after,
+.menu-toggle .hamburger-line::after {
+  top: 6px;
+}
+
+/* Estado Aberto do Botão (Transforma em X) */
+.menu-toggle[aria-expanded="true"] .hamburger-inner,
+.menu-toggle[aria-expanded="true"] .hamburger-line {
+  background-color: transparent !important;
+}
+
+.menu-toggle[aria-expanded="true"] .hamburger-inner::before,
+.menu-toggle[aria-expanded="true"] .hamburger-line::before {
+  transform: translateY(6px) rotate(45deg);
+}
+
+.menu-toggle[aria-expanded="true"] .hamburger-inner::after,
+.menu-toggle[aria-expanded="true"] .hamburger-line::after {
+  transform: translateY(-6px) rotate(-45deg);
+}
+
+.menu-toggle-label {
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  font-size: 0.9rem;
+}
+
+/* Overlay Escuro de Fundo */
+.custom-drawer-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(4px);
+  z-index: 99998;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.custom-drawer-overlay.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Painel Drawer Lateral */
+.custom-drawer-panel {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 320px;
+  max-width: 88vw;
+  height: 100vh;
+  background: #0f172a;
+  color: #f8fafc;
+  z-index: 99999;
+  transform: translateX(-100%);
+  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 6px 0 25px rgba(0, 0, 0, 0.4);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+.custom-drawer-panel.active {
+  transform: translateX(0);
+}
+
+/* Cabeçalho do Drawer */
+.drawer-header {
+  padding: 18px 20px;
+  background: #1e293b;
+  border-bottom: 1px solid #334155;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.drawer-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.drawer-logo .logo-icon {
+  font-size: 1.4rem;
+}
+
+.drawer-logo .mix {
+  color: #38bdf8;
+}
+
+.drawer-logo .promocao {
+  color: #f59e0b;
+}
+
+.drawer-close-btn {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  font-size: 1.8rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 6px;
+  transition: color 0.2s ease, background 0.2s ease;
+}
+
+.drawer-close-btn:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* Card de Usuário Logado */
+.drawer-user-card {
+  margin: 16px 20px 8px 20px;
+  padding: 14px;
+  background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+  border: 1px solid #334155;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Card de Visitante / Convidado (Não Logado) */
+.drawer-guest-box {
+  margin: 16px 20px 8px 20px;
+  padding: 16px;
+  background: linear-gradient(135deg, rgba(30, 41, 59, 0.95) 0%, rgba(15, 23, 42, 0.98) 100%);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.drawer-guest-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.drawer-guest-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(14, 165, 233, 0.35));
+  border: 2px solid rgba(56, 189, 248, 0.5);
+  color: #38bdf8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(56, 189, 248, 0.25);
+}
+
+.drawer-guest-texts {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  overflow: hidden;
+}
+
+.drawer-guest-greeting {
+  color: #ffffff;
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+}
+
+.drawer-guest-sub {
+  color: #94a3b8;
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
+/* Ações do Convidado: Botões estilizados um embaixo do outro */
+.drawer-guest-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.drawer-btn-login {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 40px;
+  padding: 0 14px;
+  background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%);
+  color: #ffffff !important;
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-decoration: none;
+  border-radius: 9px;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);
+  transition: all 0.2s ease;
+  white-space: nowrap !important;
+  box-sizing: border-box;
+}
+
+.drawer-btn-login:hover {
+  background: linear-gradient(135deg, #0369a1 0%, #1d4ed8 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.55);
+  filter: brightness(1.08);
+}
+
+.drawer-btn-register {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 40px;
+  padding: 0 14px;
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  color: #ffffff !important;
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-decoration: none;
+  border-radius: 9px;
+  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.35);
+  transition: all 0.2s ease;
+  white-space: nowrap !important;
+  box-sizing: border-box;
+}
+
+.drawer-btn-register:hover {
+  background: linear-gradient(135deg, #059669 0%, #047857 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.55);
+  filter: brightness(1.08);
+}
+
+.drawer-user-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.drawer-user-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(59, 130, 246, 0.4);
+}
+
+.drawer-user-img {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #3b82f6;
+  flex-shrink: 0;
+}
+
+.drawer-user-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow: hidden;
+}
+
+.drawer-user-name {
+  color: #f8fafc;
+  font-size: 0.98rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.user-role-badge {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 2px 8px;
+  background: rgba(59, 130, 246, 0.2);
+  color: #60a5fa;
+  border: 1px solid rgba(96, 165, 250, 0.3);
+  font-size: 0.72rem;
+  font-weight: 700;
+  border-radius: 12px;
+  text-transform: uppercase;
+}
+
+.drawer-area-cliente-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 14px;
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  color: #ffffff !important;
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-decoration: none;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.3);
+}
+
+.drawer-area-cliente-btn:hover {
+  background: linear-gradient(135deg, #1d4ed8, #1e40af);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.5);
+}
+
+/* Corpo do Drawer & Navegação */
+.drawer-body {
+  padding: 16px 20px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.drawer-menu-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: #94a3b8;
+  margin-top: 6px;
+}
+
+.drawer-nav-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.drawer-nav-list li a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  color: #cbd5e1;
+  text-decoration: none;
+  font-size: 0.92rem;
+  font-weight: 600;
+  border-radius: 8px;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.drawer-nav-list li a:hover {
+  background: #1e293b;
+  color: #ffffff;
+}
+
+.drawer-nav-list li a i {
+  font-size: 1rem;
+  width: 20px;
+  text-align: center;
+  color: #38bdf8;
+}
+
+.drawer-wpp-link i {
+  color: #25d366 !important;
+}
+
+.drawer-logout-link {
+  color: #f87171 !important;
+}
+
+.drawer-logout-link i {
+  color: #ef4444 !important;
+}
+
+.drawer-logout-link:hover {
+  background: rgba(239, 68, 68, 0.15) !important;
+  color: #fca5a5 !important;
+}
+
+/* Rodapé do Drawer */
+.drawer-footer {
+  padding: 16px 20px;
+  background: #1e293b;
+  border-top: 1px solid #334155;
+  text-align: center;
+  font-size: 0.82rem;
+  color: #64748b;
+}
+
+.drawer-footer strong {
+  color: #94a3b8;
+}
+
+/* ==========================================================================
+   OCULTAÇÃO PERMANENTE DO STATUS E BOTÃO SAIR DO HEADER
+   (Tanto para Cliente, Administrador quanto Funcionário)
+   ========================================================================== */
+#clienteStatus,
+.header-user,
+#statusLogado,
+.status-admin,
+#logoutBtn,
+.btn-logout,
+.header-logout,
+.btn-logout-funcionario,
+#btnExitHeader,
+#adminBadgeExit,
+#btnExitNearStatus,
+#btnExitRight,
+header #logout,
+header.site-header #logout,
+header #logoutBtn,
+header.site-header #logoutBtn,
+header #clienteStatus,
+header.site-header #clienteStatus,
+header #statusLogado,
+header.site-header #statusLogado {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  position: absolute !important;
+  left: -99999px !important;
+  top: -99999px !important;
+  width: 0 !important;
+  height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+}

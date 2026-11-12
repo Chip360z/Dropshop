@@ -1,0 +1,156 @@
+/* =============================================
+   MARCA D'ÁGUA OFICIAL — MIX-PROMOÇÃO
+   Posicionamento discreto no canto inferior direito
+   ============================================= */
+
+/* ── Marca d'água na página de detalhes do produto (#mediaWrapper) ── */
+.marca-dagua-produto {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  background: rgba(15, 23, 42, 0.65);
+  color: #ffffff;
+  font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  border-radius: 6px;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  pointer-events: none;
+  user-select: none;
+  z-index: 15;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.marca-dagua-produto .wm-icon {
+  font-size: 0.82rem;
+  line-height: 1;
+  display: inline-block;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5));
+}
+
+.marca-dagua-produto .wm-text {
+  font-weight: 700;
+  color: #ffffff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+  letter-spacing: 0.04em;
+}
+
+/* ── Marca d'água nos cards da vitrine ── */
+.card-imagem-container {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background: linear-gradient(180deg, #f8fafc, #f1f5f9);
+}
+
+.card-imagem-container .imagem-principal {
+  width: 100%;
+  height: 190px;
+  object-fit: contain;
+  padding: 16px;
+  box-sizing: border-box;
+  display: block;
+  transition: transform 0.4s ease;
+}
+
+.card-produto:hover .card-imagem-container .imagem-principal {
+  transform: scale(1.05);
+}
+
+.marca-dagua-card {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  background: rgba(15, 23, 42, 0.75);
+  color: #ffffff;
+  font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  border-radius: 6px;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  pointer-events: none;
+  user-select: none;
+  z-index: 5;
+}
+
+.marca-dagua-card .wm-icon {
+  font-size: 0.7rem;
+  line-height: 1;
+}
+
+.marca-dagua-card .wm-text {
+  font-weight: 700;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  color: #ffffff;
+}
+
+/* ── Compatibilidade com classe genérica .marca-dagua e .produto-vitrine ── */
+.produto-vitrine {
+  position: relative;
+  display: inline-block;
+}
+
+.produto-vitrine img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+.produto-vitrine .marca-dagua,
+.marca-dagua {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  background: rgba(15, 23, 42, 0.6);
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  border-radius: 5px;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+  user-select: none;
+  z-index: 10;
+}
+
+/* ── Responsividade ── */
+@media (max-width: 600px) {
+  .marca-dagua-produto {
+    bottom: 8px;
+    right: 8px;
+    font-size: 0.65rem;
+    padding: 3px 7px;
+    gap: 4px;
+  }
+
+  .marca-dagua-card {
+    bottom: 6px;
+    right: 6px;
+    font-size: 0.58rem;
+    padding: 2px 5px;
+  }
+}
+

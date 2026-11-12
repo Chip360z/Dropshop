@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <script src="./js/device-mode.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description"
+        content="MIX-PROMOÇÃO - Produtos exclusivos com qualidade e preço justo. Promoções todos os dias!" />
+  <title>MIX-PROMOÇÃO</title>
+
+  <script>
+    (function() {
+      try {
+        var p = new URLSearchParams(window.location.search);
+        var isReset = p.has('deslogar') || p.has('logout');
+        if (isReset) {
+          ['tipoUsuario','token','nome','sobrenome','isAdmin','foto','fotoMime','clienteCPF','email','clienteTelefone'].forEach(function(k) {
+            localStorage.removeItem(k);
+          });
+          sessionStorage.clear();
+          try { window.history.replaceState(null, '', window.location.pathname + window.location.hash); } catch(e){}
+        }
+      } catch(e){}
+    })();
+  </script>
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="/css/style-index.css" />
+  <link rel="stylesheet" href="/css/style-vitrine.css">
+  <link rel="stylesheet" href="./css/marca-dagua.css" />
+  <link rel="stylesheet" href="/css/carrossel.css" />
+  <link rel="stylesheet" href="/css/bannerpromo.css" />
+  <link rel="stylesheet" href="/css/carrinho.css" />
+  <link rel="stylesheet" href="/css/menu.css" />
+  <link rel="stylesheet" href="/css/logo.css" />
+  <link rel="stylesheet" href="/css/statusLogin.css" />
+  <link rel="stylesheet" href="/css/desconto.css" />
+  <link rel="stylesheet" href="/css/minhaConta.css" />
+  <link rel="stylesheet" href="/css/btn-topo.css" />
+  <link rel="stylesheet" href="/css/footer.css" />
+  <link rel="stylesheet" href="/css/loja.css" />
+
+  <!-- Ícones Font Awesome -->
+  <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="/css/responsive.css" />
+  <link rel="stylesheet" href="/css/chatbot-widget.css" />
+  <link rel="stylesheet" href="./css/responsive-universal.css" />
+  <link rel="stylesheet" href="./css/tema-mobile.css" />
+</head> 
+<body>
+  <!-- Cabeçalho -->
+  <header class="site-header">
+    <div style="display:flex; align-items:center; gap:10px;">
+<button id="menuToggle" class="menu-toggle" style="margin-right:0;" aria-label="Abrir menu"><i class="fa-solid fa-bars"></i></button>
+<div class="logo">
+      <span class="logo-icon">🛒</span>
+      <span class="logo-text">
+        <span class="mix">MIX</span><span class="promocao">PROMOÇÃO</span>
+      </span>
+    </div>
+    </div>
+
+    <!-- Menu -->
+    <nav class="menu" aria-label="Menu principal">
+      <ul>
+        <li><a href="index.html" class="active"><i class="fa-solid fa-house menu-link-icon" aria-hidden="true"></i><span>Início</span></a></li>
+        <li><a href="loja.html"><i class="fa-solid fa-store menu-link-icon" aria-hidden="true"></i><span>Nossa Loja</span></a></li>
+        <li><a href="QuemSomos.html"><i class="fa-solid fa-circle-info menu-link-icon" aria-hidden="true"></i><span>Sobre</span></a></li>
+        <li><a href="termos-de-servico.html"><i class="fa-solid fa-file-contract menu-link-icon" aria-hidden="true"></i><span>Termos de Serviço</span></a></li>
+      </ul>
+    </nav>
+
+    <!-- Ícone do carrinho -->
+    <a href="carrinho.html" class="cart-icon" aria-label="Carrinho de Compras">
+      <i class="fas fa-shopping-cart"></i>
+      <span id="cart-count">0</span>
+    </a>
+  </header>
+
+  <!-- Conteúdo principal -->
+  <main>
+    <!-- Hero -->
+    <section class="hero-index">
+      <div class="hero-content">
+        <span class="hero-badge"><i class="fa-solid fa-bolt"></i> A Melhor Loja Online</span>
+        <h1>Descubra Ofertas <span class="hero-destaque">Exclusivas</span> Todos os Dias</h1>
+        <p>Produtos de qualidade com os melhores preços. Frete grátis acima de R$100 para todo o Brasil.</p>
+        <div class="hero-btns">
+          <a href="loja.html" class="btn-hero-primary"><i class="fa-solid fa-bag-shopping"></i> Ver Produtos</a>
+          <a href="QuemSomos.html" class="btn-hero-secondary"><i class="fa-solid fa-circle-info"></i> Saiba Mais</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Destaques rápidos -->
+    <section class="destaques-rapidos">
+      <div class="destaque-item">
+        <div class="destaque-icon"><i class="fa-solid fa-truck-fast"></i></div>
+        <div>
+          <strong>Frete Grátis</strong>
+          <span>Compras acima de R$100</span>
+        </div>
+      </div>
+      <div class="destaque-item">
+        <div class="destaque-icon"><i class="fa-solid fa-shield-halved"></i></div>
+        <div>
+          <strong>Compra Segura</strong>
+          <span>Pagamento protegido</span>
+        </div>
+      </div>
+      <div class="destaque-item">
+        <div class="destaque-icon"><i class="fa-solid fa-headset"></i></div>
+        <div>
+          <strong>Suporte 24h</strong>
+          <span>Atendimento rápido</span>
+        </div>
+      </div>
+      <div class="destaque-item">
+        <div class="destaque-icon"><i class="fa-solid fa-rotate-left"></i></div>
+        <div>
+          <strong>Troca Fácil</strong>
+          <span>Devolução garantida</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Carrossel de Promoções (Slides) -->
+    <section class="promo-carousel">
+      <div class="promo-carousel-track">
+        <div class="promo-slide">
+          <img src="https://images.unsplash.com/photo-1607083206869-4c7672e72a8a?w=1400&h=600&fit=crop" onerror="this.onerror=null;this.src='./images/placeholder.svg';" alt="Promoção 1" />
+          <div class="promo-slide-overlay">
+            <span class="promo-slide-badge"><i class="fa-solid fa-fire"></i> Oferta Especial</span>
+            <h3>Mega Promoção</h3>
+            <p>Até 50% de desconto em produtos selecionados</p>
+          </div>
+        </div>
+        <div class="promo-slide">
+          <img src="https://images.unsplash.com/photo-1607082349566-187342175e2f?w=1400&h=600&fit=crop" onerror="this.onerror=null;this.src='./images/placeholder.svg';" alt="Promoção 2" />
+          <div class="promo-slide-overlay">
+            <span class="promo-slide-badge"><i class="fa-solid fa-bolt"></i> Flash Sale</span>
+            <h3>Ofertas Relâmpago</h3>
+            <p>Produtos com preços imbatíveis por tempo limitado</p>
+          </div>
+        </div>
+        <div class="promo-slide">
+          <img src="https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=1400&h=600&fit=crop" onerror="this.onerror=null;this.src='./images/placeholder.svg';" alt="Promoção 3" />
+          <div class="promo-slide-overlay">
+            <span class="promo-slide-badge"><i class="fa-solid fa-truck-fast"></i> Frete Grátis</span>
+            <h3>Entrega Grátis</h3>
+            <p>Frete grátis em compras acima de R$100</p>
+          </div>
+        </div>
+        <div class="promo-slide">
+          <img src="https://images.unsplash.com/photo-1607082350899-7e105aa886ae?w=1400&h=600&fit=crop" alt="Promoção 4" />
+          <div class="promo-slide-overlay">
+            <span class="promo-slide-badge"><i class="fa-solid fa-tags"></i> Liquidação</span>
+            <h3>Queima de Estoque</h3>
+            <p>Aproveite preços exclusivos antes que acabem!</p>
+          </div>
+        </div>
+        <div class="promo-slide">
+          <img src="https://images.unsplash.com/photo-1556742111-a301076d9d18?w=1400&h=600&fit=crop" alt="Promoção 5" />
+          <div class="promo-slide-overlay">
+            <span class="promo-slide-badge"><i class="fa-solid fa-percent"></i> Desconto Extra</span>
+            <h3>Compre Mais, Pague Menos</h3>
+            <p>Descontos progressivos em toda a loja</p>
+          </div>
+        </div>
+        <div class="promo-slide">
+          <img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1400&h=600&fit=crop" alt="Promoção 6" />
+          <div class="promo-slide-overlay">
+            <span class="promo-slide-badge"><i class="fa-solid fa-credit-card"></i> Parcelamento</span>
+            <h3>12x Sem Juros</h3>
+            <p>Parcele suas compras em até 12x no cartão</p>
+          </div>
+        </div>
+      </div>
+      <button class="promo-carousel-btn promo-prev" aria-label="Anterior">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <button class="promo-carousel-btn promo-next" aria-label="Próximo">
+        <i class="fa-solid fa-chevron-right"></i>
+      </button>
+      <div class="promo-carousel-dots"></div>
+    </section>
+
+    <!-- Carrossel de Produtos em Destaque -->
+    <section class="carrossel-promocoes">
+      <div class="carrossel-container">
+        <div class="carrossel-titulo">
+          <h2><i class="fa-solid fa-fire"></i> Produtos em Destaque</h2>
+          <p>Confira todos os produtos da nossa loja — passe o mouse para pausar</p>
+        </div>
+        <div class="carrossel-vitrines" id="carrosselVitrines">
+          <!-- Cards de produtos via JS -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Rodapé -->
+  <footer class="site-footer">
+    <div class="footer-top-bar"></div>
+
+    <!-- Barra de Vantagens e Confiança -->
+    <div class="footer-features">
+      <div class="footer-features-inner">
+        <div class="feature-item">
+          <div class="feature-icon"><i class="fa-solid fa-truck-fast"></i></div>
+          <div class="feature-text">
+            <h4>Frete Grátis</h4>
+            <p>Em compras acima de R$ 100</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon"><i class="fa-solid fa-shield-halved"></i></div>
+          <div class="feature-text">
+            <h4>Compra 100% Segura</h4>
+            <p>Seus dados protegidos por SSL</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon"><i class="fa-solid fa-credit-card"></i></div>
+          <div class="feature-text">
+            <h4>Até 12x no Cartão</h4>
+            <p>Ou com desconto no PIX</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon"><i class="fa-solid fa-rotate-left"></i></div>
+          <div class="feature-text">
+            <h4>Troca Sem Complicação</h4>
+            <p>7 dias para trocas fáceis</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-main">
+      <div class="footer-brand">
+        <div class="footer-logo">
+          <span class="footer-logo-icon">🛒</span>
+          <span class="footer-logo-text"><span class="mix">MIX</span><span class="promo">PROMOÇÃO</span></span>
+        </div>
+        <p class="footer-desc">Os melhores produtos, tecnologia e tendências com preços imbatíveis e entrega garantida para todo o Brasil.</p>
+        <div class="footer-social">
+          <a href="#" aria-label="Instagram" title="Instagram"><i class="fab fa-instagram"></i></a>
+          <a href="#" aria-label="WhatsApp" title="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+          <a href="#" aria-label="Facebook" title="Facebook"><i class="fab fa-facebook-f"></i></a>
+          <a href="#" aria-label="Twitter" title="Twitter"><i class="fab fa-twitter"></i></a>
+        </div>
+      </div>
+
+      <div class="footer-links">
+        <h4><i class="fa-solid fa-compass"></i> Navegação</h4>
+        <ul>
+          <li><a href="./index.html"><i class="fa-solid fa-chevron-right"></i> Início</a></li>
+          <li><a href="./loja.html"><i class="fa-solid fa-chevron-right"></i> Nossa Loja</a></li>
+          <li><a href="./QuemSomos.html"><i class="fa-solid fa-chevron-right"></i> Sobre Nós</a></li>
+          <li><a href="./contato.html"><i class="fa-solid fa-chevron-right"></i> Fale Conosco</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-links">
+        <h4><i class="fa-solid fa-headset"></i> Atendimento</h4>
+        <ul>
+          <li><a href="./ajuda.html"><i class="fa-solid fa-chevron-right"></i> Central de Ajuda</a></li>
+          <li><a href="./termos-de-servico.html"><i class="fa-solid fa-chevron-right"></i> Termos de Serviço</a></li>
+          <li><a href="./carrinho.html"><i class="fa-solid fa-chevron-right"></i> Meu Carrinho</a></li>
+          <li><a href="./meu-perfil.html"><i class="fa-solid fa-chevron-right"></i> Minha Conta</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-links footer-seguranca">
+        <h4><i class="fa-solid fa-lock"></i> Segurança & Selos</h4>
+        <div class="seguranca-item"><i class="fa-solid fa-shield-check"></i> <span>Site 100% Criptografado</span></div>
+        <div class="seguranca-item"><i class="fa-solid fa-circle-check"></i> <span>Google Safe Browsing</span></div>
+        <div class="seguranca-item"><i class="fa-solid fa-award"></i> <span>Qualidade Garantida</span></div>
+        <div class="seguranca-badges">
+          <span class="badge-seguro"><i class="fa-solid fa-lock"></i> SSL 256-BIT</span>
+          <span class="badge-seguro"><i class="fa-solid fa-shield"></i> COMPRA SEGURA</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="footer-bottom-inner">
+        <div class="footer-bottom-left">
+          <p>&copy; 2026 MIX-PROMOÇÃO. Todos os direitos reservados.</p>
+          <span class="footer-legal">CNPJ: 00.000.000/0001-00 • Mix Promoção E-commerce Ltda.</span>
+        </div>
+        <div class="footer-pagamentos">
+          <span>Formas de Pagamento:</span>
+          <div class="pagamento-icones">
+            <span class="badge-pagamento pix" title="PIX"><i class="fab fa-pix"></i> PIX</span>
+            <i class="fab fa-cc-visa" title="Visa"></i>
+            <i class="fab fa-cc-mastercard" title="Mastercard"></i>
+            <i class="fab fa-cc-amex" title="American Express"></i>
+            <i class="fa-solid fa-barcode" title="Boleto Bancário"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="/js/script-vitrine.js"></script>
+  <script src="/js/carrossel-destaques.js"></script>
+  <script src="/js/carrinho.js"></script>
+  <script src="/js/VoltaraoTopo.js"></script>
+  <script src="/js/statusLogin.js"></script>
+  <script src="/js/meu-perfil.js"></script>
+  <script src="/js/login-cliente.js"></script>
+  <script src="/js/logo.js"></script>
+  <script src="/js/btn-topo.js"></script>
+  <script src="/js/bloquear-copia.js"></script>
+  <!-- Carrossel de Promoções -->
+  <script src="/js/promo-carousel.js"></script>
+  <script src="/js/responsive-nav.js"></script>
+  <script src="/js/fit-hero.js"></script>
+  <script src="/js/chatbot-widget.js"></script>
+ 
+</body>
+</html>

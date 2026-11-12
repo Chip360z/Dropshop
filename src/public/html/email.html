@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <script src="./js/device-mode.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>MIX MAIL — Webmail Estilo Google Gmail</title>
+
+  <!-- Estilos Gerais & Ícones -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="./css/style-gmail.css" />
+  <link rel="stylesheet" href="./css/responsive-universal.css" />
+  <link rel="stylesheet" href="./css/tema-mobile.css" />
+</head>
+
+<body>
+  <div class="gmail-container">
+    <!-- CABEÇALHO SUPERIOR (GMAIL HEADER) -->
+    <header class="gmail-header">
+      <div class="gmail-header-left">
+        <button type="button" class="btn-menu-icon" title="Voltar ao site principal" onclick="location.href='./index.html'">
+          <i class="fa-solid fa-arrow-left"></i>
+        </button>
+        <a href="./email.html" class="gmail-logo">
+          <span class="gmail-logo-icon">✉️</span>
+          <span class="gmail-logo-text">
+            <span class="m-blue">M</span><span class="m-red">I</span><span class="m-yellow">X</span> <span class="m-green">Mail</span>
+          </span>
+        </a>
+      </div>
+
+      <!-- Barra de Busca -->
+      <div class="gmail-header-search">
+        <div class="search-box">
+          <i class="fa-solid fa-magnifying-glass search-icon"></i>
+          <input type="text" id="gmailSearchInput" placeholder="Pesquisar no e-mail (remetente, assunto, palavra-chave)..." />
+          <button type="button" class="btn-search-filter" title="Opções de pesquisa"><i class="fa-solid fa-sliders"></i></button>
+        </div>
+      </div>
+
+      <!-- Ações da Direita -->
+      <div class="gmail-header-right">
+        <!-- Seletor de Temas do Gmail -->
+        <div class="theme-switcher-wrapper">
+          <button type="button" class="header-action-btn btn-theme-toggle" id="btnThemeToggle" title="Mudar Tema do E-mail">
+            <i class="fa-solid fa-palette"></i>
+          </button>
+          <div class="theme-dropdown-menu" id="themeDropdownMenu" style="display: none;">
+            <div class="theme-menu-header">Mudar Tema</div>
+            <button type="button" class="theme-option-btn active" data-theme="light">
+              <span class="theme-color-preview light"></span>
+              <span>Gmail Claro</span>
+            </button>
+            <button type="button" class="theme-option-btn" data-theme="dark">
+              <span class="theme-color-preview dark"></span>
+              <span>Escuro (Dark Mode)</span>
+            </button>
+            <button type="button" class="theme-option-btn" data-theme="ocean">
+              <span class="theme-color-preview ocean"></span>
+              <span>Azul Oceano</span>
+            </button>
+            <button type="button" class="theme-option-btn" data-theme="sunset">
+              <span class="theme-color-preview sunset"></span>
+              <span>Pôr do Sol (Violeta)</span>
+            </button>
+            <button type="button" class="theme-option-btn" data-theme="emerald">
+              <span class="theme-color-preview emerald"></span>
+              <span>Esmeralda (Verde)</span>
+            </button>
+          </div>
+        </div>
+
+        <button type="button" class="header-action-btn" title="Suporte & Ajuda" onclick="location.href='./ajuda.html'"><i class="fa-regular fa-circle-question"></i></button>
+        <button type="button" class="header-action-btn" title="Ir para a Loja" onclick="location.href='./loja.html'"><i class="fa-solid fa-store"></i></button>
+        <div class="user-avatar-gmail" title="Admin MIX-PROMOÇÃO">ADM</div>
+      </div>
+    </header>
+
+    <!-- CORPO PRINCIPAL DO GMAIL -->
+    <div class="gmail-body">
+      <!-- BARRA LATERAL (SIDEBAR) -->
+      <aside class="gmail-sidebar">
+        <!-- Botão Escrever em Pílula -->
+        <button type="button" class="btn-escrever-pill" id="btnEscreverPill">
+          <i class="fa-solid fa-pencil"></i>
+          <span>Escrever</span>
+        </button>
+
+        <!-- Navegação de Pastas Primárias -->
+        <ul class="sidebar-nav-list">
+          <li class="sidebar-nav-item active" data-pasta="entrada">
+            <div class="sidebar-item-left">
+              <i class="fa-solid fa-inbox"></i>
+              <span>Caixa de entrada</span>
+            </div>
+            <span class="sidebar-badge" id="badgeInbox"></span>
+          </li>
+          <li class="sidebar-nav-item" data-pasta="estrelados">
+            <div class="sidebar-item-left">
+              <i class="fa-regular fa-star"></i>
+              <span>Com estrela</span>
+            </div>
+            <span class="sidebar-badge" id="badgeStarred"></span>
+          </li>
+          <li class="sidebar-nav-item" data-pasta="adiados">
+            <div class="sidebar-item-left">
+              <i class="fa-regular fa-clock"></i>
+              <span>Adiados</span>
+            </div>
+            <span class="sidebar-badge" id="badgeSnoozed"></span>
+          </li>
+          <li class="sidebar-nav-item" data-pasta="enviados">
+            <div class="sidebar-item-left">
+              <i class="fa-regular fa-paper-plane"></i>
+              <span>Enviados</span>
+            </div>
+            <span class="sidebar-badge" id="badgeSent"></span>
+          </li>
+          <li class="sidebar-nav-item" data-pasta="rascunhos">
+            <div class="sidebar-item-left">
+              <i class="fa-regular fa-file"></i>
+              <span>Rascunhos</span>
+            </div>
+            <span class="sidebar-badge" id="badgeDrafts">1</span>
+          </li>
+          <li class="sidebar-nav-item" data-pasta="compras">
+            <div class="sidebar-item-left">
+              <i class="fa-solid fa-bag-shopping"></i>
+              <span>Compras</span>
+            </div>
+            <span class="sidebar-badge" id="badgePurchases">3</span>
+          </li>
+
+          <!-- Botão Expandir / Recolher Sidebar -->
+          <li class="sidebar-nav-item" id="btnToggleSidebarMore">
+            <div class="sidebar-item-left">
+              <i class="fa-solid fa-chevron-down" id="iconSidebarMore"></i>
+              <span id="textSidebarMore">Mais</span>
+            </div>
+          </li>
+        </ul>
+
+        <!-- Seção Expandida (Escondida por padrão) -->
+        <div class="sidebar-expanded-section" id="sidebarExpandedSection" style="display: none;">
+          <ul class="sidebar-nav-list">
+            <li class="sidebar-nav-item" data-pasta="importante">
+              <div class="sidebar-item-left">
+                <i class="fa-regular fa-bookmark"></i>
+                <span>Importante</span>
+              </div>
+            </li>
+            <li class="sidebar-nav-item" data-pasta="programados">
+              <div class="sidebar-item-left">
+                <i class="fa-regular fa-calendar-check"></i>
+                <span>Programados</span>
+              </div>
+            </li>
+            <li class="sidebar-nav-item" data-pasta="todos">
+              <div class="sidebar-item-left">
+                <i class="fa-regular fa-envelope-open"></i>
+                <span>Todos os e-mails</span>
+              </div>
+            </li>
+            <li class="sidebar-nav-item" data-pasta="spam">
+              <div class="sidebar-item-left">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                <span>Spam</span>
+              </div>
+              <span class="sidebar-badge" id="badgeSpam"></span>
+            </li>
+            <li class="sidebar-nav-item" data-pasta="lixeira">
+              <div class="sidebar-item-left">
+                <i class="fa-regular fa-trash-can"></i>
+                <span>Lixeira</span>
+              </div>
+              <span class="sidebar-badge" id="badgeTrash"></span>
+            </li>
+          </ul>
+
+          <div class="sidebar-divider"></div>
+
+          <div class="sidebar-section-title">
+            <span>Marcadores</span>
+          </div>
+          <ul class="sidebar-nav-list">
+            <li class="sidebar-nav-item" data-pasta="gerenciar-inscricoes">
+              <div class="sidebar-item-left">
+                <i class="fa-solid fa-user-gear"></i>
+                <span>Gerenciar inscrições</span>
+              </div>
+            </li>
+            <li class="sidebar-nav-item" data-pasta="gerenciar-marcadores">
+              <div class="sidebar-item-left">
+                <i class="fa-solid fa-gear"></i>
+                <span>Gerenciar marcadores</span>
+              </div>
+            </li>
+            <li class="sidebar-nav-item" data-pasta="criar-marcador">
+              <div class="sidebar-item-left">
+                <i class="fa-solid fa-plus"></i>
+                <span>Criar novo marcador</span>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="sidebar-divider"></div>
+
+        <div class="sidebar-section-title">
+          <span>Atalhos Rápidos</span>
+        </div>
+        <ul class="sidebar-nav-list">
+          <li class="sidebar-nav-item" onclick="location.href='./loja.html'">
+            <div class="sidebar-item-left">
+              <i class="fa-solid fa-store" style="color:#0b57d0;"></i>
+              <span>Ver Vitrine da Loja</span>
+            </div>
+          </li>
+          <li class="sidebar-nav-item" onclick="location.href='./index.html'">
+            <div class="sidebar-item-left">
+              <i class="fa-solid fa-house" style="color:#10b981;"></i>
+              <span>Página Inicial</span>
+            </div>
+          </li>
+        </ul>
+      </aside>
+
+      <!-- ÁREA DE CONTEÚDO PRINCIPAL -->
+      <main class="gmail-main-content">
+        <!-- Toolbar da Lista de E-mails -->
+        <div class="email-toolbar">
+          <div class="toolbar-left">
+            <!-- Seletor Mestre Com Dropdown -->
+            <div class="select-all-wrapper">
+              <input type="checkbox" class="toolbar-checkbox" id="selectAllCheckbox" title="Selecionar" />
+              <button type="button" class="btn-select-arrow" id="btnSelectDropdownToggle" title="Selecionar opções">
+                <i class="fa-solid fa-caret-down"></i>
+              </button>
+
+              <div class="select-dropdown-menu" id="selectDropdownMenu" style="display: none;">
+                <button type="button" class="select-opt" data-opt="all">Todos</button>
+                <button type="button" class="select-opt" data-opt="none">Nenhum</button>
+                <button type="button" class="select-opt" data-opt="read">Lidos</button>
+                <button type="button" class="select-opt" data-opt="unread">Não lidos</button>
+                <button type="button" class="select-opt" data-opt="starred">Com estrela</button>
+                <button type="button" class="select-opt" data-opt="unstarred">Sem estrela</button>
+              </div>
+            </div>
+
+            <!-- Botão Atualizar (Quando Nenhum Item Selecionado) -->
+            <button type="button" class="toolbar-btn" id="btnDefaultRefresh" title="Atualizar" onclick="location.reload()">
+              <i class="fa-solid fa-rotate-right"></i>
+            </button>
+
+            <!-- Grupo de Ações em Massa (Exibido quando 1+ Selecionados) -->
+            <div class="batch-actions-group" id="batchActionsGroup" style="display: none;">
+              <button type="button" class="toolbar-btn" id="btnBatchArchive" title="Arquivar">
+                <i class="fa-solid fa-box-archive"></i>
+              </button>
+              <button type="button" class="toolbar-btn" id="btnBatchSpam" title="Denunciar spam">
+                <i class="fa-solid fa-circle-exclamation"></i>
+              </button>
+              <button type="button" class="toolbar-btn" id="btnBatchDelete" title="Excluir">
+                <i class="fa-regular fa-trash-can"></i>
+              </button>
+
+              <span class="toolbar-divider-v"></span>
+
+              <button type="button" class="toolbar-btn" id="btnBatchMarkRead" title="Marcar como lida/não lida">
+                <i class="fa-regular fa-envelope"></i>
+              </button>
+              <button type="button" class="toolbar-btn" id="btnBatchMove" title="Mover para">
+                <i class="fa-regular fa-folder"></i>
+              </button>
+            </div>
+
+            <!-- Mais Opções de Toolbar -->
+            <button type="button" class="toolbar-btn" title="Mais opções">
+              <i class="fa-solid fa-ellipsis-vertical"></i>
+            </button>
+          </div>
+
+          <div class="toolbar-right">
+            <span id="toolbarPaginateText">1-50 de 100</span>
+            <button type="button" class="toolbar-btn" title="Anterior"><i class="fa-solid fa-chevron-left"></i></button>
+            <button type="button" class="toolbar-btn" title="Próximo"><i class="fa-solid fa-chevron-right"></i></button>
+          </div>
+        </div>
+
+        <!-- Abas de Categorias (Material Design 3) -->
+        <div class="email-category-tabs">
+          <div class="cat-tab active" data-cat="principal">
+            <i class="fa-solid fa-inbox"></i>
+            <div class="cat-tab-info">
+              <span class="cat-tab-title">Principal</span>
+              <span class="cat-tab-sub">Mensagens diretas de clientes</span>
+            </div>
+            <span class="cat-tab-badge blue">2 novos</span>
+          </div>
+          <div class="cat-tab" data-cat="promocoes">
+            <i class="fa-solid fa-tag"></i>
+            <div class="cat-tab-info">
+              <span class="cat-tab-title">Promoções</span>
+              <span class="cat-tab-sub">Ofertas e cupons de desconto</span>
+            </div>
+            <span class="cat-tab-badge green">1 novo</span>
+          </div>
+          <div class="cat-tab" data-cat="atualizacoes">
+            <i class="fa-solid fa-circle-info"></i>
+            <div class="cat-tab-info">
+              <span class="cat-tab-title">Atualizações</span>
+              <span class="cat-tab-sub">Notificações do sistema</span>
+            </div>
+            <span class="cat-tab-badge orange">1 novo</span>
+          </div>
+        </div>
+
+        <!-- Feed de E-mails -->
+        <div class="email-feed-list" id="emailFeedList">
+          <!-- Gerado dinamicamente via gmail-app.js -->
+        </div>
+
+        <!-- Painel de Leitura do E-mail -->
+        <div class="email-reader-view" id="emailReaderView" style="display: none;">
+          <!-- Gerado dinamicamente via gmail-app.js -->
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- JANELA FLUTUANTE DE COMPOSIÇÃO DE E-MAIL (GMAIL COMPOSE WINDOW) -->
+  <div class="gmail-compose-window" id="gmailComposeWindow" style="display: none;">
+    <div class="compose-header-bar" id="composeHeaderClick">
+      <span class="compose-header-title">Nova mensagem</span>
+      <div class="compose-header-controls">
+        <button type="button" class="btn-compose-ctrl" id="btnMinimizarCompose" title="Minimizar"><i class="fa-solid fa-minus"></i></button>
+        <button type="button" class="btn-compose-ctrl" id="btnFecharCompose" title="Fechar"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+    </div>
+    <form class="compose-form" id="gmailComposeForm">
+      <div class="compose-input-row">
+        <label for="composePara">Para:</label>
+        <input type="email" id="composePara" placeholder="exemplo@cliente.com" required />
+      </div>
+      <div class="compose-input-row">
+        <label for="composeAssunto">Assunto:</label>
+        <input type="text" id="composeAssunto" placeholder="Assunto da mensagem..." required />
+      </div>
+      <textarea class="compose-body-textarea" id="composeBody" placeholder="Escreva seu e-mail aqui..." required></textarea>
+      
+      <div class="compose-footer-toolbar">
+        <button type="submit" class="btn-gmail-send" id="btnSendCompose">
+          <i class="fa-solid fa-paper-plane"></i> Enviar
+        </button>
+        
+        <div style="display:flex; gap:10px; align-items:center;">
+          <button type="button" class="btn-ia-compose" id="btnIaCompose" style="padding:8px 14px; font-size:0.85rem;" title="Gerar texto comercial com IA">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> Gerar Oferta Comercial IA
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- Script Principal do Gmail -->
+  <script src="./js/gmail-app.js"></script>
+</body>
+</html>

@@ -1,0 +1,161 @@
+/* =====================================================================
+   TEMA MOBILE - MIX-PROMOÇÃO (visual de aplicativo)
+   Vale SOMENTE quando <html data-device="mobile"> (celular, até 767px).
+   Computador e tablet continuam exatamente como estão.
+   ===================================================================== */
+
+html[data-device="mobile"] {
+  --m-bg: #f1f5f9;
+  --m-surface: #ffffff;
+  --m-dark: #0f172a;
+  --m-dark-2: #1e1b4b;
+  --m-accent: #6366f1;
+  --m-accent-2: #8b5cf6;
+  --m-text: #0f172a;
+  --m-muted: #64748b;
+  --m-radius: 18px;
+  --m-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+  --m-nav-h: 64px;
+}
+
+html[data-device="mobile"] body {
+  background: var(--m-bg) !important;
+  color: var(--m-text);
+  font-size: 15px;
+}
+/* Espaço para a barra inferior (só nas páginas da loja) */
+html[data-device="mobile"] body.has-mobile-nav {
+  padding-bottom: calc(var(--m-nav-h) + env(safe-area-inset-bottom) + 8px);
+}
+
+/* ---------- CABEÇALHO: barra escura compacta ---------- */
+html[data-device="mobile"] .site-header {
+  background: linear-gradient(135deg, var(--m-dark) 0%, var(--m-dark-2) 100%) !important;
+  border-bottom: none !important;
+  border-radius: 0 0 22px 22px;
+  padding: 10px 14px !important;
+  padding-top: calc(10px + env(safe-area-inset-top)) !important;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.35);
+  position: sticky; top: 0; z-index: 900;
+}
+html[data-device="mobile"] .menu-toggle {
+  border-radius: 12px !important;
+  background: rgba(255,255,255,0.1) !important;
+  border: 1px solid rgba(255,255,255,0.18) !important;
+}
+html[data-device="mobile"] .cart-icon {
+  background: rgba(255,255,255,0.1);
+  border-radius: 14px;
+  width: 44px; height: 44px;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: #fff; position: relative;
+}
+html[data-device="mobile"] #cart-count {
+  position: absolute; top: -4px; right: -4px;
+  min-width: 18px; height: 18px; padding: 0 5px;
+  border-radius: 9px; font-size: 0.68rem; font-weight: 800;
+  background: #ef4444; color: #fff;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+
+/* ---------- HERO estilo app ---------- */
+html[data-device="mobile"] .hero-index {
+  margin: 12px 12px 0;
+  border-radius: 24px;
+  padding: 34px 18px 54px !important;
+  background: linear-gradient(145deg, var(--m-dark) 0%, #312e81 60%, var(--m-accent) 130%) !important;
+  box-shadow: var(--m-shadow);
+}
+html[data-device="mobile"] .hero-index h1 { font-size: clamp(1.5rem, 7vw, 2rem) !important; }
+html[data-device="mobile"] .btn-hero-primary,
+html[data-device="mobile"] .btn-hero-secondary {
+  border-radius: 999px !important;
+  min-height: 50px;
+  font-size: 0.98rem !important;
+}
+html[data-device="mobile"] .btn-hero-primary { background: linear-gradient(135deg, var(--m-accent), var(--m-accent-2)) !important; }
+
+/* ---------- Destaques: cartões flutuantes ---------- */
+html[data-device="mobile"] .destaques-rapidos {
+  border-radius: var(--m-radius) !important;
+  box-shadow: var(--m-shadow) !important;
+}
+
+/* ---------- Carrossel / cards de produto ---------- */
+html[data-device="mobile"] .carrossel-container {
+  margin-left: 12px !important; margin-right: 12px !important;
+  width: auto !important;
+  border-radius: 22px !important;
+}
+html[data-device="mobile"] .carrossel-vitrines .card-produto,
+html[data-device="mobile"] .card-produto {
+  border-radius: var(--m-radius) !important;
+  border: none !important;
+  box-shadow: var(--m-shadow) !important;
+}
+html[data-device="mobile"] .vitrine { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; padding: 0 10px; }
+
+/* Botões principais em formato pílula, fáceis de tocar */
+html[data-device="mobile"] button.btn-comprar,
+html[data-device="mobile"] .btn-comprar,
+html[data-device="mobile"] .btn-adicionar,
+html[data-device="mobile"] .btn-salvar,
+html[data-device="mobile"] .btn-wpp-primary,
+html[data-device="mobile"] .btn-save-group {
+  border-radius: 999px !important;
+  min-height: 46px;
+}
+
+/* ---------- Formulários ---------- */
+html[data-device="mobile"] input,
+html[data-device="mobile"] select,
+html[data-device="mobile"] textarea {
+  border-radius: 14px !important;
+  min-height: 46px;
+}
+
+/* ---------- Rodapé compacto ---------- */
+html[data-device="mobile"] .site-footer {
+  border-radius: 24px 24px 0 0;
+  margin-top: 40px !important;
+}
+
+/* ---------- Voltar ao topo / chat acima da barra inferior ---------- */
+html[data-device="mobile"] body.has-mobile-nav .btn-topo,
+html[data-device="mobile"] body.has-mobile-nav #btnTopo { bottom: calc(var(--m-nav-h) + 16px + env(safe-area-inset-bottom)) !important; }
+html[data-device="mobile"] body.has-mobile-nav [class*="chatbot-toggle"],
+html[data-device="mobile"] body.has-mobile-nav [class*="chatbot-fab"],
+html[data-device="mobile"] body.has-mobile-nav #chatbotToggle { bottom: calc(var(--m-nav-h) + 16px + env(safe-area-inset-bottom)) !important; }
+
+/* =====================================================================
+   BARRA DE NAVEGAÇÃO INFERIOR (criada por js/device-mode.js)
+   ===================================================================== */
+.mobile-bottom-nav { display: none; }
+html[data-device="mobile"] .mobile-bottom-nav {
+  display: flex;
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 1200;
+  height: calc(var(--m-nav-h) + env(safe-area-inset-bottom));
+  padding: 6px 8px env(safe-area-inset-bottom);
+  background: rgba(255,255,255,0.92);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  border-top: 1px solid #e2e8f0;
+  box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.08);
+  border-radius: 20px 20px 0 0;
+}
+html[data-device="mobile"] .mobile-bottom-nav a {
+  flex: 1 1 0; min-width: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  color: #64748b; text-decoration: none;
+  font-size: 0.68rem; font-weight: 700;
+  border-radius: 14px; position: relative;
+  -webkit-tap-highlight-color: transparent;
+}
+html[data-device="mobile"] .mobile-bottom-nav a i { font-size: 1.2rem; }
+html[data-device="mobile"] .mobile-bottom-nav a.active { color: var(--m-accent); background: rgba(99,102,241,0.1); }
+html[data-device="mobile"] .mobile-bottom-nav a:active { transform: scale(0.94); }
+html[data-device="mobile"] .mobile-bottom-nav .mbn-badge {
+  position: absolute; top: 4px; left: calc(50% + 6px);
+  min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px;
+  background: #ef4444; color: #fff; font-size: 0.64rem; font-weight: 800;
+  display: inline-flex; align-items: center; justify-content: center;
+}

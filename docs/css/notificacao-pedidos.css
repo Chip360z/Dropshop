@@ -1,0 +1,243 @@
+/**
+ * Estilos da Notificação com Som e Badge nos Cards de Pedidos dos Clientes
+ */
+
+/* Container Flex para alinhar o Badge de Categoria e Notificação */
+.card-header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Badge de Notificação no Card de Pedidos (Sempre Visível) */
+.card-notification-badge {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  background: #f1f5f9;
+  color: #64748b;
+  font-weight: 700;
+  font-size: 0.8rem;
+  padding: 5px 11px;
+  border-radius: 20px;
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+  position: relative;
+  cursor: pointer;
+  user-select: none;
+  z-index: 10;
+  transition: all 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.card-notification-badge:hover {
+  transform: scale(1.06);
+  border-color: #94a3b8;
+}
+
+/* Estado Ativo: Com Novos Pedidos Recebidos */
+.card-notification-badge.tem-notificacao {
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important;
+  color: #ffffff !important;
+  border-color: #ef4444 !important;
+  box-shadow: 0 4px 14px rgba(239, 68, 68, 0.48) !important;
+  animation: badgePop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.card-notification-badge.tem-notificacao .badge-count {
+  background: #ffffff !important;
+  color: #dc2626 !important;
+}
+
+.card-notification-badge.tem-notificacao .bell-icon-anim {
+  animation: bellRing 2.2s infinite ease-in-out;
+  color: #ffffff !important;
+}
+
+.card-notification-badge.tem-notificacao .pulse-ring {
+  display: block !important;
+}
+
+/* Contador do Badge */
+.card-notification-badge .badge-count {
+  background: #e2e8f0;
+  color: #475569;
+  font-weight: 800;
+  font-size: 0.78rem;
+  min-width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 5px;
+  transition: all 0.25s ease;
+}
+
+/* Ícone do Sino */
+.card-notification-badge .bell-icon-anim {
+  font-size: 0.88rem;
+  color: #64748b;
+  transition: color 0.25s ease;
+}
+
+@keyframes bellRing {
+  0%, 100% { transform: rotate(0deg); }
+  10%, 30%, 50% { transform: rotate(16deg); }
+  20%, 40% { transform: rotate(-16deg); }
+  60% { transform: rotate(0deg); }
+}
+
+/* Anel de Pulso Radiante */
+.card-notification-badge .pulse-ring {
+  display: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: 20px;
+  border: 2px solid #ef4444;
+  animation: pulseBadgeRing 1.8s infinite cubic-bezier(0.215, 0.61, 0.355, 1);
+  pointer-events: none;
+}
+
+@keyframes pulseBadgeRing {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+}
+
+@keyframes badgePop {
+  0% {
+    transform: scale(0);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* Botão de Teste de Som da Notificação */
+.btn-teste-notificacao {
+  background: rgba(245, 158, 11, 0.12);
+  color: #d97706;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  padding: 6px 12px;
+  border-radius: 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+  margin-top: 10px;
+  margin-bottom: 8px;
+  width: fit-content;
+}
+
+.btn-teste-notificacao:hover {
+  background: #f59e0b;
+  color: #ffffff;
+  border-color: #f59e0b;
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+}
+
+/* Toast Floating Popup de Notificação */
+.toast-novo-pedido-container {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 99999;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 360px;
+  pointer-events: none;
+}
+
+.toast-novo-pedido-card {
+  pointer-events: auto;
+  background: #ffffff;
+  border-left: 5px solid #10b981;
+  border-radius: 14px;
+  padding: 14px 16px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18), 0 2px 8px rgba(0, 0, 0, 0.08);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  animation: toastSlideIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  transition: all 0.3s ease;
+}
+
+.toast-novo-pedido-card.toast-exit {
+  opacity: 0;
+  transform: translateX(100px);
+}
+
+.toast-novo-pedido-icon {
+  width: 42px;
+  height: 42px;
+  background: #ecfdf5;
+  color: #10b981;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  flex-shrink: 0;
+}
+
+.toast-novo-pedido-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.toast-novo-pedido-content strong {
+  color: #0f172a;
+  font-size: 0.9rem;
+}
+
+.toast-novo-pedido-content span {
+  color: #64748b;
+  font-size: 0.8rem;
+}
+
+.toast-novo-pedido-content small {
+  color: #10b981;
+  font-weight: 700;
+  font-size: 0.82rem;
+}
+
+.toast-novo-pedido-close {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  font-size: 1.2rem;
+  cursor: pointer;
+  padding: 2px 6px;
+  line-height: 1;
+}
+
+.toast-novo-pedido-close:hover {
+  color: #0f172a;
+}
+
+@keyframes toastSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(30px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}

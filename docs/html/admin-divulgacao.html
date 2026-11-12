@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <script src="./js/device-mode.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>MIX ADS - Divulgação & Banners MIX-PROMOÇÃO</title>
+
+  <link rel="stylesheet" href="./css/style-index.css" />
+  <link rel="stylesheet" href="./css/menu.css" />
+  <link rel="stylesheet" href="./css/logo.css" />
+  <link rel="stylesheet" href="./css/statusLogin.css" />
+  <link rel="stylesheet" href="./css/btn-topo.css" />
+  <link rel="stylesheet" href="./css/footer.css" />
+  <link rel="stylesheet" href="./css/admin-divulgacao.css" />
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="./css/responsive.css" />
+  <link rel="stylesheet" href="./css/responsive-universal.css" />
+  <link rel="stylesheet" href="./css/tema-mobile.css" />
+</head>
+<body class="admin-divulgacao-body">
+  <!-- Cabeçalho Principal -->
+  <header class="site-header">
+    <div class="logo">
+      <span class="logo-icon" aria-hidden="true">
+        <svg width="40" height="28" viewBox="0 0 64 44" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ícone carrinho">
+          <defs>
+            <linearGradient id="g1" x1="0" x2="1">
+              <stop offset="0%" stop-color="#00d0ff"/>
+              <stop offset="50%" stop-color="#00f0c6"/>
+              <stop offset="100%" stop-color="#6fe6c4"/>
+            </linearGradient>
+          </defs>
+          <path d="M6 8h8l7 22h26l6-16H20" stroke="url(#g1)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="25" cy="38" r="4" fill="#00e5ff"/>
+          <circle cx="45" cy="38" r="4" fill="#6fe6c4"/>
+        </svg>
+      </span>
+      <span class="logo-text">
+        <span class="mix">MIX</span><span class="promocao">PROMOÇÃO</span>
+      </span>
+    </div>
+
+    <nav class="menu" aria-label="Menu principal">
+      <ul>
+        <li><a href="./admin-area.html"><i class="fa-solid fa-gauge-high menu-link-icon" aria-hidden="true"></i><span>Painel Admin</span></a></li>
+        <li><a href="./admin-marketing-ia.html"><i class="fa-solid fa-wand-magic-sparkles menu-link-icon" aria-hidden="true"></i><span>Marketing IA</span></a></li>
+        <li><a href="./admin-chat-center.html"><i class="fa-solid fa-headset menu-link-icon" aria-hidden="true"></i><span>Central Chat</span></a></li>
+        <li><a href="./loja.html"><i class="fa-solid fa-store menu-link-icon" aria-hidden="true"></i><span>Nossa Loja</span></a></li>
+      </ul>
+    </nav>
+
+    <!-- Controles do Topo (Data/Hora ao Vivo, Botão Painel e Logout) -->
+    <div class="header-right-controls">
+      <div class="header-clock-badge">
+        <i class="fa-regular fa-clock" aria-hidden="true"></i>
+        <span id="gadsLiveClock">Carregando horário...</span>
+      </div>
+      <a href="./admin-area.html" class="btn-header-back" title="Voltar ao Painel Geral">
+        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+        <span>Painel</span>
+      </a>
+      <button id="btnExitHeader" class="btn-header-exit" type="button" title="Sair da Conta">
+        <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
+        <span>Sair</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="gads-main-container">
+    <!-- Hero Executivo MIX ADS -->
+    <section class="gads-executive-hero">
+      <div class="gads-hero-topline">
+        <div class="gads-hero-eyebrow">
+          <span class="pulse-dot-gads"></span>
+          <i class="fa-solid fa-bullhorn" aria-hidden="true"></i>
+          <span>MIX ADS • Sistema Próprio de Divulgação na Web & Google</span>
+        </div>
+        <div class="gads-hero-status-pill">
+          <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+          <span>100% Gratuito da Sua Empresa</span>
+        </div>
+      </div>
+
+      <div class="gads-hero-content">
+        <h1>Divulgação da Loja & <span class="highlight-mix">MIX ADS</span></h1>
+        <p>Seu próprio gerenciador de anúncios e campanhas da <strong>MIX-PROMOÇÃO</strong>. Crie <strong>banners rotativos para a vitrine principal</strong>, coloque <strong>produtos patrocinados em destaque na busca da sua loja</strong> e visualize como seu anúncio aparece na <strong>pesquisa do Google</strong> para atrair clientes pela internet.</p>
+      </div>
+
+      <!-- Barra de KPIs Executivos da MIX-PROMOÇÃO -->
+      <div class="gads-hero-kpis">
+        <div class="gads-kpi-card">
+          <div class="gads-kpi-icon gads-icon-blue">
+            <i class="fa-solid fa-eye" aria-hidden="true"></i>
+          </div>
+          <div class="gads-kpi-info">
+            <span class="gads-kpi-val" id="kpiImpressoes">68.450</span>
+            <span class="gads-kpi-lbl">Visualizações na Vitrine</span>
+          </div>
+        </div>
+
+        <div class="gads-kpi-card">
+          <div class="gads-kpi-icon gads-icon-green">
+            <i class="fa-solid fa-arrow-pointer" aria-hidden="true"></i>
+          </div>
+          <div class="gads-kpi-info">
+            <span class="gads-kpi-val" id="kpiCliques">5.120</span>
+            <span class="gads-kpi-lbl">Cliques nos Banners</span>
+          </div>
+        </div>
+
+        <div class="gads-kpi-card">
+          <div class="gads-kpi-icon gads-icon-amber">
+            <i class="fa-solid fa-chart-line" aria-hidden="true"></i>
+          </div>
+          <div class="gads-kpi-info">
+            <span class="gads-kpi-val" id="kpiCtr">7,48%</span>
+            <span class="gads-kpi-lbl">Taxa de Cliques (CTR)</span>
+          </div>
+        </div>
+
+        <div class="gads-kpi-card">
+          <div class="gads-kpi-icon gads-icon-purple">
+            <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i>
+          </div>
+          <div class="gads-kpi-info">
+            <span class="gads-kpi-val" id="kpiConversoes">312</span>
+            <span class="gads-kpi-lbl">Vendas Convertidas</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Workspace Grid: Criador à Esquerda | Preview Realista à Direita -->
+    <div class="gads-workspace-grid">
+      <!-- Painel do Criador MIX ADS -->
+      <section class="gads-card">
+        <div class="gads-card-header">
+          <div class="gads-card-title">
+            <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
+            <h2>Criar & Publicar Anúncio na Loja</h2>
+          </div>
+          <span class="gads-badge-tag">Mix Ads Manager</span>
+        </div>
+
+        <form id="formMixAds">
+          <!-- Formato do Anúncio -->
+          <div class="gads-form-group">
+            <label class="gads-label">Formato de Exibição:</label>
+            <div class="gads-type-selector">
+              <button type="button" class="gads-type-btn active" id="tipoBanner">
+                <i class="fa-solid fa-image"></i> Banner Principal (Vitrine)
+              </button>
+              <button type="button" class="gads-type-btn" id="tipoBusca">
+                <i class="fa-solid fa-magnifying-glass"></i> Destaque na Busca
+              </button>
+            </div>
+          </div>
+
+          <!-- Seleção Direta de Produtos Cadastrados da Loja -->
+          <div class="gads-form-group" style="background: rgba(0, 114, 255, 0.04); border: 1px dashed rgba(0, 114, 255, 0.35); border-radius: 12px; padding: 14px;">
+            <label class="gads-label" for="selectProdutoLoja" style="margin-bottom: 6px;">
+              <span><i class="fa-solid fa-boxes-stacked" style="color: #0072ff; margin-right: 6px;"></i>Produto Cadastrado na Loja:</span>
+              <span id="badgeTotalProdutosLoja" style="font-size: 0.75rem; background: #e0f2fe; color: #0284c7; padding: 2px 8px; border-radius: 6px; font-weight: 700;">Carregando produtos...</span>
+            </label>
+            <p style="font-size: 0.8rem; color: #64748b; margin: 0 0 8px;">Escolha qualquer produto da loja para preencher automaticamente título, descrição, foto, preço e link.</p>
+            <select id="selectProdutoLoja" class="gads-select" style="background: #ffffff;">
+              <option value="">-- Selecione um produto cadastrado na loja --</option>
+            </select>
+          </div>
+
+          <div class="gads-form-group">
+            <label class="gads-label" for="campNome">Nome da Campanha:</label>
+            <input type="text" id="campNome" class="gads-input" placeholder="Ex: Queima de Estoque - Eletrônicos" value="MixPromoção - Mega Ofertas da Semana" required />
+          </div>
+
+          <div class="gads-form-row">
+            <div class="gads-form-group">
+              <label class="gads-label" for="campBadge">Selo / Badge do Card:</label>
+              <input type="text" id="campBadge" class="gads-input" placeholder="Ex: OFERTA RELÂMPAGO" value="DESTAQUE DA LOJA" />
+            </div>
+            <div class="gads-form-group">
+              <label class="gads-label" for="campPreco">Preço em Destaque:</label>
+              <input type="text" id="campPreco" class="gads-input" placeholder="Ex: R$ 89,90" value="R$ 119,90" />
+            </div>
+          </div>
+
+          <div class="gads-form-row">
+            <div class="gads-form-group">
+              <label class="gads-label" for="campTitulo">
+                Título Principal
+                <span class="char-count" id="titleCharCount">0/35</span>
+              </label>
+              <input type="text" id="campTitulo" class="gads-input" maxlength="45" placeholder="Ex: MixPromoção - Descontos Especiais" value="MixPromoção - Descontos Exclusivos" required />
+            </div>
+            <div class="gads-form-group">
+              <label class="gads-label" for="campSubtitulo">Subtítulo / Chamada:</label>
+              <input type="text" id="campSubtitulo" class="gads-input" placeholder="Ex: Frete Grátis Brasil" value="Frete Grátis para todo o Brasil" />
+            </div>
+          </div>
+
+          <div class="gads-form-group">
+            <label class="gads-label" for="campDescricao">
+              Descrição da Oferta
+              <span class="char-count" id="descCharCount">0/120</span>
+            </label>
+            <textarea id="campDescricao" class="gads-textarea" maxlength="150" placeholder="Ex: Encontre novidades, eletrônicos, relógios e utilidades com envio imediato e nota fiscal. Acesse agora!">Encontre novidades, eletrônicos, relógios e utilidades com envio imediato e nota fiscal. Acesse agora!</textarea>
+          </div>
+
+          <div class="gads-form-row">
+            <div class="gads-form-group">
+              <label class="gads-label" for="campKeywords">Palavras-chave no Google e na Loja:</label>
+              <input type="text" id="campKeywords" class="gads-input" placeholder="Ex: fone, smartwatch, relogio" value="compras online, eletrônicos, frete grátis, novidades" />
+            </div>
+            <div class="gads-form-group">
+              <label class="gads-label" for="campUrl">Link do Produto ou Vitrine:</label>
+              <input type="text" id="campUrl" class="gads-input" placeholder="Ex: loja.html" value="loja.html" />
+            </div>
+          </div>
+
+          <div class="gads-form-group">
+            <label class="gads-label" for="campImagem">URL da Foto do Banner / Produto:</label>
+            <input type="url" id="campImagem" class="gads-input" placeholder="Cole a URL da foto do anúncio" value="https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?auto=format&fit=crop&w=1200&q=80" />
+          </div>
+
+          <div class="gads-form-group">
+            <label class="gads-label">Meta de Alcance na Vitrine:</label>
+            <div class="alcance-box">
+              <div class="alcance-display">
+                <span>Estimativa de público na loja:</span>
+                <strong id="campAlcanceDisplay">Até 20.000 exibições na vitrine</strong>
+              </div>
+              <input type="range" id="campAlcance" class="gads-range" min="10" max="150" step="5" value="50" />
+              <div class="alcance-free-badge">
+                <i class="fa-solid fa-shield-halved"></i> Sistema Próprio Mix • 100% Gratuito (Sem custos externos)
+              </div>
+            </div>
+          </div>
+
+          <div class="gads-form-actions">
+            <button type="submit" class="btn-gads-submit">
+              <i class="fa-solid fa-paper-plane"></i> Publicar Anúncio na Loja
+            </button>
+            <button type="button" class="btn-gads-ia" id="btnGerarIA" title="Gerar campanha automática com IA">
+              <i class="fa-solid fa-wand-magic-sparkles"></i> Sugestão IA
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Painel de Previews em Tempo Real (3 Abas: Vitrine, Busca na Loja e Google) -->
+      <section class="gads-card">
+        <div class="gads-card-header">
+          <div class="gads-card-title">
+            <i class="fa-solid fa-desktop" aria-hidden="true"></i>
+            <h2>Visualização ao Vivo da Divulgação</h2>
+          </div>
+          <span class="gads-badge-tag">Tempo Real</span>
+        </div>
+
+        <div class="preview-tabs">
+          <button class="preview-tab-btn active" id="tabBtnBanner">
+            <i class="fa-solid fa-image"></i> Banner da Vitrine
+          </button>
+          <button class="preview-tab-btn" id="tabBtnBusca">
+            <i class="fa-solid fa-magnifying-glass"></i> Busca na Loja
+          </button>
+          <button class="preview-tab-btn" id="tabBtnGoogle">
+            <i class="fa-brands fa-google"></i> Busca no Google
+          </button>
+        </div>
+
+        <!-- Preview 1: Card Banner da Loja (Idêntico ao print do usuário) -->
+        <div id="previewBannerContainer">
+          <div class="store-banner-card-preview">
+            <img id="pvBannerImg" class="store-banner-bg-img" src="https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?auto=format&fit=crop&w=1200&q=80" alt="Banner Anúncio" />
+            <div class="store-banner-gradient-overlay"></div>
+
+            <div class="store-banner-top">
+              <div class="store-banner-badge" id="pvBannerBadge">
+                <i class="fa-solid fa-fire"></i> DESTAQUE DA LOJA
+              </div>
+              <div class="store-banner-sponsor-pill">
+                <i class="fa-solid fa-star"></i> MIX-PROMOÇÃO OFICIAL
+              </div>
+            </div>
+
+            <div class="store-banner-body">
+              <h3 class="store-banner-title" id="pvBannerTitulo">MixPromoção - Descontos Exclusivos</h3>
+              <p class="store-banner-desc" id="pvBannerDesc">Encontre novidades, eletrônicos, relógios e utilidades com envio imediato e nota fiscal. Acesse agora!</p>
+              <a href="loja.html" class="store-banner-cta-btn" id="pvBannerCta">
+                <span>Comprar na Promoção</span>
+                <i class="fa-solid fa-arrow-right"></i>
+              </a>
+            </div>
+
+            <!-- Indicador de Bolinhas idêntico ao do print do usuário -->
+            <div class="store-banner-dots">
+              <span class="store-banner-dot active"></span>
+              <span class="store-banner-dot"></span>
+              <span class="store-banner-dot"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Preview 2: Produto Patrocinado na Busca da Loja -->
+        <div id="previewBuscaContainer" style="display: none;">
+          <!-- Seletor Rápido de Produto da Loja no Card do Preview -->
+          <div class="preview-product-quick-select">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <i class="fa-solid fa-store" style="color: #0072ff;"></i>
+              <span style="font-size: 0.85rem; font-weight: 700; color: #1e293b;">Produto em Destaque:</span>
+            </div>
+            <select id="selectProdutoPreview" class="gads-select">
+              <option value="">Carregando produtos cadastrados...</option>
+            </select>
+          </div>
+
+          <div class="mix-search-mockup">
+            <div class="mix-search-header">
+              <div class="mix-logo-preview">
+                <span class="logo-badge"><i class="fa-solid fa-shopping-cart"></i></span>
+                <strong><span class="c-mix">MIX</span><span class="c-promo">PROMOÇÃO</span></strong>
+              </div>
+              <div class="mix-search-input-fake">
+                <span id="pvBuscaQuery">eletrônicos baratos</span>
+                <i class="fa-solid fa-magnifying-glass"></i>
+              </div>
+            </div>
+
+            <div class="mix-sponsored-card">
+              <img id="pvBuscaThumb" class="mix-sponsored-thumb" src="https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?auto=format&fit=crop&w=400&q=80" alt="Produto Patrocinado" />
+              <div class="mix-sponsored-details">
+                <div class="mix-sponsored-tag">
+                  <i class="fa-solid fa-bolt"></i> <span id="pvBuscaBadge">DESTAQUE DA LOJA</span>
+                </div>
+                <h4 class="mix-sponsored-title" id="pvBuscaTitulo">MixPromoção - Descontos Exclusivos</h4>
+                <p class="mix-sponsored-desc" id="pvBuscaDesc">Encontre novidades, eletrônicos, relógios e utilidades com envio imediato e nota fiscal.</p>
+                <div class="mix-sponsored-footer">
+                  <span class="mix-sponsored-price" id="pvBuscaPreco">R$ 119,90</span>
+                  <a href="loja.html" class="mix-sponsored-cta" id="pvBuscaCta">Ver na Vitrine</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Preview 3: Anúncio na Pesquisa do Google -->
+        <div id="previewGoogleContainer" style="display: none;">
+          <div class="google-search-mockup">
+            <div class="google-bar-header">
+              <div class="google-logo-text">
+                <span class="g-b">G</span><span class="g-r">o</span><span class="g-y">o</span><span class="g-b">g</span><span class="g-g">l</span><span class="g-r">e</span>
+              </div>
+              <div class="google-search-fake-input">
+                <span id="pvGoogleKeywords">compras online</span>
+                <i class="fa-solid fa-magnifying-glass"></i>
+              </div>
+            </div>
+
+            <div class="google-ad-result">
+              <div class="google-ad-topline">
+                <span class="google-ad-badge">Patrocinado</span>
+                <span class="google-ad-separator">•</span>
+                <a href="#" class="google-ad-url" onclick="return false;">
+                  <span class="google-ad-domain">mixpromocao.com</span><span id="pvGoogleCaminho"> › ofertas-da-semana</span>
+                </a>
+              </div>
+
+              <a href="#" class="google-ad-title" id="pvGoogleTitulo" onclick="return false;">
+                MixPromoção - Descontos Exclusivos | Frete Grátis para todo o Brasil
+              </a>
+
+              <p class="google-ad-desc" id="pvGoogleDesc">
+                Encontre novidades, eletrônicos, relógios e utilidades com envio imediato e nota fiscal. Acesse agora!
+              </p>
+
+              <!-- Sitelinks do Google -->
+              <div class="google-ad-sitelinks">
+                <div class="sitelink-item">
+                  <a href="#" onclick="return false;">Frete Grátis Brasil</a>
+                  <p>Entrega rápida em compras selecionadas.</p>
+                </div>
+                <div class="sitelink-item">
+                  <a href="#" onclick="return false;">Super Descontos</a>
+                  <p>Ofertas exclusivas por tempo limitado.</p>
+                </div>
+                <div class="sitelink-item">
+                  <a href="#" onclick="return false;">Itens Mais Vendidos</a>
+                  <p>Confira os favoritos dos nossos clientes.</p>
+                </div>
+                <div class="sitelink-item">
+                  <a href="#" onclick="return false;">Atendimento ao Cliente</a>
+                  <p>Suporte humanizado no chat e WhatsApp.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Seção de Ferramentas de Divulgação na Internet & Google (SEO & Links) -->
+    <section class="traffic-tools-card">
+      <div class="gads-card-header">
+        <div class="gads-card-title">
+          <i class="fa-solid fa-share-nodes" aria-hidden="true"></i>
+          <h2>Divulgar na Internet & Indexação no Google (SEO)</h2>
+        </div>
+        <span class="gads-badge-tag">Divulgação Ativa</span>
+      </div>
+
+      <div class="traffic-tools-grid">
+        <!-- 1. Link Rastreado para WhatsApp & Redes -->
+        <div class="traffic-tool-item">
+          <div>
+            <h3><i class="fa-brands fa-whatsapp" style="color: #25d366;"></i> Link para Redes & WhatsApp</h3>
+            <p>Copie este link pronto para divulgar seus produtos no WhatsApp, Instagram, Facebook ou TikTok com rastreamento.</p>
+          </div>
+          <div class="traffic-tool-link-box">
+            <input type="text" id="inputLinkDivulgacao" class="traffic-tool-link-input" readonly value="https://mixpromocao.com/loja.html?utm_source=redes&utm_medium=compartilhamento&utm_campaign=mixads" />
+            <button type="button" class="btn-copy-link" id="btnCopiarLink">
+              <i class="fa-solid fa-copy"></i> Copiar
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. Google Search Console & Sitemap -->
+        <div class="traffic-tool-item">
+          <div>
+            <h3><i class="fa-brands fa-google" style="color: #4285f4;"></i> Google Search Console</h3>
+            <p>Seu arquivo <strong>sitemap.xml</strong> e <strong>robots.txt</strong> já foram criados. Basta enviar o link no Google Search Console após hospedar.</p>
+          </div>
+          <div class="traffic-tool-link-box">
+            <input type="text" class="traffic-tool-link-input" readonly value="https://mixpromocao.com/sitemap.xml" />
+            <button type="button" class="btn-copy-link" onclick="navigator.clipboard.writeText('https://mixpromocao.com/sitemap.xml'); alert('Link do Sitemap copiado!');">
+              <i class="fa-solid fa-copy"></i> Copiar
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. Google Merchant & Shopping -->
+        <div class="traffic-tool-item">
+          <div>
+            <h3><i class="fa-solid fa-bag-shopping" style="color: #ea4335;"></i> Google Shopping</h3>
+            <p>Os produtos cadastrados na sua loja são formatados automaticamente com dados estruturados para aparecer na aba Shopping do Google.</p>
+          </div>
+          <div>
+            <span style="font-size: 0.82rem; color: #10b981; font-weight: 700;"><i class="fa-solid fa-check"></i> Catálogo pronto para indexação</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tabela de Campanhas Ativas da Loja -->
+    <section class="gads-campaigns-section" style="margin-top: 30px;">
+      <div class="gads-card-header">
+        <div class="gads-card-title">
+          <i class="fa-solid fa-list-check" aria-hidden="true"></i>
+          <h2>Campanhas & Banners Ativos na MIX-PROMOÇÃO</h2>
+        </div>
+        <span class="gads-badge-tag">Controle de Vitrine</span>
+      </div>
+
+      <div class="gads-table-responsive">
+        <table class="gads-table">
+          <thead>
+            <tr>
+              <th>Status</th>
+              <th>Campanha</th>
+              <th>Formato</th>
+              <th>Alcance Previsto</th>
+              <th>Visualizações</th>
+              <th>Cliques</th>
+              <th>Vendas</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyCampanhas">
+            <!-- Preenchido via admin-divulgacao.js -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-top-bar"></div>
+    <div class="footer-main">
+      <div class="footer-brand">
+        <div class="footer-logo">
+          <span class="footer-logo-icon">🛒</span>
+          <span class="footer-logo-text"><span class="mix">MIX</span><span class="promo">PROMOÇÃO</span></span>
+        </div>
+        <p class="footer-desc">Painel Administrativo Master • MIX ADS • Gerenciador Oficial de Divulgação e Banners da Loja.</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 MIX-PROMOÇÃO. Todos os direitos reservados.</p>
+    </div>
+  </footer>
+
+  <script src="./js/admin-divulgacao.js" defer></script>
+</body>
+</html>

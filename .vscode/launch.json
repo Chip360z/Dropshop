@@ -1,0 +1,14 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Open Live Server Preview (live)",
+      "type": "pwa-chrome",
+      "request": "launch",
+      "url": "http://localhost:5501/html/index.html",
+      "preLaunchTask": "npm: dev",
+      "webRoot": "${workspaceFolder}/src/public",
+      "description": "Start dev (live-server) and open the site at the live-server port"
+    }
+  ]
+}

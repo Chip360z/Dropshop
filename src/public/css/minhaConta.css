@@ -1,0 +1,325 @@
+/* Container da seção Minha Conta */
+#minhaConta {
+  display: inline-block;
+  margin-left: 15px;
+}
+
+/* Botão Minha Conta */
+.btn-minha-conta {
+  background: linear-gradient(135deg, #007bff, #0056b3); /* azul moderno */
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 8px 20px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  letter-spacing: 0.5px;
+}
+
+
+/* Hover */
+.btn-minha-conta:hover {
+  background: linear-gradient(135deg, #0056b3, #003d80);
+  transform: translateY(-2px);
+  box-shadow: 0 5px 12px rgba(0,0,0,0.25);
+}
+
+/* Clique */
+.btn-minha-conta:active {
+  transform: scale(0.96);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+}
+
+/* Foco (acessibilidade) */
+.btn-minha-conta:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(0,123,255,0.5);
+}
+
+/* Header: status do cliente (avatar pequeno + nome + botão) */
+#clienteStatus {
+  display: none; /* controlado por JS */
+  align-items: center;
+  gap: 10px;
+}
+
+#clienteStatus.show {
+  display: flex;
+}
+
+#clienteStatus .foto-perfil.pequena,
+.foto-perfil.pequena {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid rgba(0,0,0,0.06);
+  object-fit: cover;
+}
+
+.cliente-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.cliente-nome {
+  font-weight: 600;
+  color: #0b1f3a;
+  max-width: 160px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Esconder botão de logout no header (mantém para funcionalidade se necessário) */
+#clienteStatus .header-logout { display: none; }
+
+#clienteStatus .btn-minha-conta {
+  padding: 6px 14px;
+  font-size: 13px;
+}
+
+/* Responsividade */
+@media (max-width: 600px) {
+  .btn-minha-conta {
+    font-size: 13px;
+    padding: 6px 16px;
+  }
+}
+
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background: #f4f6f9;
+  margin: 0;
+  padding: 0;
+}
+
+.container-conta {
+  max-width: 900px;
+  margin: 40px auto;
+  background: #fff;
+  padding: 25px;
+  border-radius: 10px;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+}
+
+h1 {
+  text-align: center;
+  color: #333;
+  margin-bottom: 20px;
+}
+
+/* Abas */
+.tabs {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.tab-btn {
+  background: #e9ecef;
+  border: none;
+  padding: 12px 25px;
+  margin: 0 5px;
+  cursor: pointer;
+  border-radius: 6px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.tab-btn.active {
+  background: #007bff;
+  color: #fff;
+}
+
+.tab-btn:hover {
+  background: #0056b3;
+  color: #fff;
+}
+
+/* Conteúdo das abas */
+.tab-content {
+  display: none;
+}
+
+.tab-content.active {
+  display: block;
+}
+
+/* Perfil */
+.perfil-card {
+  display: flex;
+  gap: 30px;
+  align-items: flex-start;
+}
+
+.foto-perfil {
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  border: 3px solid #007bff;
+  object-fit: cover;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+}
+
+@media (max-width: 768px) {
+  .foto-perfil {
+    width: 120px;
+    height: 120px;
+  }
+}
+
+.perfil-form {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.perfil-form label {
+  font-weight: 600;
+  color: #333;
+}
+
+.perfil-form input {
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+
+.btn-alterar {
+  background: linear-gradient(135deg, #28a745, #218838);
+  color: #fff;
+  padding: 12px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.btn-alterar:hover {
+  background: linear-gradient(135deg, #218838, #1e7e34);
+}
+
+/* Compras */
+.lista-compras {
+  list-style: none;
+  padding: 0;
+}
+
+.lista-compras li {
+  background: #f8f9fa;
+  margin: 8px 0;
+  padding: 12px;
+  border-radius: 6px;
+  border-left: 4px solid #007bff;
+  font-weight: 500;
+}
+
+/* Estilos para anexos/reclamações na área do cliente */
+.reclamacao-anexos { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
+.reclamacao-thumb { width:88px; height:66px; object-fit:cover; border-radius:8px; box-shadow:0 6px 18px rgba(15,23,42,0.06); cursor:pointer; transition:transform 0.18s ease; }
+.reclamacao-thumb:hover { transform:scale(1.04); }
+.modal-thumb { width:200px; height:140px; object-fit:cover; border-radius:10px; }
+
+/* Botões de Ação do Pedido (Cancelar e Nota Fiscal) */
+.btn-cancelar-pedido {
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+  color: #ffffff;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(239, 68, 68, 0.25);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.btn-cancelar-pedido:hover:not(:disabled) {
+  background: linear-gradient(135deg, #dc2626, #b91c1c);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(239, 68, 68, 0.35);
+}
+.btn-cancelar-pedido:disabled {
+  background: #cbd5e1;
+  color: #64748b;
+  cursor: not-allowed;
+  box-shadow: none;
+  opacity: 0.7;
+}
+
+/* Botão Estilizado de Nota Fiscal (NF-e) */
+.btn-nfe {
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  font-family: inherit;
+  outline: none;
+  white-space: nowrap;
+  letter-spacing: 0.2px;
+}
+
+.btn-nfe i {
+  font-size: 0.9rem;
+}
+
+.btn-nfe-bloqueado {
+  background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+  color: #64748b;
+  border: 1px solid #cbd5e1;
+  cursor: not-allowed;
+  box-shadow: 0 2px 6px rgba(148, 163, 184, 0.15);
+}
+
+.btn-nfe-bloqueado i {
+  color: #94a3b8;
+}
+
+.btn-nfe-bloqueado strong {
+  color: #334155;
+  font-weight: 800;
+}
+
+.btn-nfe-ativo {
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  cursor: pointer;
+  box-shadow: 0 3px 12px rgba(16, 185, 129, 0.3);
+}
+
+.btn-nfe-ativo i {
+  color: #ffffff;
+  transition: transform 0.2s ease;
+}
+
+.btn-nfe-ativo:hover {
+  background: linear-gradient(135deg, #059669, #047857);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(16, 185, 129, 0.4);
+}
+
+.btn-nfe-ativo:hover i {
+  transform: scale(1.1);
+}
+
+.btn-nfe-ativo:active {
+  transform: translateY(0);
+}
+
+

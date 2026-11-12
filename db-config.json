@@ -1,0 +1,10 @@
+{
+  "DATABASE_URL": "mysql://4DGXnfwvehq4msn.root:EJeB1R2qPDjdvhjI@gateway01.ap-northeast-1.prod.aws.tidbcloud.com:4000/mix_promocao",
+  "DB_HOST": "gateway01.ap-northeast-1.prod.aws.tidbcloud.com",
+  "DB_PORT": 4000,
+  "DB_USER": "4DGXnfwvehq4msn.root",
+  "DB_PASSWORD": "EJeB1R2qPDjdvhjI",
+  "DB_NAME": "mix_promocao",
+  "DB_SSL": true
+}
+

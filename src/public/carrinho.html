@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <script src="./js/device-mode.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>MIX-PROMOÇÃO - Carrinho</title>
+
+  <!-- CSS reaproveitado -->
+  <link rel="stylesheet" href="./css/style-index.css" />
+  <link rel="stylesheet" href="./css/bannerpromo.css" />
+  <link rel="stylesheet" href="./css/carrinho.css" />
+  <link rel="stylesheet" href="./css/menu.css" />
+  <link rel="stylesheet" href="./css/logo.css" />
+  <link rel="stylesheet" href="./css/frete.css" />
+  <link rel="stylesheet" href="./css/statusLogin.css" />
+  <link rel="stylesheet" href="./css/minhaConta.css" />
+  <link rel="stylesheet" href="./css/popup-bloqueio.css" />
+  <link rel="stylesheet" href="./css/btn-topo.css" />
+  <link rel="stylesheet" href="./css/footer.css" />
+
+  <!-- Ícones Font Awesome -->
+  <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="./css/chatbot-widget.css" />
+  <link rel="stylesheet" href="./css/responsive.css" />
+  <link rel="stylesheet" href="./css/responsive-universal.css" />
+  <link rel="stylesheet" href="./css/tema-mobile.css" />
+</head>
+<body>
+  <!-- Cabeçalho -->
+  <header class="site-header">
+    <div class="logo">
+      <span class="logo-icon">🛒</span>
+      <span class="logo-text">
+        <span class="mix">MIX</span><span class="promocao">PROMOÇÃO</span>
+      </span>
+    </div> 
+
+    <!-- Menu principal -->
+    <nav class="menu" aria-label="Menu principal">
+      <ul>
+        <li><a href="./index.html" class="active"><i class="fa-solid fa-house menu-link-icon" aria-hidden="true"></i><span>Início</span></a></li>
+        <li><a href="./loja.html"><i class="fa-solid fa-store menu-link-icon" aria-hidden="true"></i><span>Nossa Loja</span></a></li>
+        <li><a href="./QuemSomos.html"><i class="fa-solid fa-circle-info menu-link-icon" aria-hidden="true"></i><span>Sobre</span></a></li>
+        
+        <li><a href="./termos-de-servico.html"><i class="fa-solid fa-file-contract menu-link-icon" aria-hidden="true"></i><span>Termos de Serviço</span></a></li>
+        <li><a href="./ajuda.html"><i class="fa-solid fa-circle-question menu-link-icon" aria-hidden="true"></i><span>Ajuda</span></a></li>
+      </ul>
+    </nav>
+
+    </header>
+
+  <!-- Banner frete -->
+  <div class="banner-frete">
+    <span class="icon">🚚🛒</span>
+    <span class="texto">Aproveite nossos produtos com selo de Frete Grátis!</span>
+  </div>
+
+  <!-- Breadcrumb -->
+  <div class="carrinho-breadcrumb">
+    <a href="./index.html"><i class="fa-solid fa-house"></i> Início</a>
+    <i class="fa-solid fa-chevron-right"></i>
+    <a href="./loja.html">Loja</a>
+    <i class="fa-solid fa-chevron-right"></i>
+    <span>Carrinho</span>
+  </div>
+
+  <!-- Carrinho -->
+  <div class="carrinho-page">
+
+    <!-- Coluna principal: itens -->
+    <div class="carrinho-itens">
+      <div class="carrinho-header-bar">
+        <h2><i class="fa-solid fa-cart-shopping"></i> Meu Carrinho</h2>
+        <span class="carrinho-qtd-badge" id="totalItensTexto">0 itens</span>
+      </div>
+
+      <!-- Carrinho vazio (escondido por padrão) -->
+      <div id="carrinhoVazio" class="carrinho-vazio" style="display:none;">
+        <i class="fa-solid fa-cart-arrow-down"></i>
+        <h3>Seu carrinho está vazio</h3>
+        <p>Que tal dar uma olhada nos nossos produtos?</p>
+        <a href="./loja.html" class="btn-ir-loja"><i class="fa-solid fa-store"></i> Ir para a loja</a>
+      </div>
+
+      <!-- Lista de produtos -->
+      <div id="listaProdutosCards" class="carrinho-cards-list">
+        <!-- Produtos via JS -->
+      </div>
+    </div>
+
+    <!-- Coluna lateral: resumo -->
+    <aside class="carrinho-resumo">
+      <div class="resumo-card">
+        <div class="resumo-card-header">
+          <h3>Resumo</h3>
+          <div id="resumoOrigemBadges" class="resumo-origem-badges" style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+
+          </div>
+        </div>
+
+        <div class="resumo-linhas">
+          <!-- Subtotal -->
+          <div class="resumo-linha">
+            <span>Subtotal</span>
+            <span class="resumo-valor">R$<span id="resumoSubtotal">0,00</span></span>
+          </div>
+
+          <!-- Cupom de desconto -->
+          <div class="resumo-linha resumo-linha-cupom">
+            <span>Cupom de desconto</span>
+            <button type="button" id="btnToggleCupom" class="cupom-toggle-link" title="Clique para inserir um cupom">
+              <span id="cupomTriggerText">Digite o código aqui</span>
+              <i class="fa-solid fa-chevron-down" id="cupomChevron"></i>
+            </button>
+          </div>
+
+          <!-- Input do cupom dropdown -->
+          <div id="cupomDropdownContainer" class="cupom-dropdown-container" style="display:none;">
+            <div class="cupom-input-group">
+              <input type="text" id="cupomDesconto" placeholder="Ex: PROMO10" autocomplete="off">
+              <button type="button" id="btnAplicarCupom">Aplicar</button>
+            </div>
+            <div id="cupomMensagem" class="cupom-feedback-msg" style="display:none;"></div>
+          </div>
+
+          <!-- Linha de Desconto (quando cupom aplicado) -->
+          <div class="resumo-linha resumo-linha-desconto" id="linhaDescontoCupom" style="display:none;">
+            <span id="labelCupomAplicado">Desconto do cupom</span>
+            <span class="resumo-valor valor-desconto">- R$<span id="valorDescontoCupom">0,00</span></span>
+          </div>
+
+          <!-- Frete -->
+          <div class="resumo-linha">
+            <span>Frete <small id="tipoFreteSelecionado" style="color:#64748b;font-weight:600;font-size:0.8rem;margin-left:4px;"></small></span>
+            <span class="resumo-valor" id="resumoFreteWrapper"><span id="valorFrete" class="frete-gratis-txt">grátis</span></span>
+          </div>
+
+          <!-- Imposto de Importação (?) -->
+          <div class="resumo-linha resumo-linha-tributo" style="display:none;">
+            <span class="label-tributo">
+              Imposto de importação
+              <span class="info-tooltip-wrap" tabindex="0">
+                <i class="fa-regular fa-circle-question"></i>
+                <span class="info-tooltip-box">
+                  <strong>Regra Remessa Conforme:</strong><br>
+                  • <b>Até US$ 50,00:</b> Isenção do imposto federal (R$ 0,00).<br>
+                  • <b>Acima de US$ 50,00:</b> Alíquota federal de 60% com dedução legal de US$ 20,00.
+                </span>
+              </span>
+            </span>
+            <span class="resumo-valor">R$<span id="valorImpostoImportacao">0,00</span></span>
+          </div>
+
+          <!-- ICMS (?) -->
+          <div class="resumo-linha resumo-linha-tributo" style="display:none;">
+            <span class="label-tributo">
+              ICMS
+              <span class="info-tooltip-wrap" tabindex="0">
+                <i class="fa-regular fa-circle-question"></i>
+                <span class="info-tooltip-box">
+                  <strong>ICMS Estadual (17%):</strong><br>
+                  Imposto estadual obrigatório sobre importações em todos os estados, calculado por dentro conforme regras do programa Remessa Conforme.
+                </span>
+              </span>
+            </span>
+            <span class="resumo-valor">R$<span id="valorICMS">0,00</span></span>
+          </div>
+
+          <!-- Badge Status Limite US$ 50 -->
+          <div id="statusTributacaoBadge" class="status-tributo-card isento" style="display:none;">
+            <div class="status-tributo-icon"><i class="fa-solid fa-circle-check"></i></div>
+            <div class="status-tributo-info">
+              <span class="status-tributo-titulo" id="statusTributacaoTitulo">Isenção de Imposto de Importação</span>
+              <span class="status-tributo-desc" id="statusTributacaoDesc">Total abaixo de US$ 50,00 (paga apenas ICMS estadual).</span>
+            </div>
+          </div>
+
+          <!-- Total -->
+          <div class="resumo-linha resumo-total">
+            <span>Total</span>
+            <span class="resumo-valor-total">R$ <strong id="resumoTotal">0,00</strong></span>
+          </div>
+        </div>
+
+        <!-- Frete -->
+        <div class="resumo-frete">
+          <label for="cep">
+            <i class="fa-solid fa-truck-fast"></i> 
+            <span id="labelFreteTexto">Calcular frete</span>
+          </label>
+          <div class="frete-pais-wrapper">
+            <select id="paisFrete" class="select-pais-frete" aria-label="Selecione o País de Entrega">
+              <option value="BR" data-bandeira="🇧🇷" data-placeholder="00000-000" data-label="CEP (Brasil)" selected>🇧🇷 Brasil</option>
+              <option value="US" data-bandeira="🇺🇸" data-placeholder="Postal Code (ex: 90210)" data-label="Postal Code (USA)">🇺🇸 Estados Unidos</option>
+              <option value="PT" data-bandeira="🇵🇹" data-placeholder="Código Postal (ex: 1000-001)" data-label="Código Postal (Portugal)">🇵🇹 Portugal</option>
+              <option value="ES" data-bandeira="🇪🇸" data-placeholder="Código Postal (ex: 28001)" data-label="Código Postal (Espanha)">🇪🇸 Espanha</option>
+              <option value="GB" data-bandeira="🇬🇧" data-placeholder="Postcode (ex: SW1A 1AA)" data-label="Postcode (Reino Unido)">🇬🇧 Reino Unido</option>
+              <option value="FR" data-bandeira="🇫🇷" data-placeholder="Code Postal (ex: 75001)" data-label="Code Postal (França)">🇫🇷 França</option>
+              <option value="DE" data-bandeira="🇩🇪" data-placeholder="Postleitzahl (ex: 10115)" data-label="Postleitzahl (Alemanha)">🇩🇪 Alemanha</option>
+              <option value="IT" data-bandeira="🇮🇹" data-placeholder="CAP (ex: 00185)" data-label="CAP (Itália)">🇮🇹 Itália</option>
+              <option value="CA" data-bandeira="🇨🇦" data-placeholder="Postal Code (ex: M5V 2T6)" data-label="Postal Code (Canadá)">🇨🇦 Canadá</option>
+              <option value="AR" data-bandeira="🇦🇷" data-placeholder="Código Postal (ex: C1024)" data-label="Código Postal (Argentina)">🇦🇷 Argentina</option>
+              <option value="CN" data-bandeira="🇨🇳" data-placeholder="Postal Code (ex: 100000)" data-label="Postal Code (China)">🇨🇳 China</option>
+              <option value="OUTRO" data-bandeira="🌍" data-placeholder="Postal Code" data-label="Postal Code (Internacional)">🌍 Outro País</option>
+            </select>
+          </div>
+          <div class="frete-input-group">
+            <span class="frete-input-prefix" id="prefixoBandeiraPais" title="País selecionado">🇧🇷</span>
+            <input type="text" id="cepFrete" placeholder="00000-000" maxlength="9" autocomplete="postal-code">
+            <button id="btnCalcularFrete">Calcular</button>
+          </div>
+          <div id="resultadoFrete"></div>
+        </div>
+
+        <!-- Botão finalizar -->
+        <button class="btn-finalizar">
+          <i class="fa-solid fa-lock"></i> Finalizar Compra
+        </button>
+        <button class="btn-continuar">
+          <i class="fa-solid fa-arrow-left"></i> Continuar Comprando
+        </button>
+
+        <!-- Segurança -->
+        <div class="resumo-seguranca">
+          <div class="seg-item"><i class="fa-solid fa-shield-halved"></i> Compra 100% segura</div>
+          <div class="seg-item"><i class="fa-solid fa-rotate-left"></i> Devolução em até 7 dias</div>
+          <div class="seg-item"><i class="fa-solid fa-credit-card"></i> Até 12x sem juros</div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Rodapé -->
+  <footer class="site-footer">
+    <div class="footer-top-bar"></div>
+
+    <!-- Barra de Vantagens e Confiança -->
+    <div class="footer-features">
+      <div class="footer-features-inner">
+        <div class="feature-item">
+          <div class="feature-icon"><i class="fa-solid fa-truck-fast"></i></div>
+          <div class="feature-text">
+            <h4>Frete Grátis</h4>
+            <p>Em compras acima de R$ 100</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon"><i class="fa-solid fa-shield-halved"></i></div>
+          <div class="feature-text">
+            <h4>Compra 100% Segura</h4>
+            <p>Seus dados protegidos por SSL</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon"><i class="fa-solid fa-credit-card"></i></div>
+          <div class="feature-text">
+            <h4>Até 12x no Cartão</h4>
+            <p>Ou com desconto no PIX</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon"><i class="fa-solid fa-rotate-left"></i></div>
+          <div class="feature-text">
+            <h4>Troca Sem Complicação</h4>
+            <p>7 dias para trocas fáceis</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-main">
+      <div class="footer-brand">
+        <div class="footer-logo">
+          <span class="footer-logo-icon">🛒</span>
+          <span class="footer-logo-text"><span class="mix">MIX</span><span class="promo">PROMOÇÃO</span></span>
+        </div>
+        <p class="footer-desc">Os melhores produtos, tecnologia e tendências com preços imbatíveis e entrega garantida para todo o Brasil.</p>
+        <div class="footer-social">
+          <a href="#" aria-label="Instagram" title="Instagram"><i class="fab fa-instagram"></i></a>
+          <a href="#" aria-label="WhatsApp" title="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+          <a href="#" aria-label="Facebook" title="Facebook"><i class="fab fa-facebook-f"></i></a>
+          <a href="#" aria-label="Twitter" title="Twitter"><i class="fab fa-twitter"></i></a>
+        </div>
+      </div>
+
+      <div class="footer-links">
+        <h4><i class="fa-solid fa-compass"></i> Navegação</h4>
+        <ul>
+          <li><a href="./index.html"><i class="fa-solid fa-chevron-right"></i> Início</a></li>
+          <li><a href="./loja.html"><i class="fa-solid fa-chevron-right"></i> Nossa Loja</a></li>
+          <li><a href="./QuemSomos.html"><i class="fa-solid fa-chevron-right"></i> Sobre Nós</a></li>
+          <li><a href="./contato.html"><i class="fa-solid fa-chevron-right"></i> Fale Conosco</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-links">
+        <h4><i class="fa-solid fa-headset"></i> Atendimento</h4>
+        <ul>
+          <li><a href="./ajuda.html"><i class="fa-solid fa-chevron-right"></i> Central de Ajuda</a></li>
+          <li><a href="./termos-de-servico.html"><i class="fa-solid fa-chevron-right"></i> Termos de Serviço</a></li>
+          <li><a href="./carrinho.html"><i class="fa-solid fa-chevron-right"></i> Meu Carrinho</a></li>
+          <li><a href="./meu-perfil.html"><i class="fa-solid fa-chevron-right"></i> Minha Conta</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-links footer-seguranca">
+        <h4><i class="fa-solid fa-lock"></i> Segurança & Selos</h4>
+        <div class="seguranca-item"><i class="fa-solid fa-shield-check"></i> <span>Site 100% Criptografado</span></div>
+        <div class="seguranca-item"><i class="fa-solid fa-circle-check"></i> <span>Google Safe Browsing</span></div>
+        <div class="seguranca-item"><i class="fa-solid fa-award"></i> <span>Qualidade Garantida</span></div>
+        <div class="seguranca-badges">
+          <span class="badge-seguro"><i class="fa-solid fa-lock"></i> SSL 256-BIT</span>
+          <span class="badge-seguro"><i class="fa-solid fa-shield"></i> COMPRA SEGURA</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="footer-bottom-inner">
+        <div class="footer-bottom-left">
+          <p>&copy; 2026 MIX-PROMOÇÃO. Todos os direitos reservados.</p>
+          <span class="footer-legal">CNPJ: 00.000.000/0001-00 • Mix Promoção E-commerce Ltda.</span>
+        </div>
+        <div class="footer-pagamentos">
+          <span>Formas de Pagamento:</span>
+          <div class="pagamento-icones">
+            <span class="badge-pagamento pix" title="PIX"><i class="fab fa-pix"></i> PIX</span>
+            <i class="fab fa-cc-visa" title="Visa"></i>
+            <i class="fab fa-cc-mastercard" title="Mastercard"></i>
+            <i class="fab fa-cc-amex" title="American Express"></i>
+            <i class="fa-solid fa-barcode" title="Boleto Bancário"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="./js/carrinho.js"></script>
+  <script src="./js/frete.js"></script>
+  <script src="./js/carrossel.js"></script>
+  <script src="./js/statusLogin.js"></script>
+  <script src="./js/logo.js"></script>
+  <script src="./js/bloqueio-finalizar.js"></script>
+  <script src="./js/btn-topo.js"></script>
+  <script src="./js/bloquear-copia.js"></script>
+  <script src="./js/chatbot-widget.js"></script>
+  <script src="./js/meu-perfil.js"></script>
+  <script src="./js/responsive-nav.js"></script>
+</body>
+</html>

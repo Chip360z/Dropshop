@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <script src="./js/device-mode.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Cadastro de Cliente - MIX-PROMOÇÃO</title>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="./css/cadastro-cliente-novo.css">
+  <link rel="stylesheet" href="./css/responsive-universal.css" />
+  <link rel="stylesheet" href="./css/tema-mobile.css" />
+</head>
+<body class="cadastro-body">
+  <!-- Top Navigation Bar -->
+  <header class="cadastro-topbar">
+    <div class="topbar-inner">
+      <a href="./index.html" class="brand-link" title="Ir para a página inicial">
+        <div class="logo-box">
+          <i class="fas fa-shopping-cart carrinho-icon"></i>
+          <span class="logo-text">MIX-PROMOÇÃO</span>
+        </div>
+      </a>
+      <div class="topbar-actions">
+        <a href="./index.html" class="btn-topbar-link">
+          <i class="fa-solid fa-arrow-left"></i>
+          <span>Voltar à Loja</span>
+        </a>
+        <a href="./login-cliente.html" class="btn-topbar-login">
+          <i class="fa-solid fa-arrow-right-to-bracket"></i>
+          <span>Já tenho conta</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="cadastro-page-wrapper">
+    <div class="cadastro-container">
+      
+      <!-- Card Header -->
+      <div class="cadastro-card-header">
+        <div class="badge-status">
+          <i class="fa-solid fa-sparkles"></i> Cadastro Rápido & Seguro
+        </div>
+        <h1 class="cadastro-title">Crie sua Conta</h1>
+        <p class="cadastro-subtitle">Faça seu cadastro para aproveitar ofertas exclusivas, salvar seus endereços e rastrear seus pedidos com total segurança.</p>
+
+        <!-- Foto de Perfil Circular com Upload -->
+        <div class="foto-circulo-wrapper">
+          <input type="file" id="fotoCliente" name="fotoCliente" accept="image/*" onchange="previewFotoCirculo(event)" style="display:none;">
+          <label for="fotoCliente" class="foto-circulo-label" title="Clique para escolher uma foto de perfil">
+            <div class="foto-circulo-area">
+              <i id="iconeFotoCirculo" class="fa-solid fa-camera"></i>
+              <img id="fotoCirculoPreview" alt="Foto do cliente" style="display:none;" />
+              <div class="foto-overlay-hover">
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+              </div>
+            </div>
+            <div class="foto-info-text">
+              <span class="foto-label-main"><i class="fa-solid fa-camera-rotate"></i> Adicionar Foto de Perfil</span>
+              <span class="foto-label-sub">Opcional • Formatos JPG, PNG ou WEBP</span>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <!-- Registration Form -->
+      <form class="cadastro-form-novo" id="cadastroClienteForm" autocomplete="off" novalidate>
+        
+        <!-- SEÇÃO 1: Dados Pessoais -->
+        <div class="form-section">
+          <div class="section-header">
+            <div class="section-icon"><i class="fa-solid fa-user"></i></div>
+            <div class="section-titles">
+              <h3>Dados Pessoais</h3>
+              <p>Informações básicas para emissão de nota fiscal e identificação</p>
+            </div>
+          </div>
+          
+          <div class="form-grid">
+            <div class="campo-novo col-12">
+              <label for="nome"><i class="fa-solid fa-user"></i> Nome Completo</label>
+              <div class="input-wrapper">
+                <i class="fa-regular fa-user field-icon"></i>
+                <input type="text" id="nome" name="nome" placeholder="Digite seu nome completo" required>
+              </div>
+            </div>
+
+            <div class="campo-novo col-6">
+              <label for="cpf"><i class="fa-solid fa-id-card"></i> CPF</label>
+              <div class="input-wrapper">
+                <i class="fa-regular fa-id-badge field-icon"></i>
+                <input type="text" id="cpf" name="cpf" placeholder="000.000.000-00" maxlength="14" required>
+              </div>
+            </div>
+
+            <div class="campo-novo col-6">
+              <label for="dataNascimento"><i class="fa-regular fa-calendar"></i> Data de Nascimento</label>
+              <div class="input-wrapper">
+                <i class="fa-regular fa-calendar-days field-icon"></i>
+                <input type="date" id="dataNascimento" name="dataNascimento" required>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SEÇÃO 2: Contato -->
+        <div class="form-section">
+          <div class="section-header">
+            <div class="section-icon"><i class="fa-solid fa-paper-plane"></i></div>
+            <div class="section-titles">
+              <h3>Informações de Contato</h3>
+              <p>Usaremos para notificações sobre o envio e rastreio dos seus pedidos</p>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="campo-novo col-6">
+              <label for="email"><i class="fa-solid fa-envelope"></i> E-mail</label>
+              <div class="input-wrapper">
+                <i class="fa-regular fa-envelope field-icon"></i>
+                <input type="email" id="email" name="email" placeholder="seuemail@exemplo.com" required>
+              </div>
+            </div>
+
+            <div class="campo-novo col-6">
+              <label for="telefone"><i class="fa-solid fa-phone"></i> Celular / WhatsApp</label>
+              <div class="input-wrapper">
+                <i class="fa-brands fa-whatsapp field-icon"></i>
+                <input type="tel" id="telefone" name="telefone" placeholder="(00) 00000-0000" maxlength="15" required>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SEÇÃO 3: Endereço de Entrega -->
+        <div class="form-section">
+          <div class="section-header">
+            <div class="section-icon"><i class="fa-solid fa-truck-fast"></i></div>
+            <div class="section-titles">
+              <h3>Endereço de Entrega</h3>
+              <p>Preenchimento automático do endereço ao digitar o CEP</p>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="campo-novo col-4">
+              <label for="cep"><i class="fa-solid fa-map-pin"></i> CEP</label>
+              <div class="input-wrapper cep-wrapper">
+                <i class="fa-solid fa-map-location-dot field-icon"></i>
+                <input type="text" id="cep" name="cep" placeholder="00000-000" maxlength="9" required>
+                <span id="cepLoading" class="cep-spinner" style="display:none;"><i class="fa-solid fa-spinner fa-spin"></i></span>
+              </div>
+              <small class="field-hint" id="cepHint">Digite 8 dígitos para preenchimento automático</small>
+            </div>
+
+            <div class="campo-novo col-8">
+              <label for="rua"><i class="fa-solid fa-road"></i> Rua / Logradouro</label>
+              <div class="input-wrapper">
+                <i class="fa-solid fa-house-chimney field-icon"></i>
+                <input type="text" id="rua" name="rua" placeholder="Ex: Av. Paulista, Rua das Flores..." required>
+              </div>
+            </div>
+
+            <div class="campo-novo col-4">
+              <label for="numero"><i class="fa-solid fa-hashtag"></i> Número</label>
+              <div class="input-wrapper">
+                <i class="fa-solid fa-arrow-down-1-9 field-icon"></i>
+                <input type="text" id="numero" name="numero" placeholder="Ex: 123" required>
+              </div>
+            </div>
+
+            <div class="campo-novo col-8">
+              <label for="complemento"><i class="fa-solid fa-circle-info"></i> Complemento</label>
+              <div class="input-wrapper">
+                <i class="fa-regular fa-building field-icon"></i>
+                <input type="text" id="complemento" name="complemento" placeholder="Apartamento, bloco, casa 2 (Opcional)">
+              </div>
+            </div>
+
+            <div class="campo-novo col-4">
+              <label for="bairro"><i class="fa-solid fa-city"></i> Bairro</label>
+              <div class="input-wrapper">
+                <i class="fa-solid fa-signs-post field-icon"></i>
+                <input type="text" id="bairro" name="bairro" placeholder="Nome do bairro" required>
+              </div>
+            </div>
+
+            <div class="campo-novo col-5">
+              <label for="cidade"><i class="fa-solid fa-tree-city"></i> Cidade</label>
+              <div class="input-wrapper">
+                <i class="fa-solid fa-city field-icon"></i>
+                <input type="text" id="cidade" name="cidade" placeholder="Nome da cidade" required>
+              </div>
+            </div>
+
+            <div class="campo-novo col-3">
+              <label for="estado"><i class="fa-solid fa-map"></i> Estado (UF)</label>
+              <div class="input-wrapper">
+                <i class="fa-solid fa-globe field-icon"></i>
+                <input type="text" id="estado" name="estado" placeholder="UF" maxlength="2" style="text-transform: uppercase;" required>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SEÇÃO 4: Senha de Acesso -->
+        <div class="form-section">
+          <div class="section-header">
+            <div class="section-icon"><i class="fa-solid fa-shield-halved"></i></div>
+            <div class="section-titles">
+              <h3>Senha de Acesso</h3>
+              <p>Crie uma senha segura com no mínimo 6 dígitos</p>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="campo-novo col-6">
+              <label for="senha"><i class="fa-solid fa-key"></i> Senha</label>
+              <div class="input-wrapper">
+                <i class="fa-solid fa-lock field-icon"></i>
+                <input type="password" id="senha" name="senha" placeholder="Crie sua senha segura" required minlength="6" autocomplete="new-password">
+                <button type="button" class="btn-toggle-eye" id="toggleSenha" aria-label="Mostrar ou ocultar senha">
+                  <i class="fa-solid fa-eye"></i>
+                </button>
+              </div>
+              <div class="medidor-wrapper">
+                <div class="medidor-bar-bg">
+                  <div id="medidorSenhaBarra" class="medidor-bar-fill"></div>
+                </div>
+                <div class="medidor-labels">
+                  <span>Força: <strong id="medidorSenhaTexto">Nenhuma</strong></span>
+                  <span class="medidor-req">Mínimo 6 caracteres</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="campo-novo col-6">
+              <label for="confirmaSenha"><i class="fa-solid fa-circle-check"></i> Confirmar Senha</label>
+              <div class="input-wrapper">
+                <i class="fa-solid fa-shield-halved field-icon"></i>
+                <input type="password" id="confirmaSenha" name="confirmaSenha" placeholder="Repita a mesma senha" required minlength="6" autocomplete="new-password">
+                <button type="button" class="btn-toggle-eye" id="toggleConfirmarSenha" aria-label="Mostrar ou ocultar senha">
+                  <i class="fa-solid fa-eye"></i>
+                </button>
+              </div>
+              <div id="mensagemSenha" class="msg-senha-status"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Termos de Aceite -->
+        <div class="termos-wrapper">
+          <label class="checkbox-container">
+            <input type="checkbox" id="aceitoTermos" required checked>
+            <span class="checkmark"></span>
+            <span class="checkbox-text">
+              Concordo com os <a href="./termos-de-servico.html" target="_blank">Termos de Serviço</a> e confirmo ter lido a <a href="./termos-de-servico.html#privacidade" target="_blank">Política de Privacidade</a>.
+            </span>
+          </label>
+        </div>
+
+        <!-- Botão de Finalização -->
+        <div class="form-actions">
+          <button class="btn-cadastrar-novo" id="btnSubmitCadastro" type="submit">
+            <span class="btn-content">
+              <i class="fa-solid fa-user-plus"></i>
+              <span>Finalizar Cadastro e Criar Conta</span>
+            </span>
+          </button>
+        </div>
+
+        <!-- Prompt de Login -->
+        <div class="login-prompt">
+          <span>Já possui uma conta?</span>
+          <a href="./login-cliente.html" class="link-login-direct">
+            Fazer login agora <i class="fa-solid fa-arrow-right"></i>
+          </a>
+        </div>
+
+        <!-- Selos de Confiança -->
+        <div class="trust-footer">
+          <div class="trust-item">
+            <i class="fa-solid fa-shield-halved trust-icon"></i>
+            <span>Ambiente Seguro SSL 256 Bits</span>
+          </div>
+          <div class="trust-item">
+            <i class="fa-solid fa-lock trust-icon"></i>
+            <span>Dados 100% Protegidos</span>
+          </div>
+          <div class="trust-item">
+            <i class="fa-solid fa-truck-fast trust-icon"></i>
+            <span>Entrega Garantida em Todo Brasil</span>
+          </div>
+        </div>
+
+      </form>
+    </div>
+  </main>
+
+  <!-- Scripts -->
+  <script src="./js/foto-cliente-preview.js"></script>
+  <script src="./js/cadastro-cliente.js"></script>
+</body>
+</html>
