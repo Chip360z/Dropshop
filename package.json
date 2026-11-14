@@ -32,7 +32,10 @@
   "main": "index.js",
   "scripts": {
     "start": "node src/server.js",
-    "dev": "npx kill-port 5501 3000 && npx concurrently \"npx live-server src/public --port=5501 --open=/index.html\" \"node src/server.js\"",
+    "dev": "concurrently -k -n \"SERVER,FRONT\" -c \"blue,green\" \"node src/server.js\" \"live-server src/public --port=5501 --open=index.html --wait=500\"",
+    "stop": "npx kill-port 5501 3000",
+    "dev:clean": "npx kill-port 5501 3000 && npm run dev",
+    "dev:server": "node src/server.js",
     "dev:open": "node scripts/open-browser.js http://127.0.0.1:5501/index.html",
     "dev:node5501": "npx cross-env PORT=5501 node src/server.js",
     "start:5501:win": "set PORT=5501&& node src/server.js",
