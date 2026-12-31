@@ -93,15 +93,20 @@ function main() {
   updateAppVersions(newVersion);
   console.log(`1/4 Versão atualizada no site e no app: V${oldVersion} -> V${newVersion}`);
 
-  console.log("2/4 Atualizando pasta docs...");
+  console.log("2/5 Exportando produtos do site para o app...");
+  try {
+    run("node scripts/sync-products-to-app.js");
+  } catch (_) {}
+
+  console.log("3/5 Atualizando pasta docs...");
   run("npm run prepare:docs");
 
-  console.log("3/4 Salvando alterações no Git...");
+  console.log("4/5 Salvando alterações no Git...");
   run("git add .");
   run(`git commit -m "Versão V${newVersion}"`);
   run(`git tag -f V${newVersion}`);
 
-  console.log("4/4 Enviando para o GitHub...");
+  console.log("5/5 Enviando para o GitHub...");
   run("git push --force origin main");
   run(`git push --force origin V${newVersion}`);
 

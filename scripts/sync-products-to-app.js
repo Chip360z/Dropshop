@@ -1,0 +1,118 @@
+const fs = require("fs");
+const path = require("path");
+const http = require("http");
+
+const rootDir = path.resolve(__dirname, "..");
+const outDir = path.join(rootDir, "mobile-app", "data");
+const outFile = path.join(outDir, "produtos.json");
+
+function fetchFromLocalServer() {
+  return new Promise((resolve) => {
+    const req = http.get("http://127.0.0.1:3000/api/produtos", { timeout: 2500 }, (res) => {
+      if (res.statusCode !== 200) {
+        res.resume();
+        return resolve(null);
+      }
+      let raw = "";
+      res.on("data", (chunk) => { raw += chunk; });
+      res.on("end", () => {
+        try {
+          const data = JSON.parse(raw);
+          if (data && data.sucesso && Array.isArray(data.produtos)) {
+            return resolve(data.produtos);
+          }
+        } catch (_) {}
+        resolve(null);
+      });
+    });
+    req.on("error", () => resolve(null));
+    req.on("timeout", () => { req.destroy(); resolve(null); });
+  });
+}
+
+async function fetchFromMysql() {
+  try {
+    require("dotenv").config({ path: path.join(rootDir, ".env") });
+    const mysql = require("mysql2/promise");
+    const uri = process.env.DATABASE_URL || process.env.MYSQL_URL;
+    const isRemote = process.env.DB_HOST && !["localhost", "127.0.0.1"].includes(process.env.DB_HOST);
+    const config = uri
+      ? { uri, ssl: { rejectUnauthorized: false } }
+      : {
+          host: process.env.DB_HOST || "localhost",
+          port: Number(process.env.DB_PORT || 3306),
+          user: process.env.DB_USER || "root",
+          password: process.env.DB_PASSWORD || "",
+          database: process.env.DB_NAME || "mix_promocao",
+          ssl: (process.env.DB_SSL === "true" || isRemote) ? { rejectUnauthorized: false } : undefined
+        };
+
+    const conn = await mysql.createConnection(config);
+    const [rows] = await conn.execute("SELECT * FROM produtos ORDER BY id DESC");
+    await conn.end();
+
+    return (rows || []).map((p) => {
+      let pagamento = [];
+      let imagensExtras = [];
+      try { pagamento = p.pagamento_json ? JSON.parse(p.pagamento_json) : []; } catch (_) {}
+      try { imagensExtras = p.imagens_extras_json ? JSON.parse(p.imagens_extras_json) : []; } catch (_) {}
+      const precoAntigo = Number(p.preco_antigo || 0);
+      const precoAtual = Number(p.preco_atual || 0);
+      return {
+        id: p.id,
+        sku: p.sku || `SKU-${String(p.id).padStart(4, "0")}`,
+        nome: p.nome,
+        nomeDetalhes: p.nome_detalhes || "",
+        categoria: p.categoria || "outros",
+        subcategoria: p.subcategoria || "",
+        precoAntigo: precoAntigo ? `R$ ${precoAntigo.toFixed(2).replace(".", ",")}` : "",
+        precoAtual: precoAtual ? `R$ ${precoAtual.toFixed(2).replace(".", ",")}` : "",
+        desconto: p.desconto || "",
+        imagem: p.imagem || "",
+        video: p.video || "",
+        descricao: p.descricao || "",
+        pagamento,
+        imagensExtras,
+        quantidade: p.quantidade || 1
+      };
+    });
+  } catch (_) {
+    return null;
+  }
+}
+
+async function main() {
+  if (!fs.existsSync(outDir)) fs.mkdirSync(outDir, { recursive: true });
+
+  // Se houver SITE_URL pública no .env, grava em server-config.js para o app usar na internet do cliente (4G/5G/Wi-Fi)
+  try {
+    require("dotenv").config({ path: path.join(rootDir, ".env") });
+    const siteUrl = String(process.env.SITE_URL || "").trim().replace(/\/$/, "");
+    if (siteUrl && !/localhost|127\.0\.0\.1/i.test(siteUrl)) {
+      const cfgPath = path.join(rootDir, "mobile-app", "js", "server-config.js");
+      const currentCfg = fs.existsSync(cfgPath) ? fs.readFileSync(cfgPath, "utf8") : "";
+      const lanMatch = currentCfg.match(/window\.MIX_LOCAL_LAN_URL\s*=\s*([^;]+);/);
+      const lanVal = lanMatch ? lanMatch[1] : '""';
+      fs.writeFileSync(
+        cfgPath,
+        `// Gerado automaticamente pelos scripts do projeto\nwindow.MIX_LOCAL_LAN_URL = ${lanVal};\nwindow.MIX_CLOUD_SERVER_URL = ${JSON.stringify(siteUrl)};\n`,
+        "utf8"
+      );
+    }
+  } catch (_) {}
+
+  let produtos = await fetchFromLocalServer();
+  if (!produtos) {
+    produtos = await fetchFromMysql();
+  }
+
+  if (Array.isArray(produtos)) {
+    fs.writeFileSync(outFile, JSON.stringify(produtos, null, 2) + "\n", "utf8");
+    console.log(`Produtos exportados para o app (${produtos.length} itens): mobile-app/data/produtos.json`);
+  } else if (!fs.existsSync(outFile)) {
+    fs.writeFileSync(outFile, "[]\n", "utf8");
+    console.log("Banco/servidor offline no momento; mantido mobile-app/data/produtos.json.");
+  }
+}
+
+main();

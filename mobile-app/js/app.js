@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "V1.0.15";
+  const APP_VERSION = "V1.0.16";
   const CACHE_KEY = "mix_app_produtos_cache";
   const CART_KEY = "mix_app_carrinho";
   const API_OVERRIDE_KEY = "mix_app_api_url";
@@ -9,6 +9,7 @@
 
   const API_CANDIDATES = [
     localStorage.getItem(API_OVERRIDE_KEY),
+    window.MIX_CLOUD_SERVER_URL,
     window.MIX_LOCAL_LAN_URL,
     "https://dropshop-api.onrender.com",
     "http://10.0.2.2:3000",
@@ -814,6 +815,28 @@
     } catch (_) {}
   }
 
+  async function fetchProductsFromGithubOrBundle() {
+    try {
+      const ghRes = await fetch(`https://raw.githubusercontent.com/Chip360z/Dropshop/main/mobile-app/data/produtos.json?t=${Date.now()}`, {
+        cache: "no-store"
+      });
+      if (ghRes.ok) {
+        const ghList = await ghRes.json();
+        if (Array.isArray(ghList) && ghList.length > 0) return ghList;
+      }
+    } catch (_) {}
+
+    try {
+      const localRes = await fetch("./data/produtos.json", { cache: "no-store" });
+      if (localRes.ok) {
+        const localList = await localRes.json();
+        if (Array.isArray(localList) && localList.length > 0) return localList;
+      }
+    } catch (_) {}
+
+    return null;
+  }
+
   async function syncCatalog() {
     if (btnSync) btnSync.classList.add("is-spinning");
     if (syncStatusText) syncStatusText.textContent = "Atualizando produtos da loja...";
@@ -829,6 +852,10 @@
         activeApiBase = base;
         break;
       }
+    }
+
+    if (fetched === null) {
+      fetched = await fetchProductsFromGithubOrBundle();
     }
 
     if (fetched !== null) {
@@ -1215,6 +1242,19 @@
         onlyOffers = tab === "ofertas";
         renderProducts();
       });
+    });
+
+    window.addEventListener("online", () => {
+      if (syncStatusText) syncStatusText.textContent = "Internet reconectada • Atualizando loja...";
+      syncCatalog();
+      checkSiteAppUpdate();
+      if (chatHumanMode && chatModal && chatModal.classList.contains("open")) {
+        fetchChatMessages();
+      }
+    });
+
+    window.addEventListener("offline", () => {
+      if (syncStatusText) syncStatusText.textContent = "Sem conexão com a internet • Exibindo catálogo salvo";
     });
 
     document.addEventListener("visibilitychange", () => {

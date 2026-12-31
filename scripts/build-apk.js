@@ -47,6 +47,10 @@ function getLocalLanIp() {
 }
 
 function writeServerConfig() {
+  if (process.env.GITHUB_ACTIONS === "true") {
+    console.log("Build no GitHub Actions: mantendo configuração de servidor do repositório.");
+    return;
+  }
   const ip = getLocalLanIp();
   const lanUrl = ip ? `http://${ip}:3000` : "";
   const cfgPath = path.join(rootDir, "mobile-app", "js", "server-config.js");
