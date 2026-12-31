@@ -383,7 +383,7 @@
     });
   }
 
-  // Sincroniza em segundo plano com a API
+  // Sincroniza em segundo plano com a API (com fallback para ./data/produtos.json no GitHub Pages)
   async function sincronizarServidor() {
     try {
       const api = getApiBaseUrl();
@@ -399,6 +399,24 @@
           }
           localStorage.setItem("loja", JSON.stringify(window.produtos));
           renderizarTodosOsCarrosseis();
+          return;
+        }
+      }
+    } catch (_) {}
+
+    // Fallback para ./data/produtos.json quando o servidor Node.js não estiver acessível (ex: GitHub Pages)
+    try {
+      const atual = carregarCatalogo();
+      if (atual.length === 0) {
+        const resJson = await fetch("./data/produtos.json", { cache: "no-store" });
+        if (resJson.ok) {
+          const lista = await resJson.json();
+          if (Array.isArray(lista) && lista.length > 0) {
+            const limpos = lista.filter(p => !isProdutoIndesejado(p));
+            window.produtos = limpos;
+            localStorage.setItem("loja", JSON.stringify(limpos));
+            renderizarTodosOsCarrosseis();
+          }
         }
       }
     } catch (_) {}

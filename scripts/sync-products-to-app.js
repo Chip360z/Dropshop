@@ -117,6 +117,9 @@ async function main() {
 
   if (Array.isArray(produtos)) {
     fs.writeFileSync(outFile, JSON.stringify(produtos, null, 2) + "\n", "utf8");
+    const publicDataDir = path.join(rootDir, "src", "public", "data");
+    if (!fs.existsSync(publicDataDir)) fs.mkdirSync(publicDataDir, { recursive: true });
+    fs.writeFileSync(path.join(publicDataDir, "produtos.json"), JSON.stringify(produtos, null, 2) + "\n", "utf8");
     const bundleJsPath = path.join(rootDir, "mobile-app", "js", "produtos-bundle.js");
     fs.writeFileSync(
       bundleJsPath,
