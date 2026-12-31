@@ -1,10 +1,21 @@
 const fs = require("fs");
+const os = require("os");
 const path = require("path");
 const http = require("http");
 
 const rootDir = path.resolve(__dirname, "..");
 const outDir = path.join(rootDir, "mobile-app", "data");
 const outFile = path.join(outDir, "produtos.json");
+
+function getLocalLanIp() {
+  const nets = os.networkInterfaces();
+  for (const name of Object.keys(nets)) {
+    for (const net of nets[name] || []) {
+      if (net.family === "IPv4" && !net.internal) return net.address;
+    }
+  }
+  return "";
+}
 
 function fetchFromLocalServer() {
   return new Promise((resolve) => {
@@ -84,21 +95,19 @@ async function fetchFromMysql() {
 async function main() {
   if (!fs.existsSync(outDir)) fs.mkdirSync(outDir, { recursive: true });
 
-  // Se houver SITE_URL pública no .env, grava em server-config.js para o app usar na internet do cliente (4G/5G/Wi-Fi)
+  // Grava SITE_URL pública (se existir no .env) e o IP local do PC na rede Wi-Fi em server-config.js
   try {
     require("dotenv").config({ path: path.join(rootDir, ".env") });
     const siteUrl = String(process.env.SITE_URL || "").trim().replace(/\/$/, "");
-    if (siteUrl && !/localhost|127\.0\.0\.1/i.test(siteUrl)) {
-      const cfgPath = path.join(rootDir, "mobile-app", "js", "server-config.js");
-      const currentCfg = fs.existsSync(cfgPath) ? fs.readFileSync(cfgPath, "utf8") : "";
-      const lanMatch = currentCfg.match(/window\.MIX_LOCAL_LAN_URL\s*=\s*([^;]+);/);
-      const lanVal = lanMatch ? lanMatch[1] : '""';
-      fs.writeFileSync(
-        cfgPath,
-        `// Gerado automaticamente pelos scripts do projeto\nwindow.MIX_LOCAL_LAN_URL = ${lanVal};\nwindow.MIX_CLOUD_SERVER_URL = ${JSON.stringify(siteUrl)};\n`,
-        "utf8"
-      );
-    }
+    const cloudVal = (siteUrl && !/localhost|127\.0\.0\.1/i.test(siteUrl)) ? siteUrl : "";
+    const lanIp = getLocalLanIp();
+    const lanVal = lanIp ? `http://${lanIp}:3000` : "";
+    const cfgPath = path.join(rootDir, "mobile-app", "js", "server-config.js");
+    fs.writeFileSync(
+      cfgPath,
+      `// Gerado automaticamente pelos scripts do projeto\nwindow.MIX_LOCAL_LAN_URL = ${JSON.stringify(lanVal)};\nwindow.MIX_CLOUD_SERVER_URL = ${JSON.stringify(cloudVal)};\n`,
+      "utf8"
+    );
   } catch (_) {}
 
   let produtos = await fetchFromLocalServer();

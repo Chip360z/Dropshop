@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "V1.0.34";
+  const APP_VERSION = "V1.0.35";
   const CACHE_KEY = "mix_app_produtos_cache";
   const CART_KEY = "mix_app_carrinho";
   const API_OVERRIDE_KEY = "mix_app_api_url";
@@ -324,20 +324,34 @@
     appendAiMessage("support", "MixIA", "Certo! Vou encaminhar você agora para o nosso atendimento. Aguarde um instante...");
 
     try {
-      const info = await ensureChatConversation();
+      let info = await ensureChatConversation();
       if (!info) throw new Error("Sem servidor");
       const fromName = currentUser
         ? [currentUser.nome, currentUser.sobrenome].filter(Boolean).join(" ") || currentUser.email
         : "Cliente App";
-      await fetch(`${info.base.replace(/\/$/, "")}/api/conversations/${encodeURIComponent(info.id)}/messages`, {
+      const payload = {
+        from: "user",
+        fromName: `${fromName} (Via App)`,
+        text: `[Origem: App Mobile ${APP_VERSION}] ${initialMessage || "Olá, gostaria de falar com um atendente."}`
+      };
+      let msgRes = await fetch(`${info.base.replace(/\/$/, "")}/api/conversations/${encodeURIComponent(info.id)}/messages`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          from: "user",
-          fromName: `${fromName} (Via App)`,
-          text: `[Origem: App Mobile ${APP_VERSION}] ${initialMessage || "Olá, gostaria de falar com um atendente."}`
-        })
+        body: JSON.stringify(payload)
       });
+      if (msgRes.status === 404) {
+        chatConversationId = null;
+        localStorage.removeItem(CHAT_CONV_KEY);
+        info = await ensureChatConversation();
+        if (info) {
+          msgRes = await fetch(`${info.base.replace(/\/$/, "")}/api/conversations/${encodeURIComponent(info.id)}/messages`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+        }
+      }
+      if (!msgRes.ok) throw new Error("Erro ao enviar para central");
       await fetchChatMessages();
       if (chatPollingTimer) clearInterval(chatPollingTimer);
       chatPollingTimer = setInterval(fetchChatMessages, 2500);
@@ -1223,16 +1237,30 @@
       }
 
       try {
-        const info = await ensureChatConversation();
+        let info = await ensureChatConversation();
         if (!info) throw new Error("Sem conversa");
         const fromName = currentUser
           ? [currentUser.nome, currentUser.sobrenome].filter(Boolean).join(" ") || currentUser.email
           : "Cliente App";
-        await fetch(`${info.base.replace(/\/$/, "")}/api/conversations/${encodeURIComponent(info.id)}/messages`, {
+        const body = JSON.stringify({ from: "user", fromName: `${fromName} (Via App)`, text: msg });
+        let res = await fetch(`${info.base.replace(/\/$/, "")}/api/conversations/${encodeURIComponent(info.id)}/messages`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ from: "user", fromName: `${fromName} (Via App)`, text: msg })
+          body
         });
+        if (res.status === 404) {
+          chatConversationId = null;
+          localStorage.removeItem(CHAT_CONV_KEY);
+          info = await ensureChatConversation();
+          if (info) {
+            res = await fetch(`${info.base.replace(/\/$/, "")}/api/conversations/${encodeURIComponent(info.id)}/messages`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body
+            });
+          }
+        }
+        if (!res.ok) throw new Error("Erro HTTP " + res.status);
         await fetchChatMessages();
       } catch (_) {
         if (chatMessagesEl) {
