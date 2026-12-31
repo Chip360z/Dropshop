@@ -101,8 +101,8 @@ function main() {
   console.log("3/5 Atualizando pasta docs...");
   run("npm run prepare:docs");
 
-  console.log("4/5 Salvando alterações no Git...");
-  run("git add .");
+  console.log("4/5 Salvando todo o projeto no Git...");
+  run("git add -A");
   run(`git commit -m "Versão V${newVersion}"`);
   run(`git tag -f V${newVersion}`);
 

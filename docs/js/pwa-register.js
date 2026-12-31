@@ -1,10 +1,10 @@
-npm run publish/**
+/**
  * MIX-PROMOÇÃO - Registro do Service Worker, Popup de Marketing do APK e Instalação Segura
  */
 (function () {
   "use strict";
 
-  const APP_VERSION = "V1.0.21";
+  const APP_VERSION = "V1.0.22";
   if (typeof window !== "undefined") window.APP_VERSION = APP_VERSION;
 
   if (typeof window === "undefined") return;
@@ -263,11 +263,73 @@ npm run publish/**
     removeBanner();
   });
 
+  // ===== Notificações Periódicas de Cupons (até 10% OFF) no Site =====
+  const SITE_COUPONS = [
+    { code: "PROMO10", pct: 10, text: "Ganhe 10% OFF na sua compra!" },
+    { code: "BEMVINDO", pct: 10, text: "10% OFF especial de boas-vindas!" },
+    { code: "DROPSHOP10", pct: 10, text: "Cupom ativo: 10% de desconto!" },
+    { code: "DESCONTO5", pct: 5, text: "Use agora e ganhe 5% OFF!" }
+  ];
+  let couponIndex = 0;
+
+  function showSiteCouponToast() {
+    if (document.getElementById("siteCouponToast")) return;
+    const item = SITE_COUPONS[couponIndex % SITE_COUPONS.length];
+    couponIndex += 1;
+
+    const toast = document.createElement("div");
+    toast.id = "siteCouponToast";
+    toast.style.cssText = [
+      "position:fixed",
+      "left:18px",
+      "bottom:18px",
+      "z-index:9997",
+      "display:flex",
+      "align-items:center",
+      "gap:10px",
+      "padding:10px 14px",
+      "border-radius:14px",
+      "background:linear-gradient(135deg,#0f172a,#1e1b4b)",
+      "color:#ffffff",
+      "border:1px solid rgba(245,158,11,0.55)",
+      "box-shadow:0 12px 28px rgba(0,0,0,0.4)",
+      "font-family:'Segoe UI',sans-serif",
+      "font-size:0.84rem",
+      "max-width:92vw"
+    ].join(";");
+
+    toast.innerHTML = `
+      <span>🎟️ <strong>${item.code}</strong> • ${item.text}</span>
+      <button id="btnCopySiteCoupon" type="button" style="background:#f59e0b;color:#050a14;border:none;border-radius:8px;padding:6px 10px;font-weight:800;font-size:0.78rem;cursor:pointer;white-space:nowrap;">Usar Cupom</button>
+      <button id="btnCloseSiteCoupon" type="button" style="background:transparent;color:#94a3b8;border:none;font-size:1.1rem;cursor:pointer;">&times;</button>
+    `;
+
+    document.body.appendChild(toast);
+
+    toast.querySelector("#btnCopySiteCoupon").addEventListener("click", () => {
+      try {
+        localStorage.setItem("cupomAplicado", item.code);
+        if (navigator.clipboard) navigator.clipboard.writeText(item.code).catch(() => {});
+      } catch (_) {}
+      toast.querySelector("#btnCopySiteCoupon").textContent = "Aplicado!";
+      setTimeout(() => toast.remove(), 1400);
+    });
+    toast.querySelector("#btnCloseSiteCoupon").addEventListener("click", () => toast.remove());
+    setTimeout(() => { if (toast.parentNode) toast.remove(); }, 12000);
+  }
+
+  function startSiteCouponNotifications() {
+    setTimeout(showSiteCouponToast, 6000);
+    setInterval(showSiteCouponToast, 45000);
+  }
+
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", () => {
       setTimeout(() => showApkMarketingPopup(false), 1200);
+      startSiteCouponNotifications();
     });
   } else {
     setTimeout(() => showApkMarketingPopup(false), 1200);
+    startSiteCouponNotifications();
   }
 })();

@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "V1.0.21";
+  const APP_VERSION = "V1.0.22";
   const CACHE_KEY = "mix_app_produtos_cache";
   const CART_KEY = "mix_app_carrinho";
   const API_OVERRIDE_KEY = "mix_app_api_url";
@@ -43,9 +43,29 @@
   const closeProductModal = document.getElementById("closeProductModal");
   const cartModal = document.getElementById("cartModal");
   const cartItemsList = document.getElementById("cartItemsList");
+  const cartSubtotalEl = document.getElementById("cartSubtotal");
+  const cartDiscountRow = document.getElementById("cartDiscountRow");
+  const cartDiscountLabel = document.getElementById("cartDiscountLabel");
+  const cartDiscountValue = document.getElementById("cartDiscountValue");
   const cartTotalEl = document.getElementById("cartTotal");
+  const cartCouponInput = document.getElementById("cartCouponInput");
+  const btnApplyCoupon = document.getElementById("btnApplyCoupon");
+  const cartCouponMsg = document.getElementById("cartCouponMsg");
   const closeCartModal = document.getElementById("closeCartModal");
   const btnCheckout = document.getElementById("btnCheckout");
+
+  const CUPONS_VALIDOS = {
+    PROMO10: { percentual: 10, descricao: "10% OFF", minValor: 0 },
+    DROPSHOP10: { percentual: 10, descricao: "10% OFF", minValor: 0 },
+    BEMVINDO: { percentual: 10, descricao: "10% OFF", minValor: 0 },
+    DESCONTO5: { percentual: 5, descricao: "5% OFF", minValor: 0 },
+    PRIMEIRACOMPRA: { percentual: 15, descricao: "15% OFF", minValor: 0 },
+    MIX120: { percentual: 15, descricao: "15% OFF", minValor: 200 },
+    MIX315: { percentual: 20, descricao: "20% OFF", minValor: 2500 },
+    MIX445: { percentual: 25, descricao: "25% OFF", minValor: 3900 }
+  };
+  const COUPON_KEY = "mix_app_cupom";
+  let appliedCoupon = localStorage.getItem(COUPON_KEY) || "";
 
   // Menu Drawer
   const btnMenuToggle = document.getElementById("btnMenuToggle");
@@ -643,15 +663,17 @@
 
     if (cart.length === 0) {
       cartItemsList.innerHTML = '<p style="text-align:center;color:#64748b;padding:24px 0;">Seu carrinho está vazio.</p>';
+      if (cartSubtotalEl) cartSubtotalEl.textContent = "R$ 0,00";
+      if (cartDiscountRow) cartDiscountRow.style.display = "none";
       cartTotalEl.textContent = "R$ 0,00";
       return;
     }
 
-    let total = 0;
+    let subtotal = 0;
     const placeholder = "https://placehold.co/80x80?text=MIX";
 
     cart.forEach((item, idx) => {
-      total += (item.preco || 0) * (item.qty || 1);
+      subtotal += (item.preco || 0) * (item.qty || 1);
       const row = document.createElement("div");
       row.className = "cart-item";
       row.innerHTML = `
@@ -680,7 +702,22 @@
       cartItemsList.appendChild(row);
     });
 
-    cartTotalEl.textContent = formatMoney(total);
+    if (cartSubtotalEl) cartSubtotalEl.textContent = formatMoney(subtotal);
+
+    let desconto = 0;
+    const cupomObj = appliedCoupon ? CUPONS_VALIDOS[appliedCoupon] : null;
+    if (cupomObj && subtotal >= cupomObj.minValor) {
+      desconto = subtotal * (cupomObj.percentual / 100);
+      if (cartDiscountRow) cartDiscountRow.style.display = "flex";
+      if (cartDiscountLabel) cartDiscountLabel.textContent = `Cupom ${appliedCoupon} (${cupomObj.percentual}% OFF):`;
+      if (cartDiscountValue) cartDiscountValue.textContent = `- ${formatMoney(desconto)}`;
+      if (cartCouponInput && !cartCouponInput.value) cartCouponInput.value = appliedCoupon;
+    } else {
+      if (cartDiscountRow) cartDiscountRow.style.display = "none";
+    }
+
+    const finalTotal = Math.max(0, subtotal - desconto);
+    cartTotalEl.textContent = formatMoney(finalTotal);
   }
 
   async function fetchProductsFromApi(baseUrl) {
@@ -1055,6 +1092,42 @@
     });
 
     // Checkout exige login do cliente
+    if (btnApplyCoupon && cartCouponInput) {
+      btnApplyCoupon.addEventListener("click", () => {
+        const code = (cartCouponInput.value || "").trim().toUpperCase();
+        if (!code) {
+          appliedCoupon = "";
+          localStorage.removeItem(COUPON_KEY);
+          if (cartCouponMsg) cartCouponMsg.textContent = "";
+          renderCartModal();
+          return;
+        }
+        const cupom = CUPONS_VALIDOS[code];
+        if (!cupom) {
+          if (cartCouponMsg) {
+            cartCouponMsg.textContent = "Cupom inválido. Tente PROMO10 ou DESCONTO5.";
+            cartCouponMsg.style.color = "#ef4444";
+          }
+          return;
+        }
+        const subtotal = cart.reduce((sum, item) => sum + (item.preco || 0) * (item.qty || 1), 0);
+        if (subtotal < cupom.minValor) {
+          if (cartCouponMsg) {
+            cartCouponMsg.textContent = `Válido para compras a partir de ${formatMoney(cupom.minValor)}.`;
+            cartCouponMsg.style.color = "#d97706";
+          }
+          return;
+        }
+        appliedCoupon = code;
+        localStorage.setItem(COUPON_KEY, code);
+        if (cartCouponMsg) {
+          cartCouponMsg.textContent = `Cupom ${code} (${cupom.descricao}) aplicado!`;
+          cartCouponMsg.style.color = "#16a34a";
+        }
+        renderCartModal();
+      });
+    }
+
     if (btnCheckout) {
       btnCheckout.addEventListener("click", () => {
         if (cart.length === 0) return;
@@ -1346,6 +1419,32 @@
         updateToast.style.display = "none";
       });
     }
+
+    const APP_COUPONS = [
+      { code: "PROMO10", text: "🎟️ Cupom PROMO10: ganhe 10% OFF na compra!" },
+      { code: "BEMVINDO", text: "🎟️ Cupom BEMVINDO: ganhe 10% OFF na compra!" },
+      { code: "DROPSHOP10", text: "🎟️ Cupom DROPSHOP10: ganhe 10% OFF agora!" },
+      { code: "DESCONTO5", text: "🎟️ Cupom DESCONTO5: ganhe 5% OFF na compra!" }
+    ];
+    let appCouponIdx = 0;
+
+    function showAppCouponNotification() {
+      const item = APP_COUPONS[appCouponIdx % APP_COUPONS.length];
+      appCouponIdx += 1;
+      showUpdateNotification(item.text, "Aplicar", "#apply-coupon:" + item.code, 9000);
+      if (btnUpdateAction) {
+        btnUpdateAction.onclick = () => {
+          appliedCoupon = item.code;
+          localStorage.setItem(COUPON_KEY, item.code);
+          if (cartCouponInput) cartCouponInput.value = item.code;
+          if (updateToast) updateToast.style.display = "none";
+          if (syncStatusText) syncStatusText.textContent = `Cupom ${item.code} aplicado ao carrinho!`;
+        };
+      }
+    }
+
+    setTimeout(showAppCouponNotification, 5000);
+    setInterval(showAppCouponNotification, 45000);
 
     const minSplashTime = new Promise((resolve) => setTimeout(resolve, 1600));
     Promise.all([syncCatalog(), minSplashTime]).then(() => {
