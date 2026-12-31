@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "V1.0.22";
+  const APP_VERSION = "V1.0.23";
   const CACHE_KEY = "mix_app_produtos_cache";
   const CART_KEY = "mix_app_carrinho";
   const API_OVERRIDE_KEY = "mix_app_api_url";
@@ -1443,12 +1443,81 @@
       }
     }
 
-    setTimeout(showAppCouponNotification, 5000);
+    function showAppWelcomeCouponPopup() {
+      if (sessionStorage.getItem("mix_app_welcome_seen") === "1") return;
+      if (document.getElementById("appWelcomeOverlay")) return;
+      sessionStorage.setItem("mix_app_welcome_seen", "1");
+
+      const overlay = document.createElement("div");
+      overlay.id = "appWelcomeOverlay";
+      overlay.style.cssText = [
+        "position:fixed",
+        "inset:0",
+        "z-index:10050",
+        "background:rgba(5,10,20,0.75)",
+        "backdrop-filter:blur(6px)",
+        "display:flex",
+        "align-items:center",
+        "justify-content:center",
+        "padding:18px"
+      ].join(";");
+
+      const card = document.createElement("div");
+      card.style.cssText = [
+        "width:100%",
+        "max-width:380px",
+        "background:linear-gradient(145deg,#0f172a 0%,#1e1b4b 55%,#050a14 100%)",
+        "color:#ffffff",
+        "border-radius:22px",
+        "padding:24px 20px",
+        "border:1px solid rgba(16,185,129,0.5)",
+        "box-shadow:0 24px 60px rgba(0,0,0,0.55)",
+        "position:relative",
+        "text-align:center"
+      ].join(";");
+
+      card.innerHTML = `
+        <button id="appWelcomeClose" type="button" aria-label="Fechar" style="position:absolute;top:12px;right:12px;width:30px;height:30px;border-radius:50%;border:none;background:rgba(255,255,255,0.1);color:#cbd5e1;font-size:1.2rem;cursor:pointer;">&times;</button>
+        <div style="display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.45);color:#34d399;font-size:0.74rem;font-weight:800;letter-spacing:0.06em;margin-bottom:10px;">
+          🎁 PRESENTE DE BOAS-VINDAS
+        </div>
+        <h2 style="font-size:1.45rem;font-weight:900;margin:0 0 8px;line-height:1.2;">
+          Ganhe <span style="color:#fbbf24;">10% OFF</span> no App!
+        </h2>
+        <p style="font-size:0.86rem;color:#cbd5e1;margin:0 0 14px;line-height:1.45;">
+          Use o código de boas-vindas abaixo no seu carrinho e ganhe 10% de desconto na sua compra:
+        </p>
+        <div style="background:rgba(245,158,11,0.12);border:2px dashed #f59e0b;border-radius:14px;padding:12px;margin-bottom:14px;">
+          <div style="font-size:0.7rem;color:#fbbf24;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:2px;">Código de Boas-Vindas</div>
+          <div style="font-size:1.5rem;font-weight:900;letter-spacing:0.12em;color:#ffffff;">BEMVINDO</div>
+        </div>
+        <button id="appWelcomeApply" type="button" style="width:100%;padding:12px;border:none;border-radius:12px;background:linear-gradient(135deg,#10b981,#059669);color:#ffffff;font-size:0.94rem;font-weight:800;cursor:pointer;">
+          ✨ Ativar 10% OFF no Carrinho
+        </button>
+      `;
+
+      overlay.appendChild(card);
+      document.body.appendChild(overlay);
+
+      const close = () => overlay.remove();
+      card.querySelector("#appWelcomeClose").addEventListener("click", close);
+      overlay.addEventListener("click", (e) => { if (e.target === overlay) close(); });
+      card.querySelector("#appWelcomeApply").addEventListener("click", () => {
+        appliedCoupon = "BEMVINDO";
+        localStorage.setItem(COUPON_KEY, "BEMVINDO");
+        if (cartCouponInput) cartCouponInput.value = "BEMVINDO";
+        if (syncStatusText) syncStatusText.textContent = "Cupom BEMVINDO (10% OFF) ativado no carrinho!";
+        close();
+      });
+    }
+
+    setTimeout(showAppCouponNotification, 8000);
     setInterval(showAppCouponNotification, 45000);
 
     const minSplashTime = new Promise((resolve) => setTimeout(resolve, 1600));
     Promise.all([syncCatalog(), minSplashTime]).then(() => {
       if (splashEl) splashEl.classList.add("is-hidden");
+      setTimeout(showAppWelcomeCouponPopup, 700);
       checkSiteAppUpdate();
     });
   }

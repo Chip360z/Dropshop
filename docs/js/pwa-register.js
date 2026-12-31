@@ -4,7 +4,7 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "V1.0.22";
+  const APP_VERSION = "V1.0.23";
   if (typeof window !== "undefined") window.APP_VERSION = APP_VERSION;
 
   if (typeof window === "undefined") return;
@@ -160,7 +160,10 @@
     overlay.appendChild(card);
     document.body.appendChild(overlay);
 
-    const closePopup = () => overlay.remove();
+    const closePopup = () => {
+      overlay.remove();
+      setTimeout(() => showWelcomeCouponPopup(), 600);
+    };
     card.querySelector("#apkPopupClose").addEventListener("click", closePopup);
     card.querySelector("#apkPopupLaterBtn").addEventListener("click", closePopup);
     overlay.addEventListener("click", (e) => {
@@ -318,8 +321,85 @@
     setTimeout(() => { if (toast.parentNode) toast.remove(); }, 12000);
   }
 
+  // ===== Popup Estilizado de Boas-Vindas (Cupom BEMVINDO - 10% OFF) =====
+  function showWelcomeCouponPopup() {
+    if (sessionStorage.getItem("mix_welcome_popup_seen") === "1") return;
+    if (document.getElementById("apkMarketingOverlay") || document.getElementById("welcomeCouponOverlay")) return;
+    sessionStorage.setItem("mix_welcome_popup_seen", "1");
+
+    const overlay = document.createElement("div");
+    overlay.id = "welcomeCouponOverlay";
+    overlay.style.cssText = [
+      "position:fixed",
+      "inset:0",
+      "z-index:10045",
+      "background:rgba(5,10,20,0.72)",
+      "backdrop-filter:blur(6px)",
+      "display:flex",
+      "align-items:center",
+      "justify-content:center",
+      "padding:16px",
+      "font-family:'Segoe UI',system-ui,sans-serif"
+    ].join(";");
+
+    const card = document.createElement("div");
+    card.style.cssText = [
+      "width:100%",
+      "max-width:400px",
+      "background:linear-gradient(145deg,#0f172a 0%,#1e1b4b 55%,#050a14 100%)",
+      "color:#ffffff",
+      "border-radius:24px",
+      "padding:26px 22px",
+      "border:1px solid rgba(16,185,129,0.5)",
+      "box-shadow:0 24px 60px rgba(0,0,0,0.55)",
+      "position:relative",
+      "text-align:center"
+    ].join(";");
+
+    card.innerHTML = `
+      <button id="welcomeCloseBtn" type="button" aria-label="Fechar" style="position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:50%;border:none;background:rgba(255,255,255,0.1);color:#cbd5e1;font-size:1.25rem;cursor:pointer;">&times;</button>
+      <div style="display:inline-flex;align-items:center;gap:6px;padding:5px 14px;border-radius:999px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.45);color:#34d399;font-size:0.76rem;font-weight:800;letter-spacing:0.06em;margin-bottom:12px;">
+        🎁 PRESENTE DE BOAS-VINDAS
+      </div>
+      <h2 style="font-size:1.55rem;font-weight:900;margin:0 0 8px;line-height:1.2;">
+        Ganhe <span style="color:#fbbf24;">10% OFF</span> na sua compra!
+      </h2>
+      <p style="font-size:0.88rem;color:#cbd5e1;margin:0 0 16px;line-height:1.5;">
+        Use o código exclusivo abaixo no seu carrinho e aproveite o desconto imediato em qualquer produto da loja:
+      </p>
+      <div style="background:rgba(245,158,11,0.12);border:2px dashed #f59e0b;border-radius:16px;padding:14px;margin-bottom:16px;">
+        <div style="font-size:0.72rem;color:#fbbf24;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:4px;">Código do Cupom</div>
+        <div style="font-size:1.65rem;font-weight:900;letter-spacing:0.12em;color:#ffffff;">BEMVINDO</div>
+      </div>
+      <button id="welcomeApplyBtn" type="button" style="width:100%;padding:13px 18px;border:none;border-radius:14px;background:linear-gradient(135deg,#10b981,#059669);color:#ffffff;font-size:0.96rem;font-weight:800;cursor:pointer;box-shadow:0 8px 22px rgba(16,185,129,0.38);">
+        ✨ Copiar e Ativar 10% OFF
+      </button>
+      <div id="welcomeSuccessMsg" style="display:none;margin-top:10px;font-size:0.84rem;font-weight:700;color:#34d399;">
+        ✅ Cupom BEMVINDO ativado! Ele já será aplicado no seu carrinho.
+      </div>
+    `;
+
+    overlay.appendChild(card);
+    document.body.appendChild(overlay);
+
+    const close = () => overlay.remove();
+    card.querySelector("#welcomeCloseBtn").addEventListener("click", close);
+    overlay.addEventListener("click", (e) => { if (e.target === overlay) close(); });
+
+    card.querySelector("#welcomeApplyBtn").addEventListener("click", () => {
+      try {
+        localStorage.setItem("cupomAplicado", "BEMVINDO");
+        if (navigator.clipboard) navigator.clipboard.writeText("BEMVINDO").catch(() => {});
+      } catch (_) {}
+      const msg = card.querySelector("#welcomeSuccessMsg");
+      if (msg) msg.style.display = "block";
+      setTimeout(close, 1500);
+    });
+  }
+
   function startSiteCouponNotifications() {
-    setTimeout(showSiteCouponToast, 6000);
+    setTimeout(showWelcomeCouponPopup, 3000);
+    setTimeout(showSiteCouponToast, 15000);
     setInterval(showSiteCouponToast, 45000);
   }
 
