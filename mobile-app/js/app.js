@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "V1.0.25";
+  const APP_VERSION = "V1.0.26";
   const CACHE_KEY = "mix_app_produtos_cache";
   const CART_KEY = "mix_app_carrinho";
   const API_OVERRIDE_KEY = "mix_app_api_url";
@@ -1444,6 +1444,8 @@
     }
 
     function showAppWelcomeCouponPopup() {
+      // Exibe a campanha de boas-vindas apenas para clientes ainda não cadastrados/logados
+      if (currentUser && currentUser.email) return;
       if (sessionStorage.getItem("mix_app_welcome_seen") === "1") return;
       if (document.getElementById("appWelcomeOverlay")) return;
       sessionStorage.setItem("mix_app_welcome_seen", "1");
@@ -1479,20 +1481,20 @@
       card.innerHTML = `
         <button id="appWelcomeClose" type="button" aria-label="Fechar" style="position:absolute;top:12px;right:12px;width:30px;height:30px;border-radius:50%;border:none;background:rgba(255,255,255,0.1);color:#cbd5e1;font-size:1.2rem;cursor:pointer;">&times;</button>
         <div style="display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.45);color:#34d399;font-size:0.74rem;font-weight:800;letter-spacing:0.06em;margin-bottom:10px;">
-          🎁 PRESENTE DE BOAS-VINDAS
+          🎁 CAMPANHA DE BOAS-VINDAS
         </div>
-        <h2 style="font-size:1.45rem;font-weight:900;margin:0 0 8px;line-height:1.2;">
-          Ganhe <span style="color:#fbbf24;">10% OFF</span> no App!
+        <h2 style="font-size:clamp(1.05rem, 4.2vw, 1.3rem);font-weight:900;margin:0 0 8px;line-height:1.25;white-space:nowrap;">
+          Ganhe <span style="color:#fbbf24;">10% OFF</span> no seu cadastro!
         </h2>
         <p style="font-size:0.86rem;color:#cbd5e1;margin:0 0 14px;line-height:1.45;">
-          Use o código de boas-vindas abaixo no seu carrinho e ganhe 10% de desconto na sua compra:
+          Ainda não tem conta? Cadastre-se agora pelo app e ganhe <strong>10% de desconto</strong> com o cupom abaixo:
         </p>
         <div style="background:rgba(245,158,11,0.12);border:2px dashed #f59e0b;border-radius:14px;padding:12px;margin-bottom:14px;">
           <div style="font-size:0.7rem;color:#fbbf24;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:2px;">Código de Boas-Vindas</div>
           <div style="font-size:1.5rem;font-weight:900;letter-spacing:0.12em;color:#ffffff;">BEMVINDO</div>
         </div>
         <button id="appWelcomeApply" type="button" style="width:100%;padding:12px;border:none;border-radius:12px;background:linear-gradient(135deg,#10b981,#059669);color:#ffffff;font-size:0.94rem;font-weight:800;cursor:pointer;">
-          ✨ Ativar 10% OFF no Carrinho
+          ✨ Cadastrar e Ganhar 10% OFF
         </button>
       `;
 
@@ -1508,6 +1510,7 @@
         if (cartCouponInput) cartCouponInput.value = "BEMVINDO";
         if (syncStatusText) syncStatusText.textContent = "Cupom BEMVINDO (10% OFF) ativado no carrinho!";
         close();
+        openAuthModal("Crie sua conta para aproveitar seus 10% OFF com o cupom BEMVINDO!", "register");
       });
     }
 

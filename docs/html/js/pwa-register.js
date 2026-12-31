@@ -4,7 +4,7 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "V1.0.25";
+  const APP_VERSION = "V1.0.26";
   if (typeof window !== "undefined") window.APP_VERSION = APP_VERSION;
 
   if (typeof window === "undefined") return;
@@ -364,7 +364,7 @@
       <div style="display:inline-flex;align-items:center;gap:6px;padding:5px 14px;border-radius:999px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.45);color:#34d399;font-size:0.76rem;font-weight:800;letter-spacing:0.06em;margin-bottom:12px;">
         🎁 PRESENTE DE BOAS-VINDAS
       </div>
-      <h2 style="font-size:1.55rem;font-weight:900;margin:0 0 8px;line-height:1.2;">
+      <h2 style="font-size:clamp(1.1rem, 3.8vw, 1.32rem);font-weight:900;margin:0 0 8px;line-height:1.25;white-space:nowrap;">
         Ganhe <span style="color:#fbbf24;">10% OFF</span> na sua compra!
       </h2>
       <p style="font-size:0.88rem;color:#cbd5e1;margin:0 0 16px;line-height:1.5;">
