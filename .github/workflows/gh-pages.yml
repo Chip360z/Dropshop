@@ -22,6 +22,7 @@ jobs:
           # permitir que o workflow faça push (necessário para actions-gh-pages)
           persist-credentials: true
           fetch-depth: 0
+          lfs: true
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -57,11 +58,13 @@ jobs:
           echo '--- docs tree ---'
           find docs -maxdepth 3 -type f | sed -n '1,200p' || true
 
-      - name: Ensure .nojekyll
+      - name: Ensure .nojekyll and remove broken LFS pointers
         run: |
           # ensure Pages serves the files raw (disable Jekyll processing)
           mkdir -p docs
           printf "" > docs/.nojekyll
+          # remove qualquer ponteiro Git LFS não resolvido em docs/ para evitar erro GH008 no push
+          grep -rl "https://git-lfs.github.com/spec/v1" docs | xargs -r rm -f || true
 
       - name: Deploy to GitHub Pages
         uses: peaceiris/actions-gh-pages@v3
