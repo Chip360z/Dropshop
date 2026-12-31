@@ -67,6 +67,10 @@ function main() {
   ensureLocalProperties(sdkDir);
   console.log(`4/4 Compilando APK usando Android SDK em: ${sdkDir}`);
   const gradlew = process.platform === "win32" ? "gradlew.bat" : "./gradlew";
+  if (process.platform !== "win32") {
+    const gradlewPath = path.join(androidDir, "gradlew");
+    if (fs.existsSync(gradlewPath)) fs.chmodSync(gradlewPath, 0o755);
+  }
   try {
     run(`${gradlew} assembleDebug`, androidDir);
   } catch (err) {

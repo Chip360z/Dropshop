@@ -4,15 +4,67 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "V1.0.9";
+  const APP_VERSION = "V1.0.10";
   if (typeof window !== "undefined") window.APP_VERSION = APP_VERSION;
 
   if (typeof window === "undefined") return;
 
-  // Registra Service Worker em ambientes http/https
+  function showUpdateToast(versionText) {
+    if (document.getElementById("pwaUpdateToast")) return;
+    const toast = document.createElement("div");
+    toast.id = "pwaUpdateToast";
+    toast.style.cssText = [
+      "position:fixed",
+      "top:16px",
+      "left:50%",
+      "transform:translateX(-50%)",
+      "z-index:10000",
+      "display:flex",
+      "align-items:center",
+      "gap:10px",
+      "padding:10px 16px",
+      "border-radius:14px",
+      "background:linear-gradient(135deg,#0f172a,#1e293b)",
+      "color:#ffffff",
+      "border:1px solid rgba(245,158,11,0.55)",
+      "box-shadow:0 12px 30px rgba(0,0,0,0.4)",
+      "font-family:'Segoe UI',sans-serif",
+      "font-size:0.88rem",
+      "font-weight:600",
+      "max-width:92vw"
+    ].join(";");
+
+    toast.innerHTML = `
+      <span>🚀 Nova atualização disponível (${versionText})!</span>
+      <button id="btnPwaReload" type="button" style="background:#f59e0b;color:#050a14;border:none;border-radius:8px;padding:6px 12px;font-weight:800;cursor:pointer;">Atualizar</button>
+      <button id="btnPwaCloseToast" type="button" style="background:transparent;color:#94a3b8;border:none;font-size:1.1rem;cursor:pointer;">&times;</button>
+    `;
+
+    document.body.appendChild(toast);
+    toast.querySelector("#btnPwaReload").addEventListener("click", () => window.location.reload());
+    toast.querySelector("#btnPwaCloseToast").addEventListener("click", () => toast.remove());
+  }
+
+  // Registra Service Worker em ambientes http/https e detecta atualizações
   if ("serviceWorker" in navigator && /^https?:$/.test(window.location.protocol)) {
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
+      const lastSeen = localStorage.getItem("mix_site_version");
+      if (lastSeen && lastSeen !== APP_VERSION) {
+        showUpdateToast(APP_VERSION);
+      }
+      localStorage.setItem("mix_site_version", APP_VERSION);
+
+      navigator.serviceWorker.register("./sw.js").then((reg) => {
+        reg.addEventListener("updatefound", () => {
+          const newWorker = reg.installing;
+          if (!newWorker) return;
+          newWorker.addEventListener("statechange", () => {
+            if (newWorker.state === "installed" && navigator.serviceWorker.controller) {
+              showUpdateToast(APP_VERSION);
+            }
+          });
+        });
+      }).catch(() => {});
     });
   }
 

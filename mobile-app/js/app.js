@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "V1.0.9";
+  const APP_VERSION = "V1.0.10";
   const CACHE_KEY = "mix_app_produtos_cache";
   const CART_KEY = "mix_app_carrinho";
   const API_OVERRIDE_KEY = "mix_app_api_url";
@@ -52,7 +52,31 @@
   const btnCloseDrawer = document.getElementById("btnCloseDrawer");
   const drawerUserName = document.getElementById("drawerUserName");
   const drawerUserEmail = document.getElementById("drawerUserEmail");
+  const drawerGuestCard = document.getElementById("drawerGuestCard");
+  const drawerUserCard = document.getElementById("drawerUserCard");
+  const btnDrawerLogin = document.getElementById("btnDrawerLogin");
+  const btnDrawerRegister = document.getElementById("btnDrawerRegister");
   const btnDrawerLogout = document.getElementById("btnDrawerLogout");
+  const infoModal = document.getElementById("infoModal");
+  const infoModalTitle = document.getElementById("infoModalTitle");
+  const infoModalBody = document.getElementById("infoModalBody");
+  const closeInfoModal = document.getElementById("closeInfoModal");
+
+  // Chat de Suporte
+  const btnChatFab = document.getElementById("btnChatFab");
+  const chatModal = document.getElementById("chatModal");
+  const closeChatModal = document.getElementById("closeChatModal");
+  const chatMessagesEl = document.getElementById("chatMessages");
+  const chatForm = document.getElementById("chatForm");
+  const chatInput = document.getElementById("chatInput");
+  const btnCloseUpdateToast = document.getElementById("btnCloseUpdateToast");
+  const updateToast = document.getElementById("updateToast");
+  const updateToastMsg = document.getElementById("updateToastMsg");
+  const btnUpdateAction = document.getElementById("btnUpdateAction");
+  const CHAT_CONV_KEY = "mix_app_chat_conv_id";
+  let chatConversationId = localStorage.getItem(CHAT_CONV_KEY) || null;
+  let chatPollingTimer = null;
+  let updateToastTimer = null;
 
   // Auth / Conta
   const authModal = document.getElementById("authModal");
@@ -138,7 +162,8 @@
 
     if (drawerUserName) drawerUserName.textContent = fullName;
     if (drawerUserEmail) drawerUserEmail.textContent = logged ? currentUser.email : "Entre na sua conta";
-    if (btnDrawerLogout) btnDrawerLogout.style.display = logged ? "flex" : "none";
+    if (drawerGuestCard) drawerGuestCard.style.display = logged ? "none" : "flex";
+    if (drawerUserCard) drawerUserCard.style.display = logged ? "flex" : "none";
     if (navAccountLabel) navAccountLabel.textContent = logged ? (currentUser.nome || "Perfil") : "Entrar";
 
     if (profileView && authFormsView) {
@@ -149,9 +174,159 @@
     if (profileEmail) profileEmail.textContent = logged ? currentUser.email : "";
   }
 
-  function openAuthModal(noticeText) {
+  function openInfoModal(type) {
+    if (!infoModal || !infoModalTitle || !infoModalBody) return;
+    if (type === "sobre") {
+      infoModalTitle.innerHTML = '<i class="fa-solid fa-circle-info"></i> Sobre a MIX-PROMOÇÃO';
+      infoModalBody.innerHTML = `
+        <p><strong>MIX-PROMOÇÃO</strong> — Os melhores produtos, tecnologia e tendências com preços imbatíveis e entrega garantida para todo o Brasil.</p>
+        <div class="info-badge-row">
+          <div class="info-mini-card"><strong>Frete Grátis</strong><span>Acima de R$100</span></div>
+          <div class="info-mini-card"><strong>Compra Segura</strong><span>Tecnologia SSL</span></div>
+          <div class="info-mini-card"><strong>Suporte 24h</strong><span>Pronto para ajudar</span></div>
+          <div class="info-mini-card"><strong>Troca Fácil</strong><span>Em até 7 dias</span></div>
+        </div>
+        <p style="font-size:0.8rem;color:#64748b;">Versão do aplicativo: ${APP_VERSION}</p>
+      `;
+    } else if (type === "termos") {
+      infoModalTitle.innerHTML = '<i class="fa-solid fa-file-contract"></i> Termos de Serviço';
+      infoModalBody.innerHTML = `
+        <p>Todos os pedidos realizados na <strong>MIX-PROMOÇÃO</strong> seguem o Código de Defesa do Consumidor e a Lei Geral de Proteção de Dados (LGPD).</p>
+        <p>• Direito de arrependimento e troca em até 7 dias após o recebimento.<br/>• Pagamentos via PIX (com 10% OFF), cartão em até 12x sem juros ou boleto.</p>
+      `;
+    } else if (type === "ajuda") {
+      infoModalTitle.innerHTML = '<i class="fa-solid fa-circle-question"></i> Ajuda & Suporte';
+      infoModalBody.innerHTML = `
+        <p>Precisa de ajuda com um pedido ou dúvida sobre produtos?</p>
+        <p>• Atendimento 24h pelo chat do aplicativo ou site oficial <strong>MIX-PROMOÇÃO</strong>.<br/>• Para sincronizar os produtos agora, toque em <strong>Atualizar</strong> no topo da tela.</p>
+        <button id="btnOpenChatFromHelp" class="btn-primary btn-full" type="button">
+          <i class="fa-solid fa-headset"></i> Abrir Chat com Suporte
+        </button>
+      `;
+      const btnHelpChat = infoModalBody.querySelector("#btnOpenChatFromHelp");
+      if (btnHelpChat) {
+        btnHelpChat.addEventListener("click", () => {
+          infoModal.classList.remove("open");
+          openSupportChat();
+        });
+      }
+    }
+    infoModal.classList.add("open");
+  }
+
+  // ===== Chat de Suporte (conectado ao atendimento do site) =====
+  function renderChatMessages(msgs) {
+    if (!chatMessagesEl) return;
+    if (!Array.isArray(msgs) || msgs.length === 0) {
+      chatMessagesEl.innerHTML = '<div class="chat-bubble system">Olá! Envie uma mensagem para iniciar o atendimento com nossa equipe.</div>';
+      return;
+    }
+    chatMessagesEl.innerHTML = "";
+    msgs.forEach((m) => {
+      const from = (m.from || m.sender || "visitor").toLowerCase();
+      const cls = from === "user" || from === "visitor" ? "user" : (from === "system" ? "system" : "support");
+      const senderLabel = cls === "user" ? "Você" : (m.fromName || m.sender_name || "Suporte");
+      const div = document.createElement("div");
+      div.className = `chat-bubble ${cls}`;
+      div.innerHTML = `<small>${escapeHtml(senderLabel)}</small>${escapeHtml(m.text || "")}`;
+      chatMessagesEl.appendChild(div);
+    });
+    chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+  }
+
+  async function ensureChatConversation() {
+    const base = await resolveApiBase();
+    if (chatConversationId) return { base, id: chatConversationId };
+
+    const clienteNome = currentUser
+      ? [currentUser.nome, currentUser.sobrenome].filter(Boolean).join(" ")
+      : "Cliente App";
+    const clienteEmail = currentUser && currentUser.email ? currentUser.email : null;
+
+    if (clienteEmail) {
+      try {
+        const resList = await fetch(`${base.replace(/\/$/, "")}/api/conversations?cliente_email=${encodeURIComponent(clienteEmail)}`);
+        if (resList.ok) {
+          const convs = await resList.json();
+          if (Array.isArray(convs) && convs.length > 0) {
+            chatConversationId = String(convs[0].id);
+            localStorage.setItem(CHAT_CONV_KEY, chatConversationId);
+            return { base, id: chatConversationId };
+          }
+        }
+      } catch (_) {}
+    }
+
+    const resCreate = await fetch(`${base.replace(/\/$/, "")}/api/conversations`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: `Atendimento App - ${clienteNome || "Cliente"}`,
+        cliente_email: clienteEmail
+      })
+    });
+    if (resCreate.ok) {
+      const conv = await resCreate.json();
+      chatConversationId = String(conv.id);
+      localStorage.setItem(CHAT_CONV_KEY, chatConversationId);
+      return { base, id: chatConversationId };
+    }
+    return null;
+  }
+
+  async function fetchChatMessages() {
+    if (!chatConversationId) {
+      renderChatMessages([]);
+      return;
+    }
+    try {
+      const base = await resolveApiBase();
+      const res = await fetch(`${base.replace(/\/$/, "")}/api/conversations/${encodeURIComponent(chatConversationId)}/messages`, { cache: "no-store" });
+      if (res.ok) {
+        const msgs = await res.json();
+        renderChatMessages(msgs);
+      }
+    } catch (_) {}
+  }
+
+  async function openSupportChat() {
+    if (!chatModal) return;
+    chatModal.classList.add("open");
+    renderChatMessages([]);
+    try {
+      await ensureChatConversation();
+      await fetchChatMessages();
+    } catch (_) {
+      if (chatMessagesEl) {
+        chatMessagesEl.innerHTML = '<div class="chat-bubble system">Não foi possível conectar ao chat. Verifique o endereço do servidor no menu ☰.</div>';
+      }
+    }
+    if (chatPollingTimer) clearInterval(chatPollingTimer);
+    chatPollingTimer = setInterval(fetchChatMessages, 3000);
+  }
+
+  function closeSupportChat() {
+    if (chatModal) chatModal.classList.remove("open");
+    if (chatPollingTimer) {
+      clearInterval(chatPollingTimer);
+      chatPollingTimer = null;
+    }
+  }
+
+  function openAuthModal(noticeText, startTab) {
     if (!authModal) return;
     updateUserUI();
+    if (startTab === "register" && tabBtnRegister && appRegisterForm && appLoginForm) {
+      tabBtnRegister.classList.add("active");
+      tabBtnLogin.classList.remove("active");
+      appRegisterForm.style.display = "flex";
+      appLoginForm.style.display = "none";
+    } else if (tabBtnLogin && appLoginForm && appRegisterForm) {
+      tabBtnLogin.classList.add("active");
+      tabBtnRegister.classList.remove("active");
+      appLoginForm.style.display = "flex";
+      appRegisterForm.style.display = "none";
+    }
     if (authNotice) {
       if (noticeText) {
         authNotice.textContent = noticeText;
@@ -413,6 +588,43 @@
     }
   }
 
+  function showUpdateNotification(message, actionLabel, actionUrl, autoHideMs) {
+    if (!updateToast || !updateToastMsg) return;
+    if (updateToastTimer) clearTimeout(updateToastTimer);
+    updateToastMsg.textContent = message;
+    if (btnUpdateAction && actionLabel && actionUrl) {
+      btnUpdateAction.textContent = actionLabel;
+      btnUpdateAction.style.display = "inline-block";
+      btnUpdateAction.onclick = () => window.open(actionUrl, "_blank");
+    } else if (btnUpdateAction) {
+      btnUpdateAction.style.display = "none";
+    }
+    updateToast.style.display = "flex";
+    if (autoHideMs) {
+      updateToastTimer = setTimeout(() => {
+        updateToast.style.display = "none";
+      }, autoHideMs);
+    }
+  }
+
+  async function checkSiteAppUpdate() {
+    try {
+      const res = await fetch("https://raw.githubusercontent.com/Chip360z/Dropshop/main/package.json", { cache: "no-store" });
+      if (!res.ok) return;
+      const pkg = await res.json();
+      if (pkg && pkg.version) {
+        const remoteVer = `V${pkg.version}`;
+        if (remoteVer !== APP_VERSION) {
+          showUpdateNotification(
+            `🚀 Nova atualização do site disponível (${remoteVer})!`,
+            "Baixar APK",
+            "https://github.com/Chip360z/Dropshop/releases/latest"
+          );
+        }
+      }
+    } catch (_) {}
+  }
+
   async function syncCatalog() {
     if (btnSync) btnSync.classList.add("is-spinning");
     if (syncStatusText) syncStatusText.textContent = "Atualizando produtos da loja...";
@@ -431,8 +643,13 @@
     }
 
     if (fetched !== null) {
+      const prevCache = localStorage.getItem(CACHE_KEY);
+      const nextCache = JSON.stringify(fetched);
+      if (prevCache && prevCache !== nextCache) {
+        showUpdateNotification("🔔 Produtos atualizados pelo site!", null, null, 4500);
+      }
       allProducts = fetched;
-      localStorage.setItem(CACHE_KEY, JSON.stringify(allProducts));
+      localStorage.setItem(CACHE_KEY, nextCache);
       const now = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
       if (syncStatusText) syncStatusText.textContent = `${allProducts.length} produto(s) do site sincronizado(s) às ${now}`;
     } else {
@@ -499,13 +716,10 @@
           } else if (action === "ofertas") {
             onlyOffers = true;
             renderProducts();
-          } else if (action === "conta") {
-            openAuthModal();
-          } else if (action === "carrinho") {
-            renderCartModal();
-            cartModal.classList.add("open");
-          } else if (action === "atualizar") {
-            syncCatalog();
+          } else if (action === "chat") {
+            openSupportChat();
+          } else if (action === "sobre" || action === "termos" || action === "ajuda") {
+            openInfoModal(action);
           } else if (action === "servidor") {
             const atual = activeApiBase || "http://192.168.0.100:3000";
             const novaUrl = prompt("Informe o endereço do servidor da loja (ex: https://seusite.com ou http://192.168.x.x:3000):", atual);
@@ -514,10 +728,71 @@
               localStorage.setItem(API_OVERRIDE_KEY, activeApiBase);
               syncCatalog();
             }
-          } else if (action === "sair") {
-            saveUser(null);
           }
         });
+      });
+    }
+
+    if (btnDrawerLogin) {
+      btnDrawerLogin.addEventListener("click", () => {
+        drawerOverlay.classList.remove("open");
+        openAuthModal(null, "login");
+      });
+    }
+    if (btnDrawerRegister) {
+      btnDrawerRegister.addEventListener("click", () => {
+        drawerOverlay.classList.remove("open");
+        openAuthModal(null, "register");
+      });
+    }
+    if (btnDrawerLogout) {
+      btnDrawerLogout.addEventListener("click", () => {
+        saveUser(null);
+        drawerOverlay.classList.remove("open");
+      });
+    }
+
+    if (closeInfoModal) closeInfoModal.addEventListener("click", () => infoModal.classList.remove("open"));
+    if (infoModal) {
+      infoModal.addEventListener("click", (e) => {
+        if (e.target === infoModal) infoModal.classList.remove("open");
+      });
+    }
+
+    if (btnChatFab) btnChatFab.addEventListener("click", openSupportChat);
+    if (closeChatModal) closeChatModal.addEventListener("click", closeSupportChat);
+    if (chatModal) {
+      chatModal.addEventListener("click", (e) => {
+        if (e.target === chatModal) closeSupportChat();
+      });
+    }
+    if (chatForm) {
+      chatForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const text = (chatInput.value || "").trim();
+        if (!text) return;
+        chatInput.value = "";
+
+        try {
+          const info = await ensureChatConversation();
+          if (!info) throw new Error("Sem conversa");
+          const fromName = currentUser
+            ? [currentUser.nome, currentUser.sobrenome].filter(Boolean).join(" ") || currentUser.email
+            : "Cliente App";
+          await fetch(`${info.base.replace(/\/$/, "")}/api/conversations/${encodeURIComponent(info.id)}/messages`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ from: "user", fromName, text })
+          });
+          await fetchChatMessages();
+        } catch (_) {
+          if (chatMessagesEl) {
+            const errBubble = document.createElement("div");
+            errBubble.className = "chat-bubble system";
+            errBubble.textContent = "Falha ao enviar mensagem. Verifique a conexão com o servidor.";
+            chatMessagesEl.appendChild(errBubble);
+          }
+        }
       });
     }
 
@@ -733,9 +1008,16 @@
     loadCart();
     initEvents();
 
+    if (btnCloseUpdateToast && updateToast) {
+      btnCloseUpdateToast.addEventListener("click", () => {
+        updateToast.style.display = "none";
+      });
+    }
+
     const minSplashTime = new Promise((resolve) => setTimeout(resolve, 1600));
     Promise.all([syncCatalog(), minSplashTime]).then(() => {
       if (splashEl) splashEl.classList.add("is-hidden");
+      checkSiteAppUpdate();
     });
   }
 

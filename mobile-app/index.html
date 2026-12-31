@@ -54,25 +54,60 @@
     </div>
   </header>
 
-  <!-- Menu Lateral (Drawer) -->
+  <!-- Menu Lateral (Drawer estilo do site) -->
   <div id="drawerOverlay" class="drawer-overlay" aria-hidden="true">
     <aside class="app-drawer" aria-label="Menu do aplicativo">
       <div class="drawer-header">
-        <div class="drawer-user-avatar"><i class="fa-solid fa-user"></i></div>
-        <div class="drawer-user-info">
-          <strong id="drawerUserName">Visitante</strong>
-          <span id="drawerUserEmail">Entre na sua conta</span>
+        <div class="drawer-brand">
+          <span>🛒</span>
+          <span class="drawer-brand-mix">MIX</span><span class="drawer-brand-promo">PROMOÇÃO</span>
         </div>
         <button id="btnCloseDrawer" class="drawer-close" type="button" aria-label="Fechar menu">&times;</button>
       </div>
+
+      <!-- Card de Conta / Cadastro -->
+      <div id="drawerGuestCard" class="drawer-auth-card">
+        <div class="drawer-auth-top">
+          <div class="drawer-auth-icon"><i class="fa-solid fa-user-plus"></i></div>
+          <div>
+            <strong>Não possui cadastro?</strong>
+            <span>Crie sua conta para aproveitar todas as promoções</span>
+          </div>
+        </div>
+        <button id="btnDrawerLogin" class="drawer-btn-login" type="button">
+          <i class="fa-solid fa-right-to-bracket"></i> Entrar
+        </button>
+        <button id="btnDrawerRegister" class="drawer-btn-register" type="button">
+          <i class="fa-solid fa-user-plus"></i> Cadastre-se Agora
+        </button>
+      </div>
+
+      <!-- Card quando logado -->
+      <div id="drawerUserCard" class="drawer-auth-card" style="display:none;">
+        <div class="drawer-auth-top">
+          <div class="drawer-user-avatar"><i class="fa-solid fa-user"></i></div>
+          <div class="drawer-user-info">
+            <strong id="drawerUserName">Cliente</strong>
+            <span id="drawerUserEmail">email@exemplo.com</span>
+          </div>
+        </div>
+        <button id="btnDrawerLogout" class="drawer-btn-logout" type="button">
+          <i class="fa-solid fa-right-from-bracket"></i> Sair da Conta
+        </button>
+      </div>
+
+      <div class="drawer-section-title">
+        <i class="fa-regular fa-compass"></i> NAVEGAÇÃO PRINCIPAL
+      </div>
+
       <nav class="drawer-nav">
-        <button class="drawer-link" data-action="loja" type="button"><i class="fa-solid fa-store"></i> Loja Virtual</button>
-        <button class="drawer-link" data-action="ofertas" type="button"><i class="fa-solid fa-bolt"></i> Ofertas em Destaque</button>
-        <button class="drawer-link" data-action="conta" type="button"><i class="fa-solid fa-user-check"></i> Minha Conta / Entrar</button>
-        <button class="drawer-link" data-action="carrinho" type="button"><i class="fa-solid fa-cart-shopping"></i> Meu Carrinho</button>
-        <button class="drawer-link" data-action="atualizar" type="button"><i class="fa-solid fa-arrows-rotate"></i> Atualizar Produtos</button>
+        <button class="drawer-link" data-action="loja" type="button"><i class="fa-solid fa-house"></i> Início</button>
+        <button class="drawer-link" data-action="ofertas" type="button"><i class="fa-solid fa-store"></i> Nossa Loja</button>
+        <button class="drawer-link" data-action="sobre" type="button"><i class="fa-solid fa-circle-info"></i> Sobre Nós</button>
+        <button class="drawer-link" data-action="termos" type="button"><i class="fa-solid fa-file-contract"></i> Termos de Serviço</button>
+        <button class="drawer-link" data-action="chat" type="button"><i class="fa-solid fa-headset"></i> Chat de Suporte</button>
+        <button class="drawer-link" data-action="ajuda" type="button"><i class="fa-solid fa-circle-question"></i> Ajuda & Suporte</button>
         <button class="drawer-link" data-action="servidor" type="button"><i class="fa-solid fa-server"></i> Configurar Servidor</button>
-        <button id="btnDrawerLogout" class="drawer-link drawer-logout" data-action="sair" type="button" style="display:none;"><i class="fa-solid fa-right-from-bracket"></i> Sair da Conta</button>
       </nav>
       <div class="drawer-footer">
         <span id="drawerVersion">MIX-PROMOÇÃO V1.0.5</span>
@@ -94,6 +129,15 @@
   <!-- Banner de Status / Sincronização -->
   <div id="syncStatusBar" class="sync-status-bar" aria-live="polite">
     <span id="syncStatusText">Sincronizando catálogo...</span>
+  </div>
+
+  <!-- Notificação de Atualização do Site / App -->
+  <div id="updateToast" class="update-toast" style="display:none;" role="status" aria-live="polite">
+    <span id="updateToastMsg">Nova atualização disponível!</span>
+    <div class="update-toast-actions">
+      <button id="btnUpdateAction" class="update-toast-btn" type="button" style="display:none;">Baixar</button>
+      <button id="btnCloseUpdateToast" class="update-toast-close" type="button" aria-label="Fechar">&times;</button>
+    </div>
   </div>
 
   <!-- Grade de Produtos (Somente Cliente) -->
@@ -222,6 +266,39 @@
           </button>
         </form>
       </div>
+    </div>
+  </div>
+
+  <!-- Modal de Informações da Loja (Sobre Nós / Termos / Ajuda) -->
+  <div id="infoModal" class="modal-overlay" aria-hidden="true">
+    <div class="modal-sheet">
+      <div class="modal-sheet-header">
+        <h2 id="infoModalTitle">Informações</h2>
+        <button id="closeInfoModal" class="modal-close-inline" type="button" aria-label="Fechar">&times;</button>
+      </div>
+      <div id="infoModalBody" class="info-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Botão Flutuante de Chat com o Suporte -->
+  <button id="btnChatFab" class="chat-fab" type="button" aria-label="Falar com o suporte">
+    <i class="fa-solid fa-headset"></i>
+  </button>
+
+  <!-- Modal de Chat com o Suporte -->
+  <div id="chatModal" class="modal-overlay" aria-hidden="true">
+    <div class="modal-sheet chat-modal-sheet">
+      <div class="modal-sheet-header">
+        <h2><i class="fa-solid fa-headset"></i> Suporte MIX-PROMOÇÃO</h2>
+        <button id="closeChatModal" class="modal-close-inline" type="button" aria-label="Fechar">&times;</button>
+      </div>
+      <div id="chatMessages" class="chat-messages"></div>
+      <form id="chatForm" class="chat-input-form">
+        <input id="chatInput" type="text" placeholder="Digite sua mensagem para o suporte..." autocomplete="off" required />
+        <button id="btnSendChat" type="submit" aria-label="Enviar mensagem">
+          <i class="fa-solid fa-paper-plane"></i>
+        </button>
+      </form>
     </div>
   </div>
 

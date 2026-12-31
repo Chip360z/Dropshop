@@ -10,22 +10,30 @@ const ICON_SVG = `
   <defs>
     <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#050a14"/>
-      <stop offset="100%" stop-color="#0f172a"/>
-    </linearGradient>
-    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#f59e0b"/>
-      <stop offset="100%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#0a1220"/>
     </linearGradient>
   </defs>
   <rect width="512" height="512" rx="110" fill="url(#bg)"/>
-  <rect x="16" y="16" width="480" height="480" rx="98" fill="none" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="6"/>
-  <path d="M136 146h42l32 132h148l28-90H194" fill="none" stroke="#ffffff" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="386" cy="188" r="14" fill="#ef4444"/>
-  <circle cx="226" cy="316" r="20" fill="#cbd5e1"/>
-  <circle cx="340" cy="316" r="20" fill="#cbd5e1"/>
-  <text x="256" y="420" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="60" font-weight="900">
-    <tspan fill="#ffffff">MIX</tspan><tspan fill="url(#gold)">PROMO</tspan>
-  </text>
+  <!-- Carrinho voltado para a esquerda com cabo vermelho na ponta -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Cabo e ponta vermelha -->
+    <path d="M398 128 L358 172" stroke="#e2e8f0" stroke-width="20"/>
+    <circle cx="398" cy="128" r="16" fill="#ff3b1f" stroke="none"/>
+    <!-- Cesta externa -->
+    <path d="M114 176 L358 176 L326 286 L142 286 Z" stroke="#e2e8f0" stroke-width="20" fill="rgba(226,232,240,0.06)"/>
+    <!-- Grade interna da cesta -->
+    <line x1="130" y1="231" x2="342" y2="231" stroke="#e2e8f0" stroke-width="14"/>
+    <line x1="184" y1="176" x2="192" y2="286" stroke="#e2e8f0" stroke-width="14"/>
+    <line x1="242" y1="176" x2="242" y2="286" stroke="#e2e8f0" stroke-width="14"/>
+    <line x1="300" y1="176" x2="290" y2="286" stroke="#e2e8f0" stroke-width="14"/>
+    <!-- Base inferior do carrinho -->
+    <path d="M326 286 L340 326 L138 326" stroke="#e2e8f0" stroke-width="20"/>
+    <!-- Suporte e rodas -->
+    <line x1="186" y1="326" x2="186" y2="360" stroke="#e2e8f0" stroke-width="20"/>
+    <line x1="300" y1="326" x2="300" y2="360" stroke="#e2e8f0" stroke-width="20"/>
+    <circle cx="186" cy="368" r="24" fill="#94a3b8" stroke="#e2e8f0" stroke-width="6"/>
+    <circle cx="300" cy="368" r="24" fill="#94a3b8" stroke="#e2e8f0" stroke-width="6"/>
+  </g>
 </svg>
 `;
 
