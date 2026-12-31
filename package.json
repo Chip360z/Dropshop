@@ -27,7 +27,7 @@
     "uuid": "^14.0.0"
   },
   "name": "dropshop",
-  "version": "1.0.31",
+  "version": "1.0.32",
   "description": "",
   "main": "index.js",
   "scripts": {
