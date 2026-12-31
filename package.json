@@ -27,7 +27,7 @@
     "uuid": "^14.0.0"
   },
   "name": "dropshop",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "description": "",
   "main": "index.js",
   "scripts": {
@@ -51,6 +51,7 @@
     "save": "npm run prepare:docs && git add . && git commit -m \"Atualização automática do projeto\" && git push origin main",
     "publish": "node scripts/publish-version.js",
     "github:push": "node scripts/publish-version.js",
+    "apk": "node scripts/build-apk.js",
     "test": "echo \"No tests specified\" && exit 0"
   },
   "keywords": [],
@@ -61,6 +62,9 @@
     "node": ">=18"
   },
   "devDependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/cli": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
     "concurrently": "^8.0.1",
     "cross-env": "^7.0.3",
     "docx": "^9.7.1",

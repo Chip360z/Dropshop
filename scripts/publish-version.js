@@ -5,6 +5,10 @@ const { execSync } = require("child_process");
 const rootDir = path.resolve(__dirname, "..");
 const pkgPath = path.join(rootDir, "package.json");
 const readmePath = path.join(rootDir, "README.md");
+const manifestPath = path.join(rootDir, "src", "public", "manifest.webmanifest");
+const swPath = path.join(rootDir, "src", "public", "sw.js");
+const pwaRegPath = path.join(rootDir, "src", "public", "js", "pwa-register.js");
+const gradlePath = path.join(rootDir, "android", "app", "build.gradle");
 
 function run(cmd) {
   execSync(cmd, { cwd: rootDir, stdio: "inherit" });
@@ -17,22 +21,60 @@ function incrementPatchVersion(version) {
   return `${parts[0]}.${parts[1]}.${parts[2]}`;
 }
 
-function updateReadmeVersion(newVersion) {
-  if (!fs.existsSync(readmePath)) return;
-  const content = fs.readFileSync(readmePath, "utf8");
-  const updated = content.replace(
-    /<!-- VERSION_START -->[\s\S]*?<!-- VERSION_END -->/,
-    `<!-- VERSION_START -->\n- **Versão atual:** \`v${newVersion}\`\n<!-- VERSION_END -->`
-  );
+function toVersionCode(version) {
+  const [maj = 1, min = 0, pat = 0] = String(version).split(".").map(n => parseInt(n, 10) || 0);
+  return maj * 10000 + min * 100 + pat;
+}
+
+function replaceInFile(filePath, regex, replacement) {
+  if (!fs.existsSync(filePath)) return;
+  const content = fs.readFileSync(filePath, "utf8");
+  const updated = content.replace(regex, replacement);
   if (updated !== content) {
-    fs.writeFileSync(readmePath, updated, "utf8");
+    fs.writeFileSync(filePath, updated, "utf8");
+  }
+}
+
+function updateAppVersions(newVersion) {
+  // README.md
+  replaceInFile(
+    readmePath,
+    /<!-- VERSION_START -->[\s\S]*?<!-- VERSION_END -->/,
+    `<!-- VERSION_START -->\n- **Versão atual:** \`V${newVersion}\`\n<!-- VERSION_END -->`
+  );
+
+  // PWA manifest.webmanifest
+  if (fs.existsSync(manifestPath)) {
+    try {
+      const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+      manifest.version = newVersion;
+      fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + "\n", "utf8");
+    } catch (_) {}
+  }
+
+  // PWA Service Worker (força atualização de cache no app instalado)
+  replaceInFile(
+    swPath,
+    /const CACHE_NAME = "mix-promocao-pwa-v[^"]+";/,
+    `const CACHE_NAME = "mix-promocao-pwa-v${newVersion}";`
+  );
+
+  // PWA Register (exibe a versão no app)
+  replaceInFile(
+    pwaRegPath,
+    /const APP_VERSION = "V[^"]+";/,
+    `const APP_VERSION = "V${newVersion}";`
+  );
+
+  // Android Gradle (versionCode + versionName)
+  if (fs.existsSync(gradlePath)) {
+    const code = toVersionCode(newVersion);
+    replaceInFile(gradlePath, /versionCode\s+\d+/, `versionCode ${code}`);
+    replaceInFile(gradlePath, /versionName\s+"[^"]+"/, `versionName "V${newVersion}"`);
   }
 }
 
 function main() {
-  console.log("1/4 Atualizando pasta docs...");
-  run("npm run prepare:docs");
-
   const pkgRaw = fs.readFileSync(pkgPath, "utf8");
   const pkg = JSON.parse(pkgRaw);
   const oldVersion = pkg.version || "1.0.0";
@@ -40,19 +82,22 @@ function main() {
   pkg.version = newVersion;
 
   fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + "\n", "utf8");
-  updateReadmeVersion(newVersion);
-  console.log(`2/4 Versão atualizada: v${oldVersion} -> v${newVersion}`);
+  updateAppVersions(newVersion);
+  console.log(`1/4 Versão atualizada no site e no app: V${oldVersion} -> V${newVersion}`);
+
+  console.log("2/4 Atualizando pasta docs...");
+  run("npm run prepare:docs");
 
   console.log("3/4 Salvando alterações no Git...");
   run("git add .");
-  run(`git commit -m "Versão v${newVersion}"`);
-  run(`git tag -f v${newVersion}`);
+  run(`git commit -m "Versão V${newVersion}"`);
+  run(`git tag -f V${newVersion}`);
 
   console.log("4/4 Enviando para o GitHub...");
   run("git push --force origin main");
-  run(`git push --force origin v${newVersion}`);
+  run(`git push --force origin V${newVersion}`);
 
-  console.log(`Publicado com sucesso: v${newVersion}`);
+  console.log(`Publicado com sucesso: V${newVersion}`);
 }
 
 main();

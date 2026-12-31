@@ -1,0 +1,9 @@
+{
+  "appId": "com.mixpromocao.dropshop",
+  "appName": "MIX-PROMOÇÃO",
+  "webDir": "src/public",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  }
+}
