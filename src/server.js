@@ -717,6 +717,192 @@ app.get('/api/app/status', async (req, res) => {
   res.json({ sucesso: true, servidor: 'online', bancoConectado });
 });
 
+// ---------------- OAUTH 2.0 SOCIAL LOGIN (Google, Facebook, Instagram) ---------------- //
+async function upsertClienteSocial({ provider, nome, sobrenome, email }) {
+  const conn = await createDbConnection();
+  try {
+    const [rows] = await conn.execute('SELECT id, nome, sobrenome, email FROM clientes WHERE email = ? LIMIT 1', [email]);
+    let cliente = rows && rows[0];
+    if (!cliente) {
+      const dummyPass = await bcrypt.hash(`social_${provider}_${Date.now()}_${Math.random()}`, 10);
+      const [ins] = await conn.execute(
+        'INSERT INTO clientes (nome, sobrenome, email, senha_hash) VALUES (?, ?, ?, ?)',
+        [nome || 'Cliente', sobrenome || '', email, dummyPass]
+      );
+      cliente = { id: ins.insertId, nome: nome || 'Cliente', sobrenome: sobrenome || '', email };
+    }
+    const token = jwt.sign({ id: cliente.id, email: cliente.email, role: 'cliente' }, SECRET, { expiresIn: '7d' });
+    return { token, cliente };
+  } finally {
+    await conn.end();
+  }
+}
+
+function redirectSocialResult(res, returnTo, paramsObj) {
+  const fallback = '/login-cliente.html';
+  let target = returnTo || fallback;
+  try {
+    const u = new URL(target, `http://localhost:${PORT}`);
+    Object.entries(paramsObj).forEach(([k, v]) => {
+      if (v !== undefined && v !== null) u.searchParams.set(k, String(v));
+    });
+    return res.redirect(u.toString());
+  } catch (_) {
+    const qs = new URLSearchParams(paramsObj).toString();
+    return res.redirect(`${fallback}?${qs}`);
+  }
+}
+
+function getBaseUrlFromReq(req) {
+  const proto = req.headers['x-forwarded-proto'] || req.protocol || 'http';
+  const host = req.headers['x-forwarded-host'] || req.get('host');
+  return `${proto}://${host}`;
+}
+
+app.get('/auth/google', (req, res) => {
+  const clientId = process.env.GOOGLE_CLIENT_ID;
+  const returnTo = req.query.returnTo || '/login-cliente.html';
+  if (!clientId) {
+    return redirectSocialResult(res, returnTo, { social_error: 'Configure GOOGLE_CLIENT_ID e GOOGLE_CLIENT_SECRET no .env do servidor.' });
+  }
+  const redirectUri = `${getBaseUrlFromReq(req)}/auth/google/callback`;
+  const state = Buffer.from(JSON.stringify({ returnTo })).toString('base64url');
+  const url = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${encodeURIComponent(clientId)}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=code&scope=openid%20email%20profile&state=${encodeURIComponent(state)}`;
+  return res.redirect(url);
+});
+
+app.get('/auth/google/callback', async (req, res) => {
+  let returnTo = '/login-cliente.html';
+  try { returnTo = JSON.parse(Buffer.from(String(req.query.state || ''), 'base64url').toString('utf8')).returnTo || returnTo; } catch (_) {}
+  try {
+    const redirectUri = `${getBaseUrlFromReq(req)}/auth/google/callback`;
+    const tokenRes = await axios.post('https://oauth2.googleapis.com/token', new URLSearchParams({
+      code: String(req.query.code || ''),
+      client_id: process.env.GOOGLE_CLIENT_ID || '',
+      client_secret: process.env.GOOGLE_CLIENT_SECRET || '',
+      redirect_uri: redirectUri,
+      grant_type: 'authorization_code'
+    }).toString(), { headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
+
+    const userRes = await axios.get('https://www.googleapis.com/oauth2/v2/userinfo', {
+      headers: { Authorization: `Bearer ${tokenRes.data.access_token}` }
+    });
+    const u = userRes.data || {};
+    if (!u.email) throw new Error('E-mail não retornado pelo Google');
+    const { token, cliente } = await upsertClienteSocial({
+      provider: 'google',
+      nome: u.given_name || u.name || 'Cliente',
+      sobrenome: u.family_name || '',
+      email: u.email
+    });
+    return redirectSocialResult(res, returnTo, {
+      social_token: token,
+      clienteId: cliente.id,
+      nome: cliente.nome,
+      sobrenome: cliente.sobrenome,
+      email: cliente.email
+    });
+  } catch (err) {
+    return redirectSocialResult(res, returnTo, { social_error: 'Falha ao autenticar com o Google.' });
+  }
+});
+
+app.get('/auth/facebook', (req, res) => {
+  const appId = process.env.FACEBOOK_APP_ID;
+  const returnTo = req.query.returnTo || '/login-cliente.html';
+  if (!appId) {
+    return redirectSocialResult(res, returnTo, { social_error: 'Configure FACEBOOK_APP_ID e FACEBOOK_APP_SECRET no .env do servidor.' });
+  }
+  const redirectUri = `${getBaseUrlFromReq(req)}/auth/facebook/callback`;
+  const state = Buffer.from(JSON.stringify({ returnTo })).toString('base64url');
+  const url = `https://www.facebook.com/v19.0/dialog/oauth?client_id=${encodeURIComponent(appId)}&redirect_uri=${encodeURIComponent(redirectUri)}&scope=email,public_profile&state=${encodeURIComponent(state)}`;
+  return res.redirect(url);
+});
+
+app.get('/auth/facebook/callback', async (req, res) => {
+  let returnTo = '/login-cliente.html';
+  try { returnTo = JSON.parse(Buffer.from(String(req.query.state || ''), 'base64url').toString('utf8')).returnTo || returnTo; } catch (_) {}
+  try {
+    const redirectUri = `${getBaseUrlFromReq(req)}/auth/facebook/callback`;
+    const tokenRes = await axios.get('https://graph.facebook.com/v19.0/oauth/access_token', {
+      params: {
+        client_id: process.env.FACEBOOK_APP_ID || '',
+        client_secret: process.env.FACEBOOK_APP_SECRET || '',
+        redirect_uri: redirectUri,
+        code: req.query.code
+      }
+    });
+    const userRes = await axios.get('https://graph.facebook.com/me', {
+      params: { fields: 'id,first_name,last_name,email', access_token: tokenRes.data.access_token }
+    });
+    const u = userRes.data || {};
+    const email = u.email || `fb_${u.id}@facebook.mixpromocao.local`;
+    const { token, cliente } = await upsertClienteSocial({
+      provider: 'facebook',
+      nome: u.first_name || 'Cliente',
+      sobrenome: u.last_name || '',
+      email
+    });
+    return redirectSocialResult(res, returnTo, {
+      social_token: token,
+      clienteId: cliente.id,
+      nome: cliente.nome,
+      sobrenome: cliente.sobrenome,
+      email: cliente.email
+    });
+  } catch (err) {
+    return redirectSocialResult(res, returnTo, { social_error: 'Falha ao autenticar com o Facebook.' });
+  }
+});
+
+app.get('/auth/instagram', (req, res) => {
+  const appId = process.env.INSTAGRAM_APP_ID || process.env.FACEBOOK_APP_ID;
+  const returnTo = req.query.returnTo || '/login-cliente.html';
+  if (!appId) {
+    return redirectSocialResult(res, returnTo, { social_error: 'Configure INSTAGRAM_APP_ID e INSTAGRAM_APP_SECRET no .env do servidor.' });
+  }
+  const redirectUri = `${getBaseUrlFromReq(req)}/auth/instagram/callback`;
+  const state = Buffer.from(JSON.stringify({ returnTo })).toString('base64url');
+  const url = `https://api.instagram.com/oauth/authorize?client_id=${encodeURIComponent(appId)}&redirect_uri=${encodeURIComponent(redirectUri)}&scope=user_profile&response_type=code&state=${encodeURIComponent(state)}`;
+  return res.redirect(url);
+});
+
+app.get('/auth/instagram/callback', async (req, res) => {
+  let returnTo = '/login-cliente.html';
+  try { returnTo = JSON.parse(Buffer.from(String(req.query.state || ''), 'base64url').toString('utf8')).returnTo || returnTo; } catch (_) {}
+  try {
+    const redirectUri = `${getBaseUrlFromReq(req)}/auth/instagram/callback`;
+    const tokenRes = await axios.post('https://api.instagram.com/oauth/access_token', new URLSearchParams({
+      client_id: process.env.INSTAGRAM_APP_ID || process.env.FACEBOOK_APP_ID || '',
+      client_secret: process.env.INSTAGRAM_APP_SECRET || process.env.FACEBOOK_APP_SECRET || '',
+      grant_type: 'authorization_code',
+      redirect_uri: redirectUri,
+      code: String(req.query.code || '')
+    }).toString(), { headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
+
+    const userRes = await axios.get('https://graph.instagram.com/me', {
+      params: { fields: 'id,username', access_token: tokenRes.data.access_token }
+    });
+    const u = userRes.data || {};
+    const email = `${u.username || u.id}@instagram.mixpromocao.local`;
+    const { token, cliente } = await upsertClienteSocial({
+      provider: 'instagram',
+      nome: u.username || 'Cliente Instagram',
+      sobrenome: '',
+      email
+    });
+    return redirectSocialResult(res, returnTo, {
+      social_token: token,
+      clienteId: cliente.id,
+      nome: cliente.nome,
+      sobrenome: cliente.sobrenome,
+      email: cliente.email
+    });
+  } catch (err) {
+    return redirectSocialResult(res, returnTo, { social_error: 'Falha ao autenticar com o Instagram.' });
+  }
+});
+
 // Error handler for payload too large
 app.use((err, req, res, next) => {
   // multer file size limit error

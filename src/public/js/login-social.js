@@ -7,6 +7,39 @@ document.addEventListener("DOMContentLoaded", () => {
   const btnFacebook = document.getElementById("btnFacebook");
   const btnInstagram = document.getElementById("btnInstagram");
 
+  function getApiBase() {
+    if (window.AUTH_SERVER) return window.AUTH_SERVER.replace(/\/$/, "");
+    if (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") {
+      return `${window.location.protocol}//${window.location.hostname}:3000`;
+    }
+    return window.location.origin;
+  }
+
+  // Trata retorno de OAuth (?social_token=... ou ?social_error=...)
+  (function handleOAuthReturn() {
+    try {
+      const p = new URLSearchParams(window.location.search);
+      const err = p.get("social_error");
+      if (err) {
+        mostrarMsg("⚠️ " + err, "#e67e22");
+        return;
+      }
+      const token = p.get("social_token");
+      if (token) {
+        localStorage.setItem("token", token);
+        localStorage.setItem("clienteId", p.get("clienteId") || "");
+        localStorage.setItem("nome", p.get("nome") || "");
+        localStorage.setItem("sobrenome", p.get("sobrenome") || "");
+        localStorage.setItem("email", p.get("email") || "");
+        localStorage.setItem("tipoUsuario", "Cliente");
+        mostrarMsg("✅ Login realizado com sucesso!", "green");
+        setTimeout(() => {
+          window.location.href = localStorage.getItem("checkoutPendente") === "1" ? "checkout.html" : "index.html";
+        }, 800);
+      }
+    } catch (_) {}
+  })();
+
   // ========== UTILIDADES ==========
   function mostrarMsg(texto, cor) {
     if (!msgSocial) return;
@@ -34,7 +67,7 @@ document.addEventListener("DOMContentLoaded", () => {
     mostrarMsg("Conectando...", "#555");
 
     try {
-      const response = await fetch("http://localhost:3000/login/social", {
+      const response = await fetch(`${getApiBase()}/login/social`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -110,93 +143,22 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (btnGoogle) {
     btnGoogle.addEventListener("click", () => {
-      // Verificar se o Google Identity Services carregou
-      if (typeof google === "undefined" || !google.accounts) {
-        mostrarMsg("⚠️ Google SDK não carregou. Configure o Client ID.", "#e67e22");
-        return;
-      }
-      google.accounts.id.initialize({
-        client_id: "SEU_GOOGLE_CLIENT_ID.apps.googleusercontent.com", // 🔹 TROCAR PELO SEU CLIENT ID
-        callback: handleGoogleLogin
-      });
-      google.accounts.id.prompt(); // Exibe o popup do Google
+      mostrarMsg("Redirecionando para o Google...", "#555");
+      window.location.href = `${getApiBase()}/auth/google?returnTo=${encodeURIComponent(window.location.href)}`;
     });
   }
-
-  // ========== FACEBOOK ==========
-  function initFacebookSDK() {
-    if (typeof FB !== "undefined") {
-      FB.init({
-        appId: "SEU_FACEBOOK_APP_ID", // 🔹 TROCAR PELO SEU APP ID
-        cookie: true,
-        xfbml: true,
-        version: "v19.0"
-      });
-    }
-  }
-
-  // Inicializar Facebook SDK quando disponível
-  window.fbAsyncInit = function() {
-    initFacebookSDK();
-  };
 
   if (btnFacebook) {
     btnFacebook.addEventListener("click", () => {
-      if (typeof FB === "undefined") {
-        mostrarMsg("⚠️ Facebook SDK não carregou. Configure o App ID.", "#e67e22");
-        return;
-      }
-      initFacebookSDK();
-
-      FB.login(function(response) {
-        if (response.authResponse) {
-          FB.api("/me", { fields: "first_name,last_name,email,picture.width(200)" }, function(user) {
-            if (!user || !user.email) {
-              mostrarMsg("⚠️ Permita acesso ao email no Facebook.", "#e67e22");
-              return;
-            }
-            loginSocial("facebook", {
-              nome: user.first_name || "",
-              sobrenome: user.last_name || "",
-              email: user.email,
-              foto: user.picture && user.picture.data ? user.picture.data.url : null
-            }, btnFacebook);
-          });
-        } else {
-          mostrarMsg("Login com Facebook cancelado.", "#888");
-        }
-      }, { scope: "public_profile,email" });
+      mostrarMsg("Redirecionando para o Facebook...", "#555");
+      window.location.href = `${getApiBase()}/auth/facebook?returnTo=${encodeURIComponent(window.location.href)}`;
     });
   }
 
-  // ========== INSTAGRAM (via Facebook/Meta) ==========
   if (btnInstagram) {
     btnInstagram.addEventListener("click", () => {
-      if (typeof FB === "undefined") {
-        mostrarMsg("⚠️ Facebook SDK não carregou. Configure o App ID.", "#e67e22");
-        return;
-      }
-      initFacebookSDK();
-
-      // Instagram usa o mesmo fluxo do Facebook (Meta)
-      FB.login(function(response) {
-        if (response.authResponse) {
-          FB.api("/me", { fields: "first_name,last_name,email,picture.width(200)" }, function(user) {
-            if (!user || !user.email) {
-              mostrarMsg("⚠️ Permita acesso ao email.", "#e67e22");
-              return;
-            }
-            loginSocial("instagram", {
-              nome: user.first_name || "",
-              sobrenome: user.last_name || "",
-              email: user.email,
-              foto: user.picture && user.picture.data ? user.picture.data.url : null
-            }, btnInstagram);
-          });
-        } else {
-          mostrarMsg("Login com Instagram cancelado.", "#888");
-        }
-      }, { scope: "public_profile,email" });
+      mostrarMsg("Redirecionando para o Instagram...", "#555");
+      window.location.href = `${getApiBase()}/auth/instagram?returnTo=${encodeURIComponent(window.location.href)}`;
     });
   }
 });

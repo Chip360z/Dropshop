@@ -1,2 +1,2 @@
-// Gerado automaticamente pelo build-apk.js com o IP local do PC na rede Wi-Fi
-window.MIX_LOCAL_LAN_URL = "";
+// Gerado automaticamente pelo build-apk.js
+window.MIX_LOCAL_LAN_URL = "http://54.232.189.113:3000";

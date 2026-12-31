@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "V1.0.13";
+  const APP_VERSION = "V1.0.14";
   const CACHE_KEY = "mix_app_produtos_cache";
   const CART_KEY = "mix_app_carrinho";
   const API_OVERRIDE_KEY = "mix_app_api_url";
@@ -101,6 +101,9 @@
   const authNotice = document.getElementById("authNotice");
   const loginError = document.getElementById("loginError");
   const registerError = document.getElementById("registerError");
+  const btnAppGoogle = document.getElementById("btnAppGoogle");
+  const btnAppFacebook = document.getElementById("btnAppFacebook");
+  const btnAppInstagram = document.getElementById("btnAppInstagram");
   const toggleLoginPass = document.getElementById("toggleLoginPass");
 
   function parsePrice(val) {
@@ -650,20 +653,57 @@
     }
   }
 
+  function parseSemver(v) {
+    return String(v || "0.0.0").replace(/^v/i, "").split(".").map(n => parseInt(n, 10) || 0);
+  }
+
+  function isNewerVersion(remoteVer, localVer) {
+    const r = parseSemver(remoteVer);
+    const l = parseSemver(localVer);
+    for (let i = 0; i < 3; i++) {
+      if ((r[i] || 0) > (l[i] || 0)) return true;
+      if ((r[i] || 0) < (l[i] || 0)) return false;
+    }
+    return false;
+  }
+
   async function checkSiteAppUpdate() {
     try {
-      const res = await fetch("https://raw.githubusercontent.com/Chip360z/Dropshop/main/package.json", { cache: "no-store" });
-      if (!res.ok) return;
-      const pkg = await res.json();
-      if (pkg && pkg.version) {
-        const remoteVer = `V${pkg.version}`;
-        if (remoteVer !== APP_VERSION) {
-          showUpdateNotification(
-            `🚀 Nova atualização do site disponível (${remoteVer})!`,
-            "Baixar APK",
-            "https://github.com/Chip360z/Dropshop/releases/latest"
-          );
+      const ts = Date.now();
+      let remoteVer = null;
+      let downloadUrl = "https://github.com/Chip360z/Dropshop/releases/latest";
+
+      const [pkgRes, relRes] = await Promise.allSettled([
+        fetch(`https://raw.githubusercontent.com/Chip360z/Dropshop/main/package.json?t=${ts}`, { cache: "no-store" }),
+        fetch(`https://api.github.com/repos/Chip360z/Dropshop/releases/latest`, { cache: "no-store" })
+      ]);
+
+      if (relRes.status === "fulfilled" && relRes.value.ok) {
+        const rel = await relRes.value.json();
+        if (rel && rel.tag_name) {
+          remoteVer = rel.tag_name.startsWith("V") || rel.tag_name.startsWith("v")
+            ? rel.tag_name.toUpperCase()
+            : `V${rel.tag_name}`;
         }
+        const apkAsset = Array.isArray(rel?.assets)
+          ? rel.assets.find((a) => String(a.name || "").endsWith(".apk"))
+          : null;
+        if (apkAsset && apkAsset.browser_download_url) {
+          downloadUrl = apkAsset.browser_download_url;
+        }
+      }
+
+      if (!remoteVer && pkgRes.status === "fulfilled" && pkgRes.value.ok) {
+        const pkg = await pkgRes.value.json();
+        if (pkg && pkg.version) remoteVer = `V${pkg.version}`;
+      }
+
+      if (remoteVer && isNewerVersion(remoteVer, APP_VERSION)) {
+        showUpdateNotification(
+          `🚀 Nova atualização do site disponível (${remoteVer})!`,
+          "Baixar APK",
+          downloadUrl
+        );
       }
     } catch (_) {}
   }
@@ -727,8 +767,8 @@
       });
     }
 
-    if (btnSync) btnSync.addEventListener("click", syncCatalog);
-    if (btnRetrySync) btnRetrySync.addEventListener("click", syncCatalog);
+    if (btnSync) btnSync.addEventListener("click", () => { syncCatalog(); checkSiteAppUpdate(); });
+    if (btnRetrySync) btnRetrySync.addEventListener("click", () => { syncCatalog(); checkSiteAppUpdate(); });
 
     if (btnOpenCart) {
       btnOpenCart.addEventListener("click", () => {
@@ -883,6 +923,20 @@
       });
     }
 
+    async function startAppSocialLogin(provider) {
+      if (loginError) {
+        loginError.textContent = `Conectando com ${provider}...`;
+        loginError.style.color = "#475569";
+      }
+      const base = await resolveApiBase();
+      const returnUrl = window.location.href.split("?")[0];
+      window.location.href = `${base.replace(/\/$/, "")}/auth/${provider}?returnTo=${encodeURIComponent(returnUrl)}`;
+    }
+
+    if (btnAppGoogle) btnAppGoogle.addEventListener("click", () => startAppSocialLogin("google"));
+    if (btnAppFacebook) btnAppFacebook.addEventListener("click", () => startAppSocialLogin("facebook"));
+    if (btnAppInstagram) btnAppInstagram.addEventListener("click", () => startAppSocialLogin("instagram"));
+
     // Submit Login
     if (appLoginForm) {
       appLoginForm.addEventListener("submit", async (e) => {
@@ -1031,9 +1085,36 @@
     });
 
     document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible") syncCatalog();
+      if (document.visibilityState === "visible") {
+        syncCatalog();
+        checkSiteAppUpdate();
+      }
     });
     setInterval(syncCatalog, 30000);
+  }
+
+  function handleAppOAuthReturn() {
+    try {
+      const p = new URLSearchParams(window.location.search);
+      const err = p.get("social_error");
+      if (err) {
+        openAuthModal(err, "login");
+        window.history.replaceState({}, "", window.location.pathname);
+        return;
+      }
+      const token = p.get("social_token");
+      if (token) {
+        saveUser({
+          id: p.get("clienteId") || null,
+          token,
+          nome: p.get("nome") || "",
+          sobrenome: p.get("sobrenome") || "",
+          email: p.get("email") || ""
+        });
+        window.history.replaceState({}, "", window.location.pathname);
+        showUpdateNotification("Login social realizado com sucesso!", null, null, 3500);
+      }
+    } catch (_) {}
   }
 
   function init() {
@@ -1042,6 +1123,7 @@
     if (drawerVersion) drawerVersion.textContent = `MIX-PROMOÇÃO ${APP_VERSION}`;
 
     loadUser();
+    handleAppOAuthReturn();
     loadCart();
     initEvents();
 
