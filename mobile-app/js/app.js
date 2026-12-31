@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "V1.0.32";
+  const APP_VERSION = "V1.0.33";
   const CACHE_KEY = "mix_app_produtos_cache";
   const CART_KEY = "mix_app_carrinho";
   const API_OVERRIDE_KEY = "mix_app_api_url";
@@ -334,8 +334,8 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           from: "user",
-          fromName,
-          text: initialMessage || "Olá, gostaria de falar com um atendente humano."
+          fromName: `${fromName} (Via App)`,
+          text: `[Origem: App Mobile ${APP_VERSION}] ${initialMessage || "Olá, gostaria de falar com um atendente."}`
         })
       });
       await fetchChatMessages();
@@ -392,7 +392,7 @@
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        name: `Atendimento App - ${clienteNome || "Cliente"}`,
+        name: `📱 [Via App] ${clienteNome || "Cliente"}`,
         cliente_email: clienteEmail
       })
     });
@@ -1231,7 +1231,7 @@
         await fetch(`${info.base.replace(/\/$/, "")}/api/conversations/${encodeURIComponent(info.id)}/messages`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ from: "user", fromName, text: msg })
+          body: JSON.stringify({ from: "user", fromName: `${fromName} (Via App)`, text: msg })
         });
         await fetchChatMessages();
       } catch (_) {
