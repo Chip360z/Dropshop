@@ -208,6 +208,37 @@ Verifique se o serviço do MySQL está rodando no computador e confira as creden
 
 ---
 
+## 📁 Estrutura do Projeto
+
+```text
+Dropshop/
+├── src/
+│   ├── server.js          # Servidor principal Node.js / Express e API REST
+│   └── public/            # Frontend da loja e painel administrativo
+│       ├── index.html     # Página inicial (vitrine e carrossel)
+│       ├── admin-area.html# Painel administrativo
+│       ├── css/           # Estilos das páginas e componentes
+│       └── js/            # Scripts do frontend e integração com a API
+├── scripts/               # Scripts de automação, build de docs e publicação
+├── docs/                  # Versão compilada/preparada para publicação (GitHub Pages)
+├── TabelaBD/              # Script SQL principal do banco de dados
+├── db/                    # Scripts SQL complementares (chat e comentários)
+├── package.json           # Dependências e scripts npm
+└── README.md              # Documentação do projeto
+```
+
+---
+
+## 🏷️ Versão do Projeto
+
+<!-- VERSION_START -->
+- **Versão atual:** `v1.0.6`
+<!-- VERSION_END -->
+
+> Para publicar uma nova versão automaticamente (atualizando `docs/`, `package.json`, `README.md`, commit, tag e push para o GitHub), execute `npm run publish` ou `npm run github:push`.
+
+---
+
 ## 👨‍💻 Autor
 
 Desenvolvido por **Rodrigo dos Santos**  

@@ -4,6 +4,7 @@ const { execSync } = require("child_process");
 
 const rootDir = path.resolve(__dirname, "..");
 const pkgPath = path.join(rootDir, "package.json");
+const readmePath = path.join(rootDir, "README.md");
 
 function run(cmd) {
   execSync(cmd, { cwd: rootDir, stdio: "inherit" });
@@ -14,6 +15,18 @@ function incrementPatchVersion(version) {
   while (parts.length < 3) parts.push(0);
   parts[2] += 1;
   return `${parts[0]}.${parts[1]}.${parts[2]}`;
+}
+
+function updateReadmeVersion(newVersion) {
+  if (!fs.existsSync(readmePath)) return;
+  const content = fs.readFileSync(readmePath, "utf8");
+  const updated = content.replace(
+    /<!-- VERSION_START -->[\s\S]*?<!-- VERSION_END -->/,
+    `<!-- VERSION_START -->\n- **Versão atual:** \`v${newVersion}\`\n<!-- VERSION_END -->`
+  );
+  if (updated !== content) {
+    fs.writeFileSync(readmePath, updated, "utf8");
+  }
 }
 
 function main() {
@@ -27,6 +40,7 @@ function main() {
   pkg.version = newVersion;
 
   fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + "\n", "utf8");
+  updateReadmeVersion(newVersion);
   console.log(`2/4 Versão atualizada: v${oldVersion} -> v${newVersion}`);
 
   console.log("3/4 Salvando alterações no Git...");
