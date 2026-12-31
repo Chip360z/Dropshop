@@ -703,6 +703,20 @@ app.use(express.json({ limit: '2gb' }));
 app.use(express.urlencoded({ extended: true, limit: '2gb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
+// Status público para o App Mobile (verifica servidor Node.js e Banco na Nuvem)
+app.get('/api/app/status', async (req, res) => {
+  let bancoConectado = false;
+  try {
+    if (pool) {
+      const conn = await pool.getConnection();
+      await conn.ping();
+      conn.release();
+      bancoConectado = true;
+    }
+  } catch (_) {}
+  res.json({ sucesso: true, servidor: 'online', bancoConectado });
+});
+
 // Error handler for payload too large
 app.use((err, req, res, next) => {
   // multer file size limit error

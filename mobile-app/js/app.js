@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "V1.0.11";
+  const APP_VERSION = "V1.0.12";
   const CACHE_KEY = "mix_app_produtos_cache";
   const CART_KEY = "mix_app_carrinho";
   const API_OVERRIDE_KEY = "mix_app_api_url";
@@ -74,6 +74,12 @@
   const updateToastMsg = document.getElementById("updateToastMsg");
   const btnUpdateAction = document.getElementById("btnUpdateAction");
   const CHAT_CONV_KEY = "mix_app_chat_conv_id";
+  const serverModal = document.getElementById("serverModal");
+  const closeServerModal = document.getElementById("closeServerModal");
+  const serverStatusBox = document.getElementById("serverStatusBox");
+  const serverUrlInput = document.getElementById("serverUrlInput");
+  const serverConfigMsg = document.getElementById("serverConfigMsg");
+  const btnSaveServer = document.getElementById("btnSaveServer");
   let chatConversationId = localStorage.getItem(CHAT_CONV_KEY) || null;
   let chatPollingTimer = null;
   let updateToastTimer = null;
@@ -588,6 +594,42 @@
     }
   }
 
+  async function checkServerAndCloudDb(baseUrl) {
+    try {
+      const res = await fetch(`${baseUrl.replace(/\/$/, "")}/api/app/status`, { cache: "no-store" });
+      if (!res.ok) return null;
+      return await res.json();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  async function openServerModal() {
+    if (!serverModal) return;
+    if (serverUrlInput) serverUrlInput.value = activeApiBase || localStorage.getItem(API_OVERRIDE_KEY) || "http://10.0.2.2:3000";
+    if (serverConfigMsg) serverConfigMsg.textContent = "";
+    serverModal.classList.add("open");
+
+    if (serverStatusBox) {
+      serverStatusBox.textContent = "Verificando conexão com Node.js e Banco na Nuvem...";
+      const base = activeApiBase || await resolveApiBase();
+      const status = await checkServerAndCloudDb(base);
+      if (status && status.sucesso) {
+        serverStatusBox.style.background = "#dcfce7";
+        serverStatusBox.style.color = "#166534";
+        serverStatusBox.style.borderColor = "#86efac";
+        serverStatusBox.textContent = status.bancoConectado
+          ? `🟢 Conectado ao Node.js (${base}) • Banco na Nuvem Online`
+          : `🟡 Node.js Online (${base}) • Aguardando conexão com Banco na Nuvem`;
+      } else {
+        serverStatusBox.style.background = "#fee2e2";
+        serverStatusBox.style.color = "#991b1b";
+        serverStatusBox.style.borderColor = "#fca5a5";
+        serverStatusBox.textContent = "🔴 Servidor Node.js não alcançado. Informe o endereço abaixo.";
+      }
+    }
+  }
+
   function showUpdateNotification(message, actionLabel, actionUrl, autoHideMs) {
     if (!updateToast || !updateToastMsg) return;
     if (updateToastTimer) clearTimeout(updateToastTimer);
@@ -721,13 +763,7 @@
           } else if (action === "sobre" || action === "termos" || action === "ajuda") {
             openInfoModal(action);
           } else if (action === "servidor") {
-            const atual = activeApiBase || "http://192.168.0.100:3000";
-            const novaUrl = prompt("Informe o endereço do servidor da loja (ex: https://seusite.com ou http://192.168.x.x:3000):", atual);
-            if (novaUrl && novaUrl.trim()) {
-              activeApiBase = novaUrl.trim().replace(/\/$/, "");
-              localStorage.setItem(API_OVERRIDE_KEY, activeApiBase);
-              syncCatalog();
-            }
+            openServerModal();
           }
         });
       });
@@ -1007,6 +1043,38 @@
     loadUser();
     loadCart();
     initEvents();
+
+    if (closeServerModal && serverModal) {
+      closeServerModal.addEventListener("click", () => serverModal.classList.remove("open"));
+      serverModal.addEventListener("click", (e) => {
+        if (e.target === serverModal) serverModal.classList.remove("open");
+      });
+    }
+    if (btnSaveServer) {
+      btnSaveServer.addEventListener("click", async () => {
+        const url = (serverUrlInput.value || "").trim().replace(/\/$/, "");
+        if (!url) return;
+        serverConfigMsg.textContent = "Testando conexão...";
+        serverConfigMsg.style.color = "#475569";
+
+        const status = await checkServerAndCloudDb(url);
+        activeApiBase = url;
+        localStorage.setItem(API_OVERRIDE_KEY, url);
+
+        if (status && status.sucesso) {
+          serverConfigMsg.textContent = status.bancoConectado
+            ? "✅ Conectado ao servidor Node.js e Banco na Nuvem!"
+            : "✅ Servidor Node.js conectado!";
+          serverConfigMsg.style.color = "#16a34a";
+          await syncCatalog();
+          setTimeout(() => serverModal.classList.remove("open"), 700);
+        } else {
+          await syncCatalog();
+          serverConfigMsg.textContent = "⚠️ Endereço salvo, mas o servidor não respondeu agora.";
+          serverConfigMsg.style.color = "#d97706";
+        }
+      });
+    }
 
     if (btnCloseUpdateToast && updateToast) {
       btnCloseUpdateToast.addEventListener("click", () => {

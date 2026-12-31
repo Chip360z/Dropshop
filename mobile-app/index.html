@@ -302,6 +302,27 @@
     </div>
   </div>
 
+  <!-- Modal de Conexão com Servidor Node.js e Banco na Nuvem -->
+  <div id="serverModal" class="modal-overlay" aria-hidden="true">
+    <div class="modal-sheet">
+      <div class="modal-sheet-header">
+        <h2><i class="fa-solid fa-server"></i> Servidor & Banco na Nuvem</h2>
+        <button id="closeServerModal" class="modal-close-inline" type="button" aria-label="Fechar">&times;</button>
+      </div>
+      <div class="auth-form">
+        <div id="serverStatusBox" class="auth-notice" style="display:block;background:#f1f5f9;color:#334155;border-color:#cbd5e1;">
+          Verificando conexão com o servidor Node.js...
+        </div>
+        <label for="serverUrlInput">Endereço do Servidor Node.js (mesmo do site)</label>
+        <input id="serverUrlInput" type="url" placeholder="https://seu-site.onrender.com ou http://192.168.0.100:3000" />
+        <p id="serverConfigMsg" class="form-msg"></p>
+        <button id="btnSaveServer" class="btn-primary btn-full" type="button">
+          <i class="fa-solid fa-plug-circle-check"></i> Conectar e Sincronizar
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script src="./js/app.js"></script>
 </body>
 </html>
