@@ -34,8 +34,10 @@ jobs:
       - name: Instalar dependências
         run: npm install
 
-      - name: Gerar APK do aplicativo
-        run: npm run apk
+      - name: Gerar APK do aplicativo e hash SHA-256
+        run: |
+          npm run apk
+          sha256sum apk/mix-promocao.apk > apk/mix-promocao.apk.sha256
 
       - name: Ler versão do package.json
         id: pkg
@@ -45,12 +47,16 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: mix-promocao-V${{ steps.pkg.outputs.version }}
-          path: apk/mix-promocao.apk
+          path: |
+            apk/mix-promocao.apk
+            apk/mix-promocao.apk.sha256
 
       - name: Publicar APK na aba Releases do GitHub
         uses: softprops/action-gh-release@v2
         with:
           tag_name: V${{ steps.pkg.outputs.version }}
           name: MIX-PROMOÇÃO V${{ steps.pkg.outputs.version }}
-          body: APK atualizado automaticamente da loja MIX-PROMOÇÃO (V${{ steps.pkg.outputs.version }}).
-          files: apk/mix-promocao.apk
+          body: APK atualizado automaticamente da loja MIX-PROMOÇÃO (V${{ steps.pkg.outputs.version }}). Verifique a integridade com o arquivo .sha256 anexo.
+          files: |
+            apk/mix-promocao.apk
+            apk/mix-promocao.apk.sha256

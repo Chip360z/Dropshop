@@ -717,6 +717,18 @@ app.get('/api/app/status', async (req, res) => {
   res.json({ sucesso: true, servidor: 'online', bancoConectado });
 });
 
+// Download seguro do APK oficial (local ou redirecionamento HTTPS para GitHub Releases)
+app.get('/download/apk', (req, res) => {
+  const localApk = path.join(__dirname, '..', 'apk', 'mix-promocao.apk');
+  if (fs.existsSync(localApk)) {
+    res.setHeader('Content-Type', 'application/vnd.android.package-archive');
+    res.setHeader('Content-Disposition', 'attachment; filename="mix-promocao.apk"');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    return res.sendFile(localApk);
+  }
+  return res.redirect('https://github.com/Chip360z/Dropshop/releases/latest/download/mix-promocao.apk');
+});
+
 // ---------------- OAUTH 2.0 SOCIAL LOGIN (Google, Facebook, Instagram) ---------------- //
 async function upsertClienteSocial({ provider, nome, sobrenome, email }) {
   const conn = await createDbConnection();

@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "V1.0.20";
+  const APP_VERSION = "V1.0.21";
   const CACHE_KEY = "mix_app_produtos_cache";
   const CART_KEY = "mix_app_carrinho";
   const API_OVERRIDE_KEY = "mix_app_api_url";
@@ -232,7 +232,7 @@
   // ===== Chat com IA MixIA + Transferência Automática para Atendimento Humano =====
   function wantsHumanSupport(text) {
     const t = String(text || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-    return /(atendente|humano|pessoa real|falar com alguem|falar com um|suporte humano|atendimento humano|chamar atendente|gerente|operador|atendimento direto)/.test(t);
+    return /(atendente|atendimento|humano|pessoa|falar com alguem|falar com um|suporte|gerente|operador)/.test(t);
   }
 
   function gerarRespostaIA(texto) {
@@ -268,7 +268,7 @@
       return `Encontrei na loja: ${matchProd.nome} por ${preco} (ou 10% OFF no PIX). Toque no produto na vitrine para ver todos os detalhes!`;
     }
 
-    return "Entendi! Posso tirar dúvidas sobre produtos, frete, pagamento ou trocas. Se preferir falar direto com nossa equipe, digite \"atendente humano\" ou toque no botão 👤 Atendente Humano abaixo.";
+    return "Entendi! Posso tirar dúvidas sobre produtos, frete, pagamento ou trocas. Como mais posso ajudar?";
   }
 
   function appendAiMessage(from, fromName, text) {
@@ -279,7 +279,7 @@
   function updateChatHeaderMode() {
     if (!chatModalTitle) return;
     if (chatHumanMode) {
-      chatModalTitle.innerHTML = '<i class="fa-solid fa-headset"></i> Atendimento Humano';
+      chatModalTitle.innerHTML = '<i class="fa-solid fa-headset"></i> Atendimento ao Cliente';
     } else {
       chatModalTitle.innerHTML = '<i class="fa-solid fa-robot"></i> MixIA — Atendimento';
     }
@@ -291,7 +291,7 @@
     updateChatHeaderMode();
     if (chatSuggestions) chatSuggestions.style.display = "none";
 
-    appendAiMessage("system", "Sistema", "🔄 Transferindo para o atendimento humano direto...");
+    appendAiMessage("support", "MixIA", "Certo! Vou encaminhar você agora para o nosso atendimento. Aguarde um instante...");
 
     try {
       const info = await ensureChatConversation();
@@ -414,7 +414,7 @@
         aiHistory.push({
           from: "support",
           fromName: "MixIA",
-          text: "Olá! Sou a MixIA, assistente virtual da MIX-PROMOÇÃO. Posso ajudar com produtos, frete ou pagamento. Se quiser falar com uma pessoa, peça por \"atendente humano\"!"
+          text: "Olá! Sou a MixIA, assistente virtual da MIX-PROMOÇÃO. Como posso ajudar você hoje?"
         });
       }
       renderChatMessages(aiHistory);
