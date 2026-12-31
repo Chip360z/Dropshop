@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "V1.0.19";
+  const APP_VERSION = "V1.0.20";
   const CACHE_KEY = "mix_app_produtos_cache";
   const CART_KEY = "mix_app_carrinho";
   const API_OVERRIDE_KEY = "mix_app_api_url";
@@ -857,8 +857,10 @@
       }
     }
 
+    let fromInternetCatalog = false;
     if (fetched === null) {
       fetched = await fetchProductsFromGithubOrBundle();
+      fromInternetCatalog = Boolean(fetched !== null);
     }
 
     if (fetched !== null) {
@@ -870,7 +872,11 @@
       allProducts = fetched;
       localStorage.setItem(CACHE_KEY, nextCache);
       const now = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-      if (syncStatusText) syncStatusText.textContent = `${allProducts.length} produto(s) do site sincronizado(s) às ${now}`;
+      if (syncStatusText) {
+        syncStatusText.textContent = fromInternetCatalog
+          ? `Online (Wi-Fi/Dados Móveis) • ${allProducts.length} produto(s) às ${now}`
+          : `${allProducts.length} produto(s) do site sincronizado(s) às ${now}`;
+      }
     } else {
       try {
         const cached = localStorage.getItem(CACHE_KEY);
