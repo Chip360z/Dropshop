@@ -232,17 +232,10 @@ Dropshop/
 ## 🏷️ Versão do Projeto
 
 <!-- VERSION_START -->
-- **Versão atual:** `V1.0.7`
+- **Versão atual:** `V1.0.8`
 <!-- VERSION_END -->
 
 > Para publicar uma nova versão automaticamente (atualizando `docs/`, `package.json`, `README.md`, commit, tag e push para o GitHub), execute `npm run publish` ou `npm run github:push`.
-
----
-
-## 👨‍💻 Autor
-
-Desenvolvido por **Rodrigo dos Santos**  
-Projeto de Conclusão de Curso (TCC) — *Bacharelado em Sistemas de Informação* 🎓
 
 ---
 <div align="center">

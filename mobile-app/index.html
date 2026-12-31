@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>MIX-PROMOÇÃO</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="./css/app.css" />
+</head>
+<body>
+  <!-- Splash Screen (Nome da Loja + Versão antes de entrar) -->
+  <div id="appSplash" class="app-splash" aria-label="Carregando MIX-PROMOÇÃO">
+    <div class="splash-card">
+      <div class="splash-logo">
+        <span class="splash-cart" aria-hidden="true">🛒</span>
+        <span class="splash-brand">
+          <span class="brand-mix">MIX</span><span class="brand-promo">PROMOÇÃO</span>
+        </span>
+      </div>
+      <div class="splash-version" id="splashVersion">V1.0.5</div>
+      <div class="splash-loader">
+        <div class="splash-loader-bar"></div>
+      </div>
+      <p class="splash-subtitle">Carregando ofertas da loja...</p>
+    </div>
+  </div>
+
+  <!-- Cabeçalho do App -->
+  <header class="app-header">
+    <div class="app-logo">
+      <span class="logo-cart">🛒</span>
+      <span class="logo-text">
+        <span class="brand-mix">MIX</span><span class="brand-promo">PROMOÇÃO</span>
+      </span>
+    </div>
+    <div class="app-header-actions">
+      <span id="appVersionBadge" class="version-pill">V1.0.5</span>
+      <button id="btnSync" class="icon-btn" type="button" aria-label="Atualizar produtos">
+        <i class="fa-solid fa-rotate"></i>
+      </button>
+      <button id="btnOpenCart" class="icon-btn cart-btn" type="button" aria-label="Abrir carrinho">
+        <i class="fa-solid fa-cart-shopping"></i>
+        <span id="cartBadge" class="cart-badge">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Busca e Categorias -->
+  <section class="search-section">
+    <div class="search-box">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input id="searchInput" type="search" placeholder="Buscar produtos na MIX-PROMOÇÃO..." autocomplete="off" />
+    </div>
+    <div id="categoryPills" class="category-pills" role="tablist" aria-label="Categorias">
+      <button class="cat-pill active" data-category="todos" type="button">Todos</button>
+    </div>
+  </section>
+
+  <!-- Banner de Status / Sincronização -->
+  <div id="syncStatusBar" class="sync-status-bar" aria-live="polite">
+    <span id="syncStatusText">Sincronizando catálogo...</span>
+  </div>
+
+  <!-- Grade de Produtos (Somente Cliente) -->
+  <main class="app-main">
+    <div id="productsGrid" class="products-grid"></div>
+    <div id="emptyState" class="empty-state" style="display:none;">
+      <i class="fa-solid fa-box-open"></i>
+      <h3>Nenhum produto encontrado</h3>
+      <p>Os produtos adicionados no painel da loja aparecerão aqui automaticamente.</p>
+      <button id="btnRetrySync" class="btn-primary" type="button">
+        <i class="fa-solid fa-rotate"></i> Atualizar Catálogo
+      </button>
+    </div>
+  </main>
+
+  <!-- Barra de Navegação Inferior -->
+  <nav class="bottom-nav" aria-label="Navegação do aplicativo">
+    <button class="nav-item active" data-tab="loja" type="button">
+      <i class="fa-solid fa-store"></i>
+      <span>Loja</span>
+    </button>
+    <button class="nav-item" data-tab="ofertas" type="button">
+      <i class="fa-solid fa-bolt"></i>
+      <span>Ofertas</span>
+    </button>
+    <button class="nav-item" data-tab="carrinho" type="button">
+      <i class="fa-solid fa-cart-shopping"></i>
+      <span>Carrinho</span>
+    </button>
+    <button class="nav-item" data-tab="atualizar" type="button">
+      <i class="fa-solid fa-arrows-rotate"></i>
+      <span>Atualizar</span>
+    </button>
+  </nav>
+
+  <!-- Modal de Detalhes do Produto -->
+  <div id="productModal" class="modal-overlay" aria-hidden="true">
+    <div class="modal-sheet">
+      <button id="closeProductModal" class="modal-close" type="button" aria-label="Fechar">&times;</button>
+      <div id="productModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Modal do Carrinho -->
+  <div id="cartModal" class="modal-overlay" aria-hidden="true">
+    <div class="modal-sheet">
+      <div class="modal-sheet-header">
+        <h2><i class="fa-solid fa-cart-shopping"></i> Meu Carrinho</h2>
+        <button id="closeCartModal" class="modal-close-inline" type="button" aria-label="Fechar">&times;</button>
+      </div>
+      <div id="cartItemsList" class="cart-items-list"></div>
+      <div class="cart-footer">
+        <div class="cart-total-row">
+          <span>Total:</span>
+          <strong id="cartTotal">R$ 0,00</strong>
+        </div>
+        <button id="btnCheckout" class="btn-primary btn-full" type="button">
+          <i class="fa-solid fa-check"></i> Finalizar Pedido
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./js/app.js"></script>
+</body>
+</html>

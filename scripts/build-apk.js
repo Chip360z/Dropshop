@@ -49,7 +49,10 @@ function main() {
     console.log("2/4 Projeto Android já existe.");
   }
 
-  console.log("3/4 Sincronizando frontend (src/public) com o projeto Android...");
+  console.log("3/5 Gerando ícone do APK MIX-PROMOÇÃO...");
+  run("node scripts/generate-apk-icon.js");
+
+  console.log("4/5 Sincronizando loja mobile (mobile-app) com o projeto Android...");
   run("npx cap sync android");
 
   const sdkDir = findAndroidSdk();

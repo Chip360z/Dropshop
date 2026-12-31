@@ -8,6 +8,7 @@ const readmePath = path.join(rootDir, "README.md");
 const manifestPath = path.join(rootDir, "src", "public", "manifest.webmanifest");
 const swPath = path.join(rootDir, "src", "public", "sw.js");
 const pwaRegPath = path.join(rootDir, "src", "public", "js", "pwa-register.js");
+const mobileAppJsPath = path.join(rootDir, "mobile-app", "js", "app.js");
 const gradlePath = path.join(rootDir, "android", "app", "build.gradle");
 
 function run(cmd) {
@@ -62,6 +63,13 @@ function updateAppVersions(newVersion) {
   // PWA Register (exibe a versão no app)
   replaceInFile(
     pwaRegPath,
+    /const APP_VERSION = "V[^"]+";/,
+    `const APP_VERSION = "V${newVersion}";`
+  );
+
+  // Mobile App APK (splash screen + badge do app cliente)
+  replaceInFile(
+    mobileAppJsPath,
     /const APP_VERSION = "V[^"]+";/,
     `const APP_VERSION = "V${newVersion}";`
   );
