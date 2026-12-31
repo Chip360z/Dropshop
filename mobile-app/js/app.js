@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "V1.0.28";
+  const APP_VERSION = "V1.0.29";
   const CACHE_KEY = "mix_app_produtos_cache";
   const CART_KEY = "mix_app_carrinho";
   const API_OVERRIDE_KEY = "mix_app_api_url";
@@ -240,71 +240,21 @@
         <p>• Direito de arrependimento e troca em até 7 dias após o recebimento.<br/>• Pagamentos via PIX (com 10% OFF), cartão em até 12x sem juros ou boleto.</p>
       `;
     } else if (type === "ajuda") {
-      infoModalTitle.innerHTML = '<i class="fa-solid fa-headset"></i> Ajuda & Suporte';
+      infoModalTitle.innerHTML = '<i class="fa-solid fa-circle-question"></i> Ajuda & Suporte';
       infoModalBody.innerHTML = `
-        <div class="help-hero-card">
-          <div class="help-pill"><i class="fa-solid fa-headset"></i> AJUDA & SUPORTE</div>
-          <h3>Como entrar em <span>contato com o Suporte</span></h3>
-          <div class="help-sub-box">
-            <strong>💡 Suporte pelo Minha Conta</strong><br/>
-            Você pode abrir um chamado pelo painel Minha Conta, conversar pelo Chat Inteligente 24h ou usar qualquer canal de atendimento abaixo.
-          </div>
-          <div class="help-hero-btns">
-            <button id="btnHelpOpenChat" class="btn-primary" type="button"><i class="fa-solid fa-comments"></i> Abrir Chat</button>
-            <button id="btnHelpScrollSteps" class="btn-secondary" type="button"><i class="fa-solid fa-list-check"></i> Passo a passo</button>
-          </div>
-        </div>
-
-        <div class="help-channels-grid">
-          <button id="chChat" class="help-channel-card" type="button">
-            <i class="fa-solid fa-robot"></i>
-            <strong>Chat 24h</strong>
-            <span>MixIA & Atendimento</span>
-          </button>
-          <button id="chWhatsapp" class="help-channel-card" type="button">
-            <i class="fa-brands fa-whatsapp" style="color:#16a34a;"></i>
-            <strong>WhatsApp</strong>
-            <span>Mensagem direta</span>
-          </button>
-          <button id="chEmail" class="help-channel-card" type="button">
-            <i class="fa-solid fa-envelope" style="color:#2563eb;"></i>
-            <strong>E-mail</strong>
-            <span>suporte@mixpromocao.com</span>
-          </button>
-          <button id="chConta" class="help-channel-card" type="button">
-            <i class="fa-solid fa-user-shield" style="color:#d97706;"></i>
-            <strong>Minha Conta</strong>
-            <span>Entrar ou Cadastrar</span>
-          </button>
-        </div>
-
-        <div id="helpStepsSection" class="help-steps-box">
-          <strong>📋 Passo a passo para atendimento:</strong><br/>
-          1. Acesse o menu <strong>☰ → Entrar / Minha Conta</strong> para identificar seu pedido.<br/>
-          2. Toque em <strong>Chat 24h</strong> ou no botão flutuante de suporte.<br/>
-          3. Se precisar falar com nossa equipe, peça por <strong>atendimento</strong> no chat.
-        </div>
+        <p>Precisa de ajuda com um pedido ou dúvida sobre produtos?</p>
+        <p>• Atendimento 24h pelo chat do aplicativo ou site oficial <strong>MIX-PROMOÇÃO</strong>.<br/>• Para sincronizar os produtos agora, toque em <strong>Atualizar</strong> no topo da tela.</p>
+        <button id="btnOpenChatFromHelp" class="btn-primary btn-full" type="button">
+          <i class="fa-solid fa-headset"></i> Abrir Chat com Suporte
+        </button>
       `;
-
-      const openChatAction = () => {
-        infoModal.classList.remove("open");
-        openSupportChat();
-      };
-      infoModalBody.querySelector("#btnHelpOpenChat")?.addEventListener("click", openChatAction);
-      infoModalBody.querySelector("#chChat")?.addEventListener("click", openChatAction);
-      infoModalBody.querySelector("#btnHelpScrollSteps")?.addEventListener("click", () => {
-        infoModalBody.querySelector("#helpStepsSection")?.scrollIntoView({ behavior: "smooth" });
-      });
-      infoModalBody.querySelector("#chWhatsapp")?.addEventListener("click", () => {
-        window.open("https://wa.me/5500000000000?text=" + encodeURIComponent("Olá! Preciso de ajuda na loja MIX-PROMOÇÃO."), "_blank");
-      });
-      infoModalBody.querySelector("#chEmail")?.addEventListener("click", () => {
-        window.location.href = "mailto:suporte@mixpromocao.com.br?subject=Suporte%20MIX-PROMOCAO";
-      });
-      infoModalBody.querySelector("#chConta")?.addEventListener("click", () => {
-        infoModal.classList.remove("open");
-        openAuthModal();
-      });
+      const btnHelpChat = infoModalBody.querySelector("#btnOpenChatFromHelp");
+      if (btnHelpChat) {
+        btnHelpChat.addEventListener("click", () => {
+          infoModal.classList.remove("open");
+          openSupportChat();
+        });
+      }
     }
     infoModal.classList.add("open");
   }
