@@ -22,7 +22,6 @@ jobs:
           # permitir que o workflow faça push (necessário para actions-gh-pages)
           persist-credentials: true
           fetch-depth: 0
-          lfs: true
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -65,6 +64,7 @@ jobs:
           printf "" > docs/.nojekyll
           # remove qualquer ponteiro Git LFS não resolvido em docs/ para evitar erro GH008 no push
           grep -rl "https://git-lfs.github.com/spec/v1" docs | xargs -r rm -f || true
+          rm -f .gitattributes docs/.gitattributes || true
 
       - name: Deploy to GitHub Pages
         uses: peaceiris/actions-gh-pages@v3
