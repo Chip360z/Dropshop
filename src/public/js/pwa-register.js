@@ -4,7 +4,7 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "V1.0.24";
+  const APP_VERSION = "V1.0.25";
   if (typeof window !== "undefined") window.APP_VERSION = APP_VERSION;
 
   if (typeof window === "undefined") return;
@@ -135,7 +135,7 @@
         <span style="font-size:1.25rem;color:#f8fafc;">no seu Celular!</span>
       </div>
       <p style="font-size:0.9rem;color:#cbd5e1;line-height:1.5;margin-bottom:14px;">
-        Baixe agora o aplicativo oficial da loja e aproveite ofertas exclusivas direto no seu Android, <strong>sem depender da Play Store</strong>!
+        Baixe agora o aplicativo oficial da loja e aproveite ofertas exclusivas direto no seu celular!
       </p>
       <div style="text-align:left;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:12px 14px;font-size:0.83rem;color:#e2e8f0;display:flex;flex-direction:column;gap:7px;margin-bottom:16px;">
         <div>✅ <strong>Ofertas Relâmpago</strong> e produtos atualizados ao vivo</div>
