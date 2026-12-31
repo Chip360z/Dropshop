@@ -7,11 +7,10 @@
   <meta name="description" content="Ajuda - Como entrar em contato com o suporte pelo Minha Conta" />
   <title>MIX-PROMOÇÃO - Ajuda</title>
 
-  <!-- Reaproveita estilos da página de Trocas e Devoluções para manter look & feel -->
+  <!-- Reaproveita o mesmo tema dark de Termos de Serviço -->
   <link rel="stylesheet" href="./css/style-index.css" />
   <link rel="stylesheet" href="./css/carrinho.css" />
-  <link rel="stylesheet" href="./css/trocas-devolucoes.css" />
-  <link rel="stylesheet" href="./css/ajuda.css" />
+  <link rel="stylesheet" href="./css/termos-servico.css" />
   <link rel="stylesheet" href="./css/menu.css" />
   <link rel="stylesheet" href="./css/logo.css" />
   <link rel="stylesheet" href="./css/statusLogin.css" />
@@ -24,14 +23,23 @@
   <link rel="stylesheet" href="./css/responsive-universal.css" />
   <link rel="stylesheet" href="./css/tema-mobile.css" />
 </head>
-<body>
-  <!-- Cabeçalho (padronizado com Trocas/Devoluções) -->
+<body class="termos-body">
+  <!-- Cabeçalho -->
   <header class="site-header">
-    <div class="logo">
-      <span class="logo-icon">🛒</span>
-      <span class="logo-text">
-        <span class="mix">MIX</span><span class="promocao">PROMOÇÃO</span>
-      </span>
+    <div style="display:flex; align-items:center; gap:10px;">
+      <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-label="Abrir Menu">
+        <span class="hamburger-box">
+          <span class="hamburger-inner"></span>
+        </span>
+        <span class="menu-toggle-label">MENU</span>
+      </button>
+
+      <div class="logo">
+        <span class="logo-icon">🛒</span>
+        <span class="logo-text">
+          <span class="mix">MIX</span><span class="promocao">PROMOÇÃO</span>
+        </span>
+      </div>
     </div>
 
     <nav class="menu" aria-label="Menu principal">
@@ -44,136 +52,126 @@
       </ul>
     </nav>
 
-    
-    
-
     <a href="./carrinho.html" class="cart-icon" aria-label="Carrinho de Compras">
       <i class="fas fa-shopping-cart"></i>
       <span id="cart-count">0</span>
     </a>
   </header>
 
-  <!-- Hero -->
-  <section class="trocas-hero">
-    <div class="trocas-hero-content">
-      <span class="trocas-badge"><i class="fa-solid fa-headset"></i> Ajuda & Suporte</span>
-      <h1>Como entrar em <span class="destaque">contato com o Suporte</span></h1>
-      <div class="hero-text-box redesign">
-        <div class="hero-title"><i class="fa-solid fa-lightbulb"></i> Suporte pelo Minha Conta</div>
-        <div class="hero-main-text">
-          <span>Você pode abrir um chamado diretamente pelo seu painel <em>Minha Conta</em> — este passo a passo explica como chegar até o formulário de contato e que informações enviar.</span>
-        </div>
+  <!-- Hero com mesmo tema dark de Termos de Serviço -->
+  <section class="termos-hero">
+    <div class="termos-hero-content">
+      <div class="termos-badge-top">
+        <i class="fa-solid fa-headset"></i> Ajuda & Suporte
       </div>
-      <div class="hero-btn-group-outside">
-        <button class="hero-nav-btn" data-target="#ajuda-etapas"><i class="fa-solid fa-list-check"></i> Passo a passo</button>
-        <a class="hero-nav-btn" href="tel:+5521999999999"><i class="fa-solid fa-phone"></i> Ligar</a>
-        <a class="hero-nav-btn btn-ajuda" href="#ajuda-faq"><i class="fa-solid fa-circle-question"></i> FAQ</a>
+      <h1>Central de Ajuda & <span class="destaque-cyan">Suporte</span></h1>
+      <p class="subtitulo">
+        Você pode abrir um chamado pelo painel <strong>Minha Conta</strong>, conversar ao vivo pelo nosso chat ou entrar em contato por qualquer um dos canais oficiais da <strong>MIX-PROMOÇÃO</strong>.
+      </p>
+
+      <div class="termos-tabs-nav">
+        <a class="tab-btn active" href="#ajuda-etapas" style="text-decoration:none;">
+          <i class="fa-solid fa-list-check"></i> Passo a passo
+        </a>
+        <a class="tab-btn" href="#ajuda-canais" style="text-decoration:none;">
+          <i class="fa-solid fa-headset"></i> Canais de Atendimento
+        </a>
+        <a class="tab-btn" href="#ajuda-faq" style="text-decoration:none;">
+          <i class="fa-solid fa-circle-question"></i> Perguntas Frequentes
+        </a>
       </div>
-      <!-- estilos movidos para /css/ajuda.css -->
     </div>
   </section>
 
-  <main>
-    <!-- Introdução breve -->
-    <section class="trocas-intro">
-      <p>Se preferir, você pode usar o formulário de contato em <a href="./contato.html">contato.html</a> ou abrir um chamado pelo menu <strong>Minha Conta</strong> após fazer login. Abaixo, o passo a passo específico para a área do cliente.</p>
-      <div class="info-box">
-        <i class="fa-solid fa-shield-halved"></i>
-        Atendimento seguro — informações protegidas
+  <!-- Corpo Principal -->
+  <main class="termos-main-wrapper">
+    <div class="aviso-legal-box">
+      <i class="fa-solid fa-shield-halved"></i>
+      <p>
+        <strong>Atendimento Seguro MIX-PROMOÇÃO:</strong> Seus dados e histórico de pedidos são protegidos. Para agilizar o suporte, tenha em mãos o número do pedido e o e-mail cadastrado na loja.
+      </p>
+    </div>
+
+    <!-- Sumário Rápido -->
+    <div class="termos-sumario">
+      <h3><i class="fa-solid fa-list-ul"></i> Sumário da Central de Ajuda</h3>
+      <div class="termos-sumario-grid">
+        <a href="#ajuda-etapas" class="sumario-link"><i class="fa-solid fa-chevron-right"></i> 1. Como contatar pelo Minha Conta</a>
+        <a href="#ajuda-canais" class="sumario-link"><i class="fa-solid fa-chevron-right"></i> 2. Todos os Canais de Atendimento</a>
+        <a href="#ajuda-faq" class="sumario-link"><i class="fa-solid fa-chevron-right"></i> 3. Perguntas Frequentes (FAQ)</a>
       </div>
-    </section>
+    </div>
 
-    <!-- Etapas: contato via Minha Conta -->
-    <section id="ajuda-etapas" class="trocas-etapas">
-      <h2 class="secao-titulo">Como contatar pelo <span>Minha Conta</span></h2>
-
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;max-width:1100px;margin:0 auto 40px;">
-        <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;padding:22px;box-shadow:0 6px 20px rgba(15,23,42,0.06);">
-          <div style="width:36px;height:36px;border-radius:10px;background:#eef2ff;color:#4f46e5;font-weight:800;display:flex;align-items:center;justify-content:center;margin-bottom:12px;">1</div>
-          <h3 style="font-size:1.02rem;color:#0f172a;margin:0 0 8px;">Faça Login na Loja</h3>
-          <p style="font-size:0.9rem;color:#475569;margin:0;line-height:1.5;">Entre na sua conta em <a href="./login-cliente.html" style="color:#4f46e5;font-weight:700;">Login do Cliente</a> com seu e-mail e senha.</p>
-        </div>
-
-        <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;padding:22px;box-shadow:0 6px 20px rgba(15,23,42,0.06);">
-          <div style="width:36px;height:36px;border-radius:10px;background:#eef2ff;color:#4f46e5;font-weight:800;display:flex;align-items:center;justify-content:center;margin-bottom:12px;">2</div>
-          <h3 style="font-size:1.02rem;color:#0f172a;margin:0 0 8px;">Acesse Minha Conta</h3>
-          <p style="font-size:0.9rem;color:#475569;margin:0;line-height:1.5;">Abra <a href="./meu-perfil.html" style="color:#4f46e5;font-weight:700;">Minha Conta</a> para visualizar seus pedidos recentes e histórico de atendimento.</p>
-        </div>
-
-        <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;padding:22px;box-shadow:0 6px 20px rgba(15,23,42,0.06);">
-          <div style="width:36px;height:36px;border-radius:10px;background:#eef2ff;color:#4f46e5;font-weight:800;display:flex;align-items:center;justify-content:center;margin-bottom:12px;">3</div>
-          <h3 style="font-size:1.02rem;color:#0f172a;margin:0 0 8px;">Envie sua Solicitação</h3>
-          <p style="font-size:0.9rem;color:#475569;margin:0;line-height:1.5;">Informe o número do pedido, e-mail cadastrado e descreva sua dúvida ou anexe fotos.</p>
-        </div>
-
-        <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;padding:22px;box-shadow:0 6px 20px rgba(15,23,42,0.06);">
-          <div style="width:36px;height:36px;border-radius:10px;background:#ecfdf5;color:#059669;font-weight:800;display:flex;align-items:center;justify-content:center;margin-bottom:12px;">4</div>
-          <h3 style="font-size:1.02rem;color:#0f172a;margin:0 0 8px;">Acompanhe em Tempo Real</h3>
-          <p style="font-size:0.9rem;color:#475569;margin:0;line-height:1.5;">Nossa equipe responde diretamente no chat de atendimento ou pelo seu e-mail.</p>
-        </div>
+    <!-- Card 1: Passo a Passo -->
+    <article class="termos-secao-card" id="ajuda-etapas">
+      <div class="secao-header">
+        <div class="secao-numero">01</div>
+        <h2>Como contatar pelo Minha Conta</h2>
       </div>
-
-      <h2 class="secao-titulo">Todos os Canais de <span>Atendimento</span></h2>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;max-width:1100px;margin:0 auto;">
-        <a href="./atendimento.html" style="text-decoration:none;background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;padding:22px;box-shadow:0 6px 20px rgba(15,23,42,0.06);display:flex;flex-direction:column;gap:8px;">
-          <i class="fa-solid fa-headset" style="font-size:1.6rem;color:#4f46e5;"></i>
-          <strong style="color:#0f172a;font-size:1.02rem;">Chat de Atendimento</strong>
-          <span style="color:#64748b;font-size:0.88rem;">Converse ao vivo com nossa equipe de suporte.</span>
-        </a>
-
-        <a href="./contato.html" style="text-decoration:none;background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;padding:22px;box-shadow:0 6px 20px rgba(15,23,42,0.06);display:flex;flex-direction:column;gap:8px;">
-          <i class="fa-solid fa-file-pen" style="font-size:1.6rem;color:#0284c7;"></i>
-          <strong style="color:#0f172a;font-size:1.02rem;">Formulário / Reclamação</strong>
-          <span style="color:#64748b;font-size:0.88rem;">Envie uma mensagem detalhada com anexos e fotos.</span>
-        </a>
-
-        <a href="https://wa.me/5521999999999" target="_blank" rel="noopener" style="text-decoration:none;background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;padding:22px;box-shadow:0 6px 20px rgba(15,23,42,0.06);display:flex;flex-direction:column;gap:8px;">
-          <i class="fa-brands fa-whatsapp" style="font-size:1.6rem;color:#16a34a;"></i>
-          <strong style="color:#0f172a;font-size:1.02rem;">WhatsApp Oficial</strong>
-          <span style="color:#64748b;font-size:0.88rem;">Atendimento rápido diretamente pelo WhatsApp.</span>
-        </a>
-
-        <a href="mailto:suporte@mixpromocao.com.br" style="text-decoration:none;background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;padding:22px;box-shadow:0 6px 20px rgba(15,23,42,0.06);display:flex;flex-direction:column;gap:8px;">
-          <i class="fa-solid fa-envelope" style="font-size:1.6rem;color:#d97706;"></i>
-          <strong style="color:#0f172a;font-size:1.02rem;">E-mail de Suporte</strong>
-          <span style="color:#64748b;font-size:0.88rem;">suporte@mixpromocao.com.br</span>
-        </a>
-
-        <a href="tel:+5521999999999" style="text-decoration:none;background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;padding:22px;box-shadow:0 6px 20px rgba(15,23,42,0.06);display:flex;flex-direction:column;gap:8px;">
-          <i class="fa-solid fa-phone" style="font-size:1.6rem;color:#ef4444;"></i>
-          <strong style="color:#0f172a;font-size:1.02rem;">Central Telefônica</strong>
-          <span style="color:#64748b;font-size:0.88rem;">Ligue para nossa central de atendimento.</span>
-        </a>
-      </div>
-    </section>
-
-    <!-- FAQ -->
-    <section id="ajuda-faq" class="trocas-faq">
-      <h2 class="secao-titulo">Perguntas <span>Frequentes</span></h2>
-
-      <div class="faq-item">
-        <button class="faq-pergunta">Posso anexar fotos no chamado?</button>
-        <div class="faq-resposta">
-          <p>Sim — anexe fotos da embalagem e do defeito. Arquivos nítidos agilizam a análise.</p>
+      <div class="secao-conteudo">
+        <div class="sub-destaques-grid">
+          <div class="sub-destaque-item">
+            <h4><i class="fa-solid fa-right-to-bracket"></i> 1. Faça Login na Loja</h4>
+            <p>Entre na sua conta em <a href="./login-cliente.html" style="color:#38bdf8;">Login do Cliente</a> com seu e-mail e senha.</p>
+          </div>
+          <div class="sub-destaque-item">
+            <h4><i class="fa-solid fa-user-check"></i> 2. Acesse Minha Conta</h4>
+            <p>Abra <a href="./meu-perfil.html" style="color:#38bdf8;">Minha Conta</a> para ver seus pedidos recentes e histórico.</p>
+          </div>
+          <div class="sub-destaque-item">
+            <h4><i class="fa-solid fa-paper-plane"></i> 3. Envie sua Solicitação</h4>
+            <p>Informe o número do pedido, o e-mail cadastrado e descreva sua dúvida ou anexe fotos.</p>
+          </div>
+          <div class="sub-destaque-item">
+            <h4><i class="fa-solid fa-clock"></i> 4. Acompanhe em Tempo Real</h4>
+            <p>Nossa equipe responde diretamente pelo chat de atendimento ou pelo seu e-mail.</p>
+          </div>
         </div>
       </div>
+    </article>
 
-      <div class="faq-item">
-        <button class="faq-pergunta">E se eu não lembrar o número do pedido?</button>
-        <div class="faq-resposta">
-          <p>Informe ao máximo de informações possível (data da compra, itens, e-mail). Nossa equipe tentará localizar seu pedido.</p>
+    <!-- Card 2: Todos os Canais de Atendimento -->
+    <article class="termos-secao-card" id="ajuda-canais">
+      <div class="secao-header">
+        <div class="secao-numero">02</div>
+        <h2>Todos os Canais de Atendimento</h2>
+      </div>
+      <div class="secao-conteudo">
+        <div class="sub-destaques-grid">
+          <div class="sub-destaque-item">
+            <h4><i class="fa-solid fa-headset"></i> Chat de Atendimento</h4>
+            <p>Converse ao vivo com nossa equipe em <a href="./atendimento.html" style="color:#38bdf8;">Abrir Chat</a>.</p>
+          </div>
+          <div class="sub-destaque-item">
+            <h4><i class="fa-solid fa-file-pen"></i> Formulário / Reclamação</h4>
+            <p>Envie sua mensagem com anexos e fotos em <a href="./contato.html" style="color:#38bdf8;">Página de Contato</a>.</p>
+          </div>
+          <div class="sub-destaque-item">
+            <h4><i class="fa-brands fa-whatsapp"></i> WhatsApp Oficial</h4>
+            <p>Atendimento rápido pelo <a href="https://wa.me/5521999999999" target="_blank" rel="noopener" style="color:#34d399;">WhatsApp da Loja</a>.</p>
+          </div>
+          <div class="sub-destaque-item">
+            <h4><i class="fa-solid fa-envelope"></i> E-mail & Telefone</h4>
+            <p><a href="mailto:suporte@mixpromocao.com.br" style="color:#38bdf8;">suporte@mixpromocao.com.br</a> • <a href="tel:+5521999999999" style="color:#38bdf8;">Ligar para Central</a></p>
+          </div>
         </div>
       </div>
+    </article>
 
-      <div class="faq-item">
-        <button class="faq-pergunta">Quanto tempo para resposta?</button>
-        <div class="faq-resposta">
-          <p>Em até <strong>2 dias úteis</strong> para análise inicial; prazos finais variam conforme o caso.</p>
-        </div>
+    <!-- Card 3: FAQ -->
+    <article class="termos-secao-card" id="ajuda-faq">
+      <div class="secao-header">
+        <div class="secao-numero">03</div>
+        <h2>Perguntas Frequentes (FAQ)</h2>
       </div>
-    </section>
-
-   
+      <div class="secao-conteudo">
+        <ul>
+          <li><strong>Posso anexar fotos no chamado?</strong> Sim — anexe fotos da embalagem ou do produto para agilizar a análise.</li>
+          <li><strong>E se eu não lembrar o número do pedido?</strong> Informe a data da compra, itens e o e-mail cadastrado que nossa equipe localiza seu pedido.</li>
+          <li><strong>Quanto tempo para resposta?</strong> Em até <strong>2 dias úteis</strong> para análise inicial (atendimentos via chat costumam responder bem mais rápido).</li>
+        </ul>
+      </div>
+    </article>
   </main>
 
   

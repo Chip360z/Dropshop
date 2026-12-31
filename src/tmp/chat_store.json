@@ -1,3 +1,26 @@
 {
-  "conversations": []
+  "conversations": [
+    {
+      "id": 1798730505135,
+      "name": "Cliente",
+      "protocol": "#CLI-2026-17059",
+      "status": "ia_atendimento",
+      "cliente_email": null,
+      "foto_url": null,
+      "messages": [
+        {
+          "id": 1798730505135,
+          "from": "system",
+          "fromName": "Sistema",
+          "text": "🔒 Chamado registrado sob protocolo #CLI-2026-17059. Atendimento inteligente com MixIA.",
+          "time": 1798730505135
+        }
+      ],
+      "lastMessagePreview": "",
+      "unread": 0,
+      "online": true,
+      "createdAt": 1798730505135,
+      "updatedAt": 1798730505135
+    }
+  ]
 }
