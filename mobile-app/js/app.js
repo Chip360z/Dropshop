@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "V1.0.17";
+  const APP_VERSION = "V1.0.18";
   const CACHE_KEY = "mix_app_produtos_cache";
   const CART_KEY = "mix_app_carrinho";
   const API_OVERRIDE_KEY = "mix_app_api_url";
@@ -11,7 +11,6 @@
     localStorage.getItem(API_OVERRIDE_KEY),
     window.MIX_CLOUD_SERVER_URL,
     window.MIX_LOCAL_LAN_URL,
-    "https://dropshop-api.onrender.com",
     "http://10.0.2.2:3000",
     "http://localhost:3000",
     "http://127.0.0.1:3000"
@@ -833,6 +832,10 @@
         if (Array.isArray(localList) && localList.length > 0) return localList;
       }
     } catch (_) {}
+
+    if (Array.isArray(window.MIX_BUNDLED_PRODUCTS) && window.MIX_BUNDLED_PRODUCTS.length > 0) {
+      return window.MIX_BUNDLED_PRODUCTS;
+    }
 
     return null;
   }

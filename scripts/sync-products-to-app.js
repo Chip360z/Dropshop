@@ -108,6 +108,12 @@ async function main() {
 
   if (Array.isArray(produtos)) {
     fs.writeFileSync(outFile, JSON.stringify(produtos, null, 2) + "\n", "utf8");
+    const bundleJsPath = path.join(rootDir, "mobile-app", "js", "produtos-bundle.js");
+    fs.writeFileSync(
+      bundleJsPath,
+      `// Gerado automaticamente por sync-products-to-app.js\nwindow.MIX_BUNDLED_PRODUCTS = ${JSON.stringify(produtos)};\n`,
+      "utf8"
+    );
     console.log(`Produtos exportados para o app (${produtos.length} itens): mobile-app/data/produtos.json`);
   } else if (!fs.existsSync(outFile)) {
     fs.writeFileSync(outFile, "[]\n", "utf8");
