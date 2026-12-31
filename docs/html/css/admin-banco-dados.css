@@ -230,19 +230,9 @@ body.db-admin-body {
 /* ===== ABA 1: EXPLORADOR DE TABELAS (LAYOUT DE 2 COLUNAS) ===== */
 .db-explorer-layout {
   display: grid;
-  grid-template-columns: 280px minmax(0, 1fr);
+  grid-template-columns: 280px 1fr;
   gap: 20px;
   min-height: 600px;
-  transition: all 0.3s ease;
-}
-
-.db-explorer-layout.fullscreen-view {
-  grid-template-columns: 0px minmax(0, 1fr);
-  gap: 0px;
-}
-
-.db-explorer-layout.fullscreen-view .db-tables-sidebar {
-  display: none !important;
 }
 
 /* Sidebar de Tabelas */
@@ -350,9 +340,6 @@ body.db-admin-body {
   padding: 22px;
   display: flex;
   flex-direction: column;
-  min-width: 0;
-  width: 100%;
-  overflow: hidden;
 }
 
 .db-viewer-top {
@@ -361,8 +348,8 @@ body.db-admin-body {
   align-items: center;
   flex-wrap: wrap;
   gap: 12px;
-  margin-bottom: 14px;
-  padding-bottom: 14px;
+  margin-bottom: 18px;
+  padding-bottom: 16px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
 
@@ -402,73 +389,18 @@ body.db-admin-body {
   border-color: var(--db-cyan);
 }
 
-/* Barra de Rolagem Superior Sincronizada */
-.db-top-scrollbar-wrap {
-  margin-bottom: 10px;
-  background: rgba(6, 15, 30, 0.8);
-  border: 1px solid rgba(0, 208, 255, 0.2);
-  border-radius: 10px;
-  padding: 8px 12px;
-}
-
-.db-top-scrollbar {
-  overflow-x: auto;
-  overflow-y: hidden;
-  height: 18px;
-  width: 100%;
-}
-
-.db-scroll-hint {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.8rem;
-  color: var(--db-cyan);
-  margin-top: 6px;
-}
-
-/* Custom Scrollbars com alto contraste e brilho neon ciano para rolar todas as 19 colunas */
-.db-grid-scroll::-webkit-scrollbar,
-.db-top-scrollbar::-webkit-scrollbar {
-  height: 14px;
-  width: 14px;
-}
-
-.db-grid-scroll::-webkit-scrollbar-track,
-.db-top-scrollbar::-webkit-scrollbar-track {
-  background: #060f1e;
-  border-radius: 7px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.db-grid-scroll::-webkit-scrollbar-thumb,
-.db-top-scrollbar::-webkit-scrollbar-thumb {
-  background: linear-gradient(90deg, #00d0ff, #0284c7);
-  border-radius: 7px;
-  border: 2px solid #060f1e;
-  box-shadow: 0 0 10px rgba(0, 208, 255, 0.5);
-}
-
-.db-grid-scroll::-webkit-scrollbar-thumb:hover,
-.db-top-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(90deg, #38bdf8, #0ea5e9);
-  box-shadow: 0 0 14px rgba(0, 208, 255, 0.8);
-}
-
-/* Tabela de Dados Dinâmica (Barra Inferior) */
+/* Tabela de Dados Dinâmica */
 .db-grid-scroll {
   overflow-x: auto;
   border-radius: 10px;
   border: 1px solid rgba(255, 255, 255, 0.08);
   background: #060f1e;
-  max-height: 520px;
+  max-height: 500px;
   overflow-y: auto;
-  width: 100%;
 }
 
 .db-data-table {
-  width: max-content;
-  min-width: 100%;
+  width: 100%;
   border-collapse: collapse;
   text-align: left;
   font-size: 0.88rem;

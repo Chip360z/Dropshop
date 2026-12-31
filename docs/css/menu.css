@@ -342,14 +342,11 @@ header.site-header #logoutBtn {
   display: inline-flex !important;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  background: rgba(255, 255, 255, 0.15);
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: transparent !important;
+  border: none !important;
   color: #ffffff;
-  font-size: 0.95rem;
-  font-weight: 700;
-  padding: 8px 14px;
-  border-radius: 8px;
+  font-size: 1.5rem;
+  padding: 4px;
   cursor: pointer;
   transition: all 0.25s ease;
   z-index: 1000;
@@ -358,11 +355,11 @@ header.site-header #logoutBtn {
 }
 
 .menu-toggle:hover {
-  background: #ffffff;
-  color: #1e3c72;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  color: #fbbf24;
+  transform: scale(1.1);
 }
+
+.menu-toggle-label { display: none !important; }
 
 .menu-toggle:focus {
   outline: 2px solid #ffcc00;

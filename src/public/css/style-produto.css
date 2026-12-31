@@ -28,13 +28,18 @@
 .produto-breadcrumb span { color: #334155; font-weight: 600; }
 .produto-breadcrumb i.fa-chevron-right { font-size: 0.6rem; color: #cbd5e1; }
 
-/* Container principal — 2 colunas */
+/* Container principal — 2 colunas com card branco elegante */
 .produto-detalhes {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 50px;
+  gap: 48px;
   align-items: start;
-  margin-bottom: 50px;
+  margin-bottom: 40px;
+  background: #ffffff;
+  padding: 32px 36px;
+  border-radius: 20px;
+  box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+  border: 1px solid #f1f5f9;
 }
 
 /* ========== Coluna esquerda: galeria ========== */
@@ -56,34 +61,40 @@
 }
 .produto-header h1,
 #detalheTitulo {
-  font-size: 1.8rem;
+  font-size: 1.55rem;
   font-weight: 800;
   color: #0f172a;
-  margin: 8px 0 16px;
-  line-height: 1.3;
-  white-space: nowrap;
-  overflow: hidden;
+  margin: 6px 0 16px;
+  line-height: 1.35;
+  white-space: normal !important;
+  word-break: break-word;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden !important;
   text-overflow: ellipsis;
-  display: block;
+  letter-spacing: -0.015em;
   max-width: 100%;
 }
 .produto-header .precos {
   display: flex;
-  align-items: center;
-  gap: 16px;
+  align-items: baseline;
+  gap: 12px;
 }
 
 /* Preços */
 .produto-info-col .preco {
-  font-size: 2.4rem;
+  font-size: 2.35rem;
   font-weight: 900;
   color: #059669;
   display: inline-block;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
   background: none;
   padding: 0;
   border-radius: 0;
   text-shadow: none;
+  line-height: 1;
 }
 .produto-info-col .preco-antigo {
   font-size: 1.15rem;
@@ -233,35 +244,44 @@
   letter-spacing: -0.01em;
 }
 
-/* Garantias */
+/* Garantias Modernas */
 .produto-garantias {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
+  margin-top: 4px;
 }
 .garantia-item {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 12px 16px;
-  background: #f8fafc;
-  border: 1px solid #f1f5f9;
-  border-radius: 12px;
-  font-size: 0.85rem;
+  gap: 12px;
+  padding: 14px 16px;
+  background: #ffffff;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 14px;
+  font-size: 0.84rem;
   font-weight: 600;
-  color: #475569;
-  transition: all 0.3s ease;
+  color: #1e293b;
+  transition: all 0.25s ease;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
 }
 .garantia-item:hover {
-  background: #f5f3ff;
-  border-color: #c7d2fe;
+  background: #f8fafc;
+  border-color: #cbd5e1;
   transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
 }
 .garantia-item i {
-  color: #6366f1;
+  color: #4f46e5;
   font-size: 1.1rem;
-  width: 20px;
-  text-align: center;
+  width: 32px;
+  height: 32px;
+  background: #eef2ff;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 /* ===================================================
    SELETOR DE VARIANTES — CORES E TAMANHOS (SHOPEE/ALIEXPRESS)
@@ -313,39 +333,43 @@
 
 .swatch-cor {
   position: relative;
-  width: 54px;
-  height: 54px;
-  padding: 2px;
+  width: 58px;
+  height: 58px;
+  padding: 3px;
   background: #ffffff;
-  border: 1px solid #d1d5db;
-  border-radius: 3px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 8px;
   cursor: pointer;
   box-sizing: border-box;
-  transition: border-color 0.15s ease, transform 0.15s ease;
+  transition: all 0.2s ease;
   user-select: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   outline: none;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
 }
 
 .swatch-cor img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  border-radius: 2px;
+  border-radius: 5px;
   display: block;
   pointer-events: none;
 }
 
 .swatch-cor:hover {
-  border-color: #64748b;
+  border-color: #4f46e5;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(79, 70, 229, 0.15);
 }
 
-/* Item ativo com borda preta sólida idêntico à imagem de referência */
+/* Item ativo com borda escura destacada */
 .swatch-cor.active {
-  border: 2px solid #000000 !important;
-  padding: 1px;
+  border: 2.5px solid #0f172a !important;
+  box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.15), 0 4px 12px rgba(0, 0, 0, 0.1) !important;
+  transform: scale(1.05);
 }
 
 /* Ícone de Fogo (🔥 Mais Vendido) na miniatura */
@@ -363,6 +387,46 @@
 @keyframes flamePop {
   0%, 100% { transform: scale(1); }
   50% { transform: scale(1.15); }
+}
+
+/* ── Grid de Pacotes / Kits (Hardware, Informática) ── */
+.kits-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.btn-kit {
+  min-height: 40px;
+  padding: 8px 16px;
+  background: #ffffff;
+  border: 1.5px solid #d1d5db;
+  border-radius: 4px;
+  color: #0f172a;
+  font-size: 0.92rem;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+  user-select: none;
+  box-sizing: border-box;
+  text-align: center;
+}
+
+.btn-kit:hover {
+  border-color: #000000;
+}
+
+/* Botão de kit ativo com borda preta sólida de 2px idêntico à imagem de referência */
+.btn-kit.active {
+  border: 2px solid #000000 !important;
+  font-weight: 700 !important;
+  color: #000000 !important;
+  background: #ffffff !important;
 }
 
 /* ── Grid de Tamanhos ── */
@@ -405,7 +469,7 @@
   background: #ffffff !important;
 }
 
-/* Botão Adicionar */
+/* Botão Adicionar ao Carrinho */
 #btnAdicionarCarrinho {
   display: flex;
   align-items: center;
@@ -414,46 +478,47 @@
   width: 100%;
   padding: 16px 28px;
   border: none;
-  border-radius: 14px;
-  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  border-radius: 12px;
+  background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
   color: #fff;
-  font-size: 1.1rem;
+  font-size: 1.05rem;
   font-weight: 800;
   cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  box-shadow: 0 6px 20px rgba(99, 102, 241, 0.35);
-  font-family: "Segoe UI", system-ui, sans-serif;
-  letter-spacing: 0.02em;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35);
+  font-family: inherit;
+  letter-spacing: 0.01em;
 }
 #btnAdicionarCarrinho:hover {
-  background: linear-gradient(135deg, #4f46e5, #7c3aed);
-  transform: translateY(-3px);
-  box-shadow: 0 10px 28px rgba(99, 102, 241, 0.5);
+  background: linear-gradient(135deg, #4338ca 0%, #4f46e5 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(79, 70, 229, 0.45);
 }
 #btnAdicionarCarrinho:active {
-  transform: scale(0.97);
+  transform: scale(0.98);
 }
 #btnAdicionarCarrinho::before { display: none; }
 
 /* Pagamento */
 .produto-info-col .pagamento-info {
-  background: #f8fafc;
-  border: 1px solid #f1f5f9;
+  background: #ffffff;
+  border: 1.5px solid #e2e8f0;
   border-radius: 16px;
   padding: 20px 24px;
   width: auto;
   display: block;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
 }
 .produto-info-col .pagamento-info h2 {
-  font-size: 1rem;
-  color: #334155;
+  font-size: 0.95rem;
+  color: #0f172a;
   margin: 0 0 14px;
   display: flex;
   align-items: center;
   gap: 8px;
   font-weight: 700;
 }
-.produto-info-col .pagamento-info h2 i { color: #6366f1; }
+.produto-info-col .pagamento-info h2 i { color: #4f46e5; }
 .produto-info-col .pagamento-info ul {
   list-style: none;
   padding: 0;
@@ -463,20 +528,20 @@
   gap: 10px;
 }
 .produto-info-col .pagamento-info li {
-  font-size: 0.9rem;
-  color: #475569;
+  font-size: 0.88rem;
+  color: #334155;
   display: flex;
   align-items: center;
   gap: 10px;
-  font-weight: 500;
+  font-weight: 600;
   justify-content: flex-start;
 }
 .produto-info-col .pagamento-info li::before {
   content: "\f058";
   font-family: "Font Awesome 6 Free";
   font-weight: 900;
-  color: #22c55e;
-  font-size: 0.9rem;
+  color: #16a34a;
+  font-size: 0.95rem;
 }
 
 /* Seleção de tamanho — override para dentro da coluna */

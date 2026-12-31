@@ -20,9 +20,11 @@
   const STATS_KEY = "chatbot_stats";
   const FAQ_KEY = "chatbot_faq";
 
-  // Sincroniza configuração com backend se disponível
+  // Sincroniza configuração com backend se disponível (apenas se rodando no servidor Node porta 3000)
   (async function() {
     try {
+      if (window.location.port === '5501') return; // Evita erro vermelho no console do Live Server
+
       const apiBase = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
         ? `${window.location.protocol}//${window.location.hostname}:3000`
         : (window.AUTH_SERVER || window.location.origin);

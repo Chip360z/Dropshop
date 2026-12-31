@@ -409,7 +409,8 @@ function inicializarPaginaProduto() {
       descricaoElement.innerHTML = produto.descricao;
     }
 
-    // ── Seleção de cores e tamanhos (estilo Shopee/AliExpress) ──
+    // ── Seleção de pacotes/kits, cores e tamanhos (estilo Shopee/AliExpress) ──
+    configurarKitsProduto(produto);
     configurarCoresProduto(produto);
     configurarTamanhosProduto(produto);
   }
@@ -724,6 +725,92 @@ function inicializarPaginaProduto() {
     if (sub.includes("calcado") || sub.includes("calçado") || sub.includes("sapato") || sub.includes("tenis") || sub.includes("tênis") || sub.includes("sandalia") || sub.includes("chinelo") || sub.includes("bota")) return true;
     if (nome.includes("tênis") || nome.includes("tenis") || nome.includes("sapato") || nome.includes("sandália") || nome.includes("sandalia") || nome.includes("chinelo") || nome.includes("bota") || nome.includes("sneaker")) return true;
     return false;
+  }
+
+  // 🔹 Configuração de seleção de Pacotes / Kits (Hardware, Informática, Combos)
+  function configurarKitsProduto(produto) {
+    const secaoKits = document.getElementById("secaoKits");
+    const kitsGrid = document.getElementById("kitsGrid");
+    const kitTexto = document.getElementById("kitSelecionadoTexto");
+    const elPreco = document.getElementById("detalhePreco");
+    const elPrecoAntigo = document.getElementById("detalhePrecoAntigo");
+
+    if (!secaoKits || !kitsGrid) return;
+
+    let listaKits = [];
+
+    // Se o produto tiver kits definidos explicitamente
+    if (Array.isArray(produto.kits) && produto.kits.length > 0) {
+      listaKits = produto.kits;
+    } else if (Array.isArray(produto.pacotes) && produto.pacotes.length > 0) {
+      listaKits = produto.pacotes;
+    } else {
+      // Detecção inteligente por categoria/nome (Informática, Hardware, Placa-mãe, Kit, PC, etc.)
+      const cat = (produto.categoria || "").toLowerCase();
+      const sub = (produto.subcategoria || "").toLowerCase();
+      const nome = (produto.nome || "").toLowerCase();
+      const ehInformatica = cat.includes("informatica") || cat.includes("informática") || cat.includes("hardware") || cat.includes("computador") || cat.includes("eletronico") || cat.includes("eletrônico") ||
+                            sub.includes("informatica") || sub.includes("hardware") || sub.includes("placa") ||
+                            nome.includes("placa-mãe") || nome.includes("placa mae") || nome.includes("placa-mae") || nome.includes("kit") || nome.includes("xeon") || nome.includes("ryzen") || nome.includes("intel") || nome.includes("combo");
+
+      if (ehInformatica) {
+        const precoBase = extrairPreco(produto.precoAtual || produto.preco || 250);
+        if (nome.includes("placa") || nome.includes("machinist") || nome.includes("huananzhi") || nome.includes("combo") || nome.includes("kit")) {
+          listaKits = [
+            { nome: "Placas-mãe", preco: precoBase, precoAntigo: precoBase * 1.5 },
+            { nome: "Placa-mãe + cpu", preco: Math.round(precoBase * 1.65), precoAntigo: Math.round(precoBase * 1.65 * 1.4) },
+            { nome: "Placa-mãe + cpu + ram", preco: Math.round(precoBase * 2.2), precoAntigo: Math.round(precoBase * 2.2 * 1.35) }
+          ];
+        } else {
+          // Outros produtos de informática / tecnologia com opções de kit
+          listaKits = [
+            { nome: "Padrão (1 Unidade)", preco: precoBase, precoAntigo: precoBase * 1.4 },
+            { nome: "Kit Combo Completo", preco: Math.round(precoBase * 1.7), precoAntigo: Math.round(precoBase * 1.7 * 1.3) }
+          ];
+        }
+      }
+    }
+
+    if (listaKits.length === 0) {
+      secaoKits.style.display = "none";
+      window.kitSelecionado = null;
+      return;
+    }
+
+    secaoKits.style.display = "flex";
+    kitsGrid.innerHTML = "";
+
+    const kitInicial = listaKits[0];
+    window.kitSelecionado = kitInicial;
+    if (kitTexto) kitTexto.textContent = kitInicial.nome;
+
+    listaKits.forEach((kit, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn-kit" + (idx === 0 ? " active" : "");
+      btn.textContent = kit.nome;
+      btn.setAttribute("aria-label", `Pacote ${kit.nome}`);
+
+      btn.addEventListener("click", () => {
+        kitsGrid.querySelectorAll(".btn-kit").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        window.kitSelecionado = kit;
+
+        if (kitTexto) {
+          kitTexto.textContent = kit.nome;
+        }
+
+        // Atualiza preço na tela em tempo real conforme o kit escolhido
+        if (elPreco && kit.preco) {
+          elPreco.textContent = formatarMoeda(kit.preco);
+        }
+        if (elPrecoAntigo && kit.precoAntigo) {
+          elPrecoAntigo.textContent = formatarMoeda(kit.precoAntigo);
+        }
+      });
+
+      kitsGrid.appendChild(btn);
+    });
   }
 
   // 🔹 Monta o seletor visual de cores em miniaturas quadradas estilo Shopee/AliExpress

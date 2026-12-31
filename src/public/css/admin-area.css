@@ -631,7 +631,7 @@ header.site-header {
   border-radius: 22px !important;
   padding: 28px 26px !important;
   box-shadow: var(--admin-shadow-sm) !important;
-  display: flex !important;
+  display: flex;
   flex-direction: column !important;
   position: relative !important;
   overflow: hidden !important;

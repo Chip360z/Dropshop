@@ -127,6 +127,7 @@ function mostrarCategoria(catName) {
 
   const secVitrine = document.getElementById("categoria-vitrine");
   const secDetalhes = document.getElementById("categoria-detalhes");
+  const secAutomacao = document.getElementById("categoria-automacao");
 
   if (secVitrine) {
     if (catName === "vitrine") {
@@ -145,6 +146,16 @@ function mostrarCategoria(catName) {
     } else {
       secDetalhes.classList.remove("active");
       secDetalhes.style.display = "none";
+    }
+  }
+
+  if (secAutomacao) {
+    if (catName === "automacao") {
+      secAutomacao.classList.add("active");
+      secAutomacao.style.display = "block";
+    } else {
+      secAutomacao.classList.remove("active");
+      secAutomacao.style.display = "none";
     }
   }
 }
@@ -318,6 +329,20 @@ function abrirPopupEditar(produto) {
     const isAcessorio = produtoEmEdicao.categoria === "acessorios";
     grupoEditTamanhos.style.opacity = isAcessorio ? "0.6" : "1";
   }
+  // Preenche valores de precificação estratégica (Robô)
+  const calcCusto = document.getElementById("calcCusto");
+  const calcFrete = document.getElementById("calcFrete");
+  const calcCustosExtra = document.getElementById("calcCustosExtra");
+  const calcMargem = document.getElementById("calcMargem");
+
+  if (calcCusto) calcCusto.value = produtoEmEdicao.custoBase !== undefined ? produtoEmEdicao.custoBase : 80;
+  if (calcFrete) calcFrete.value = produtoEmEdicao.freteMedio !== undefined ? produtoEmEdicao.freteMedio : 15;
+  if (calcCustosExtra) calcCustosExtra.value = produtoEmEdicao.custosExtra !== undefined ? produtoEmEdicao.custosExtra : 5;
+  if (calcMargem) calcMargem.value = produtoEmEdicao.margemLucro !== undefined ? produtoEmEdicao.margemLucro : 40;
+  
+  if (typeof calcularPrecoBot === "function") {
+    calcularPrecoBot();
+  }
 
   // Volta para a aba "vitrine"
   mostrarCategoria("vitrine");
@@ -420,6 +445,11 @@ async function salvarProduto() {
   const tamanhosTexto = document.getElementById("editTamanhos")?.value.trim() || "";
   const tamanhosArray = tamanhosTexto ? tamanhosTexto.split(",").map(t => t.trim()).filter(Boolean) : null;
 
+  const calcCustoVal = parseFloat(document.getElementById("calcCusto")?.value) || 0;
+  const calcFreteVal = parseFloat(document.getElementById("calcFrete")?.value) || 0;
+  const calcCustosExtraVal = parseFloat(document.getElementById("calcCustosExtra")?.value) || 0;
+  const calcMargemVal = parseFloat(document.getElementById("calcMargem")?.value) || 0;
+
   const produtoSalvo = {
     id: id,
     sku: sku,
@@ -449,6 +479,10 @@ async function salvarProduto() {
     ],
     descricao: descricao,
     imagensExtras: imagensExtras,
+    custoBase: calcCustoVal,
+    freteMedio: calcFreteVal,
+    custosExtra: calcCustosExtraVal,
+    margemLucro: calcMargemVal,
     _editadoLocal: Date.now()
   };
 
@@ -1024,9 +1058,214 @@ document.addEventListener("DOMContentLoaded", () => {
 
 // Exportar funções no window para compatibilidade total
 window.abrirPopupEditar = abrirPopupEditar;
-window.abrirPopupEditarModerno = abrirPopupEditar;
 window.fecharPopupEditar = fecharPopupEditar;
 window.salvarProduto = salvarProduto;
 window.mostrarCategoria = mostrarCategoria;
+
+/**
+ * Calculadora de Precificação do Robô
+ */
+window.calcularPrecoBot = function() {
+  const custo = parseFloat(document.getElementById("calcCusto").value) || 0;
+  const frete = parseFloat(document.getElementById("calcFrete").value) || 0;
+  const custosExtra = parseFloat(document.getElementById("calcCustosExtra").value) || 0;
+  const margem = parseFloat(document.getElementById("calcMargem").value) || 0;
+
+  // Custos totais = Custo base + Frete + (Custo base * % custos extra)
+  const totalCustos = custo + frete + (custo * (custosExtra / 100));
+  
+  // Margem sobre a venda = Custos / (1 - Margem%)
+  let precoFinal = 0;
+  if (margem >= 100) {
+    precoFinal = totalCustos; // Evita divisão por zero/negativo
+  } else {
+    precoFinal = totalCustos / (1 - (margem / 100));
+  }
+
+  const elResultado = document.getElementById("resultadoPrecoVenda");
+  if (elResultado) {
+    elResultado.innerHTML = `<strong>R$ ${precoFinal.toFixed(2).replace('.', ',')}</strong>`;
+    
+    // Atualiza o input de preço da vitrine opcionalmente
+    const inputPreco = document.getElementById("editPrecoAtual");
+    if (inputPreco && precoFinal > 0) {
+      inputPreco.value = precoFinal.toFixed(2);
+      if (typeof calcularDesconto === "function") calcularDesconto();
+    }
+  }
+};
+
+/**
+ * Dispara Webhook Make/Zapier
+ */
+document.addEventListener("DOMContentLoaded", () => {
+  const btnDispararRobo = document.getElementById("btnDispararRobo");
+  if (btnDispararRobo) {
+    btnDispararRobo.addEventListener("click", async () => {
+      const url = document.getElementById("webhookUrl").value.trim();
+      const statusEl = document.getElementById("webhookStatus");
+      
+      if (!url) {
+        statusEl.textContent = "Insira a URL do Webhook!";
+        statusEl.style.color = "#ef4444";
+        return;
+      }
+
+      // Monta os dados do produto atual
+      const dados = {
+        nome: document.getElementById("editNome")?.value || "Produto Genérico",
+        preco: document.getElementById("editPrecoAtual")?.value || "0",
+        custo: document.getElementById("calcCusto")?.value || "0",
+        frete: document.getElementById("calcFrete")?.value || "0",
+        margem: document.getElementById("calcMargem")?.value || "0",
+        categoria: document.getElementById("editCategoria")?.value || "",
+        imagem: document.getElementById("editImagem")?.value || ""
+      };
+
+      try {
+        statusEl.textContent = "Disparando...";
+        statusEl.style.color = "#f59e0b";
+        
+        await fetch(url, {
+          method: "POST",
+          mode: "no-cors", // Necessário para enviar POST sem erro de CORS
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(dados)
+        });
+
+        statusEl.textContent = "Dados disparados com sucesso! 🚀";
+        statusEl.style.color = "#10b981";
+      } catch (err) {
+        statusEl.textContent = "Erro ao conectar.";
+        statusEl.style.color = "#ef4444";
+      }
+    });
+  }
+
+  // Gerador de Copy Gemini e Analista de Preços
+  const btnGerarCopyGemini = document.getElementById("btnGerarCopyGemini");
+  if (btnGerarCopyGemini) {
+    btnGerarCopyGemini.addEventListener("click", async () => {
+      const statusEl = document.getElementById("geminiCopyStatus");
+      const nome = document.getElementById("editNome")?.value || "";
+      const custo = document.getElementById("calcCusto")?.value || "0";
+      const frete = document.getElementById("calcFrete")?.value || "0";
+      const imagemUrl = document.getElementById("editImagem")?.value || "https://placehold.co/300x300?text=Produto";
+
+      if (!nome) {
+        statusEl.textContent = "Preencha o nome do produto na aba 'Dados da Vitrine'.";
+        statusEl.style.color = "#ef4444";
+        return;
+      }
+
+      try {
+        statusEl.textContent = "Analisando mercado e gerando design... 🧠";
+        statusEl.style.color = "#f59e0b";
+        btnGerarCopyGemini.disabled = true;
+
+        const baseUrl = window.location.port === '5501' ? 'http://localhost:3000' : '';
+        const res = await fetch(`${baseUrl}/api/ia/gerar-copy-carrossel`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ nome, custo, frete })
+        });
+
+        const data = await res.json();
+        
+        if (data.sucesso) {
+          // Preenche os textos editáveis (se existirem)
+          const titEl = document.getElementById("geminiTitulo");
+          if (titEl) titEl.value = data.titulo;
+          
+          const descEl = document.getElementById("geminiDescricao");
+          if (descEl) descEl.value = data.descricao;
+          
+          // Preenche a Calculadora automaticamente
+          if (data.margem_sugerida && document.getElementById("calcMargem")) {
+            document.getElementById("calcMargem").value = data.margem_sugerida;
+            if (typeof calcularPrecoBot === "function") calcularPrecoBot();
+          }
+
+          // Atualiza a Pré-Visualização do Banner (Live Preview)
+          const finalPriceStr = document.getElementById("resultadoPrecoVenda")?.textContent || `R$ ${data.preco}`;
+          
+          document.getElementById("previewBannerTitle").innerHTML = data.titulo.replace(/(\d+% OFF)/i, '<span>$1</span>');
+          document.getElementById("previewBannerDesc").textContent = data.descricao.substring(0, 45) + "...";
+          document.getElementById("previewBannerImg").src = imagemUrl;
+          document.getElementById("previewBannerPreco").textContent = finalPriceStr;
+
+          statusEl.textContent = "Análise Concluída! Veja o Preview! ✨";
+          statusEl.style.color = "#10b981";
+        } else {
+          throw new Error(data.mensagem || "Falha na resposta do Gemini");
+        }
+      } catch (err) {
+        console.error(err);
+        statusEl.textContent = "Erro ao gerar análise.";
+        statusEl.style.color = "#ef4444";
+      } finally {
+        btnGerarCopyGemini.disabled = false;
+      }
+    });
+  }
+
+  // Pesquisar Preços na Internet
+  const btnPesquisarPrecoIA = document.getElementById("btnPesquisarPrecoIA");
+  if (btnPesquisarPrecoIA) {
+    btnPesquisarPrecoIA.addEventListener("click", async () => {
+      const statusEl = document.getElementById("pesquisaPrecoStatus");
+      const nome = document.getElementById("editNome")?.value || "";
+      const descricao = document.getElementById("editDescricao")?.value || "";
+
+      if (!nome) {
+        statusEl.textContent = "Preencha o nome do produto primeiro.";
+        statusEl.style.color = "#ef4444";
+        return;
+      }
+
+      try {
+        statusEl.textContent = "Pesquisando preços...";
+        statusEl.style.color = "#f59e0b";
+        btnPesquisarPrecoIA.disabled = true;
+
+        const baseUrl = window.location.port === '5501' ? 'http://localhost:3000' : '';
+        const res = await fetch(`${baseUrl}/api/ia/pesquisar-precos`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ nome, descricao })
+        });
+
+        const data = await res.json();
+        
+        if (data.sucesso) {
+          const editAntigo = document.getElementById("editPrecoAntigo");
+          if (editAntigo) editAntigo.value = data.preco_antigo.replace('.', ',');
+          
+          const editAtual = document.getElementById("editPrecoAtual");
+          if (editAtual) {
+            editAtual.value = data.preco_atual.replace('.', ',');
+            // Dispara o cálculo automático de desconto
+            if (typeof calcularDesconto === "function") calcularDesconto();
+          }
+
+          statusEl.textContent = "Preços atualizados! 🎯";
+          statusEl.style.color = "#10b981";
+        } else {
+          throw new Error(data.mensagem || "Falha na resposta da IA.");
+        }
+      } catch (err) {
+        console.error(err);
+        statusEl.textContent = "Erro na pesquisa.";
+        statusEl.style.color = "#ef4444";
+      } finally {
+        btnPesquisarPrecoIA.disabled = false;
+      }
+    });
+  }
+
+  // Exporta função global moderna para que outros scripts possam abrir o popup
+  window.abrirPopupEditarModerno = abrirPopupEditar;
+  window.abrirPopupEditar = abrirPopupEditar;
+});
 window.gerarDescricaoComIA = gerarDescricaoComIA;
 

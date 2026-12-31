@@ -82,7 +82,9 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    const precoProduto = extrairPrecoReal(produto.precoAtual || produto.preco);
+    const precoBase = extrairPrecoReal(produto.precoAtual || produto.preco);
+    const precoFinal = (window.kitSelecionado && window.kitSelecionado.preco) ? window.kitSelecionado.preco : precoBase;
+    const nomeComKit = (window.kitSelecionado && window.kitSelecionado.nome) ? `${produto.nome} (${window.kitSelecionado.nome})` : produto.nome;
 
     let imagemCarrinho = window.imagemSelecionada || produto.imagem || "";
 
@@ -94,14 +96,15 @@ document.addEventListener("DOMContentLoaded", () => {
     const itemCarrinho = {
       id: produto.id,
       sku: produto.sku || `SKU-${String(produto.id).padStart(4, "0")}`,
-      nome: produto.nome,
-      preco: precoProduto,
+      nome: nomeComKit,
+      preco: precoFinal,
       imagem: imagemCarrinho,
       qtd: 1,
       internacional: isInternacional,
       origem: isInternacional ? "internacional" : "nacional",
       cor: window.corSelecionada || null,
-      tamanho: (!isAcessorio && window.tamanhoSelecionado) ? window.tamanhoSelecionado : null
+      tamanho: (!isAcessorio && window.tamanhoSelecionado) ? window.tamanhoSelecionado : null,
+      kit: (window.kitSelecionado && window.kitSelecionado.nome) ? window.kitSelecionado.nome : null
     };
 
     // 🔹 Limpa seleção de frete ao adicionar produto (abaixo de 100 reais)

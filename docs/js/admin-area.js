@@ -257,12 +257,17 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!kpiEl) return;
 
     try {
-      const res = await fetch("/api/produtos");
-      if (res.ok) {
-        const dados = await res.json();
-        if (dados && Array.isArray(dados.produtos)) {
-          kpiEl.textContent = String(dados.produtos.length);
-          return;
+      if (window.location.port !== '5501') {
+        const apiBase = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost') && window.location.port !== '3000'
+          ? 'http://localhost:3000'
+          : '';
+        const res = await fetch(`${apiBase}/api/produtos`);
+        if (res.ok) {
+          const dados = await res.json();
+          if (dados && Array.isArray(dados.produtos)) {
+            kpiEl.textContent = String(dados.produtos.length);
+            return;
+          }
         }
       }
     } catch (e) {

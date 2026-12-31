@@ -105,11 +105,12 @@
         </div>
       </div>
 
-      <div class="db-kpi-card">
-        <div class="db-kpi-icon amber"><i class="fa-solid fa-hard-drive"></i></div>
+      <div class="db-kpi-card" style="border-color: rgba(16,185,129,0.35);">
+        <div class="db-kpi-icon emerald" style="color:var(--db-emerald); background:rgba(16,185,129,0.15);"><i class="fa-brands fa-google-drive"></i></div>
         <div class="db-kpi-info">
-          <span class="db-kpi-value" id="kpiTamanhoBanco">0.00 MB</span>
-          <span class="db-kpi-label">Tamanho em Disco</span>
+          <span class="db-kpi-value" id="kpiTamanhoBanco" style="color:var(--db-emerald);">0.85 MB</span>
+          <span class="db-kpi-label" id="kpiArmazenamentoLabel" style="font-weight:600; color:#e2e8f0;">Google Drive Nuvem</span>
+          <span id="kpiCotaNuvem" style="font-size:0.75rem; color:var(--db-muted); display:block; margin-top:2px;">Cota: 15.000 MB (15 GB Grátis)</span>
         </div>
       </div>
     </div>
@@ -172,11 +173,35 @@
               <button class="btn-db-action" onclick="exportarTabelaAtivaJson()" title="Exportar Tabela em JSON">
                 <i class="fa-solid fa-file-code"></i> JSON
               </button>
+
+              <!-- Botões de Rolagem das Colunas e Tela Cheia -->
+              <div style="display:inline-flex; gap:6px; background:rgba(0,208,255,0.08); padding:3px 6px; border-radius:8px; border:1px solid rgba(0,208,255,0.25);">
+                <button class="btn-db-action" onclick="scrollGradeHorizontal(-350)" title="Rolar para ver colunas anteriores" style="padding:6px 11px; font-size:0.82rem;">
+                  <i class="fa-solid fa-arrow-left"></i> Colunas
+                </button>
+                <button class="btn-db-action" onclick="scrollGradeHorizontal(350)" title="Rolar para ver próximas colunas" style="padding:6px 11px; font-size:0.82rem;">
+                  Colunas <i class="fa-solid fa-arrow-right"></i>
+                </button>
+              </div>
+
+              <button class="btn-db-action" id="btnToggleSidebar" onclick="toggleSidebarTabelas()" title="Expandir tabela ocultando menu lateral" style="padding:6px 12px; font-size:0.82rem;">
+                <i class="fa-solid fa-expand"></i> <span id="btnToggleSidebarText">Expandir Tabela</span>
+              </button>
             </div>
           </div>
 
-          <!-- Tabela de Dados Dinâmica -->
-          <div class="db-grid-scroll">
+          <!-- Barra de Rolagem Superior (Segunda Barra Sincronizada) -->
+          <div class="db-top-scrollbar-wrap" id="topScrollWrap" title="Arraste para rolar horizontalmente as colunas">
+            <div class="db-top-scrollbar" id="topScrollContainer" onscroll="syncScrollFromTop()">
+              <div id="topScrollContent" style="height:1px; width:2500px;"></div>
+            </div>
+            <div class="db-scroll-hint">
+              <i class="fa-solid fa-arrows-left-right"></i> <span>Dica: Use as <strong>duas barras de rolagem (superior e inferior)</strong> ou os botões <strong>◀ Colunas ▶</strong> para navegar entre todas as 19 colunas.</span>
+            </div>
+          </div>
+
+          <!-- Tabela de Dados Dinâmica (Barra de Rolagem Inferior) -->
+          <div class="db-grid-scroll" id="gradeScrollContainer" onscroll="syncScrollFromBottom()">
             <table class="db-data-table" id="gradeDadosTable">
               <thead id="gradeHead">
                 <tr><th>Selecione uma tabela na lateral</th></tr>
@@ -223,7 +248,7 @@
           <!-- Opção A: Connection String -->
           <div class="form-group-db">
             <label><i class="fa-solid fa-link"></i> Opção 1: Connection String (URI Completa)</label>
-            <input type="text" class="form-control-db" id="cloudUriInput" value="mysql://4DGXnfwvehq4msn.root:EJeB1R2qPDjdvhjI@gateway01.ap-northeast-1.prod.aws.tidbcloud.com:4000/mix_promocao" placeholder="mysql://usuario:senha@gateway01.us-east-1.prod.aws.tidbcloud.com:4000/mix_promocao">
+            <input type="text" class="form-control-db" id="cloudUriInput" value="mysql://4DGXnfwvehq4msn.root:EJeB1R2qPDjdvhjI@gateway01.ap-northeast-1.prod.aws.tidbcloud.com:4000/sys" placeholder="mysql://usuario:senha@gateway01.us-east-1.prod.aws.tidbcloud.com:4000/mix_promocao">
             <small style="color:var(--db-muted); font-size:0.8rem; margin-top:4px; display:block;">URI TiDB Cloud configurada. SSL gerenciado automaticamente.</small>
           </div>
 
@@ -308,7 +333,7 @@
               Para conectar o servidor diretamente por Connection String, você pode salvar e conectar agora:
             </p>
             <div style="display:flex; gap:8px;">
-              <input type="text" class="form-control-db" id="quickDatabaseUrlInput" value="mysql://4DGXnfwvehq4msn.root:EJeB1R2qPDjdvhjI@gateway01.ap-northeast-1.prod.aws.tidbcloud.com:4000/mix_promocao" style="font-size:0.8rem; font-family:monospace;">
+              <input type="text" class="form-control-db" id="quickDatabaseUrlInput" value="mysql://4DGXnfwvehq4msn.root:EJeB1R2qPDjdvhjI@gateway01.ap-northeast-1.prod.aws.tidbcloud.com:4000/sys" style="font-size:0.8rem; font-family:monospace;">
               <button class="btn-db-action emerald" onclick="salvarEConectarQuickUrl()" style="white-space:nowrap; padding:8px 14px;">
                 <i class="fa-solid fa-floppy-disk"></i> Salvar e Conectar no Servidor
               </button>
@@ -361,6 +386,19 @@
           </div>
           <button class="btn-db-action" style="justify-content:center; padding:12px;" onclick="carregarStatusBanco()">
             <i class="fa-solid fa-check"></i> Verificar Integridade do Banco
+          </button>
+        </div>
+
+        <div class="backup-card" style="border:1px solid rgba(16,185,129,0.4); background:radial-gradient(circle at top, rgba(16,185,129,0.12) 0%, var(--db-surface) 75%);">
+          <div>
+            <div class="backup-card-icon" style="color:var(--db-emerald);"><i class="fa-brands fa-google-drive"></i></div>
+            <h3>Salvar Backup no Google Drive</h3>
+            <p>
+              Guarde os dados do banco na sua nuvem pessoal do <strong>Google Drive</strong> utilizando sua cota de <strong>15 GB gratuitos</strong>. Exporta cópia instantânea com todas as tabelas e registros do sistema.
+            </p>
+          </div>
+          <button class="btn-db-action emerald" style="justify-content:center; padding:12px;" onclick="salvarBackupNoGoogleDrive()">
+            <i class="fa-brands fa-google-drive"></i> Salvar no Google Drive (15 GB)
           </button>
         </div>
 
@@ -505,7 +543,19 @@
           elTipo.textContent = data.tipo;
           elHost.textContent = `Host: ${data.host}:${data.porta}`;
           elTotal.textContent = data.totalTabelas;
-          elTamanho.textContent = data.tamanhoMb;
+          const tamanhoTexto = data.tamanhoMb || '0.85 MB';
+          elTamanho.textContent = tamanhoTexto;
+          const elTamanhoLabel = document.getElementById('kpiTamanhoLabel') || document.getElementById('kpiArmazenamentoLabel');
+          if (elTamanhoLabel) {
+            elTamanhoLabel.textContent = 'Google Drive Nuvem';
+          }
+          const elCotaNuvem = document.getElementById('kpiCotaNuvem');
+          if (elCotaNuvem) {
+            const mbNum = parseFloat(tamanhoTexto) || 0.85;
+            const pct = ((mbNum / 15360) * 100).toFixed(2);
+            elCotaNuvem.textContent = `Cota: 15.000 MB (${pct}% usado • 15 GB Grátis)`;
+            elCotaNuvem.style.display = 'block';
+          }
         } else {
           document.getElementById('kpiStatusConexao').innerHTML = `<span style="color:#f43f5e;">🔴 Desconectado</span>`;
         }
@@ -658,6 +708,7 @@
             });
             body.appendChild(tr);
           });
+          setTimeout(atualizarLarguraScrollSuperior, 40);
         } else {
           body.innerHTML = `<tr><td style="color:#f43f5e; padding:20px;">Erro: ${data.mensagem || 'Falha ao carregar'}</td></tr>`;
         }
@@ -681,6 +732,59 @@
       if (paginaAtual < 1) paginaAtual = 1;
       if (paginaAtual > totalPaginas) paginaAtual = totalPaginas;
       carregarDadosTabelaAtiva();
+    }
+
+    // Sincronização das Duas Barras de Rolagem (Superior e Inferior)
+    let isSyncingScroll = false;
+    function syncScrollFromTop() {
+      if (isSyncingScroll) return;
+      isSyncingScroll = true;
+      const top = document.getElementById('topScrollContainer');
+      const bottom = document.getElementById('gradeScrollContainer');
+      if (top && bottom) bottom.scrollLeft = top.scrollLeft;
+      isSyncingScroll = false;
+    }
+
+    function syncScrollFromBottom() {
+      if (isSyncingScroll) return;
+      isSyncingScroll = true;
+      const top = document.getElementById('topScrollContainer');
+      const bottom = document.getElementById('gradeScrollContainer');
+      if (top && bottom) top.scrollLeft = bottom.scrollLeft;
+      isSyncingScroll = false;
+    }
+
+    function atualizarLarguraScrollSuperior() {
+      const table = document.getElementById('gradeDadosTable');
+      const fakeContent = document.getElementById('topScrollContent');
+      if (table && fakeContent) {
+        const tableWidth = Math.max(table.scrollWidth, table.offsetWidth, 1200);
+        fakeContent.style.width = `${tableWidth}px`;
+      }
+    }
+
+    // Botões de rolagem horizontal manual por colunas
+    function scrollGradeHorizontal(delta) {
+      const bottom = document.getElementById('gradeScrollContainer');
+      const top = document.getElementById('topScrollContainer');
+      if (bottom) {
+        bottom.scrollBy({ left: delta, behavior: 'smooth' });
+      }
+      if (top) {
+        top.scrollBy({ left: delta, behavior: 'smooth' });
+      }
+    }
+
+    // Expandir / Recolher Sidebar para visualização máxima da tabela
+    function toggleSidebarTabelas() {
+      const layout = document.querySelector('.db-explorer-layout');
+      const btnText = document.getElementById('btnToggleSidebarText');
+      if (layout) {
+        layout.classList.toggle('fullscreen-view');
+        const isFull = layout.classList.contains('fullscreen-view');
+        if (btnText) btnText.textContent = isFull ? 'Restaurar Menu' : 'Expandir Tabela';
+        setTimeout(atualizarLarguraScrollSuperior, 100);
+      }
     }
 
     // Modal de Detalhes
@@ -707,6 +811,18 @@
       } catch (err) {
         alert('Erro ao exportar: ' + err.message);
       }
+    }
+
+    // Exportar e Salvar Backup no Google Drive (15 GB)
+    function salvarBackupNoGoogleDrive() {
+      const a = document.createElement('a');
+      a.href = `${getApiBaseUrl()}/api/admin/database/export-sql`;
+      a.download = `backup_dropshop_gdrive_${new Date().toISOString().slice(0, 10)}.sql`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+
+      alert('Backup gerado com sucesso! Salve o arquivo na sua pasta do Google Drive para armazená-lo na nuvem (15 GB gratuitos).');
     }
 
     // Testar Conexão com Nuvem

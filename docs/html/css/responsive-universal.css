@@ -532,7 +532,7 @@ html[data-device="tablet"] .menu-toggle { display: inline-flex !important; }
 html[data-device="tablet"][data-orientation="landscape"] .admin-area-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
 
 /* ---------- TEMA DESKTOP ---------- */
-html[data-device="desktop"] .menu-toggle { display: none !important; }
+html[data-device="desktop"] .menu-toggle { display: inline-flex !important; margin-right: 12px !important; }
 html[data-device="desktop"] .carrossel-vitrines .card-produto:hover { transform: translateY(-6px); }
 
 /* ---------- Toque (celular/tablet): sem efeitos de "hover" que travam ---------- */
@@ -542,50 +542,52 @@ html[data-touch="true"] .kpi-chip:hover { transform: none !important; }
 
 /* =====================================================================
    CABEÇALHO DA LOJA (celular e tablet): menu + logo à esquerda, carrinho à direita,
-   SEMPRE na mesma linha. Usa grade para ignorar qualquer flex/posição antiga.
+   SEMPRE na mesma linha. Usa flex com posição absoluta para o logo ficar perfeitamente centralizado.
    ===================================================================== */
 @media (max-width: 991px) {
   body:not(:has(.admin-area-main)):not(:has(.wpp-main-container)) header.site-header {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr) auto !important;
-    grid-auto-flow: row;
+    display: flex !important;
     align-items: center !important;
-    justify-content: stretch !important;
-    column-gap: 10px !important;
-    row-gap: 0 !important;
+    justify-content: center !important;
     height: auto !important;
     min-height: 0 !important;
-    flex-direction: row !important;
-    padding: 10px 12px !important;
-    padding-top: calc(10px + env(safe-area-inset-top)) !important;
+    padding: 12px 14px !important;
+    padding-top: calc(12px + env(safe-area-inset-top)) !important;
+    position: relative !important;
   }
   body:not(:has(.admin-area-main)):not(:has(.wpp-main-container)) header.site-header > div:first-child {
     display: flex !important;
     align-items: center !important;
-    gap: 8px !important;
+    justify-content: center !important;
     min-width: 0;
-    grid-column: 1;
     margin: 0 !important;
+    width: 100%;
   }
   body:not(:has(.admin-area-main)):not(:has(.wpp-main-container)) header.site-header .cart-icon,
   body:not(:has(.admin-area-main)):not(:has(.wpp-main-container)) header.site-header > a[href*="carrinho"] {
-    grid-column: 2;
-    grid-row: 1;
-    position: relative !important;
-    inset: auto !important;
-    transform: none !important;
+    position: absolute !important;
+    right: 14px !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
     margin: 0 !important;
-    align-self: center !important;
-    justify-self: end !important;
     width: 44px; height: 44px;
     display: inline-flex !important;
     align-items: center; justify-content: center;
     font-size: 1.35rem;
   }
-  /* Logo: não deixa estourar nem quebrar */
-  header.site-header .logo { margin: 0 !important; min-width: 0; flex: 0 1 auto; }
-  header.site-header .logo-text { white-space: nowrap; font-size: clamp(0.9rem, 4.2vw, 1.15rem) !important; }
-  header.site-header .menu-toggle { flex: 0 0 auto; margin: 0 !important; }
+  /* Logo: centralizado perfeitamente */
+  header.site-header .logo { margin: 0 !important; min-width: 0; flex: 0 1 auto; justify-content: center; }
+  header.site-header .logo-text { white-space: nowrap; font-size: clamp(0.9rem, 4.8vw, 1.25rem) !important; }
+  
+  /* Botão Hambúrguer afastado da borda esquerda */
+  header.site-header .menu-toggle { 
+    position: absolute !important; 
+    left: 14px !important; 
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    margin: 0 !important; 
+    flex: 0 0 auto; 
+  }
 }
 
 /* =====================================================================

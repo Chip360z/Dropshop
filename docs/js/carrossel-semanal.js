@@ -199,7 +199,7 @@
         desconto: descontoStr,
         temFreteGratis: temFrete,
         isOfertaRelampago: isRelampago,
-        de: formatarMoeda(valorAntigo),
+        de: valorAntigo > precoFinal ? formatarMoeda(valorAntigo) : "",
         por: formatarMoeda(precoFinal),
         parcelas: `ou 12x de ${formatarMoeda(precoFinal / 12)} sem juros`,
         img: imagemSrc,

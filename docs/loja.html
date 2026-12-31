@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="./css/style-index.css" />
   <link rel="stylesheet" href="./css/style-vitrine.css" />
   <link rel="stylesheet" href="./css/marca-dagua.css" />
-  <link rel="stylesheet" href="./css/bannerpromo.css" />
+  <link rel="stylesheet" href="./css/bannerpromo.css?v=3" />
   <link rel="stylesheet" href="./css/carrinho.css" />
   <link rel="stylesheet" href="./css/loja.css" />
   <link rel="stylesheet" href="./css/menu.css" />
@@ -77,40 +77,6 @@
       <span id="cart-count">0</span>
     </a>
   </header>
-
-  <!-- Hero da Loja -->
-  <section class="loja-hero">
-    <div class="hero-overlay"></div>
-    <div class="hero-content">
-      <span class="hero-badge"><i class="fa-solid fa-fire"></i> Ofertas Exclusivas</span>
-      <h1 class="hero-titulo">Nossa <span>Loja</span></h1>
-      <p class="hero-subtitulo">Encontre os melhores produtos com preços imbatíveis. Aproveite promoções todos os dias!</p>
-      <div class="hero-stats">
-        <div class="hero-stat">
-          <i class="fa-solid fa-box-open"></i>
-          <span><strong id="heroTotalProdutos">0</strong> Produtos</span>
-        </div>
-        <div class="hero-stat">
-          <i class="fa-solid fa-truck-fast"></i>
-          <span>Frete Grátis +R$100</span>
-        </div>
-        <div class="hero-stat">
-          <i class="fa-solid fa-shield-halved"></i>
-          <span>Compra Segura</span>
-        </div>
-        <div class="hero-stat">
-          <i class="fa-solid fa-credit-card"></i>
-          <span>Até 12x s/ juros</span>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Frete -->
-  <div class="banner-frete">
-    <span class="icon">🚚🛒</span>
-    <span class="texto">Frete Grátis em compras acima de R$ 100,00!</span>
-  </div>
 
   <!-- Vitrine -->
   <main>
@@ -434,6 +400,11 @@
           <div class="categoria-title">Detalhes do Produto</div>
           <div class="categoria-desc">Descrição, mídia e galeria</div>
         </div>
+        <div class="categoria-card" data-categoria="automacao">
+          <div class="categoria-icon">🤖</div>
+          <div class="categoria-title">Robô de Automação</div>
+          <div class="categoria-desc">Precificação & Webhooks</div>
+        </div>
       </div>
 
       <!-- Conteúdo das Categorias -->
@@ -617,6 +588,66 @@
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+
+        <!-- Categoria Automação -->
+        <div id="categoria-automacao" class="categoria-section">
+          <div class="vitrine-stack">
+            <div class="vitrine-subsection" style="background: #0f172a; border-radius: 12px; padding: 20px; color: #fff;">
+              <div class="detalhes-subsection-title" style="color: #fff; margin-bottom: 20px;"><i class="fa-solid fa-calculator"></i> Tabela de Precificação Estratégica</div>
+              
+              <div style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse; min-width: 600px;">
+                  <thead style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+                    <tr>
+                      <th style="text-align: left; padding: 12px 10px; font-weight: 500; font-size: 0.9rem; color: #94a3b8;">Preço de Custo (R$)</th>
+                      <th style="text-align: left; padding: 12px 10px; font-weight: 500; font-size: 0.9rem; color: #94a3b8;">Frete Médio (R$)</th>
+                      <th style="text-align: left; padding: 12px 10px; font-weight: 500; font-size: 0.9rem; color: #94a3b8;">Outros Custos (%)</th>
+                      <th style="text-align: left; padding: 12px 10px; font-weight: 500; font-size: 0.9rem; color: #94a3b8;">Margem de Lucro (%)</th>
+                      <th style="text-align: left; padding: 12px 10px; font-weight: 500; font-size: 0.9rem; color: #94a3b8;">Preço de Venda Final</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td style="padding: 15px 10px;">
+                        <input type="number" id="calcCusto" step="0.01" value="80.00" style="background: transparent; border: none; color: #fff; font-size: 1rem; width: 100%;" oninput="calcularPrecoBot()">
+                      </td>
+                      <td style="padding: 15px 10px;">
+                        <input type="number" id="calcFrete" step="0.01" value="15.00" style="background: transparent; border: none; color: #fff; font-size: 1rem; width: 100%;" oninput="calcularPrecoBot()">
+                      </td>
+                      <td style="padding: 15px 10px;">
+                        <input type="number" id="calcCustosExtra" step="0.1" value="5" style="background: transparent; border: none; color: #fff; font-size: 1rem; width: 100%;" oninput="calcularPrecoBot()">
+                      </td>
+                      <td style="padding: 15px 10px;">
+                        <input type="number" id="calcMargem" step="0.1" value="40" style="background: transparent; border: none; color: #fff; font-size: 1rem; width: 100%;" oninput="calcularPrecoBot()">
+                      </td>
+                      <td style="padding: 15px 10px; font-style: italic; color: #cbd5e1;" id="resultadoPrecoVenda">
+                        Calculado automaticamente
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="vitrine-subsection">
+              <div class="detalhes-subsection-title"><i class="fa-solid fa-robot"></i> Disparo de Automação (Make / Zapier)</div>
+              <p style="font-size: 0.9rem; color: #64748b; margin-bottom: 15px;">Configure o seu webhook para enviar os dados deste produto diretamente para seus fluxos de automação.</p>
+              <div class="form-grid">
+                <div class="form-group full-width">
+                  <label for="webhookUrl">URL do Webhook (Make / Zapier):</label>
+                  <input type="text" id="webhookUrl" placeholder="https://hook.us1.make.com/..." style="font-family: monospace; font-size: 0.95rem;">
+                </div>
+                <div class="form-group full-width" style="display: flex; align-items: center; gap: 15px;">
+                  <button type="button" id="btnDispararRobo" class="btn-salvar" style="background: linear-gradient(135deg, #8b5cf6, #6d28d9); margin: 0; width: auto; padding: 10px 24px;">
+                    <i class="fa-solid fa-paper-plane"></i> Disparar Dados do Produto
+                  </button>
+                  <span id="webhookStatus" style="font-size: 0.95rem; font-weight: bold;"></span>
+                </div>
+              </div>
+            </div>
+
           </div>
         </div>
       </div>

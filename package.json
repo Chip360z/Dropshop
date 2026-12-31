@@ -27,7 +27,7 @@
     "uuid": "^14.0.0"
   },
   "name": "dropshop",
-  "version": "1.0.0",
+  "version": "1.0.5",
   "description": "",
   "main": "index.js",
   "scripts": {
@@ -49,6 +49,8 @@
     "update:github-file": "node scripts/update-github-file.js",
     "export-db": "node scripts/export-db-to-json.js",
     "save": "npm run prepare:docs && git add . && git commit -m \"Atualização automática do projeto\" && git push origin main",
+    "publish": "node scripts/publish-version.js",
+    "github:push": "node scripts/publish-version.js",
     "test": "echo \"No tests specified\" && exit 0"
   },
   "keywords": [],

@@ -82,7 +82,7 @@
   min-height: 380px;
   padding: 12px 20px;
   margin: 0;
-  animation: scrollCarrossel var(--scroll-duration, 30s) linear infinite;
+  animation: scrollCarrossel var(--scroll-duration, 65s) linear infinite;
   will-change: transform;
 }
 
@@ -163,6 +163,7 @@
   line-height: 1.35;
   display: -webkit-box;
   -webkit-line-clamp: 2;
+  line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
   height: 2.7em;
@@ -395,7 +396,7 @@
 }
 
 .carrossel-frete .carrossel-vitrines {
-  animation: scrollCarrossel var(--scroll-duration-frete, 35s) linear infinite;
+  animation: scrollCarrossel var(--scroll-duration-frete, 70s) linear infinite;
 }
 
 /* ===== Responsividade ===== */

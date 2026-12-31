@@ -1,0 +1,245 @@
+/* ===== CARROSSEL DE PROMOÇÕES (SLIDES) ===== */
+.promo-carousel {
+  position: relative;
+  width: 100%;
+  max-width: 1400px;
+  margin: 40px auto;
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+  background: #0f172a;
+}
+
+.promo-carousel-track {
+  display: flex;
+  transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  height: 400px;
+}
+
+.promo-slide {
+  min-width: 100%;
+  position: relative;
+  height: 100%;
+}
+
+.promo-slide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.8;
+}
+
+.promo-slide-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 40px 40px 60px;
+  background: linear-gradient(to top, rgba(15, 23, 42, 0.95) 0%, rgba(15, 23, 42, 0.6) 50%, transparent 100%);
+  color: #fff;
+  text-align: left;
+}
+
+.promo-slide-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  background: linear-gradient(135deg, #f59e0b, #ef4444);
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.85rem;
+  border-radius: 999px;
+  margin-bottom: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+}
+
+.promo-slide-overlay h3 {
+  font-size: 2.2rem;
+  font-weight: 800;
+  margin: 0 0 8px;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.promo-slide-overlay p {
+  font-size: 1.1rem;
+  color: #cbd5e1;
+  margin: 0;
+  max-width: 600px;
+}
+
+/* Controles do Carrossel */
+.promo-carousel-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(15, 23, 42, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #fff;
+  font-size: 1.2rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(4px);
+  z-index: 10;
+}
+
+.promo-carousel-btn:hover {
+  background: rgba(15, 23, 42, 0.9);
+  border-color: #fff;
+  transform: translateY(-50%) scale(1.1);
+}
+
+.promo-prev { left: 20px; }
+.promo-next { right: 20px; }
+
+.promo-carousel-dots {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  z-index: 10;
+  background: rgba(0, 0, 0, 0.3);
+  padding: 8px 12px;
+  border-radius: 999px;
+  backdrop-filter: blur(4px);
+}
+
+.promo-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.4);
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.promo-dot.ativo {
+  width: 24px;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
+}
+
+/* ===== RESPONSIVIDADE (Mobile e Tablet) ===== */
+@media (max-width: 900px) {
+  .promo-carousel {
+    border-radius: 16px;
+    margin: 20px 16px;
+    width: auto;
+  }
+  .promo-carousel-track {
+    height: 300px;
+  }
+  .promo-slide-overlay {
+    padding: 30px 20px 40px;
+  }
+  .promo-slide-overlay h3 {
+    font-size: 1.6rem;
+  }
+  .promo-slide-overlay p {
+    font-size: 0.95rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .promo-carousel {
+    border-radius: 12px;
+    margin: 16px;
+  }
+  .promo-carousel-track {
+    height: 240px;
+  }
+  .promo-slide-overlay {
+    padding: 20px 16px 36px;
+  }
+  .promo-slide-badge {
+    font-size: 0.7rem;
+    padding: 4px 10px;
+    margin-bottom: 8px;
+  }
+  .promo-slide-overlay h3 {
+    font-size: 1.3rem;
+    margin-bottom: 4px;
+  }
+  .promo-slide-overlay p {
+    font-size: 0.85rem;
+  }
+  .promo-carousel-btn {
+    width: 36px;
+    height: 36px;
+    font-size: 1rem;
+  }
+  .promo-prev { left: 10px; }
+  .promo-next { right: 10px; }
+}
+
+/* ===== ESTILO ALIEXPRESS (Banners Avançados) ===== */
+.ali-slide {
+  background: linear-gradient(90deg, #8b5cf6 0%, #6d28d9 100%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 5%;
+  height: 100%;
+  color: white;
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+.ali-slide.red { background: linear-gradient(90deg, #ef4444 0%, #b91c1c 100%); }
+.ali-slide.dark { background: linear-gradient(90deg, #0f172a 0%, #1e293b 100%); }
+
+.ali-left { flex: 1.3; z-index: 2; display: flex; flex-direction: column; justify-content: center; }
+.ali-term { font-size: 1.1rem; font-weight: 700; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; color: #f8fafc; }
+.ali-title { font-size: clamp(2.5rem, 5vw, 4.5rem); font-weight: 900; margin: 0 0 20px 0; display: flex; align-items: center; gap: 12px; line-height: 1.1; }
+.ali-title span { color: #fde047; }
+.ali-title i { color: #fde047; font-size: clamp(2rem, 4vw, 3.5rem); }
+
+.ali-coupons { display: flex; gap: 12px; flex-wrap: wrap; }
+.ali-coupon { background: #fff; color: #ef4444; padding: 12px 18px; border-radius: 4px; text-align: center; border-left: 3px dashed #fca5a5; border-right: 3px dashed #fca5a5; position: relative; box-shadow: 0 8px 16px rgba(0,0,0,0.15); }
+.ali-coupon strong { display: block; font-size: 1.5rem; font-weight: 900; line-height: 1; }
+.ali-coupon span { display: block; font-size: 0.85rem; color: #64748b; margin: 6px 0; font-weight: 600; }
+.ali-coupon small { display: block; font-size: 0.95rem; font-weight: 800; color: #ef4444; }
+
+.ali-right { flex: 0.7; height: 100%; position: relative; display: flex; align-items: center; justify-content: flex-end; perspective: 1000px; }
+
+.ali-product-card {
+  background: #e0f2fe;
+  padding: 12px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  box-shadow: 0 24px 48px rgba(0,0,0,0.4);
+  transform: rotateZ(4deg) rotateY(-10deg);
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  border: 4px solid #fff;
+}
+.ali-product-card:hover { transform: rotateZ(0) rotateY(0) scale(1.05); box-shadow: 0 30px 60px rgba(0,0,0,0.5); }
+.ali-product-card img { width: 140px; height: 140px; border-radius: 8px; object-fit: cover; }
+.ali-product-info { display: flex; flex-direction: column; gap: 12px; padding-right: 10px; }
+.ali-frete { font-size: 1.2rem; font-weight: 900; color: #0369a1; }
+.ali-preco { background: #475569; color: white; padding: 8px 14px; font-weight: 800; font-size: 1.3rem; border-radius: 8px; display: inline-block; }
+
+/* Adaptação Mobile para o banner AliExpress */
+@media (max-width: 900px) {
+  .ali-slide { flex-direction: column; padding: 30px 15px; justify-content: center; text-align: center; }
+  .ali-left { align-items: center; flex: unset; }
+  .ali-term { font-size: 0.9rem; }
+  .ali-title { font-size: 2.5rem; justify-content: center; margin-bottom: 20px; }
+  .ali-coupons { justify-content: center; gap: 8px; }
+  .ali-coupon { padding: 10px 12px; }
+  .ali-coupon strong { font-size: 1.15rem; }
+  .ali-coupon span { font-size: 0.75rem; margin: 4px 0; }
+  .ali-coupon small { font-size: 0.8rem; }
+  .ali-right { display: none; /* Esconde a caixa 3D no celular para focar nos cupons */ }
+}
+

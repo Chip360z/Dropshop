@@ -28,75 +28,7 @@
     }
   } catch (_) {}
 
-  // Catálogo padrão de segurança com fotos reais e produtos distintos
-  const CATALOGO_EMERGENCIAL = [
-    {
-      id: 101,
-      sku: "SKU-0101",
-      nome: "Smartphone Xiaomi Redmi Note 13 256GB 8GB RAM",
-      imagem: "https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=600&auto=format&fit=crop&q=80",
-      precoAntigo: "R$ 1.899,00",
-      precoAtual: "R$ 1.299,00",
-      desconto: "-31% OFF",
-      internacional: true,
-      pagamento: ["💳 12x de R$ 108,25", "⚡ PIX com 10% OFF"]
-    },
-    {
-      id: 102,
-      sku: "SKU-0102",
-      nome: "Notebook Gamer Lenovo LOQ Intel Core i5 RTX 3050",
-      imagem: "https://images.unsplash.com/photo-1603302576837-37561b2e2302?w=600&auto=format&fit=crop&q=80",
-      precoAntigo: "R$ 5.499,00",
-      precoAtual: "R$ 4.299,00",
-      desconto: "-21% OFF",
-      internacional: false,
-      pagamento: ["💳 12x de R$ 358,25", "⚡ PIX com 10% OFF"]
-    },
-    {
-      id: 103,
-      sku: "SKU-0103",
-      nome: "Fone de Ouvido Bluetooth Sony WH-1000XM4 Noise Cancelling",
-      imagem: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600&auto=format&fit=crop&q=80",
-      precoAntigo: "R$ 2.199,00",
-      precoAtual: "R$ 1.549,90",
-      desconto: "-29% OFF",
-      internacional: false,
-      pagamento: ["💳 10x sem juros", "⚡ PIX com 10% OFF"]
-    },
-    {
-      id: 104,
-      sku: "SKU-0104",
-      nome: "Teclado Mecânico Gamer RGB Switch Blue Anti-Ghosting",
-      imagem: "https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=600&auto=format&fit=crop&q=80",
-      precoAntigo: "R$ 349,90",
-      precoAtual: "R$ 199,90",
-      desconto: "-42% OFF",
-      internacional: false,
-      pagamento: ["💳 6x sem juros", "⚡ PIX com 5% OFF"]
-    },
-    {
-      id: 105,
-      sku: "SKU-0105",
-      nome: "Smartwatch Amazfit GTR 4 AMOLED GPS Integrado",
-      imagem: "https://images.unsplash.com/photo-1579586337278-3befd40fd17a?w=600&auto=format&fit=crop&q=80",
-      precoAntigo: "R$ 1.399,00",
-      precoAtual: "R$ 899,00",
-      desconto: "-35% OFF",
-      internacional: true,
-      pagamento: ["💳 10x sem juros", "⚡ PIX com 8% OFF"]
-    },
-    {
-      id: 106,
-      sku: "SKU-0106",
-      nome: "Monitor Gamer Curvo 27' 165Hz 1ms Full HD FreeSync",
-      imagem: "https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?w=600&auto=format&fit=crop&q=80",
-      precoAntigo: "R$ 1.599,00",
-      precoAtual: "R$ 1.149,00",
-      desconto: "-28% OFF",
-      internacional: false,
-      pagamento: ["💳 10x sem juros", "⚡ PIX com 5% OFF"]
-    }
-  ];
+  // Catálogo padrão removido: exibe apenas os produtos reais cadastrados pelo usuário.
 
   function extrairNumero(val) {
     if (typeof val === "number") return isNaN(val) ? 0 : val;
@@ -183,17 +115,8 @@
       prods = window.produtos.filter(p => !isProdutoIndesejado(p));
     }
 
-    // Se o usuário tem produtos na loja, usar EXCLUSIVAMENTE esses produtos!
-    if (prods.length > 0) {
-      return deduplicarProdutos(prods);
-    }
-
-    // Apenas se a loja estiver completamente vazia (primeiro acesso)
-    const padroes = (typeof PRODUTOS_PADRAO !== "undefined" && Array.isArray(PRODUTOS_PADRAO) && PRODUTOS_PADRAO.length > 0)
-      ? PRODUTOS_PADRAO
-      : CATALOGO_EMERGENCIAL;
-
-    return deduplicarProdutos(padroes.filter(p => !isProdutoIndesejado(p)));
+    // Retorna exclusivamente os produtos cadastrados na loja (sem catálogo padrão fictício)
+    return deduplicarProdutos(prods);
   }
 
   function montarCardHTML(produto) {
@@ -372,7 +295,7 @@
       container.appendChild(montarCardHTML(prod));
     });
 
-    const tempoAnimacao = Math.max(base.length * 4.5, durationSeconds || 28);
+    const tempoAnimacao = Math.max(base.length * 11, durationSeconds || 65);
     container.style.animation = `scrollCarrossel ${tempoAnimacao}s linear infinite`;
     container.style.animationDuration = `${tempoAnimacao}s`;
     container.style.setProperty("--scroll-duration", `${tempoAnimacao}s`);
@@ -396,12 +319,22 @@
 
   function renderizarTodosOsCarrosseis() {
     const catalogo = carregarCatalogo();
-    if (!catalogo || catalogo.length === 0) return;
+    const trilhoDestaques = document.getElementById("carrosselVitrines");
+
+    if (!catalogo || catalogo.length === 0) {
+      if (trilhoDestaques) {
+        trilhoDestaques.innerHTML = '<div style="width:100%;text-align:center;padding:40px 20px;color:rgba(255,255,255,0.7);font-size:1rem;">Nenhum produto cadastrado no momento.</div>';
+        trilhoDestaques.style.animation = "none";
+        trilhoDestaques.style.transform = "none";
+        trilhoDestaques.style.width = "100%";
+        trilhoDestaques.style.justifyContent = "center";
+      }
+      return;
+    }
 
     // 1. Carrossel Destaques (Exibe TODOS os produtos da loja passando continuamente)
-    const trilhoDestaques = document.getElementById("carrosselVitrines");
     if (trilhoDestaques) {
-      preencherTrilho(trilhoDestaques, catalogo, 30);
+      preencherTrilho(trilhoDestaques, catalogo, 65);
       ligarAcoesTrilho(trilhoDestaques);
     }
 
@@ -457,17 +390,15 @@
       const res = await fetch(`${api}/api/produtos`);
       if (res.ok) {
         const data = await res.json();
-        if (data && data.sucesso && Array.isArray(data.produtos) && data.produtos.length > 0) {
+        if (data && data.sucesso && Array.isArray(data.produtos)) {
           const limpos = data.produtos.filter(p => !isProdutoIndesejado(p));
-          if (limpos.length > 0) {
-            if (typeof window.deduplicarListaProdutos === "function") {
-              window.produtos = window.deduplicarListaProdutos(limpos);
-            } else {
-              window.produtos = limpos;
-            }
-            localStorage.setItem("loja", JSON.stringify(window.produtos));
-            renderizarTodosOsCarrosseis();
+          if (typeof window.deduplicarListaProdutos === "function") {
+            window.produtos = window.deduplicarListaProdutos(limpos);
+          } else {
+            window.produtos = limpos;
           }
+          localStorage.setItem("loja", JSON.stringify(window.produtos));
+          renderizarTodosOsCarrosseis();
         }
       }
     } catch (_) {}

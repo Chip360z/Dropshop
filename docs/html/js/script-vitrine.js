@@ -27,15 +27,21 @@ let ordenacao = "padrao";
 
 async function carregarProdutosDoBanco() {
   try {
-    const response = await fetch("http://localhost:3000/api/produtos");
+    if (window.location.port === '5501') return; // Evita erro vermelho no console do Live Server
+
+    const apiBase = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost') && window.location.port !== '3000'
+      ? 'http://localhost:3000'
+      : '';
+    const response = await fetch(`${apiBase}/api/produtos`);
+    if (!response.ok) return;
     const data = await response.json();
-    if (response.ok && data.sucesso && Array.isArray(data.produtos)) {
+    if (data && data.sucesso && Array.isArray(data.produtos)) {
       produtos = data.produtos;
       produtos.forEach(p => { if (!p.categoria) p.categoria = "outros"; });
       localStorage.setItem("loja", JSON.stringify(produtos));
     }
   } catch (error) {
-    console.error("Erro ao carregar produtos do banco:", error);
+    // Ignora silenciosamente
   }
 }
 

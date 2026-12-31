@@ -82,7 +82,7 @@
   min-height: 380px;
   padding: 12px 20px;
   margin: 0;
-  animation: scrollCarrossel var(--scroll-duration, 30s) linear infinite;
+  animation: scrollCarrossel var(--scroll-duration, 65s) linear infinite;
   will-change: transform;
 }
 
@@ -125,8 +125,8 @@
 .carrossel-vitrines .card-imagem-container {
   position: relative;
   width: 100%;
-  height: 200px;
-  background: #f8fafc;
+  height: 220px; /* Aumentado para dar espaço às badges */
+  background: #ffffff; /* Fundo mais limpo */
   display: flex;
   align-items: center;
   justify-content: center;
@@ -137,7 +137,7 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
-  padding: 12px;
+  padding: 40px 16px 36px 16px; /* Mais espaço em cima para as tags e embaixo para a marca d'água */
   box-sizing: border-box;
   transition: transform 0.4s ease;
 }
@@ -163,6 +163,7 @@
   line-height: 1.35;
   display: -webkit-box;
   -webkit-line-clamp: 2;
+  line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
   height: 2.7em;
@@ -183,49 +184,39 @@
 }
 
 .carrossel-vitrines .card-badges-topo {
-.carrossel-vitrines .card-badges-topo {
   position: absolute;
   top: 10px;
   left: 10px;
   right: 10px;
-  top: 12px;
-  left: 12px;
-  right: 12px;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 8px;
   pointer-events: none;
-  z-index: 6;
   z-index: 10;
 }
 
 .carrossel-vitrines .desconto-tag {
-  background: linear-gradient(135deg, #ef4444, #dc2626);
-  color: #ffffff;
-  font-size: 0.74rem;
   background: linear-gradient(135deg, #ff2a5f 0%, #ef4444 50%, #dc2626 100%);
   color: #ffffff !important;
   font-size: 0.75rem;
   font-weight: 800;
-  padding: 4px 10px;
-  padding: 6px 12px;
+  padding: 6px 10px;
   border-radius: 999px;
   letter-spacing: 0.04em;
-  box-shadow: 0 4px 10px rgba(220, 38, 38, 0.4);
   text-transform: uppercase;
   box-shadow: 0 4px 14px rgba(239, 68, 68, 0.45), 0 2px 4px rgba(0, 0, 0, 0.12);
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  gap: 5px;
   position: relative;
-  overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.3);
   backdrop-filter: blur(4px);
   animation: pulseDescontoGlow 3s ease-in-out infinite;
   margin: 0;
   line-height: 1;
+  white-space: nowrap !important;
+  flex-shrink: 0;
 }
 
 .carrossel-vitrines .desconto-tag i {
@@ -235,32 +226,25 @@
 }
 
 .carrossel-vitrines .frete-gratis-tag {
-  background: linear-gradient(135deg, #10b981, #059669);
-  color: #ffffff;
-  font-size: 0.72rem;
-  font-weight: 700;
-  padding: 4px 9px;
   background: linear-gradient(135deg, #059669 0%, #10b981 50%, #047857 100%);
   color: #ffffff !important;
   font-size: 0.74rem;
   font-weight: 800;
-  padding: 6px 12px;
+  padding: 6px 10px;
   border-radius: 999px;
   letter-spacing: 0.03em;
-  box-shadow: 0 4px 10px rgba(16, 185, 129, 0.35);
-  letter-spacing: 0.04em;
   text-transform: uppercase;
   box-shadow: 0 4px 14px rgba(16, 185, 129, 0.45), 0 2px 4px rgba(0, 0, 0, 0.12);
   margin-left: auto;
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  gap: 6px;
   position: relative;
-  overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.3);
   backdrop-filter: blur(4px);
   line-height: 1;
+  white-space: nowrap !important;
+  flex-shrink: 0;
 }
 
 .carrossel-vitrines .card-meta-tags {
@@ -412,7 +396,7 @@
 }
 
 .carrossel-frete .carrossel-vitrines {
-  animation: scrollCarrossel var(--scroll-duration-frete, 35s) linear infinite;
+  animation: scrollCarrossel var(--scroll-duration-frete, 70s) linear infinite;
 }
 
 /* ===== Responsividade ===== */

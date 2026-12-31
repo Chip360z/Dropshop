@@ -47,14 +47,17 @@ document.addEventListener('DOMContentLoaded', function () {
         // Filtrar cards com transição suave
         cards.forEach(card => {
           const category = card.getAttribute('data-category') || '';
-          const match = filter === 'all' || category.includes(filter);
+          const match = filter === 'all' || category.split(/\s+/).includes(filter);
+          card.dataset.filterMatch = match ? 'true' : 'false';
 
           if (match) {
-            card.style.display = 'flex';
+            card.classList.remove('is-filtered-out');
+            card.style.setProperty('display', 'flex', 'important');
             card.style.opacity = '0';
             card.style.transform = 'translateY(15px) scale(0.97)';
-            
+
             setTimeout(() => {
+              if (card.dataset.filterMatch !== 'true') return;
               card.style.transition = 'opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1), transform 0.3s cubic-bezier(0.16, 1, 0.3, 1)';
               card.style.opacity = '1';
               card.style.transform = 'translateY(0) scale(1)';
@@ -63,8 +66,9 @@ document.addEventListener('DOMContentLoaded', function () {
             card.style.opacity = '0';
             card.style.transform = 'translateY(-10px) scale(0.97)';
             setTimeout(() => {
-              if (card.style.opacity === '0') {
-                card.style.display = 'none';
+              if (card.dataset.filterMatch === 'false') {
+                card.classList.add('is-filtered-out');
+                card.style.setProperty('display', 'none', 'important');
               }
             }, 250);
           }

@@ -112,7 +112,7 @@ header.site-header {
 
 .site-header .logo-text,
 .status-admin #nomeUsuario {
-  background: linear-gradient(90deg, #00f0c6 0%, #00d0ff 50%, #b388ff 100%) !important;
+  background: linear-gradient(90deg, #00f0c6 0%, #00e5ff 50%, #c084fc 100%) !important;
   -webkit-background-clip: text !important;
   background-clip: text !important;
   color: transparent !important;
@@ -631,7 +631,7 @@ header.site-header {
   border-radius: 22px !important;
   padding: 28px 26px !important;
   box-shadow: var(--admin-shadow-sm) !important;
-  display: flex !important;
+  display: flex;
   flex-direction: column !important;
   position: relative !important;
   overflow: hidden !important;

@@ -339,12 +339,62 @@ async function calcularFrete() {
   const isBrasil = pais === "BR";
   const codigoPostal = cepInput ? cepInput.value.trim() : "";
 
+  let carrinho = [];
+  try {
+    carrinho = JSON.parse(localStorage.getItem("carrinho")) || [];
+  } catch (_) {
+    carrinho = [];
+  }
+
+  const wrapperPais = document.querySelector(".frete-pais-wrapper");
+  const inputGroup = document.querySelector(".frete-input-group");
+  const labelFrete = document.querySelector(".resumo-frete label");
+
+  const itensMapeados = carrinho.map(item => {
+    const origem = identificarOrigemProduto(item);
+    const pesoPadrao = origem === 'internacional' ? 0.8 : 0.5;
+    let isFreteGratis = item.freteGratis === true || item.freteGratis === "true" || item.freteGratis === 1 || item.freteGratis === "1";
+    try {
+      const catalogo = JSON.parse(localStorage.getItem("loja") || "[]");
+      const prod = catalogo.find(p => Number(p.id) === Number(item.id));
+      if (prod && (prod.freteGratis === true || prod.freteGratis === "true" || prod.freteGratis === 1 || prod.freteGratis === "1")) {
+        isFreteGratis = true;
+      }
+    } catch (_) {}
+    return {
+      id: Number(item.id),
+      nome: item.nome || "Produto",
+      origem: origem,
+      peso: parseFloat(item.peso) || pesoPadrao,
+      qtd: parseInt(item.qtd) || 1,
+      freteGratis: isFreteGratis
+    };
+  });
+
+  // Se TODOS os produtos do carrinho têm frete grátis, não precisa de CEP nem país:
+  const todosPossuemFreteGratis = itensMapeados.length > 0 && itensMapeados.every(i => i.freteGratis);
+  if (todosPossuemFreteGratis) {
+    if (wrapperPais) wrapperPais.style.display = "none";
+    if (inputGroup) inputGroup.style.display = "none";
+    if (labelFrete) labelFrete.style.display = "none";
+    const resLoc = calcularFreteLocalmente({ pais, cep: "", subtotal: calcularSubtotal(), itens: itensMapeados });
+    if (resLoc && resLoc.opcoes) {
+      renderizarOpcoesFrete(resLoc.opcoes, pais);
+    }
+    return;
+  }
+
+  // Se tem produtos que pagam frete, exibe os campos de CEP/País normalmente
+  if (wrapperPais) wrapperPais.style.display = "";
+  if (inputGroup) inputGroup.style.display = "";
+  if (labelFrete) labelFrete.style.display = "";
+
   // 1. Validação básica antes de enviar
   if (!codigoPostal) {
     if (resultadoFrete) {
       resultadoFrete.innerHTML = `
-        <div style="color: #dc2626; font-size: 0.82rem; margin-top: 6px; padding: 6px 10px; background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px;">
-          <i class="fa-solid fa-triangle-exclamation"></i> Por favor, informe o ${isBrasil ? "CEP" : "Postal Code"}.
+        <div style="color: #64748b; font-size: 0.82rem; margin-top: 6px; padding: 6px 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;">
+          <i class="fa-solid fa-location-dot"></i> Informe o seu ${isBrasil ? "CEP" : "Postal Code"} para calcular as opções de entrega.
         </div>
       `;
     }
@@ -375,36 +425,7 @@ async function calcularFrete() {
     `;
   }
 
-  // 3. Captura itens do carrinho e mapeia no formato solicitado
-  let carrinho = [];
-  try {
-    carrinho = JSON.parse(localStorage.getItem("carrinho")) || [];
-  } catch (_) {
-    carrinho = [];
-  }
-
-  const itensMapeados = carrinho.map(item => {
-    const origem = identificarOrigemProduto(item);
-    const pesoPadrao = origem === 'internacional' ? 0.8 : 0.5;
-    let isFreteGratis = item.freteGratis === true || item.freteGratis === "true" || item.freteGratis === 1 || item.freteGratis === "1";
-    try {
-      const catalogo = JSON.parse(localStorage.getItem("loja") || "[]");
-      const prod = catalogo.find(p => Number(p.id) === Number(item.id));
-      if (prod && (prod.freteGratis === true || prod.freteGratis === "true" || prod.freteGratis === 1 || prod.freteGratis === "1")) {
-        isFreteGratis = true;
-      }
-    } catch (_) {}
-    return {
-      id: Number(item.id),
-      nome: item.nome || "Produto",
-      origem: origem,
-      peso: parseFloat(item.peso) || pesoPadrao,
-      qtd: parseInt(item.qtd) || 1,
-      freteGratis: isFreteGratis
-    };
-  });
-
-  // Estrutura dos dados do carrinho para cotação
+  // 3. Estrutura dos dados do carrinho para cotação
   const dadosCarrinho = {
     pais: selectPais ? selectPais.value : 'BR',
     cep: codigoPostal,
@@ -490,20 +511,26 @@ function renderizarOpcoesFrete(opcoes, paisCodigo) {
   const tipoSalvo = localStorage.getItem("tipoFreteSelecionado");
   const opcaoPadrao = opcoes.find(op => op.tipo === tipoSalvo) || opcoes[0];
 
-  // Se o pedido não cobra frete (Frete Grátis):
-  // Exibe apenas a confirmação elegante de Frete Grátis, sem forçar opção de rádio
-  const todasGratis = opcoes.every(op => op.preco === 0);
+  // Se todos os produtos possuem Frete Grátis ativado:
+  // Oculta a caixa de cálculo de CEP/País e exibe apenas o card informativo de Frete Grátis
+  const wrapperPais = document.querySelector(".frete-pais-wrapper");
+  const inputGroup = document.querySelector(".frete-input-group");
+  const labelFrete = document.querySelector(".resumo-frete label");
+
   if (todasGratis) {
     selecionarFrete(opcaoPadrao.tipo, 0);
+    if (wrapperPais) wrapperPais.style.display = "none";
+    if (inputGroup) inputGroup.style.display = "none";
+    if (labelFrete) labelFrete.style.display = "none";
     resultadoFrete.innerHTML = `
-      <div class="frete-gratis-confirmado" style="display:flex; align-items:center; justify-content:space-between; gap:10px; background:#ecfdf5; border:1.5px solid #a7f3d0; border-radius:10px; padding:10px 14px; margin-top:8px;">
+      <div class="frete-gratis-confirmado" style="display:flex; align-items:center; justify-content:space-between; gap:10px; background:#ecfdf5; border:1.5px solid #a7f3d0; border-radius:10px; padding:10px 14px; margin-top:4px;">
         <div style="display:flex; align-items:center; gap:10px; flex:1; min-width:0;">
           <div style="width:30px; height:30px; border-radius:50%; background:#d1fae5; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
             <i class="fa-solid fa-truck-fast" style="color:#059669; font-size:0.9rem;"></i>
           </div>
           <div style="min-width:0;">
             <strong style="display:block; font-size:0.86rem; color:#065f46; font-weight:700; line-height:1.2;">${opcaoPadrao.nome}</strong>
-            <span style="font-size:0.75rem; color:#047857; display:block; margin-top:2px;">Prazo estimado: ${opcaoPadrao.prazo} • Nenhuma taxa cobrada</span>
+            <span style="font-size:0.75rem; color:#047857; display:block; margin-top:2px;">Prazo estimado: ${opcaoPadrao.prazo} • Nenhuma taxa de frete</span>
           </div>
         </div>
         <span style="font-weight:900; color:#047857; font-size:0.82rem; white-space:nowrap; flex-shrink:0; background:#a7f3d0; padding:4px 9px; border-radius:6px; letter-spacing:0.5px;">
@@ -513,6 +540,11 @@ function renderizarOpcoesFrete(opcoes, paisCodigo) {
     `;
     return;
   }
+
+  // Se tem produtos que pagam frete: garante que os campos de CEP e país estejam visíveis
+  if (wrapperPais) wrapperPais.style.display = "";
+  if (inputGroup) inputGroup.style.display = "";
+  if (labelFrete) labelFrete.style.display = "";
 
   // Quando o produto/carrinho cobra frete: exibe as opções para escolha
   let html = `<div class="frete-opcoes-lista" style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">`;
@@ -676,11 +708,8 @@ function inicializarEventosFrete() {
     cepInput.value = (paisSalvo === "BR") ? formatarCepMascara(cepSalvo) : cepSalvo;
   }
 
-  // 5. Verificação inicial (se já tiver frete calculado ou compra >= R$ 100)
-  const subtotal = calcularSubtotal();
-  if (subtotal >= 100 || cepSalvo) {
-    calcularFrete();
-  }
+  // 5. Verificação inicial (se já tiver frete calculado ou se tem frete grátis garantido)
+  calcularFrete();
 }
 
 // Expõe globalmente para quando o carrinho mudar de quantidade

@@ -680,37 +680,8 @@ body.admin-loja-mode #btnNovaVitrine.btn-adicionar {
   box-shadow: 0 0 12px rgba(255, 255, 255, 0.5);
 }
 
-/* Barra de progresso do auto-play */
-.promo-carousel::after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  height: 4px;
-  background: linear-gradient(90deg, #6366f1, #a78bfa, #ec4899);
-  border-radius: 0 0 20px 20px;
-  animation: promoProgress 5s linear infinite;
-  z-index: 6;
-}
-
-@keyframes promoProgress {
-  from { width: 0%; }
-  to   { width: 100%; }
-}
-
-/* Sombra embaixo do carrossel */
-.promo-carousel::before {
-  content: "";
-  position: absolute;
-  bottom: -10px;
-  left: 5%;
-  width: 90%;
-  height: 20px;
-  background: rgba(99, 102, 241, 0.15);
-  filter: blur(16px);
-  border-radius: 50%;
-  z-index: -1;
-}
+/* Barra de progresso do auto-play removida */
+/* Sombra embaixo do carrossel removida */
 
 /* ========== Breadcrumb ========== */
 .loja-breadcrumb {
