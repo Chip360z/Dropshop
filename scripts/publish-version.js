@@ -93,9 +93,12 @@ function main() {
   updateAppVersions(newVersion);
   console.log(`1/4 Versão atualizada no site e no app: V${oldVersion} -> V${newVersion}`);
 
-  console.log("2/5 Exportando produtos do site para o app...");
+  console.log("2/5 Exportando produtos e ícones do app...");
   try {
     run("node scripts/sync-products-to-app.js");
+  } catch (_) {}
+  try {
+    run("node scripts/generate-apk-icon.js");
   } catch (_) {}
 
   console.log("3/5 Atualizando pasta docs...");

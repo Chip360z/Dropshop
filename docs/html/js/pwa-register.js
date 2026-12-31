@@ -4,7 +4,7 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "V1.0.37";
+  const APP_VERSION = "V1.0.38";
   if (typeof window !== "undefined") window.APP_VERSION = APP_VERSION;
 
   if (typeof window === "undefined") return;
@@ -144,17 +144,13 @@
         <div>🔒 <strong>Compra Segura</strong> e app 100% verificado</div>
       </div>
       <button id="apkPopupDownloadBtn" type="button" style="width:100%;padding:13px 18px;border:none;border-radius:14px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#050a14;font-size:0.98rem;font-weight:900;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 8px 24px rgba(245,158,11,0.4);">
-        <i class="fa-brands fa-android" style="font-size:1.15rem;"></i> Baixar & Instalar APK Agora
+        <i class="fa-solid fa-mobile-screen-button" style="font-size:1.15rem;"></i> Instalar App Agora
       </button>
       <div id="apkInstallSteps" style="display:none;margin-top:12px;text-align:left;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.4);border-radius:12px;padding:11px 13px;font-size:0.8rem;color:#d1fae5;line-height:1.45;">
-        <strong>📲 Download iniciado! Como instalar no celular:</strong><br/>
-        1. Toque em <strong>Abrir</strong> quando o download de <code>mix-promocao.apk</code> terminar.<br/>
-        2. Se o Android pedir, toque em <strong>Configurações → Permitir desta fonte</strong>.<br/>
-        3. Toque em <strong>Instalar</strong> para abrir a loja!
+        <strong>📲 Como instalar direto no seu celular:</strong><br/>
+        • <strong>Android (Chrome):</strong> Toque nos <strong>3 pontinhos (⋮)</strong> no canto superior e selecione <strong>Instalar aplicativo</strong>.<br/>
+        • <strong>iPhone (Safari):</strong> Toque em <strong>Compartilhar (↑)</strong> e depois em <strong>Adicionar à Tela de Início</strong>.
       </div>
-      <button id="apkPopupPwaBtn" type="button" style="display:none;width:100%;margin-top:8px;padding:10px;border-radius:12px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.06);color:#e2e8f0;font-size:0.84rem;font-weight:700;cursor:pointer;">
-        <i class="fa-solid fa-globe"></i> Instalar Atalho Rápido (PWA)
-      </button>
       <button id="apkPopupLaterBtn" type="button" style="margin-top:10px;background:transparent;border:none;color:#94a3b8;font-size:0.82rem;cursor:pointer;">
         Continuar no site por enquanto
       </button>
@@ -175,28 +171,21 @@
 
     const btnDown = card.querySelector("#apkPopupDownloadBtn");
     const stepsBox = card.querySelector("#apkInstallSteps");
-    btnDown.addEventListener("click", () => {
-      const url = getApkDownloadUrl();
-      const a = document.createElement("a");
-      a.href = url;
-      a.setAttribute("download", "mix-promocao.apk");
-      a.rel = "noopener noreferrer";
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
+    btnDown.addEventListener("click", async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        try {
+          const choice = await deferredPrompt.userChoice;
+          if (choice && choice.outcome === "accepted") {
+            deferredPrompt = null;
+            closePopup();
+            return;
+          }
+        } catch (_) {}
+        deferredPrompt = null;
+      }
       if (stepsBox) stepsBox.style.display = "block";
     });
-
-    const btnPwa = card.querySelector("#apkPopupPwaBtn");
-    if (deferredPrompt && btnPwa) {
-      btnPwa.style.display = "block";
-      btnPwa.addEventListener("click", async () => {
-        deferredPrompt.prompt();
-        try { await deferredPrompt.userChoice; } catch (_) {}
-        deferredPrompt = null;
-        closePopup();
-      });
-    }
   }
 
   function removeBanner() {

@@ -1,7 +1,7 @@
 {
   "name": "MIX-PROMOÇÃO | Loja Virtual",
   "short_name": "MIX-PROMOÇÃO",
-  "version": "1.0.37",
+  "version": "1.0.38",
   "description": "Loja virtual MIX-PROMOÇÃO - Ofertas exclusivas, catálogo de produtos, carrinho e pedidos.",
   "start_url": "./index.html",
   "scope": "./",
@@ -12,16 +12,22 @@
   "lang": "pt-BR",
   "icons": [
     {
-      "src": "./icons/icon-192.svg",
+      "src": "./icons/icon-192.png",
       "sizes": "192x192",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "./icons/icon-512.svg",
+      "src": "./icons/icon-512.png",
       "sizes": "512x512",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
     }
   ]
 }

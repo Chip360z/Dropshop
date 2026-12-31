@@ -53,6 +53,12 @@ async function generateIcons() {
 
   const svgBuf = Buffer.from(ICON_SVG);
 
+  // Gera também os ícones PNG para o PWA (necessário para o botão nativo "Instalar App" no Chrome Android)
+  const pwaIconsDir = path.join(rootDir, "src", "public", "icons");
+  if (!fs.existsSync(pwaIconsDir)) fs.mkdirSync(pwaIconsDir, { recursive: true });
+  await sharp(svgBuf).resize(192, 192).png().toFile(path.join(pwaIconsDir, "icon-192.png"));
+  await sharp(svgBuf).resize(512, 512).png().toFile(path.join(pwaIconsDir, "icon-512.png"));
+
   for (const item of MIPMAP_SIZES) {
     const targetDir = path.join(resDir, item.folder);
     if (!fs.existsSync(targetDir)) fs.mkdirSync(targetDir, { recursive: true });
