@@ -1331,3 +1331,333 @@ body {
   color: #16a34a;
   font-weight: 700;
 }
+
+/* Pagamento PagBank no App */
+.pagbank-total-banner {
+  background: #f0fdf4;
+  border: 1px solid #86efac;
+  color: #166534;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 0.92rem;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.pb-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.pb-select {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  font-size: 0.94rem;
+  background: #ffffff;
+}
+
+.pb-card-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.pb-result-box {
+  margin-top: 12px;
+  padding: 14px;
+  border-radius: 14px;
+  background: #f0fdfa;
+  border: 1px solid #99f6e4;
+  text-align: center;
+}
+
+.pb-result-box img {
+  max-width: 190px;
+  margin: 8px auto;
+  display: block;
+  border-radius: 8px;
+}
+
+.pb-copy-row {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.pb-copy-row input {
+  flex: 1;
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  font-size: 0.78rem;
+}
+
+/* Página Ajuda & Suporte no App */
+.help-hero-card {
+  background: linear-gradient(145deg, #0f172a 0%, #1e1b4b 60%, #050a14 100%);
+  color: #ffffff;
+  border-radius: 18px;
+  padding: 20px 16px;
+  text-align: center;
+  border: 1px solid rgba(139, 92, 246, 0.35);
+  margin-bottom: 14px;
+}
+
+.help-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  margin-bottom: 10px;
+}
+
+.help-hero-card h3 {
+  font-size: 1.25rem;
+  font-weight: 900;
+  line-height: 1.25;
+  margin: 0 0 10px;
+}
+
+.help-hero-card h3 span {
+  color: #a78bfa;
+}
+
+.help-sub-box {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  padding: 12px;
+  font-size: 0.82rem;
+  color: #cbd5e1;
+  line-height: 1.45;
+  margin-bottom: 12px;
+}
+
+.help-hero-btns {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
+.help-channels-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.help-channel-card {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 12px 10px;
+  text-align: center;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.help-channel-card i {
+  font-size: 1.3rem;
+  color: #4f46e5;
+}
+
+.help-channel-card strong {
+  font-size: 0.82rem;
+  color: #0f172a;
+}
+
+.help-channel-card span {
+  font-size: 0.72rem;
+  color: #64748b;
+}
+
+.help-steps-box {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 12px;
+  font-size: 0.82rem;
+  color: #334155;
+  line-height: 1.55;
+}
+
+/* Pagamento PagBank no App */
+.pagbank-total-banner {
+  background: #f0fdf4;
+  border: 1px solid #86efac;
+  color: #166534;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 0.92rem;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.pb-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.pb-select {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  font-size: 0.94rem;
+  background: #ffffff;
+}
+
+.pb-card-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.pb-result-box {
+  margin-top: 12px;
+  padding: 14px;
+  border-radius: 14px;
+  background: #f0fdfa;
+  border: 1px solid #99f6e4;
+  text-align: center;
+}
+
+.pb-result-box img {
+  max-width: 190px;
+  margin: 8px auto;
+  display: block;
+  border-radius: 8px;
+}
+
+.pb-copy-row {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.pb-copy-row input {
+  flex: 1;
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  font-size: 0.78rem;
+}
+
+/* Página Ajuda & Suporte no App */
+.help-hero-card {
+  background: linear-gradient(145deg, #0f172a 0%, #1e1b4b 60%, #050a14 100%);
+  color: #ffffff;
+  border-radius: 18px;
+  padding: 20px 16px;
+  text-align: center;
+  border: 1px solid rgba(139, 92, 246, 0.35);
+  margin-bottom: 14px;
+}
+
+.help-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  margin-bottom: 10px;
+}
+
+.help-hero-card h3 {
+  font-size: 1.25rem;
+  font-weight: 900;
+  line-height: 1.25;
+  margin: 0 0 10px;
+}
+
+.help-hero-card h3 span {
+  color: #a78bfa;
+}
+
+.help-sub-box {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  padding: 12px;
+  font-size: 0.82rem;
+  color: #cbd5e1;
+  line-height: 1.45;
+  margin-bottom: 12px;
+}
+
+.help-hero-btns {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
+.help-channels-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.help-channel-card {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 12px 10px;
+  text-align: center;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.help-channel-card i {
+  font-size: 1.3rem;
+  color: #4f46e5;
+}
+
+.help-channel-card strong {
+  font-size: 0.82rem;
+  color: #0f172a;
+}
+
+.help-channel-card span {
+  font-size: 0.72rem;
+  color: #64748b;
+}
+
+.help-steps-box {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 12px;
+  font-size: 0.82rem;
+  color: #334155;
+  line-height: 1.55;
+}

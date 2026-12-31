@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>MIX-PROMOÇÃO</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <script src="https://assets.pagseguro.com.br/checkout-sdk-js/rc/dist/browser/pagseguro.min.js"></script>
   <link rel="stylesheet" href="./css/app.css" />
 </head>
 <body>
@@ -353,6 +354,76 @@
           <i class="fa-solid fa-plug-circle-check"></i> Conectar e Sincronizar
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- Modal de Pagamento PagBank (PIX, Cartão e Boleto) -->
+  <div id="pagbankModal" class="modal-overlay" aria-hidden="true">
+    <div class="modal-sheet">
+      <div class="modal-sheet-header">
+        <h2><i class="fa-solid fa-lock"></i> Pagamento PagBank</h2>
+        <button id="closePagbankModal" class="modal-close-inline" type="button" aria-label="Fechar">&times;</button>
+      </div>
+      <div id="pagbankTotalBanner" class="pagbank-total-banner">Total a pagar: <strong>R$ 0,00</strong></div>
+      <form id="appPagbankForm" class="auth-form">
+        <label>CPF</label>
+        <input id="pbCpf" type="text" placeholder="000.000.000-00" required />
+        <label>Telefone / WhatsApp</label>
+        <input id="pbTelefone" type="tel" placeholder="(00) 00000-0000" required />
+        <div class="pb-grid-2">
+          <div>
+            <label>CEP</label>
+            <input id="pbCep" type="text" placeholder="00000-000" required style="width:100%;" />
+          </div>
+          <div>
+            <label>Estado (UF)</label>
+            <input id="pbEstado" type="text" placeholder="SP" maxlength="2" required style="width:100%;text-transform:uppercase;" />
+          </div>
+        </div>
+        <label>Rua / Avenida</label>
+        <input id="pbRua" type="text" placeholder="Nome da rua" required />
+        <div class="pb-grid-2">
+          <div>
+            <label>Número</label>
+            <input id="pbNumero" type="text" placeholder="123" required style="width:100%;" />
+          </div>
+          <div>
+            <label>Bairro</label>
+            <input id="pbBairro" type="text" placeholder="Centro" required style="width:100%;" />
+          </div>
+        </div>
+
+        <label>Forma de Pagamento (PagBank)</label>
+        <select id="pbMetodo" class="pb-select">
+          <option value="pix">PIX (QR Code Instantâneo)</option>
+          <option value="credito">Cartão de Crédito</option>
+          <option value="debito">Cartão de Débito</option>
+          <option value="boleto">Boleto Bancário</option>
+        </select>
+
+        <div id="pbCardFields" class="pb-card-fields" style="display:none;">
+          <label>Número do Cartão</label>
+          <input id="pbCardNumber" type="text" placeholder="0000 0000 0000 0000" maxlength="19" />
+          <label>Nome no Cartão</label>
+          <input id="pbCardHolder" type="text" placeholder="COMO ESTA NO CARTAO" />
+          <div class="pb-grid-2">
+            <div>
+              <label>Validade (MM/AA)</label>
+              <input id="pbCardExpiry" type="text" placeholder="12/29" maxlength="5" style="width:100%;" />
+            </div>
+            <div>
+              <label>CVV</label>
+              <input id="pbCardCvv" type="password" placeholder="123" maxlength="4" style="width:100%;" />
+            </div>
+          </div>
+        </div>
+
+        <p id="pbErrorMsg" class="form-msg"></p>
+        <button id="btnSubmitPagbank" class="btn-primary btn-full" type="submit">
+          <i class="fa-solid fa-shield-halved"></i> Confirmar Pagamento
+        </button>
+      </form>
+      <div id="appPagbankResult" class="pb-result-box" style="display:none;"></div>
     </div>
   </div>
 

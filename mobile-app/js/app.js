@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "V1.0.27";
+  const APP_VERSION = "V1.0.28";
   const CACHE_KEY = "mix_app_produtos_cache";
   const CART_KEY = "mix_app_carrinho";
   const API_OVERRIDE_KEY = "mix_app_api_url";
@@ -104,6 +104,16 @@
   const serverUrlInput = document.getElementById("serverUrlInput");
   const serverConfigMsg = document.getElementById("serverConfigMsg");
   const btnSaveServer = document.getElementById("btnSaveServer");
+  const pagbankModal = document.getElementById("pagbankModal");
+  const closePagbankModal = document.getElementById("closePagbankModal");
+  const pagbankTotalBanner = document.getElementById("pagbankTotalBanner");
+  const appPagbankForm = document.getElementById("appPagbankForm");
+  const pbMetodo = document.getElementById("pbMetodo");
+  const pbCardFields = document.getElementById("pbCardFields");
+  const pbErrorMsg = document.getElementById("pbErrorMsg");
+  const btnSubmitPagbank = document.getElementById("btnSubmitPagbank");
+  const appPagbankResult = document.getElementById("appPagbankResult");
+  let pagBankPublicKey = null;
   let chatConversationId = localStorage.getItem(CHAT_CONV_KEY) || null;
   let chatHumanMode = localStorage.getItem(CHAT_HUMAN_KEY) === "1";
   let chatPollingTimer = null;
@@ -230,21 +240,71 @@
         <p>• Direito de arrependimento e troca em até 7 dias após o recebimento.<br/>• Pagamentos via PIX (com 10% OFF), cartão em até 12x sem juros ou boleto.</p>
       `;
     } else if (type === "ajuda") {
-      infoModalTitle.innerHTML = '<i class="fa-solid fa-circle-question"></i> Ajuda & Suporte';
+      infoModalTitle.innerHTML = '<i class="fa-solid fa-headset"></i> Ajuda & Suporte';
       infoModalBody.innerHTML = `
-        <p>Precisa de ajuda com um pedido ou dúvida sobre produtos?</p>
-        <p>• Atendimento 24h pelo chat do aplicativo ou site oficial <strong>MIX-PROMOÇÃO</strong>.<br/>• Para sincronizar os produtos agora, toque em <strong>Atualizar</strong> no topo da tela.</p>
-        <button id="btnOpenChatFromHelp" class="btn-primary btn-full" type="button">
-          <i class="fa-solid fa-headset"></i> Abrir Chat com Suporte
-        </button>
+        <div class="help-hero-card">
+          <div class="help-pill"><i class="fa-solid fa-headset"></i> AJUDA & SUPORTE</div>
+          <h3>Como entrar em <span>contato com o Suporte</span></h3>
+          <div class="help-sub-box">
+            <strong>💡 Suporte pelo Minha Conta</strong><br/>
+            Você pode abrir um chamado pelo painel Minha Conta, conversar pelo Chat Inteligente 24h ou usar qualquer canal de atendimento abaixo.
+          </div>
+          <div class="help-hero-btns">
+            <button id="btnHelpOpenChat" class="btn-primary" type="button"><i class="fa-solid fa-comments"></i> Abrir Chat</button>
+            <button id="btnHelpScrollSteps" class="btn-secondary" type="button"><i class="fa-solid fa-list-check"></i> Passo a passo</button>
+          </div>
+        </div>
+
+        <div class="help-channels-grid">
+          <button id="chChat" class="help-channel-card" type="button">
+            <i class="fa-solid fa-robot"></i>
+            <strong>Chat 24h</strong>
+            <span>MixIA & Atendimento</span>
+          </button>
+          <button id="chWhatsapp" class="help-channel-card" type="button">
+            <i class="fa-brands fa-whatsapp" style="color:#16a34a;"></i>
+            <strong>WhatsApp</strong>
+            <span>Mensagem direta</span>
+          </button>
+          <button id="chEmail" class="help-channel-card" type="button">
+            <i class="fa-solid fa-envelope" style="color:#2563eb;"></i>
+            <strong>E-mail</strong>
+            <span>suporte@mixpromocao.com</span>
+          </button>
+          <button id="chConta" class="help-channel-card" type="button">
+            <i class="fa-solid fa-user-shield" style="color:#d97706;"></i>
+            <strong>Minha Conta</strong>
+            <span>Entrar ou Cadastrar</span>
+          </button>
+        </div>
+
+        <div id="helpStepsSection" class="help-steps-box">
+          <strong>📋 Passo a passo para atendimento:</strong><br/>
+          1. Acesse o menu <strong>☰ → Entrar / Minha Conta</strong> para identificar seu pedido.<br/>
+          2. Toque em <strong>Chat 24h</strong> ou no botão flutuante de suporte.<br/>
+          3. Se precisar falar com nossa equipe, peça por <strong>atendimento</strong> no chat.
+        </div>
       `;
-      const btnHelpChat = infoModalBody.querySelector("#btnOpenChatFromHelp");
-      if (btnHelpChat) {
-        btnHelpChat.addEventListener("click", () => {
-          infoModal.classList.remove("open");
-          openSupportChat();
-        });
-      }
+
+      const openChatAction = () => {
+        infoModal.classList.remove("open");
+        openSupportChat();
+      };
+      infoModalBody.querySelector("#btnHelpOpenChat")?.addEventListener("click", openChatAction);
+      infoModalBody.querySelector("#chChat")?.addEventListener("click", openChatAction);
+      infoModalBody.querySelector("#btnHelpScrollSteps")?.addEventListener("click", () => {
+        infoModalBody.querySelector("#helpStepsSection")?.scrollIntoView({ behavior: "smooth" });
+      });
+      infoModalBody.querySelector("#chWhatsapp")?.addEventListener("click", () => {
+        window.open("https://wa.me/5500000000000?text=" + encodeURIComponent("Olá! Preciso de ajuda na loja MIX-PROMOÇÃO."), "_blank");
+      });
+      infoModalBody.querySelector("#chEmail")?.addEventListener("click", () => {
+        window.location.href = "mailto:suporte@mixpromocao.com.br?subject=Suporte%20MIX-PROMOCAO";
+      });
+      infoModalBody.querySelector("#chConta")?.addEventListener("click", () => {
+        infoModal.classList.remove("open");
+        openAuthModal();
+      });
     }
     infoModal.classList.add("open");
   }
@@ -929,13 +989,44 @@
     if (btnSync) btnSync.classList.remove("is-spinning");
   }
 
+  function getCartTotals() {
+    const subtotal = cart.reduce((sum, item) => sum + (item.preco || 0) * (item.qty || 1), 0);
+    const cupomObj = appliedCoupon ? CUPONS_VALIDOS[appliedCoupon] : null;
+    const desconto = (cupomObj && subtotal >= cupomObj.minValor) ? subtotal * (cupomObj.percentual / 100) : 0;
+    const finalTotal = Math.max(0, subtotal - desconto);
+    const frete = finalTotal >= 100 ? 0 : 0;
+    return { subtotal, desconto, finalTotal, frete };
+  }
+
+  async function openPagbankCheckout() {
+    if (!pagbankModal) return;
+    const { finalTotal } = getCartTotals();
+    if (pagbankTotalBanner) {
+      pagbankTotalBanner.innerHTML = `<span>Total a pagar:</span><strong>${formatMoney(finalTotal)}</strong>`;
+    }
+    if (appPagbankResult) {
+      appPagbankResult.style.display = "none";
+      appPagbankResult.innerHTML = "";
+    }
+    if (appPagbankForm) appPagbankForm.style.display = "flex";
+    if (pbErrorMsg) pbErrorMsg.textContent = "";
+    pagbankModal.classList.add("open");
+
+    try {
+      const base = await resolveApiBase();
+      const resp = await fetch(`${base.replace(/\/$/, "")}/api/pagbank/public-key`, {
+        headers: { "Content-Type": "application/json", "x-use-pagbank-fake": "1" }
+      });
+      if (resp.ok) {
+        const data = await resp.json();
+        if (data && data.sucesso && data.publicKey) pagBankPublicKey = data.publicKey;
+      }
+    } catch (_) {}
+  }
+
   function finishOrder() {
-    const clienteNome = [currentUser.nome, currentUser.sobrenome].filter(Boolean).join(" ") || currentUser.email;
-    alert(`Pedido registrado para ${clienteNome}! Em breve nossa equipe entrará em contato.`);
-    cart = [];
-    saveCart();
-    renderCartModal();
     cartModal.classList.remove("open");
+    openPagbankCheckout();
   }
 
   function initEvents() {
@@ -1009,6 +1100,148 @@
     }
 
     if (closeInfoModal) closeInfoModal.addEventListener("click", () => infoModal.classList.remove("open"));
+    if (closePagbankModal && pagbankModal) {
+      closePagbankModal.addEventListener("click", () => pagbankModal.classList.remove("open"));
+      pagbankModal.addEventListener("click", (e) => {
+        if (e.target === pagbankModal) pagbankModal.classList.remove("open");
+      });
+    }
+    if (pbMetodo && pbCardFields) {
+      pbMetodo.addEventListener("change", () => {
+        pbCardFields.style.display = (pbMetodo.value === "credito" || pbMetodo.value === "debito") ? "flex" : "none";
+      });
+    }
+    if (appPagbankForm) {
+      appPagbankForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const metodo = pbMetodo ? pbMetodo.value : "pix";
+        const { subtotal, finalTotal, frete } = getCartTotals();
+        const fatorDesconto = subtotal > 0 ? (finalTotal / subtotal) : 1;
+
+        const cliente = {
+          nome: [currentUser?.nome, currentUser?.sobrenome].filter(Boolean).join(" ") || "Cliente App",
+          email: currentUser?.email || "",
+          cpf: (document.getElementById("pbCpf")?.value || "").trim(),
+          telefone: (document.getElementById("pbTelefone")?.value || "").trim(),
+          cep: (document.getElementById("pbCep")?.value || "").trim(),
+          endereco: {
+            rua: (document.getElementById("pbRua")?.value || "").trim(),
+            numero: (document.getElementById("pbNumero")?.value || "").trim(),
+            bairro: (document.getElementById("pbBairro")?.value || "").trim(),
+            estado: (document.getElementById("pbEstado")?.value || "").trim().toUpperCase()
+          }
+        };
+
+        const itens = cart.map((item) => ({
+          id: item.id || "item",
+          nome: item.nome || "Produto",
+          quantidade: Number(item.qty || 1),
+          precoUnitario: Number(((item.preco || 0) * fatorDesconto).toFixed(2))
+        }));
+
+        if (pbErrorMsg) {
+          pbErrorMsg.textContent = "Processando pagamento via PagBank...";
+          pbErrorMsg.style.color = "#475569";
+        }
+        if (btnSubmitPagbank) btnSubmitPagbank.disabled = true;
+
+        try {
+          const base = await resolveApiBase();
+          const referencia = `MIX-APP-${Date.now()}`;
+          let endpoint = `${base.replace(/\/$/, "")}/api/pagbank/${metodo}`;
+          let payload = { referencia, cliente, itens, frete };
+
+          if (metodo === "credito" || metodo === "debito") {
+            const num = (document.getElementById("pbCardNumber")?.value || "").replace(/\s/g, "");
+            const val = (document.getElementById("pbCardExpiry")?.value || "").trim();
+            const cvv = (document.getElementById("pbCardCvv")?.value || "").trim();
+            const titular = (document.getElementById("pbCardHolder")?.value || cliente.nome).trim();
+            const [mes = "", ano = ""] = val.split("/");
+
+            if (!num || !mes || !ano || !cvv) {
+              throw new Error("Preencha todos os dados do cartão.");
+            }
+
+            let encrypted = null;
+            if (typeof PagSeguro !== "undefined" && PagSeguro.encryptCard && pagBankPublicKey) {
+              const enc = PagSeguro.encryptCard({
+                publicKey: pagBankPublicKey,
+                holder: titular,
+                number: num,
+                expMonth: mes,
+                expYear: ano.length === 2 ? "20" + ano : ano,
+                securityCode: cvv
+              });
+              if (!enc.hasErrors) encrypted = enc.encryptedCard;
+            }
+            if (!encrypted) {
+              encrypted = btoa(JSON.stringify({ number: num, exp_month: mes, exp_year: "20" + ano, security_code: cvv }));
+            }
+            endpoint = `${base.replace(/\/$/, "")}/api/pagbank/cartao`;
+            payload = { referencia, cliente, itens, frete, tipo: metodo, cartao: { encrypted } };
+          }
+
+          const res = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+          if (!res.ok || !data.sucesso) {
+            throw new Error(data.mensagem || "Erro ao processar pagamento no PagBank.");
+          }
+
+          appPagbankForm.style.display = "none";
+          appPagbankResult.style.display = "block";
+
+          if (metodo === "pix" && data.qrCode) {
+            appPagbankResult.innerHTML = `
+              <h3 style="color:#0f766e;margin-bottom:6px;">PIX Gerado via PagBank!</h3>
+              ${data.qrCode.imagemBase64 ? `<img src="${data.qrCode.imagemBase64}" alt="QR Code PIX" />` : ""}
+              <div class="pb-copy-row">
+                <input id="pbPixCode" type="text" readonly value="${escapeHtml(data.qrCode.texto || "")}" />
+                <button id="btnCopyPbPix" class="btn-primary" type="button">Copiar</button>
+              </div>
+              <p style="font-size:0.8rem;color:#475569;margin-top:8px;">Pedido: <strong>${escapeHtml(data.pedidoId || referencia)}</strong></p>
+            `;
+            const copyBtn = appPagbankResult.querySelector("#btnCopyPbPix");
+            if (copyBtn) {
+              copyBtn.addEventListener("click", () => {
+                const inp = appPagbankResult.querySelector("#pbPixCode");
+                if (inp && navigator.clipboard) navigator.clipboard.writeText(inp.value).catch(() => {});
+                copyBtn.textContent = "Copiado!";
+              });
+            }
+          } else if (metodo === "boleto") {
+            const linha = data.boleto?.linhaDigitavel || data.linhaDigitavel || "";
+            appPagbankResult.innerHTML = `
+              <h3 style="color:#92400e;margin-bottom:6px;">Boleto Gerado via PagBank!</h3>
+              <div class="pb-copy-row">
+                <input id="pbBoletoCode" type="text" readonly value="${escapeHtml(linha)}" />
+                <button id="btnCopyPbBoleto" class="btn-primary" type="button">Copiar</button>
+              </div>
+              <p style="font-size:0.8rem;color:#475569;margin-top:8px;">Pedido: <strong>${escapeHtml(data.pedidoId || referencia)}</strong></p>
+            `;
+          } else {
+            appPagbankResult.innerHTML = `
+              <h3 style="color:#15803d;margin-bottom:6px;">✅ Pagamento Confirmado!</h3>
+              <p style="font-size:0.88rem;color:#334155;">Seu pedido <strong>${escapeHtml(data.pedidoId || referencia)}</strong> foi processado com sucesso via PagBank.</p>
+            `;
+          }
+
+          cart = [];
+          saveCart();
+          renderCartModal();
+        } catch (err) {
+          if (pbErrorMsg) {
+            pbErrorMsg.textContent = err.message || "Falha ao conectar ao PagBank no servidor.";
+            pbErrorMsg.style.color = "#ef4444";
+          }
+        } finally {
+          if (btnSubmitPagbank) btnSubmitPagbank.disabled = false;
+        }
+      });
+    }
     if (infoModal) {
       infoModal.addEventListener("click", (e) => {
         if (e.target === infoModal) infoModal.classList.remove("open");
