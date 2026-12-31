@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "V1.0.12";
+  const APP_VERSION = "V1.0.13";
   const CACHE_KEY = "mix_app_produtos_cache";
   const CART_KEY = "mix_app_carrinho";
   const API_OVERRIDE_KEY = "mix_app_api_url";
@@ -9,6 +9,7 @@
 
   const API_CANDIDATES = [
     localStorage.getItem(API_OVERRIDE_KEY),
+    window.MIX_LOCAL_LAN_URL,
     "https://dropshop-api.onrender.com",
     "http://10.0.2.2:3000",
     "http://localhost:3000",

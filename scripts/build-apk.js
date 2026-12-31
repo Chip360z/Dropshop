@@ -34,7 +34,34 @@ function ensureLocalProperties(sdkDir) {
   fs.writeFileSync(localPropsPath, `sdk.dir=${escaped}\n`, "utf8");
 }
 
+function getLocalLanIp() {
+  const nets = os.networkInterfaces();
+  for (const name of Object.keys(nets)) {
+    for (const net of nets[name] || []) {
+      if (net.family === "IPv4" && !net.internal) {
+        return net.address;
+      }
+    }
+  }
+  return "";
+}
+
+function writeServerConfig() {
+  const ip = getLocalLanIp();
+  const lanUrl = ip ? `http://${ip}:3000` : "";
+  const cfgPath = path.join(rootDir, "mobile-app", "js", "server-config.js");
+  fs.writeFileSync(
+    cfgPath,
+    `// Gerado automaticamente pelo build-apk.js\nwindow.MIX_LOCAL_LAN_URL = ${JSON.stringify(lanUrl)};\n`,
+    "utf8"
+  );
+  if (lanUrl) {
+    console.log(`Servidor local do PC configurado no APK: ${lanUrl}`);
+  }
+}
+
 function main() {
+  writeServerConfig();
   if (!fs.existsSync(capCoreDir) || !fs.existsSync(capAndroidDir)) {
     console.log("1/4 Instalando Capacitor e plataforma Android...");
     run("npm install --save-dev @capacitor/core @capacitor/cli @capacitor/android");
