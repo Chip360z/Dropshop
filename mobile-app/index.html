@@ -27,11 +27,20 @@
 
   <!-- Cabeçalho do App -->
   <header class="app-header">
-    <div class="app-logo">
-      <span class="logo-cart">🛒</span>
-      <span class="logo-text">
-        <span class="brand-mix">MIX</span><span class="brand-promo">PROMOÇÃO</span>
-      </span>
+    <div class="app-header-left">
+      <button id="btnMenuToggle" class="menu-hamburger-btn" type="button" aria-label="Abrir menu">
+        <span class="hamburger-bars" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+        </span>
+      </button>
+      <div class="app-logo">
+        <span class="logo-cart">🛒</span>
+        <span class="logo-text">
+          <span class="brand-mix">MIX</span><span class="brand-promo">PROMOÇÃO</span>
+        </span>
+      </div>
     </div>
     <div class="app-header-actions">
       <span id="appVersionBadge" class="version-pill">V1.0.5</span>
@@ -44,6 +53,32 @@
       </button>
     </div>
   </header>
+
+  <!-- Menu Lateral (Drawer) -->
+  <div id="drawerOverlay" class="drawer-overlay" aria-hidden="true">
+    <aside class="app-drawer" aria-label="Menu do aplicativo">
+      <div class="drawer-header">
+        <div class="drawer-user-avatar"><i class="fa-solid fa-user"></i></div>
+        <div class="drawer-user-info">
+          <strong id="drawerUserName">Visitante</strong>
+          <span id="drawerUserEmail">Entre na sua conta</span>
+        </div>
+        <button id="btnCloseDrawer" class="drawer-close" type="button" aria-label="Fechar menu">&times;</button>
+      </div>
+      <nav class="drawer-nav">
+        <button class="drawer-link" data-action="loja" type="button"><i class="fa-solid fa-store"></i> Loja Virtual</button>
+        <button class="drawer-link" data-action="ofertas" type="button"><i class="fa-solid fa-bolt"></i> Ofertas em Destaque</button>
+        <button class="drawer-link" data-action="conta" type="button"><i class="fa-solid fa-user-check"></i> Minha Conta / Entrar</button>
+        <button class="drawer-link" data-action="carrinho" type="button"><i class="fa-solid fa-cart-shopping"></i> Meu Carrinho</button>
+        <button class="drawer-link" data-action="atualizar" type="button"><i class="fa-solid fa-arrows-rotate"></i> Atualizar Produtos</button>
+        <button class="drawer-link" data-action="servidor" type="button"><i class="fa-solid fa-server"></i> Configurar Servidor</button>
+        <button id="btnDrawerLogout" class="drawer-link drawer-logout" data-action="sair" type="button" style="display:none;"><i class="fa-solid fa-right-from-bracket"></i> Sair da Conta</button>
+      </nav>
+      <div class="drawer-footer">
+        <span id="drawerVersion">MIX-PROMOÇÃO V1.0.5</span>
+      </div>
+    </aside>
+  </div>
 
   <!-- Busca e Categorias -->
   <section class="search-section">
@@ -67,7 +102,7 @@
     <div id="emptyState" class="empty-state" style="display:none;">
       <i class="fa-solid fa-box-open"></i>
       <h3>Nenhum produto encontrado</h3>
-      <p>Os produtos adicionados no painel da loja aparecerão aqui automaticamente.</p>
+      <p>Os produtos cadastrados no painel admin do site aparecerão aqui automaticamente.</p>
       <button id="btnRetrySync" class="btn-primary" type="button">
         <i class="fa-solid fa-rotate"></i> Atualizar Catálogo
       </button>
@@ -88,9 +123,9 @@
       <i class="fa-solid fa-cart-shopping"></i>
       <span>Carrinho</span>
     </button>
-    <button class="nav-item" data-tab="atualizar" type="button">
-      <i class="fa-solid fa-arrows-rotate"></i>
-      <span>Atualizar</span>
+    <button class="nav-item" data-tab="conta" type="button">
+      <i class="fa-solid fa-user"></i>
+      <span id="navAccountLabel">Conta</span>
     </button>
   </nav>
 
@@ -118,6 +153,74 @@
         <button id="btnCheckout" class="btn-primary btn-full" type="button">
           <i class="fa-solid fa-check"></i> Finalizar Pedido
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Login / Cadastro / Perfil do Cliente -->
+  <div id="authModal" class="modal-overlay" aria-hidden="true">
+    <div class="modal-sheet">
+      <div class="modal-sheet-header">
+        <h2 id="authModalTitle"><i class="fa-solid fa-user-circle"></i> Minha Conta</h2>
+        <button id="closeAuthModal" class="modal-close-inline" type="button" aria-label="Fechar">&times;</button>
+      </div>
+
+      <!-- Visão Logado (Perfil) -->
+      <div id="profileView" class="profile-view" style="display:none;">
+        <div class="profile-card">
+          <div class="profile-avatar"><i class="fa-solid fa-user"></i></div>
+          <h3 id="profileName">Cliente</h3>
+          <p id="profileEmail">email@exemplo.com</p>
+          <span class="profile-badge"><i class="fa-solid fa-circle-check"></i> Conta Conectada</span>
+        </div>
+        <button id="btnLogout" class="btn-danger btn-full" type="button">
+          <i class="fa-solid fa-right-from-bracket"></i> Sair da Conta
+        </button>
+      </div>
+
+      <!-- Visão Não Logado (Login / Cadastro) -->
+      <div id="authFormsView">
+        <div class="auth-tabs">
+          <button id="tabBtnLogin" class="auth-tab active" type="button">Entrar</button>
+          <button id="tabBtnRegister" class="auth-tab" type="button">Criar Conta</button>
+        </div>
+
+        <p id="authNotice" class="auth-notice" style="display:none;"></p>
+
+        <!-- Formulário de Login -->
+        <form id="appLoginForm" class="auth-form">
+          <label>E-mail</label>
+          <input id="loginEmail" type="email" placeholder="seu@email.com" required />
+          <label>Senha</label>
+          <div class="password-field">
+            <input id="loginPassword" type="password" placeholder="Sua senha" required />
+            <button id="toggleLoginPass" type="button" aria-label="Mostrar senha"><i class="fa-regular fa-eye"></i></button>
+          </div>
+          <p id="loginError" class="form-msg"></p>
+          <button class="btn-primary btn-full" type="submit">
+            <i class="fa-solid fa-right-to-bracket"></i> Entrar na Loja
+          </button>
+        </form>
+
+        <!-- Formulário de Cadastro -->
+        <form id="appRegisterForm" class="auth-form" style="display:none;">
+          <label>Nome</label>
+          <input id="regNome" type="text" placeholder="Seu nome" required />
+          <label>Sobrenome</label>
+          <input id="regSobrenome" type="text" placeholder="Seu sobrenome" required />
+          <label>E-mail</label>
+          <input id="regEmail" type="email" placeholder="seu@email.com" required />
+          <label>Telefone / WhatsApp</label>
+          <input id="regTelefone" type="tel" placeholder="(00) 00000-0000" />
+          <label>Senha (mínimo 6 caracteres)</label>
+          <input id="regSenha" type="password" placeholder="Crie uma senha" minlength="6" required />
+          <label>Confirmar Senha</label>
+          <input id="regConfirmaSenha" type="password" placeholder="Repita a senha" minlength="6" required />
+          <p id="registerError" class="form-msg"></p>
+          <button class="btn-primary btn-full" type="submit">
+            <i class="fa-solid fa-user-plus"></i> Criar Minha Conta
+          </button>
+        </form>
       </div>
     </div>
   </div>
