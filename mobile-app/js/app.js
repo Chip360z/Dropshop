@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "V1.0.38";
+  const APP_VERSION = "V1.0.39";
   const CACHE_KEY = "mix_app_produtos_cache";
   const CART_KEY = "mix_app_carrinho";
   const API_OVERRIDE_KEY = "mix_app_api_url";
@@ -1111,6 +1111,24 @@
 
         try {
           const base = await resolveApiBase();
+          // Completa/atualiza os dados de entrega no cadastro do cliente para entregas
+          if (cliente.email || currentUser?.id) {
+            fetch(`${base.replace(/\/$/, "")}/api/cliente/completar-cadastro`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                clienteId: currentUser?.id || null,
+                email: cliente.email,
+                cpf: cliente.cpf,
+                telefone: cliente.telefone,
+                cep: cliente.cep,
+                rua: cliente.endereco.rua,
+                numero: cliente.endereco.numero,
+                bairro: cliente.endereco.bairro,
+                estado: cliente.endereco.estado
+              })
+            }).catch(() => {});
+          }
           const referencia = `MIX-APP-${Date.now()}`;
           let endpoint = `${base.replace(/\/$/, "")}/api/pagbank/${metodo}`;
           let payload = { referencia, cliente, itens, frete };
@@ -1378,13 +1396,44 @@
 
     async function startAppSocialLogin(provider) {
       if (loginError) {
-        loginError.textContent = `Conectando com ${provider}...`;
+        loginError.textContent = `Abrindo login com ${provider}...`;
         loginError.style.color = "#475569";
       }
       const base = await resolveApiBase();
       const returnUrl = window.location.href.split("?")[0];
-      window.location.href = `${base.replace(/\/$/, "")}/auth/${provider}?returnTo=${encodeURIComponent(returnUrl)}`;
+      const authUrl = `${base.replace(/\/$/, "")}/auth/${provider}?popup=1&returnTo=${encodeURIComponent(returnUrl)}`;
+      const popup = window.open(authUrl, "mixSocialLogin", "width=520,height=640,resizable=yes,scrollbars=yes");
+      if (!popup) {
+        window.location.href = authUrl;
+      }
     }
+
+    window.addEventListener("message", (event) => {
+      const msg = event && event.data;
+      if (!msg || msg.type !== "MIX_SOCIAL_LOGIN" || !msg.payload) return;
+      const d = msg.payload;
+      if (d.social_error) {
+        if (loginError) {
+          loginError.textContent = d.social_error;
+          loginError.style.color = "#ef4444";
+        }
+        return;
+      }
+      if (d.social_token) {
+        saveUser({
+          id: d.clienteId || null,
+          token: d.social_token,
+          nome: d.nome || "",
+          sobrenome: d.sobrenome || "",
+          email: d.email || ""
+        });
+        if (authModal) authModal.classList.remove("open");
+        if (pendingCheckoutAfterLogin) {
+          pendingCheckoutAfterLogin = false;
+          finishOrder();
+        }
+      }
+    });
 
     if (btnAppGoogle) btnAppGoogle.addEventListener("click", () => startAppSocialLogin("google"));
     if (btnAppFacebook) btnAppFacebook.addEventListener("click", () => startAppSocialLogin("facebook"));

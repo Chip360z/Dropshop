@@ -1,4 +1,4 @@
-﻿// Integração PagBank - Frontend
+// Integração PagBank - Frontend
 // Encripta cartão, envia pagamento e exibe resultado (PIX QR, Boleto, Cartão)
 
 (function () {
@@ -236,6 +236,26 @@
     }
 
     try {
+      // Completa o cadastro de entrega do cliente no banco (útil para quem entrou via Google/Facebook/Instagram)
+      if (cliente.email || localStorage.getItem("clienteId")) {
+        fetch("http://localhost:3000/api/cliente/completar-cadastro", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            clienteId: localStorage.getItem("clienteId") || null,
+            email: cliente.email,
+            cpf: cliente.cpf,
+            telefone: cliente.telefone,
+            cep: cliente.cep,
+            rua: cliente.endereco.rua,
+            numero: cliente.endereco.numero,
+            complemento: cliente.endereco.complemento,
+            bairro: cliente.endereco.bairro,
+            estado: cliente.endereco.estado
+          })
+        }).catch(() => {});
+      }
+
       let endpoint, payload;
 
       if (formaPagamento === "pix") {

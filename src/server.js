@@ -750,7 +750,27 @@ async function upsertClienteSocial({ provider, nome, sobrenome, email }) {
   }
 }
 
-function redirectSocialResult(res, returnTo, paramsObj) {
+function redirectSocialResult(res, returnTo, paramsObj, isPopup) {
+  if (isPopup) {
+    const safeJson = JSON.stringify(paramsObj);
+    return res.send(`<!doctype html><html><head><meta charset="utf-8"><title>Autenticando...</title></head><body style="font-family:sans-serif;text-align:center;padding:40px;background:#0f172a;color:#fff;">
+      <p>Concluindo login...</p>
+      <script>
+        (function(){
+          var data = ${safeJson};
+          try {
+            if (window.opener && !window.opener.closed) {
+              window.opener.postMessage({ type: 'MIX_SOCIAL_LOGIN', payload: data }, '*');
+              window.close();
+              return;
+            }
+          } catch(e) {}
+          var qs = new URLSearchParams(data).toString();
+          window.location.href = ${JSON.stringify(returnTo || '/login-cliente.html')} + '?' + qs;
+        })();
+      </script>
+    </body></html>`);
+  }
   const fallback = '/login-cliente.html';
   let target = returnTo || fallback;
   try {
@@ -774,18 +794,24 @@ function getBaseUrlFromReq(req) {
 app.get('/auth/google', (req, res) => {
   const clientId = process.env.GOOGLE_CLIENT_ID;
   const returnTo = req.query.returnTo || '/login-cliente.html';
+  const isPopup = req.query.popup === '1';
   if (!clientId) {
-    return redirectSocialResult(res, returnTo, { social_error: 'Configure GOOGLE_CLIENT_ID e GOOGLE_CLIENT_SECRET no .env do servidor.' });
+    return redirectSocialResult(res, returnTo, { social_error: 'Configure GOOGLE_CLIENT_ID e GOOGLE_CLIENT_SECRET no .env do servidor.' }, isPopup);
   }
   const redirectUri = `${getBaseUrlFromReq(req)}/auth/google/callback`;
-  const state = Buffer.from(JSON.stringify({ returnTo })).toString('base64url');
+  const state = Buffer.from(JSON.stringify({ returnTo, isPopup })).toString('base64url');
   const url = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${encodeURIComponent(clientId)}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=code&scope=openid%20email%20profile&state=${encodeURIComponent(state)}`;
   return res.redirect(url);
 });
 
 app.get('/auth/google/callback', async (req, res) => {
   let returnTo = '/login-cliente.html';
-  try { returnTo = JSON.parse(Buffer.from(String(req.query.state || ''), 'base64url').toString('utf8')).returnTo || returnTo; } catch (_) {}
+  let isPopup = false;
+  try {
+    const st = JSON.parse(Buffer.from(String(req.query.state || ''), 'base64url').toString('utf8'));
+    returnTo = st.returnTo || returnTo;
+    isPopup = Boolean(st.isPopup);
+  } catch (_) {}
   try {
     const redirectUri = `${getBaseUrlFromReq(req)}/auth/google/callback`;
     const tokenRes = await axios.post('https://oauth2.googleapis.com/token', new URLSearchParams({
@@ -813,27 +839,33 @@ app.get('/auth/google/callback', async (req, res) => {
       nome: cliente.nome,
       sobrenome: cliente.sobrenome,
       email: cliente.email
-    });
+    }, isPopup);
   } catch (err) {
-    return redirectSocialResult(res, returnTo, { social_error: 'Falha ao autenticar com o Google.' });
+    return redirectSocialResult(res, returnTo, { social_error: 'Falha ao autenticar com o Google.' }, isPopup);
   }
 });
 
 app.get('/auth/facebook', (req, res) => {
   const appId = process.env.FACEBOOK_APP_ID;
   const returnTo = req.query.returnTo || '/login-cliente.html';
+  const isPopup = req.query.popup === '1';
   if (!appId) {
-    return redirectSocialResult(res, returnTo, { social_error: 'Configure FACEBOOK_APP_ID e FACEBOOK_APP_SECRET no .env do servidor.' });
+    return redirectSocialResult(res, returnTo, { social_error: 'Configure FACEBOOK_APP_ID e FACEBOOK_APP_SECRET no .env do servidor.' }, isPopup);
   }
   const redirectUri = `${getBaseUrlFromReq(req)}/auth/facebook/callback`;
-  const state = Buffer.from(JSON.stringify({ returnTo })).toString('base64url');
+  const state = Buffer.from(JSON.stringify({ returnTo, isPopup })).toString('base64url');
   const url = `https://www.facebook.com/v19.0/dialog/oauth?client_id=${encodeURIComponent(appId)}&redirect_uri=${encodeURIComponent(redirectUri)}&scope=email,public_profile&state=${encodeURIComponent(state)}`;
   return res.redirect(url);
 });
 
 app.get('/auth/facebook/callback', async (req, res) => {
   let returnTo = '/login-cliente.html';
-  try { returnTo = JSON.parse(Buffer.from(String(req.query.state || ''), 'base64url').toString('utf8')).returnTo || returnTo; } catch (_) {}
+  let isPopup = false;
+  try {
+    const st = JSON.parse(Buffer.from(String(req.query.state || ''), 'base64url').toString('utf8'));
+    returnTo = st.returnTo || returnTo;
+    isPopup = Boolean(st.isPopup);
+  } catch (_) {}
   try {
     const redirectUri = `${getBaseUrlFromReq(req)}/auth/facebook/callback`;
     const tokenRes = await axios.get('https://graph.facebook.com/v19.0/oauth/access_token', {
@@ -861,27 +893,33 @@ app.get('/auth/facebook/callback', async (req, res) => {
       nome: cliente.nome,
       sobrenome: cliente.sobrenome,
       email: cliente.email
-    });
+    }, isPopup);
   } catch (err) {
-    return redirectSocialResult(res, returnTo, { social_error: 'Falha ao autenticar com o Facebook.' });
+    return redirectSocialResult(res, returnTo, { social_error: 'Falha ao autenticar com o Facebook.' }, isPopup);
   }
 });
 
 app.get('/auth/instagram', (req, res) => {
   const appId = process.env.INSTAGRAM_APP_ID || process.env.FACEBOOK_APP_ID;
   const returnTo = req.query.returnTo || '/login-cliente.html';
+  const isPopup = req.query.popup === '1';
   if (!appId) {
-    return redirectSocialResult(res, returnTo, { social_error: 'Configure INSTAGRAM_APP_ID e INSTAGRAM_APP_SECRET no .env do servidor.' });
+    return redirectSocialResult(res, returnTo, { social_error: 'Configure INSTAGRAM_APP_ID e INSTAGRAM_APP_SECRET no .env do servidor.' }, isPopup);
   }
   const redirectUri = `${getBaseUrlFromReq(req)}/auth/instagram/callback`;
-  const state = Buffer.from(JSON.stringify({ returnTo })).toString('base64url');
+  const state = Buffer.from(JSON.stringify({ returnTo, isPopup })).toString('base64url');
   const url = `https://api.instagram.com/oauth/authorize?client_id=${encodeURIComponent(appId)}&redirect_uri=${encodeURIComponent(redirectUri)}&scope=user_profile&response_type=code&state=${encodeURIComponent(state)}`;
   return res.redirect(url);
 });
 
 app.get('/auth/instagram/callback', async (req, res) => {
   let returnTo = '/login-cliente.html';
-  try { returnTo = JSON.parse(Buffer.from(String(req.query.state || ''), 'base64url').toString('utf8')).returnTo || returnTo; } catch (_) {}
+  let isPopup = false;
+  try {
+    const st = JSON.parse(Buffer.from(String(req.query.state || ''), 'base64url').toString('utf8'));
+    returnTo = st.returnTo || returnTo;
+    isPopup = Boolean(st.isPopup);
+  } catch (_) {}
   try {
     const redirectUri = `${getBaseUrlFromReq(req)}/auth/instagram/callback`;
     const tokenRes = await axios.post('https://api.instagram.com/oauth/access_token', new URLSearchParams({
@@ -909,9 +947,44 @@ app.get('/auth/instagram/callback', async (req, res) => {
       nome: cliente.nome,
       sobrenome: cliente.sobrenome,
       email: cliente.email
-    });
+    }, isPopup);
   } catch (err) {
-    return redirectSocialResult(res, returnTo, { social_error: 'Falha ao autenticar com o Instagram.' });
+    return redirectSocialResult(res, returnTo, { social_error: 'Falha ao autenticar com o Instagram.' }, isPopup);
+  }
+});
+
+// Completa o cadastro do cliente (ex: CPF e endereço na finalização da compra para entregas)
+app.post('/api/cliente/completar-cadastro', async (req, res) => {
+  try {
+    const { email, clienteId, cpf, telefone, cep, rua, numero, complemento, bairro, cidade, estado } = req.body || {};
+    if (!email && !clienteId) {
+      return res.status(400).json({ sucesso: false, mensagem: 'Informe o e-mail ou ID do cliente.' });
+    }
+    const conn = await createDbConnection();
+    try {
+      const encryptedCpf = cpf ? encryptCPF(String(cpf).replace(/\D/g, '')) : null;
+      const whereClause = clienteId ? 'id = ?' : 'email = ?';
+      const whereVal = clienteId ? clienteId : email;
+      await conn.execute(
+        `UPDATE clientes SET
+          cpf = COALESCE(?, cpf),
+          telefone = COALESCE(NULLIF(?, ''), telefone),
+          cep = COALESCE(NULLIF(?, ''), cep),
+          rua = COALESCE(NULLIF(?, ''), rua),
+          numero = COALESCE(NULLIF(?, ''), numero),
+          complemento = COALESCE(NULLIF(?, ''), complemento),
+          bairro = COALESCE(NULLIF(?, ''), bairro),
+          cidade = COALESCE(NULLIF(?, ''), cidade),
+          estado = COALESCE(NULLIF(?, ''), estado)
+        WHERE ${whereClause}`,
+        [encryptedCpf, telefone || '', cep || '', rua || '', numero || '', complemento || '', bairro || '', cidade || '', estado || '', whereVal]
+      );
+      return res.json({ sucesso: true, mensagem: 'Dados de entrega salvos no cadastro!' });
+    } finally {
+      await conn.end();
+    }
+  } catch (err) {
+    return res.status(500).json({ sucesso: false, mensagem: 'Erro ao atualizar cadastro de entrega.' });
   }
 });
 

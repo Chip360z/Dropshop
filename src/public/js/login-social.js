@@ -141,24 +141,42 @@ document.addEventListener("DOMContentLoaded", () => {
     }, btnGoogle);
   };
 
-  if (btnGoogle) {
-    btnGoogle.addEventListener("click", () => {
-      mostrarMsg("Redirecionando para o Google...", "#555");
-      window.location.href = `${getApiBase()}/auth/google?returnTo=${encodeURIComponent(window.location.href)}`;
-    });
+  function openSocialPopup(provider) {
+    mostrarMsg(`Abrindo janela de login do ${provider.toUpperCase()}...`, "#555");
+    const url = `${getApiBase()}/auth/${provider}?popup=1&returnTo=${encodeURIComponent(window.location.href)}`;
+    const w = 520;
+    const h = 640;
+    const left = Math.max(0, Math.round((window.screen.width - w) / 2));
+    const top = Math.max(0, Math.round((window.screen.height - h) / 2));
+    const popup = window.open(url, "mixSocialLogin", `width=${w},height=${h},left=${left},top=${top},resizable=yes,scrollbars=yes`);
+    if (!popup) {
+      window.location.href = url;
+    }
   }
 
-  if (btnFacebook) {
-    btnFacebook.addEventListener("click", () => {
-      mostrarMsg("Redirecionando para o Facebook...", "#555");
-      window.location.href = `${getApiBase()}/auth/facebook?returnTo=${encodeURIComponent(window.location.href)}`;
-    });
-  }
+  window.addEventListener("message", (event) => {
+    const msg = event && event.data;
+    if (!msg || msg.type !== "MIX_SOCIAL_LOGIN" || !msg.payload) return;
+    const data = msg.payload;
+    if (data.social_error) {
+      mostrarMsg("⚠️ " + data.social_error, "#e67e22");
+      return;
+    }
+    if (data.social_token) {
+      localStorage.setItem("token", data.social_token);
+      localStorage.setItem("clienteId", data.clienteId || "");
+      localStorage.setItem("nome", data.nome || "");
+      localStorage.setItem("sobrenome", data.sobrenome || "");
+      localStorage.setItem("email", data.email || "");
+      localStorage.setItem("tipoUsuario", "Cliente");
+      mostrarMsg("✅ Login realizado com sucesso!", "green");
+      setTimeout(() => {
+        window.location.href = localStorage.getItem("checkoutPendente") === "1" ? "checkout.html" : "index.html";
+      }, 600);
+    }
+  });
 
-  if (btnInstagram) {
-    btnInstagram.addEventListener("click", () => {
-      mostrarMsg("Redirecionando para o Instagram...", "#555");
-      window.location.href = `${getApiBase()}/auth/instagram?returnTo=${encodeURIComponent(window.location.href)}`;
-    });
-  }
+  if (btnGoogle) btnGoogle.addEventListener("click", () => openSocialPopup("google"));
+  if (btnFacebook) btnFacebook.addEventListener("click", () => openSocialPopup("facebook"));
+  if (btnInstagram) btnInstagram.addEventListener("click", () => openSocialPopup("instagram"));
 });

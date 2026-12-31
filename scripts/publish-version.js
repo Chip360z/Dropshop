@@ -8,6 +8,7 @@ const readmePath = path.join(rootDir, "README.md");
 const manifestPath = path.join(rootDir, "src", "public", "manifest.webmanifest");
 const swPath = path.join(rootDir, "src", "public", "sw.js");
 const pwaRegPath = path.join(rootDir, "src", "public", "js", "pwa-register.js");
+const mobileAppHtmlPath = path.join(rootDir, "mobile-app", "index.html");
 const mobileAppJsPath = path.join(rootDir, "mobile-app", "js", "app.js");
 const gradlePath = path.join(rootDir, "android", "app", "build.gradle");
 
@@ -72,6 +73,16 @@ function updateAppVersions(newVersion) {
     mobileAppJsPath,
     /const APP_VERSION = "V[^"]+";/,
     `const APP_VERSION = "V${newVersion}";`
+  );
+  replaceInFile(
+    mobileAppHtmlPath,
+    /(id="(?:splashVersion|appVersionBadge)"[^>]*>)V[^<]+(<\/)/g,
+    `$1V${newVersion}$2`
+  );
+  replaceInFile(
+    mobileAppHtmlPath,
+    /(id="drawerVersion"[^>]*>MIX-PROMOÇÃO )V[^<]+(<\/)/g,
+    `$1V${newVersion}$2`
   );
 
   // Android Gradle (versionCode + versionName)
