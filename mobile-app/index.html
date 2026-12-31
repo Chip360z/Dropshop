@@ -302,10 +302,16 @@
   <div id="chatModal" class="modal-overlay" aria-hidden="true">
     <div class="modal-sheet chat-modal-sheet">
       <div class="modal-sheet-header">
-        <h2><i class="fa-solid fa-headset"></i> Suporte MIX-PROMOÇÃO</h2>
+        <h2 id="chatModalTitle"><i class="fa-solid fa-robot"></i> MixIA — Atendimento</h2>
         <button id="closeChatModal" class="modal-close-inline" type="button" aria-label="Fechar">&times;</button>
       </div>
       <div id="chatMessages" class="chat-messages"></div>
+      <div id="chatSuggestions" class="chat-suggestions">
+        <button class="chat-chip" data-msg="Ver promoções" type="button">🔥 Promoções</button>
+        <button class="chat-chip" data-msg="Como funciona o frete?" type="button">🚚 Frete</button>
+        <button class="chat-chip" data-msg="Formas de pagamento" type="button">💳 Pagamento</button>
+        <button class="chat-chip human" data-msg="Quero falar com um atendente humano" type="button">👤 Atendente Humano</button>
+      </div>
       <form id="chatForm" class="chat-input-form">
         <input id="chatInput" type="text" placeholder="Digite sua mensagem para o suporte..." autocomplete="off" required />
         <button id="btnSendChat" type="submit" aria-label="Enviar mensagem">

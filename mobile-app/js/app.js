@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "V1.0.14";
+  const APP_VERSION = "V1.0.15";
   const CACHE_KEY = "mix_app_produtos_cache";
   const CART_KEY = "mix_app_carrinho";
   const API_OVERRIDE_KEY = "mix_app_api_url";
@@ -66,8 +66,10 @@
   // Chat de Suporte
   const btnChatFab = document.getElementById("btnChatFab");
   const chatModal = document.getElementById("chatModal");
+  const chatModalTitle = document.getElementById("chatModalTitle");
   const closeChatModal = document.getElementById("closeChatModal");
   const chatMessagesEl = document.getElementById("chatMessages");
+  const chatSuggestions = document.getElementById("chatSuggestions");
   const chatForm = document.getElementById("chatForm");
   const chatInput = document.getElementById("chatInput");
   const btnCloseUpdateToast = document.getElementById("btnCloseUpdateToast");
@@ -75,6 +77,7 @@
   const updateToastMsg = document.getElementById("updateToastMsg");
   const btnUpdateAction = document.getElementById("btnUpdateAction");
   const CHAT_CONV_KEY = "mix_app_chat_conv_id";
+  const CHAT_HUMAN_KEY = "mix_app_chat_human_mode";
   const serverModal = document.getElementById("serverModal");
   const closeServerModal = document.getElementById("closeServerModal");
   const serverStatusBox = document.getElementById("serverStatusBox");
@@ -82,7 +85,9 @@
   const serverConfigMsg = document.getElementById("serverConfigMsg");
   const btnSaveServer = document.getElementById("btnSaveServer");
   let chatConversationId = localStorage.getItem(CHAT_CONV_KEY) || null;
+  let chatHumanMode = localStorage.getItem(CHAT_HUMAN_KEY) === "1";
   let chatPollingTimer = null;
+  let aiHistory = [];
   let updateToastTimer = null;
 
   // Auth / Conta
@@ -224,21 +229,107 @@
     infoModal.classList.add("open");
   }
 
-  // ===== Chat de Suporte (conectado ao atendimento do site) =====
+  // ===== Chat com IA MixIA + Transferência Automática para Atendimento Humano =====
+  function wantsHumanSupport(text) {
+    const t = String(text || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    return /(atendente|humano|pessoa real|falar com alguem|falar com um|suporte humano|atendimento humano|chamar atendente|gerente|operador|atendimento direto)/.test(t);
+  }
+
+  function gerarRespostaIA(texto) {
+    const t = String(texto || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+    if (/(oi|ola|bom dia|boa tarde|boa noite|tudo bem)/.test(t)) {
+      return "Olá! Eu sou a MixIA, assistente virtual da MIX-PROMOÇÃO. Posso ajudar com produtos, preços, frete, PIX ou chamar um atendente humano quando quiser!";
+    }
+    if (/(frete|entrega|envio|prazo|correio)/.test(t)) {
+      return "Oferecemos Frete Grátis para compras acima de R$ 100,00 para todo o Brasil! Pedidos abaixo desse valor têm frete calculado pelo CEP.";
+    }
+    if (/(pagamento|pix|cartao|parcela|boleto)/.test(t)) {
+      return "Aceitamos PIX com 10% de desconto, cartão de crédito em até 12x sem juros e boleto bancário.";
+    }
+    if (/(troca|devolucao|garantia|reembolso)/.test(t)) {
+      return "Você tem até 7 dias após o recebimento para solicitar troca ou devolução fácil, sem complicação!";
+    }
+    if (/(promocao|promocoes|oferta|desconto|barato)/.test(t)) {
+      const ofertas = allProducts.filter((p) => getDiscountPct(p) > 0).slice(0, 3);
+      if (ofertas.length > 0) {
+        const lista = ofertas.map((p) => `• ${p.nome} (${formatMoney(p.precoAtual || p.preco)})`).join("\n");
+        return `Temos ${ofertas.length} ofertas em destaque agora:\n${lista}`;
+      }
+      return "Confira a aba Ofertas na barra inferior para ver todos os produtos com desconto!";
+    }
+
+    const matchProd = allProducts.find((p) => {
+      const nome = String(p.nome || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      return t.split(/\s+/).some((w) => w.length >= 4 && nome.includes(w));
+    });
+    if (matchProd) {
+      const preco = formatMoney(matchProd.precoAtual || matchProd.preco);
+      return `Encontrei na loja: ${matchProd.nome} por ${preco} (ou 10% OFF no PIX). Toque no produto na vitrine para ver todos os detalhes!`;
+    }
+
+    return "Entendi! Posso tirar dúvidas sobre produtos, frete, pagamento ou trocas. Se preferir falar direto com nossa equipe, digite \"atendente humano\" ou toque no botão 👤 Atendente Humano abaixo.";
+  }
+
+  function appendAiMessage(from, fromName, text) {
+    aiHistory.push({ from, fromName, text });
+    renderChatMessages(aiHistory);
+  }
+
+  function updateChatHeaderMode() {
+    if (!chatModalTitle) return;
+    if (chatHumanMode) {
+      chatModalTitle.innerHTML = '<i class="fa-solid fa-headset"></i> Atendimento Humano';
+    } else {
+      chatModalTitle.innerHTML = '<i class="fa-solid fa-robot"></i> MixIA — Atendimento';
+    }
+  }
+
+  async function escalateToHumanSupport(initialMessage) {
+    chatHumanMode = true;
+    localStorage.setItem(CHAT_HUMAN_KEY, "1");
+    updateChatHeaderMode();
+    if (chatSuggestions) chatSuggestions.style.display = "none";
+
+    appendAiMessage("system", "Sistema", "🔄 Transferindo para o atendimento humano direto...");
+
+    try {
+      const info = await ensureChatConversation();
+      if (!info) throw new Error("Sem servidor");
+      const fromName = currentUser
+        ? [currentUser.nome, currentUser.sobrenome].filter(Boolean).join(" ") || currentUser.email
+        : "Cliente App";
+      await fetch(`${info.base.replace(/\/$/, "")}/api/conversations/${encodeURIComponent(info.id)}/messages`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          from: "user",
+          fromName,
+          text: initialMessage || "Olá, gostaria de falar com um atendente humano."
+        })
+      });
+      await fetchChatMessages();
+      if (chatPollingTimer) clearInterval(chatPollingTimer);
+      chatPollingTimer = setInterval(fetchChatMessages, 2500);
+    } catch (_) {
+      appendAiMessage("system", "Sistema", "Não foi possível conectar ao atendimento humano agora. Verifique o servidor no menu ☰.");
+    }
+  }
+
   function renderChatMessages(msgs) {
     if (!chatMessagesEl) return;
     if (!Array.isArray(msgs) || msgs.length === 0) {
-      chatMessagesEl.innerHTML = '<div class="chat-bubble system">Olá! Envie uma mensagem para iniciar o atendimento com nossa equipe.</div>';
+      chatMessagesEl.innerHTML = '<div class="chat-bubble system">Olá! Sou a MixIA. Como posso ajudar hoje? (Digite "atendente" a qualquer momento para falar com um humano.)</div>';
       return;
     }
     chatMessagesEl.innerHTML = "";
     msgs.forEach((m) => {
       const from = (m.from || m.sender || "visitor").toLowerCase();
       const cls = from === "user" || from === "visitor" ? "user" : (from === "system" ? "system" : "support");
-      const senderLabel = cls === "user" ? "Você" : (m.fromName || m.sender_name || "Suporte");
+      const senderLabel = cls === "user" ? "Você" : (m.fromName || m.sender_name || (chatHumanMode ? "Atendente" : "MixIA"));
       const div = document.createElement("div");
       div.className = `chat-bubble ${cls}`;
-      div.innerHTML = `<small>${escapeHtml(senderLabel)}</small>${escapeHtml(m.text || "")}`;
+      div.innerHTML = `<small>${escapeHtml(senderLabel)}</small>${escapeHtml(m.text || "").replace(/\n/g, "<br/>")}`;
       chatMessagesEl.appendChild(div);
     });
     chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
@@ -302,17 +393,32 @@
   async function openSupportChat() {
     if (!chatModal) return;
     chatModal.classList.add("open");
-    renderChatMessages([]);
-    try {
-      await ensureChatConversation();
-      await fetchChatMessages();
-    } catch (_) {
-      if (chatMessagesEl) {
-        chatMessagesEl.innerHTML = '<div class="chat-bubble system">Não foi possível conectar ao chat. Verifique o endereço do servidor no menu ☰.</div>';
+    updateChatHeaderMode();
+
+    if (chatHumanMode) {
+      if (chatSuggestions) chatSuggestions.style.display = "none";
+      renderChatMessages([]);
+      try {
+        await ensureChatConversation();
+        await fetchChatMessages();
+      } catch (_) {
+        if (chatMessagesEl) {
+          chatMessagesEl.innerHTML = '<div class="chat-bubble system">Não foi possível conectar ao chat. Verifique o endereço do servidor no menu ☰.</div>';
+        }
       }
+      if (chatPollingTimer) clearInterval(chatPollingTimer);
+      chatPollingTimer = setInterval(fetchChatMessages, 2500);
+    } else {
+      if (chatSuggestions) chatSuggestions.style.display = "flex";
+      if (aiHistory.length === 0) {
+        aiHistory.push({
+          from: "support",
+          fromName: "MixIA",
+          text: "Olá! Sou a MixIA, assistente virtual da MIX-PROMOÇÃO. Posso ajudar com produtos, frete ou pagamento. Se quiser falar com uma pessoa, peça por \"atendente humano\"!"
+        });
+      }
+      renderChatMessages(aiHistory);
     }
-    if (chatPollingTimer) clearInterval(chatPollingTimer);
-    chatPollingTimer = setInterval(fetchChatMessages, 3000);
   }
 
   function closeSupportChat() {
@@ -843,33 +949,60 @@
         if (e.target === chatModal) closeSupportChat();
       });
     }
+    async function handleChatSend(text) {
+      const msg = String(text || "").trim();
+      if (!msg) return;
+
+      if (!chatHumanMode) {
+        appendAiMessage("user", "Você", msg);
+        if (wantsHumanSupport(msg)) {
+          await escalateToHumanSupport(msg);
+          return;
+        }
+        setTimeout(() => {
+          const reply = gerarRespostaIA(msg);
+          appendAiMessage("support", "MixIA", reply);
+        }, 450);
+        return;
+      }
+
+      try {
+        const info = await ensureChatConversation();
+        if (!info) throw new Error("Sem conversa");
+        const fromName = currentUser
+          ? [currentUser.nome, currentUser.sobrenome].filter(Boolean).join(" ") || currentUser.email
+          : "Cliente App";
+        await fetch(`${info.base.replace(/\/$/, "")}/api/conversations/${encodeURIComponent(info.id)}/messages`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ from: "user", fromName, text: msg })
+        });
+        await fetchChatMessages();
+      } catch (_) {
+        if (chatMessagesEl) {
+          const errBubble = document.createElement("div");
+          errBubble.className = "chat-bubble system";
+          errBubble.textContent = "Falha ao enviar mensagem. Verifique a conexão com o servidor.";
+          chatMessagesEl.appendChild(errBubble);
+        }
+      }
+    }
+
+    if (chatSuggestions) {
+      chatSuggestions.querySelectorAll(".chat-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          handleChatSend(chip.dataset.msg || chip.textContent);
+        });
+      });
+    }
+
     if (chatForm) {
       chatForm.addEventListener("submit", async (e) => {
         e.preventDefault();
         const text = (chatInput.value || "").trim();
         if (!text) return;
         chatInput.value = "";
-
-        try {
-          const info = await ensureChatConversation();
-          if (!info) throw new Error("Sem conversa");
-          const fromName = currentUser
-            ? [currentUser.nome, currentUser.sobrenome].filter(Boolean).join(" ") || currentUser.email
-            : "Cliente App";
-          await fetch(`${info.base.replace(/\/$/, "")}/api/conversations/${encodeURIComponent(info.id)}/messages`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ from: "user", fromName, text })
-          });
-          await fetchChatMessages();
-        } catch (_) {
-          if (chatMessagesEl) {
-            const errBubble = document.createElement("div");
-            errBubble.className = "chat-bubble system";
-            errBubble.textContent = "Falha ao enviar mensagem. Verifique a conexão com o servidor.";
-            chatMessagesEl.appendChild(errBubble);
-          }
-        }
+        await handleChatSend(text);
       });
     }
 
