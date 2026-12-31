@@ -1,10 +1,10 @@
 /**
- * MIX-PROMOÇÃO - Registro do Service Worker, Popup de Marketing do APK e Instalação Segura
+ * MIX-PROMpra OÇÃO - Registro do Service Worker, Popup de Marketing do APK e Instalação Segura
  */
 (function () {
   "use strict";
 
-  const APP_VERSION = "V1.0.23";
+  const APP_VERSION = "V1.0.24";
   if (typeof window !== "undefined") window.APP_VERSION = APP_VERSION;
 
   if (typeof window === "undefined") return;
@@ -12,9 +12,11 @@
   const GITHUB_APK_URL = "https://github.com/Chip360z/Dropshop/releases/latest/download/mix-promocao.apk";
 
   function getApkDownloadUrl() {
-    const isLocalNode = (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") && window.location.port === "3000";
-    if (isLocalNode) return `${window.location.origin}/download/apk`;
-    return GITHUB_APK_URL;
+    const host = window.location.hostname || "";
+    const port = String(window.location.port || "");
+    const isStaticHost = /github\.io|netlify\.app|vercel\.app/i.test(host) || port === "5500" || port === "5501" || window.location.protocol === "file:";
+    if (isStaticHost) return GITHUB_APK_URL;
+    return `${window.location.origin}/download/apk`;
   }
 
   function showUpdateToast(versionText) {
@@ -128,8 +130,9 @@
       <div style="display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:rgba(245,158,11,0.16);border:1px solid rgba(245,158,11,0.45);color:#fbbf24;font-size:0.75rem;font-weight:800;letter-spacing:0.05em;margin-bottom:12px;">
         <i class="fa-solid fa-bolt"></i> APP OFICIAL • ${APP_VERSION}
       </div>
-      <div style="font-size:1.55rem;font-weight:900;line-height:1.2;margin-bottom:8px;">
-        🛒 <span style="color:#fff;">MIX</span><span style="color:#f59e0b;">PROMOÇÃO</span> no seu Celular!
+      <div style="font-size:1.45rem;font-weight:900;line-height:1.25;margin-bottom:8px;">
+        🛒 <span style="color:#fff;">MIX</span><span style="color:#f59e0b;">PROMOÇÃO</span><br/>
+        <span style="font-size:1.25rem;color:#f8fafc;">no seu Celular!</span>
       </div>
       <p style="font-size:0.9rem;color:#cbd5e1;line-height:1.5;margin-bottom:14px;">
         Baixe agora o aplicativo oficial da loja e aproveite ofertas exclusivas direto no seu Android, <strong>sem depender da Play Store</strong>!
@@ -138,7 +141,7 @@
         <div>✅ <strong>Ofertas Relâmpago</strong> e produtos atualizados ao vivo</div>
         <div>✅ <strong>10% OFF no PIX</strong> e até <strong>12x sem juros</strong></div>
         <div>✅ <strong>Atendimento Inteligente 24h</strong> direto pelo app</div>
-        <div>🔒 <strong>Arquivo Verificado (HTTPS + SHA-256)</strong> 100% seguro</div>
+        <div>🔒 <strong>Compra Segura</strong> e app 100% verificado</div>
       </div>
       <button id="apkPopupDownloadBtn" type="button" style="width:100%;padding:13px 18px;border:none;border-radius:14px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#050a14;font-size:0.98rem;font-weight:900;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 8px 24px rgba(245,158,11,0.4);">
         <i class="fa-brands fa-android" style="font-size:1.15rem;"></i> Baixar & Instalar APK Agora
