@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>MIX-PROMOÇÃO</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <script src="https://assets.pagseguro.com.br/checkout-sdk-js/rc/dist/browser/pagseguro.min.js"></script>
+  <link rel="stylesheet" href="./css/app.css" />
+</head>
+<body>
+  <!-- Splash Screen (Nome da Loja + Versão antes de entrar) -->
+  <div id="appSplash" class="app-splash" aria-label="Carregando MIX-PROMOÇÃO">
+    <div class="splash-card">
+      <div class="splash-logo">
+        <span class="splash-cart" aria-hidden="true">🛒</span>
+        <span class="splash-brand">
+          <span class="brand-mix">MIX</span><span class="brand-promo">PROMOÇÃO</span>
+        </span>
+      </div>
+      <div class="splash-version" id="splashVersion">V1.0.57</div>
+      <div class="splash-loader">
+        <div class="splash-loader-bar"></div>
+      </div>
+      <p class="splash-subtitle">Carregando ofertas da loja...</p>
+    </div>
+  </div>
+
+  <!-- Cabeçalho do App -->
+  <header class="app-header">
+    <div class="app-header-left">
+      <button id="btnMenuToggle" class="menu-hamburger-btn" type="button" aria-label="Abrir menu">
+        <span class="hamburger-bars" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+        </span>
+      </button>
+      <div class="app-logo">
+        <span class="logo-cart">🛒</span>
+        <span class="logo-text">
+          <span class="brand-mix">MIX</span><span class="brand-promo">PROMOÇÃO</span>
+        </span>
+      </div>
+    </div>
+    <div class="app-header-actions">
+      <span id="appVersionBadge" class="version-pill">V1.0.57</span>
+      <button id="btnNotifications" class="icon-btn notif-btn" type="button" aria-label="Notificações">
+        <i class="fa-solid fa-bell"></i>
+        <span id="notifBadge" class="cart-badge" style="display:none;">0</span>
+      </button>
+      <button id="btnOpenCart" class="icon-btn cart-btn" type="button" aria-label="Abrir carrinho">
+        <i class="fa-solid fa-cart-shopping"></i>
+        <span id="cartBadge" class="cart-badge">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Menu Lateral (Drawer estilo do site) -->
+  <div id="drawerOverlay" class="drawer-overlay" aria-hidden="true">
+    <aside class="app-drawer" aria-label="Menu do aplicativo">
+      <div class="drawer-header">
+        <div class="drawer-brand">
+          <span>🛒</span>
+          <span class="drawer-brand-mix">MIX</span><span class="drawer-brand-promo">PROMOÇÃO</span>
+        </div>
+        <button id="btnCloseDrawer" class="drawer-close" type="button" aria-label="Fechar menu">&times;</button>
+      </div>
+
+      <!-- Card de Conta / Cadastro -->
+      <div id="drawerGuestCard" class="drawer-auth-card">
+        <div class="drawer-auth-top">
+          <div class="drawer-auth-icon"><i class="fa-solid fa-user-plus"></i></div>
+          <div>
+            <strong>Não possui cadastro?</strong>
+            <span>Crie sua conta para aproveitar todas as promoções</span>
+          </div>
+        </div>
+        <button id="btnDrawerLogin" class="drawer-btn-login" type="button">
+          <i class="fa-solid fa-right-to-bracket"></i> Entrar
+        </button>
+        <button id="btnDrawerRegister" class="drawer-btn-register" type="button">
+          <i class="fa-solid fa-user-plus"></i> Cadastre-se Agora
+        </button>
+      </div>
+
+      <!-- Card quando logado -->
+      <div id="drawerUserCard" class="drawer-auth-card" style="display:none;">
+        <div class="drawer-auth-top">
+          <div class="drawer-user-avatar"><i class="fa-solid fa-user"></i></div>
+          <div class="drawer-user-info">
+            <strong id="drawerUserName">Cliente</strong>
+            <span id="drawerUserEmail">email@exemplo.com</span>
+          </div>
+        </div>
+        <button id="btnDrawerLogout" class="drawer-btn-logout" type="button">
+          <i class="fa-solid fa-right-from-bracket"></i> Sair da Conta
+        </button>
+      </div>
+
+      <div class="drawer-section-title">
+        <i class="fa-regular fa-compass"></i> NAVEGAÇÃO PRINCIPAL
+      </div>
+
+      <nav class="drawer-nav">
+        <button class="drawer-link" data-action="loja" type="button"><i class="fa-solid fa-house"></i> Início</button>
+        <button class="drawer-link" data-action="ofertas" type="button"><i class="fa-solid fa-store"></i> Nossa Loja</button>
+        <button class="drawer-link" data-action="sobre" type="button"><i class="fa-solid fa-circle-info"></i> Sobre Nós</button>
+        <button class="drawer-link" data-action="termos" type="button"><i class="fa-solid fa-file-contract"></i> Termos de Serviço</button>
+        <button class="drawer-link" data-action="chat" type="button"><i class="fa-solid fa-headset"></i> Chat de Suporte</button>
+        <button class="drawer-link" data-action="ajuda" type="button"><i class="fa-solid fa-circle-question"></i> Ajuda & Suporte</button>
+        <button class="drawer-link" data-action="servidor" type="button"><i class="fa-solid fa-server"></i> Configurar Servidor</button>
+      </nav>
+      <div class="drawer-footer">
+        <span id="drawerVersion">MIX-PROMOÇÃO V1.0.57</span>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Busca e Categorias -->
+  <section class="search-section">
+    <div class="search-box">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input id="searchInput" type="search" placeholder="Buscar produtos na MIX-PROMOÇÃO..." autocomplete="off" />
+    </div>
+    <div id="categoryPills" class="category-pills" role="tablist" aria-label="Categorias">
+      <button class="cat-pill active" data-category="todos" type="button">Todos</button>
+    </div>
+  </section>
+
+  <!-- Banner de Status / Sincronização -->
+  <div id="syncStatusBar" class="sync-status-bar" aria-live="polite">
+    <span id="syncStatusText">Sincronizando catálogo...</span>
+  </div>
+
+  <!-- Notificação de Atualização do Site / App -->
+  <div id="updateToast" class="update-toast" style="display:none;" role="status" aria-live="polite">
+    <div class="update-toast-top">
+      <span id="updateToastMsg">Nova atualização disponível!</span>
+      <div class="update-toast-actions">
+        <button id="btnUpdateAction" class="update-toast-btn" type="button" style="display:none;">Atualizar</button>
+        <button id="btnCloseUpdateToast" class="update-toast-close" type="button" aria-label="Fechar">&times;</button>
+      </div>
+    </div>
+    <div id="updateProgressWrap" class="update-progress-wrap" style="display:none;">
+      <div class="update-progress-track">
+        <div id="updateProgressBar" class="update-progress-bar"></div>
+      </div>
+      <span id="updateProgressPct" class="update-progress-pct">0%</span>
+    </div>
+  </div>
+
+  <!-- Grade de Produtos (Somente Cliente) -->
+  <main class="app-main">
+    <div id="productsGrid" class="products-grid"></div>
+    <div id="emptyState" class="empty-state" style="display:none;">
+      <i class="fa-solid fa-box-open"></i>
+      <h3>Nenhum produto encontrado</h3>
+      <p>Os produtos cadastrados no painel admin do site aparecerão aqui automaticamente.</p>
+      <button id="btnRetrySync" class="btn-primary" type="button">
+        <i class="fa-solid fa-rotate"></i> Atualizar Catálogo
+      </button>
+    </div>
+  </main>
+
+  <!-- Barra de Navegação Inferior -->
+  <nav class="bottom-nav" aria-label="Navegação do aplicativo">
+    <button class="nav-item active" data-tab="loja" type="button">
+      <i class="fa-solid fa-store"></i>
+      <span>Loja</span>
+    </button>
+    <button class="nav-item" data-tab="ofertas" type="button">
+      <i class="fa-solid fa-bolt"></i>
+      <span>Ofertas</span>
+    </button>
+    <button class="nav-item" data-tab="carrinho" type="button">
+      <i class="fa-solid fa-cart-shopping"></i>
+      <span>Carrinho</span>
+    </button>
+    <button class="nav-item" data-tab="conta" type="button">
+      <i class="fa-solid fa-user"></i>
+      <span id="navAccountLabel">Conta</span>
+    </button>
+  </nav>
+
+  <!-- Modal de Detalhes do Produto -->
+  <div id="productModal" class="modal-overlay" aria-hidden="true">
+    <div class="modal-sheet">
+      <button id="closeProductModal" class="modal-close" type="button" aria-label="Fechar">&times;</button>
+      <div id="productModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Modal do Carrinho -->
+  <div id="cartModal" class="modal-overlay" aria-hidden="true">
+    <div class="modal-sheet">
+      <div class="modal-sheet-header">
+        <h2><i class="fa-solid fa-cart-shopping"></i> Meu Carrinho</h2>
+        <button id="closeCartModal" class="modal-close-inline" type="button" aria-label="Fechar">&times;</button>
+      </div>
+      <div id="cartItemsList" class="cart-items-list"></div>
+      <div class="cart-shipping-box">
+        <div class="cart-shipping-row">
+          <label for="cartCountrySelect">Destino:</label>
+          <select id="cartCountrySelect">
+            <option value="BR">🇧🇷 Brasil (Nacional)</option>
+            <option value="INTL">✈️ Internacional</option>
+          </select>
+        </div>
+        <div id="cartCepRow" class="coupon-input-row">
+          <input id="cartCepInput" type="text" placeholder="CEP para frete (ex: 01001-000)" maxlength="9" autocomplete="off" />
+          <button id="btnCalcFrete" type="button">Calcular</button>
+        </div>
+        <p id="cartShippingMsg" class="coupon-msg"></p>
+      </div>
+      <div class="coupon-box">
+        <div class="coupon-input-row">
+          <input id="cartCouponInput" type="text" placeholder="Cupom de desconto (ex: PROMO10)" autocomplete="off" />
+          <button id="btnApplyCoupon" type="button">Aplicar</button>
+        </div>
+        <p id="cartCouponMsg" class="coupon-msg"></p>
+      </div>
+      <div class="cart-footer">
+        <div class="cart-sub-row">
+          <span>Subtotal:</span>
+          <span id="cartSubtotal">R$ 0,00</span>
+        </div>
+        <div id="cartFreteNacRow" class="cart-sub-row" style="display:none;">
+          <span>Frete Nacional:</span>
+          <span id="cartFreteNacVal">R$ 0,00</span>
+        </div>
+        <div id="cartFreteIntRow" class="cart-sub-row" style="display:none;">
+          <span>Frete Internacional:</span>
+          <span id="cartFreteIntVal">R$ 0,00</span>
+        </div>
+        <div id="cartIcmsRow" class="cart-sub-row" style="display:none;">
+          <span>ICMS Internacional (17%):</span>
+          <span id="cartIcmsVal">R$ 0,00</span>
+        </div>
+        <div id="cartDiscountRow" class="cart-discount-row" style="display:none;">
+          <span id="cartDiscountLabel">Desconto (10%):</span>
+          <strong id="cartDiscountValue">- R$ 0,00</strong>
+        </div>
+        <div class="cart-total-row">
+          <span>Total:</span>
+          <strong id="cartTotal">R$ 0,00</strong>
+        </div>
+        <button id="btnCheckout" class="btn-primary btn-full" type="button">
+          <i class="fa-solid fa-check"></i> Finalizar Pedido
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Login / Cadastro / Perfil do Cliente -->
+  <div id="authModal" class="modal-overlay" aria-hidden="true">
+    <div class="modal-sheet">
+      <div class="modal-sheet-header">
+        <h2 id="authModalTitle"><i class="fa-solid fa-user-circle"></i> Minha Conta</h2>
+        <button id="closeAuthModal" class="modal-close-inline" type="button" aria-label="Fechar">&times;</button>
+      </div>
+
+      <!-- Visão Logado (Perfil) -->
+      <div id="profileView" class="profile-view" style="display:none;">
+        <div class="profile-card">
+          <div class="profile-avatar"><i class="fa-solid fa-user"></i></div>
+          <h3 id="profileName">Cliente</h3>
+          <p id="profileEmail">email@exemplo.com</p>
+          <span class="profile-badge"><i class="fa-solid fa-circle-check"></i> Conta Conectada</span>
+        </div>
+        <button id="btnLogout" class="btn-danger btn-full" type="button">
+          <i class="fa-solid fa-right-from-bracket"></i> Sair da Conta
+        </button>
+      </div>
+
+      <!-- Visão Não Logado (Login / Cadastro) -->
+      <div id="authFormsView">
+        <div class="auth-tabs">
+          <button id="tabBtnLogin" class="auth-tab active" type="button">Entrar</button>
+          <button id="tabBtnRegister" class="auth-tab" type="button">Criar Conta</button>
+        </div>
+
+        <p id="authNotice" class="auth-notice" style="display:none;"></p>
+
+        <!-- Formulário de Login -->
+        <form id="appLoginForm" class="auth-form">
+          <label>E-mail</label>
+          <input id="loginEmail" type="email" placeholder="seu@email.com" required />
+          <label>Senha</label>
+          <div class="password-field">
+            <input id="loginPassword" type="password" placeholder="Sua senha" required />
+            <button id="toggleLoginPass" type="button" aria-label="Mostrar senha"><i class="fa-regular fa-eye"></i></button>
+          </div>
+          <p id="loginError" class="form-msg"></p>
+          <button class="btn-primary btn-full" type="submit">
+            <i class="fa-solid fa-right-to-bracket"></i> Entrar na Loja
+          </button>
+
+          <div class="social-divider"><span>ou entre com</span></div>
+          <div class="social-buttons-row">
+            <button id="btnAppGoogle" class="btn-social-app google" type="button">
+              <i class="fa-brands fa-google"></i> Google
+            </button>
+            <button id="btnAppFacebook" class="btn-social-app facebook" type="button">
+              <i class="fa-brands fa-facebook-f"></i> Facebook
+            </button>
+            <button id="btnAppInstagram" class="btn-social-app instagram" type="button">
+              <i class="fa-brands fa-instagram"></i> Instagram
+            </button>
+          </div>
+        </form>
+
+        <!-- Formulário de Cadastro -->
+        <form id="appRegisterForm" class="auth-form" style="display:none;">
+          <label>Nome</label>
+          <input id="regNome" type="text" placeholder="Seu nome" required />
+          <label>Sobrenome</label>
+          <input id="regSobrenome" type="text" placeholder="Seu sobrenome" required />
+          <label>E-mail</label>
+          <input id="regEmail" type="email" placeholder="seu@email.com" required />
+          <label>Telefone / WhatsApp</label>
+          <input id="regTelefone" type="tel" placeholder="(00) 00000-0000" />
+          <label>Senha (mínimo 6 caracteres)</label>
+          <input id="regSenha" type="password" placeholder="Crie uma senha" minlength="6" required />
+          <label>Confirmar Senha</label>
+          <input id="regConfirmaSenha" type="password" placeholder="Repita a senha" minlength="6" required />
+          <p id="registerError" class="form-msg"></p>
+          <button class="btn-primary btn-full" type="submit">
+            <i class="fa-solid fa-user-plus"></i> Criar Minha Conta
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Informações da Loja (Sobre Nós / Termos / Ajuda) -->
+  <div id="infoModal" class="modal-overlay" aria-hidden="true">
+    <div class="modal-sheet">
+      <div class="modal-sheet-header">
+        <h2 id="infoModalTitle">Informações</h2>
+        <button id="closeInfoModal" class="modal-close-inline" type="button" aria-label="Fechar">&times;</button>
+      </div>
+      <div id="infoModalBody" class="info-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Modal de Central de Notificações -->
+  <div id="notificationsModal" class="modal-overlay" aria-hidden="true">
+    <div class="modal-sheet">
+      <div class="modal-sheet-header">
+        <h2><i class="fa-solid fa-bell"></i> Notificações</h2>
+        <button id="closeNotificationsModal" class="modal-close-inline" type="button" aria-label="Fechar">&times;</button>
+      </div>
+      <div class="notif-actions-bar">
+        <span id="notifUnreadSummary">Suas notificações recentes</span>
+        <button id="btnClearNotifications" class="notif-clear-btn" type="button">Limpar</button>
+      </div>
+      <div id="notificationsList" class="notif-list"></div>
+    </div>
+  </div>
+
+  <!-- Botão Flutuante de Chat com o Suporte -->
+  <button id="btnChatFab" class="chat-fab" type="button" aria-label="Falar com o suporte">
+    <i class="fa-solid fa-headset"></i>
+  </button>
+
+  <!-- Modal de Chat com o Suporte -->
+  <div id="chatModal" class="modal-overlay" aria-hidden="true">
+    <div class="modal-sheet chat-modal-sheet">
+      <div class="modal-sheet-header">
+        <h2 id="chatModalTitle"><i class="fa-solid fa-robot"></i> MixIA — Atendimento</h2>
+        <button id="closeChatModal" class="modal-close-inline" type="button" aria-label="Fechar">&times;</button>
+      </div>
+      <div id="chatMessages" class="chat-messages"></div>
+      <div id="chatSuggestions" class="chat-suggestions">
+        <button class="chat-chip" data-msg="Ver promoções" type="button">🔥 Promoções</button>
+        <button class="chat-chip" data-msg="Como funciona o frete?" type="button">🚚 Frete</button>
+        <button class="chat-chip" data-msg="Formas de pagamento" type="button">💳 Pagamento</button>
+      </div>
+      <form id="chatForm" class="chat-input-form">
+        <input id="chatInput" type="text" placeholder="Digite sua mensagem para o suporte..." autocomplete="off" required />
+        <button id="btnSendChat" type="submit" aria-label="Enviar mensagem">
+          <i class="fa-solid fa-paper-plane"></i>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal de Conexão com Servidor Node.js e Banco na Nuvem -->
+  <div id="serverModal" class="modal-overlay" aria-hidden="true">
+    <div class="modal-sheet">
+      <div class="modal-sheet-header">
+        <h2><i class="fa-solid fa-server"></i> Servidor & Banco na Nuvem</h2>
+        <button id="closeServerModal" class="modal-close-inline" type="button" aria-label="Fechar">&times;</button>
+      </div>
+      <div class="auth-form">
+        <div id="serverStatusBox" class="auth-notice" style="display:block;background:#f1f5f9;color:#334155;border-color:#cbd5e1;">
+          Verificando conexão com o servidor Node.js...
+        </div>
+        <label for="serverUrlInput">Endereço do Servidor Node.js (mesmo do site)</label>
+        <input id="serverUrlInput" type="url" placeholder="https://seu-site.onrender.com ou http://192.168.0.100:3000" />
+        <p id="serverConfigMsg" class="form-msg"></p>
+        <button id="btnSaveServer" class="btn-primary btn-full" type="button">
+          <i class="fa-solid fa-plug-circle-check"></i> Conectar e Sincronizar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Pagamento PagBank (PIX, Cartão e Boleto) -->
+  <div id="pagbankModal" class="modal-overlay" aria-hidden="true">
+    <div class="modal-sheet">
+      <div class="modal-sheet-header">
+        <h2><i class="fa-solid fa-lock"></i> Pagamento PagBank</h2>
+        <button id="closePagbankModal" class="modal-close-inline" type="button" aria-label="Fechar">&times;</button>
+      </div>
+      <div id="pagbankTotalBanner" class="pagbank-total-banner">Total a pagar: <strong>R$ 0,00</strong></div>
+      <form id="appPagbankForm" class="auth-form">
+        <label>CPF</label>
+        <input id="pbCpf" type="text" placeholder="000.000.000-00" required />
+        <label>Telefone / WhatsApp</label>
+        <input id="pbTelefone" type="tel" placeholder="(00) 00000-0000" required />
+        <div class="pb-grid-2">
+          <div>
+            <label>CEP</label>
+            <input id="pbCep" type="text" placeholder="00000-000" required style="width:100%;" />
+          </div>
+          <div>
+            <label>Estado (UF)</label>
+            <input id="pbEstado" type="text" placeholder="SP" maxlength="2" required style="width:100%;text-transform:uppercase;" />
+          </div>
+        </div>
+        <label>Rua / Avenida</label>
+        <input id="pbRua" type="text" placeholder="Nome da rua" required />
+        <div class="pb-grid-2">
+          <div>
+            <label>Número</label>
+            <input id="pbNumero" type="text" placeholder="123" required style="width:100%;" />
+          </div>
+          <div>
+            <label>Bairro</label>
+            <input id="pbBairro" type="text" placeholder="Centro" required style="width:100%;" />
+          </div>
+        </div>
+
+        <label>Forma de Pagamento (PagBank)</label>
+        <select id="pbMetodo" class="pb-select">
+          <option value="pix">PIX (QR Code Instantâneo)</option>
+          <option value="credito">Cartão de Crédito</option>
+          <option value="debito">Cartão de Débito</option>
+          <option value="boleto">Boleto Bancário</option>
+        </select>
+
+        <div id="pbCardFields" class="pb-card-fields" style="display:none;">
+          <label>Número do Cartão</label>
+          <input id="pbCardNumber" type="text" placeholder="0000 0000 0000 0000" maxlength="19" />
+          <label>Nome no Cartão</label>
+          <input id="pbCardHolder" type="text" placeholder="COMO ESTA NO CARTAO" />
+          <div class="pb-grid-2">
+            <div>
+              <label>Validade (MM/AA)</label>
+              <input id="pbCardExpiry" type="text" placeholder="12/29" maxlength="5" style="width:100%;" />
+            </div>
+            <div>
+              <label>CVV</label>
+              <input id="pbCardCvv" type="password" placeholder="123" maxlength="4" style="width:100%;" />
+            </div>
+          </div>
+        </div>
+
+        <p id="pbErrorMsg" class="form-msg"></p>
+        <button id="btnSubmitPagbank" class="btn-primary btn-full" type="submit">
+          <i class="fa-solid fa-shield-halved"></i> Confirmar Pagamento
+        </button>
+      </form>
+      <div id="appPagbankResult" class="pb-result-box" style="display:none;"></div>
+    </div>
+  </div>
+
+  <script src="./js/server-config.js"></script>
+  <script src="./js/produtos-bundle.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

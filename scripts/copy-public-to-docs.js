@@ -30,6 +30,14 @@ async function main() {
 
     console.log('Copiando arquivos de public para docs...');
     await copyRecursive(srcDir, destDir);
+
+    const mobileAppDir = path.join(__dirname, '..', 'mobile-app');
+    const docsMobileDir = path.join(destDir, 'mobile-app');
+    if (fs.existsSync(mobileAppDir)) {
+      console.log('Copiando mobile-app para docs/mobile-app...');
+      await copyRecursive(mobileAppDir, docsMobileDir);
+    }
+
     console.log('Cópia concluída.');
   } catch (err) {
     console.error('Erro ao copiar public para docs:', err);
