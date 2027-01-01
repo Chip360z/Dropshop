@@ -23,8 +23,12 @@ body {
   font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
   background: #f1f5f9;
   color: var(--text-dark);
-  padding-bottom: 76px;
-  min-height: 100vh;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 0;
 }
 
 /* Splash Screen */
@@ -740,9 +744,28 @@ body {
   display: none !important;
 }
 
-/* Products Grid */
+/* Products Grid - Rolagem apenas na área do meio dos produtos */
 .app-main {
-  padding: 12px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 12px 12px calc(92px + env(safe-area-inset-bottom));
+  scrollbar-width: thin;
+  scrollbar-color: #64748b #e2e8f0;
+}
+
+.app-main::-webkit-scrollbar {
+  width: 6px;
+}
+
+.app-main::-webkit-scrollbar-track {
+  background: #e2e8f0;
+}
+
+.app-main::-webkit-scrollbar-thumb {
+  background: #64748b;
+  border-radius: 999px;
 }
 
 .products-grid {
