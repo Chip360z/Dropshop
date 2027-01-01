@@ -4347,20 +4347,47 @@ app.post("/cliente/cadastro", upload.single("foto"), async (req, res) => {
     function safe(v) {
       return (v === undefined || v === "") ? null : v;
     }
-    const { nome, sobrenome, email, telefone, senha, rua, bairro, numero, complemento, estado, cidade, cep, dataNascimento, cpf } = req.body;
-    const hash = await bcrypt.hash(safe(senha), 10);
+    const { nome, sobrenome, email, telefone, senha, rua, bairro, numero, complemento, estado, cidade, cep, dataNascimento, cpf } = req.body || {};
+    if (!safe(nome) || !safe(email) || !safe(senha)) {
+      return res.status(400).json({ sucesso: false, mensagem: "Nome, e-mail e senha são obrigatórios." });
+    }
+    const cleanEmail = String(email).trim().toLowerCase();
+    const hash = await bcrypt.hash(String(senha), 10);
     const fotoBuffer = req.file ? req.file.buffer : null;
-    const cpfCriptografado = encryptCPF(safe(cpf));
+    const cpfCriptografado = safe(cpf) ? encryptCPF(safe(cpf)) : null;
 
     const connection = await createDbConnection();
 
-    await connection.execute(
+    const [existing] = await connection.execute(
+      "SELECT id FROM clientes WHERE LOWER(TRIM(email)) = ? LIMIT 1",
+      [cleanEmail]
+    );
+    if (existing && existing.length > 0) {
+      await connection.end();
+      return res.status(409).json({ sucesso: false, mensagem: "Este e-mail já está cadastrado." });
+    }
+
+    const [result] = await connection.execute(
       "INSERT INTO clientes (nome, sobrenome, email, telefone, cpf, senha_hash, rua, bairro, numero, complemento, estado, cidade, cep, data_nascimento, foto) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-      [safe(nome), safe(sobrenome), safe(email), safe(telefone), cpfCriptografado, hash, safe(rua), safe(bairro), safe(numero), safe(complemento), safe(estado), safe(cidade), safe(cep), safe(dataNascimento), fotoBuffer]
+      [safe(nome), safe(sobrenome), cleanEmail, safe(telefone), cpfCriptografado, hash, safe(rua), safe(bairro), safe(numero), safe(complemento), safe(estado), safe(cidade), safe(cep), safe(dataNascimento), fotoBuffer]
     );
 
+    const clienteId = result && result.insertId ? result.insertId : null;
     await connection.end();
-    res.json({ sucesso: true, mensagem: "Cliente cadastrado com sucesso!" });
+
+    const token = clienteId
+      ? jwt.sign({ id: clienteId, email: cleanEmail, role: "cliente" }, SECRET, { expiresIn: "1h" })
+      : "";
+
+    res.json({
+      sucesso: true,
+      mensagem: "Cliente cadastrado com sucesso!",
+      id: clienteId,
+      token,
+      nome: safe(nome) || "",
+      sobrenome: safe(sobrenome) || "",
+      email: cleanEmail
+    });
   } catch (error) {
     console.error("Erro no cadastro cliente:", error.message);
     res.status(500).json({ sucesso: false, mensagem: "Erro no servidor!" });

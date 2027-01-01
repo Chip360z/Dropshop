@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "V1.0.66";
+  const APP_VERSION = "V1.0.67";
   const CACHE_KEY = "mix_app_produtos_cache";
   const CART_KEY = "mix_app_carrinho";
   const API_OVERRIDE_KEY = "mix_app_api_url";
@@ -2369,37 +2369,36 @@
 
         try {
           const base = await resolveApiBase();
-          const formData = new FormData();
-          formData.append("nome", nome);
-          formData.append("sobrenome", sobrenome);
-          formData.append("email", email);
-          formData.append("telefone", telefone);
-          formData.append("senha", senha);
-
           const res = await fetch(`${base.replace(/\/$/, "")}/cliente/cadastro`, {
             method: "POST",
-            body: formData
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ nome, sobrenome, email, telefone, senha })
           });
           const data = await res.json();
 
           if (res.ok && data.sucesso) {
-            registerError.textContent = "Conta criada! Entrando...";
+            registerError.textContent = "Conta salva no banco! Entrando...";
             registerError.style.color = "#16a34a";
 
-            // Faz login automático após cadastrar
-            const loginRes = await fetch(`${base.replace(/\/$/, "")}/login-cliente`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ email, senha })
-            });
-            const loginData = await loginRes.json().catch(() => ({}));
+            let token = data.token || "";
+            let clienteId = data.id || null;
+            if (!token) {
+              const loginRes = await fetch(`${base.replace(/\/$/, "")}/login-cliente`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email, senha })
+              });
+              const loginData = await loginRes.json().catch(() => ({}));
+              token = loginData.token || "";
+              clienteId = loginData.id || clienteId;
+            }
 
             saveUser({
-              id: loginData.id || null,
-              token: loginData.token || "",
-              nome,
-              sobrenome,
-              email
+              id: clienteId,
+              token,
+              nome: data.nome || nome,
+              sobrenome: data.sobrenome || sobrenome,
+              email: data.email || email
             });
 
             setTimeout(() => {
@@ -2414,7 +2413,7 @@
             registerError.style.color = "#ef4444";
           }
         } catch (_) {
-          registerError.textContent = "Erro ao conectar ao servidor. Verifique o endereço no menu ☰.";
+          registerError.textContent = "Sem conexão com o servidor/banco. Configure o endereço do servidor no menu ☰.";
           registerError.style.color = "#ef4444";
         }
       });
