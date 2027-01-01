@@ -4,7 +4,7 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "V1.0.52";
+  const APP_VERSION = "V1.0.54";
   if (typeof window !== "undefined") window.APP_VERSION = APP_VERSION;
 
   if (typeof window === "undefined") return;

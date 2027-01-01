@@ -357,7 +357,7 @@ body {
 /* Botão Flutuante & Modal de Chat de Suporte */
 .chat-fab {
   position: fixed;
-  right: 16px;
+  left: 16px;
   bottom: calc(92px + env(safe-area-inset-bottom));
   z-index: 95;
   width: 50px;
@@ -372,6 +372,111 @@ body {
   align-items: center;
   justify-content: center;
   cursor: pointer;
+}
+
+.notif-btn {
+  position: relative;
+}
+
+.notif-actions-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid #e2e8f0;
+  font-size: 0.8rem;
+  color: #64748b;
+}
+
+.notif-clear-btn {
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #475569;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.notif-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 58vh;
+  overflow-y: auto;
+}
+
+.notif-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  cursor: pointer;
+  text-align: left;
+}
+
+.notif-item.unread {
+  background: #eff6ff;
+  border-color: #93c5fd;
+}
+
+.notif-item-img {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  flex-shrink: 0;
+}
+
+.notif-item-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  background: #fef3c7;
+  color: #d97706;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+.notif-item-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.notif-item-title {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin-bottom: 2px;
+}
+
+.notif-item-text {
+  font-size: 0.78rem;
+  color: #475569;
+  line-height: 1.35;
+}
+
+.notif-item-time {
+  font-size: 0.68rem;
+  color: #94a3b8;
+  margin-top: 3px;
+}
+
+.notif-empty {
+  text-align: center;
+  padding: 28px 12px;
+  color: #64748b;
+  font-size: 0.86rem;
 }
 
 .chat-modal-sheet {

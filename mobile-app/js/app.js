@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "V1.0.52";
+  const APP_VERSION = "V1.0.54";
   const CACHE_KEY = "mix_app_produtos_cache";
   const CART_KEY = "mix_app_carrinho";
   const API_OVERRIDE_KEY = "mix_app_api_url";
@@ -35,6 +35,15 @@
   const searchInput = document.getElementById("searchInput");
   const syncStatusText = document.getElementById("syncStatusText");
   const btnSync = document.getElementById("btnSync");
+  const btnNotifications = document.getElementById("btnNotifications");
+  const notifBadge = document.getElementById("notifBadge");
+  const notificationsModal = document.getElementById("notificationsModal");
+  const closeNotificationsModal = document.getElementById("closeNotificationsModal");
+  const notificationsList = document.getElementById("notificationsList");
+  const notifUnreadSummary = document.getElementById("notifUnreadSummary");
+  const btnClearNotifications = document.getElementById("btnClearNotifications");
+  const NOTIFS_KEY = "mix_app_notificacoes_hist";
+  let notificationsHistory = [];
   const btnRetrySync = document.getElementById("btnRetrySync");
   const btnOpenCart = document.getElementById("btnOpenCart");
   const cartBadge = document.getElementById("cartBadge");
@@ -1211,6 +1220,114 @@
     } catch (_) {}
   }
 
+  function loadNotificationsHistory() {
+    try {
+      const raw = localStorage.getItem(NOTIFS_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      notificationsHistory = Array.isArray(parsed) ? parsed : [];
+    } catch (_) {
+      notificationsHistory = [];
+    }
+    updateNotifBadge();
+  }
+
+  function saveNotificationsHistory() {
+    try {
+      localStorage.setItem(NOTIFS_KEY, JSON.stringify(notificationsHistory.slice(0, 30)));
+    } catch (_) {}
+    updateNotifBadge();
+  }
+
+  function updateNotifBadge() {
+    if (!notifBadge) return;
+    const unread = notificationsHistory.filter((n) => !n.read).length;
+    if (unread > 0) {
+      notifBadge.textContent = unread > 99 ? "99+" : String(unread);
+      notifBadge.style.display = "inline-flex";
+    } else {
+      notifBadge.style.display = "none";
+    }
+  }
+
+  function addNotificationToHistory(entry) {
+    if (!entry || !entry.body) return;
+    const latest = notificationsHistory[0];
+    if (latest && latest.title === entry.title && latest.body === entry.body && Date.now() - (latest.ts || 0) < 15000) {
+      return;
+    }
+    notificationsHistory.unshift({
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      title: entry.title || "MIX-PROMOÇÃO",
+      body: entry.body,
+      image: entry.image || "",
+      productId: entry.productId || null,
+      couponCode: entry.couponCode || "",
+      actionUrl: entry.actionUrl || "",
+      ts: Date.now(),
+      read: false
+    });
+    if (notificationsHistory.length > 30) notificationsHistory.length = 30;
+    saveNotificationsHistory();
+  }
+
+  function renderNotificationsModal() {
+    if (!notificationsList) return;
+    const unreadCount = notificationsHistory.filter((n) => !n.read).length;
+    if (notifUnreadSummary) {
+      notifUnreadSummary.textContent = unreadCount > 0
+        ? `${unreadCount} notificação(ões) não lida(s)`
+        : `${notificationsHistory.length} notificação(ões) salva(s)`;
+    }
+
+    if (notificationsHistory.length === 0) {
+      notificationsList.innerHTML = `<div class="notif-empty"><i class="fa-regular fa-bell-slash" style="font-size:1.8rem;display:block;margin-bottom:8px;color:#94a3b8;"></i>Nenhuma notificação ainda.<br>As ofertas e cupons aparecerão aqui!</div>`;
+      return;
+    }
+
+    const placeholder = "https://placehold.co/80x80?text=MIX";
+    notificationsList.innerHTML = "";
+    notificationsHistory.forEach((item) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "notif-item" + (item.read ? "" : " unread");
+      const timeStr = new Date(item.ts || Date.now()).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+      const thumbHtml = item.image
+        ? `<img class="notif-item-img" src="${escapeHtml(item.image)}" alt="" onerror="this.onerror=null;this.src='${placeholder}';" />`
+        : `<span class="notif-item-icon"><i class="fa-solid fa-bell"></i></span>`;
+      btn.innerHTML = `
+        ${thumbHtml}
+        <div class="notif-item-body">
+          <div class="notif-item-title">${escapeHtml(item.title)}</div>
+          <div class="notif-item-text">${escapeHtml(item.body)}</div>
+          <div class="notif-item-time">${timeStr}</div>
+        </div>
+      `;
+      btn.addEventListener("click", () => {
+        if (item.productId) {
+          const prod = allProducts.find((p) => String(p.id) === String(item.productId));
+          if (prod) {
+            notificationsModal.classList.remove("open");
+            openProductDetail(prod);
+            return;
+          }
+        }
+        if (item.couponCode) {
+          appliedCoupon = item.couponCode;
+          localStorage.setItem(COUPON_KEY, item.couponCode);
+          if (cartCouponInput) cartCouponInput.value = item.couponCode;
+          notificationsModal.classList.remove("open");
+          renderCartModal();
+          cartModal.classList.add("open");
+          return;
+        }
+        if (item.actionUrl && /^https?:\/\//i.test(item.actionUrl)) {
+          window.open(item.actionUrl, "_blank");
+        }
+      });
+      notificationsList.appendChild(btn);
+    });
+  }
+
   function showPersonalizedPromoNotification(product, badgeText) {
     if (!product) return;
     const existing = document.getElementById("promoPushCard");
@@ -1220,6 +1337,12 @@
     const title = `🛒 ${badgeText || "OFERTA MIX-PROMOÇÃO"}`;
     const body = `${product.nome} por ${priceStr} • 10% OFF no PIX!`;
     sendNativePhoneNotification(title, body, product);
+    addNotificationToHistory({
+      title,
+      body,
+      image: product.imagem || "",
+      productId: product.id
+    });
 
     const placeholder = "https://placehold.co/80x80?text=MIX";
     const card = document.createElement("div");
@@ -1247,6 +1370,13 @@
   }
 
   function showUpdateNotification(message, actionLabel, actionUrl, autoHideMs) {
+    const couponMatch = String(actionUrl || "").match(/^#apply-coupon:([A-Z0-9_-]+)$/i);
+    addNotificationToHistory({
+      title: couponMatch ? "🎟️ Cupom de Desconto" : "🔔 Aviso MIX-PROMOÇÃO",
+      body: message,
+      couponCode: couponMatch ? couponMatch[1].toUpperCase() : "",
+      actionUrl: !couponMatch && actionUrl ? actionUrl : ""
+    });
     if (!updateToast || !updateToastMsg) return;
     if (updateToastTimer) clearTimeout(updateToastTimer);
     updateToastMsg.textContent = message;
@@ -2097,8 +2227,31 @@
 
     loadUser();
     handleAppOAuthReturn();
+    loadNotificationsHistory();
     loadCart();
     initEvents();
+
+    if (btnNotifications && notificationsModal) {
+      btnNotifications.addEventListener("click", () => {
+        renderNotificationsModal();
+        notificationsModal.classList.add("open");
+        notificationsHistory.forEach((n) => { n.read = true; });
+        saveNotificationsHistory();
+      });
+    }
+    if (closeNotificationsModal && notificationsModal) {
+      closeNotificationsModal.addEventListener("click", () => notificationsModal.classList.remove("open"));
+      notificationsModal.addEventListener("click", (e) => {
+        if (e.target === notificationsModal) notificationsModal.classList.remove("open");
+      });
+    }
+    if (btnClearNotifications) {
+      btnClearNotifications.addEventListener("click", () => {
+        notificationsHistory = [];
+        saveNotificationsHistory();
+        renderNotificationsModal();
+      });
+    }
     requestAppNotificationPermission();
 
     let promoNotifIdx = 0;

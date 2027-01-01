@@ -65,7 +65,100 @@ function writeServerConfig() {
   }
 }
 
+function replaceInFile(filePath, regex, replacement) {
+  if (!fs.existsSync(filePath)) return;
+  const content = fs.readFileSync(filePath, "utf8");
+  const updated = content.replace(regex, replacement);
+  if (updated !== content) {
+    fs.writeFileSync(filePath, updated, "utf8");
+  }
+}
+
+function incrementPatchVersion(version) {
+  const parts = String(version || "1.0.0").trim().split(".").map((n) => parseInt(n, 10) || 0);
+  while (parts.length < 3) parts.push(0);
+  parts[2] += 1;
+  return `${parts[0]}.${parts[1]}.${parts[2]}`;
+}
+
+function toVersionCode(version) {
+  const [maj = 1, min = 0, pat = 0] = String(version).split(".").map((n) => parseInt(n, 10) || 0);
+  return maj * 10000 + min * 100 + pat;
+}
+
+function syncSiteAndAppVersions() {
+  const pkgPath = path.join(rootDir, "package.json");
+  const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8"));
+  const oldVersion = pkg.version || "1.0.0";
+  const isCI = process.env.GITHUB_ACTIONS === "true";
+  const targetVersion = isCI ? oldVersion : incrementPatchVersion(oldVersion);
+
+  if (!isCI) {
+    pkg.version = targetVersion;
+    fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + "\n", "utf8");
+  }
+
+  replaceInFile(
+    path.join(rootDir, "README.md"),
+    /<!-- VERSION_START -->[\s\S]*?<!-- VERSION_END -->/,
+    `<!-- VERSION_START -->\n- **Versão atual:** \`V${targetVersion}\`\n<!-- VERSION_END -->`
+  );
+
+  const manifestPath = path.join(rootDir, "src", "public", "manifest.webmanifest");
+  if (fs.existsSync(manifestPath)) {
+    try {
+      const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+      manifest.version = targetVersion;
+      fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + "\n", "utf8");
+    } catch (_) {}
+  }
+
+  replaceInFile(
+    path.join(rootDir, "src", "public", "sw.js"),
+    /const CACHE_NAME = "mix-promocao-pwa-v[^"]+";/,
+    `const CACHE_NAME = "mix-promocao-pwa-v${targetVersion}";`
+  );
+  replaceInFile(
+    path.join(rootDir, "src", "public", "js", "pwa-register.js"),
+    /const APP_VERSION = "V[^"]+";/,
+    `const APP_VERSION = "V${targetVersion}";`
+  );
+  replaceInFile(
+    path.join(rootDir, "mobile-app", "js", "app.js"),
+    /const APP_VERSION = "V[^"]+";/,
+    `const APP_VERSION = "V${targetVersion}";`
+  );
+  replaceInFile(
+    path.join(rootDir, "mobile-app", "index.html"),
+    /(id="(?:splashVersion|appVersionBadge)"[^>]*>)V[^<]+(<\/)/g,
+    `$1V${targetVersion}$2`
+  );
+  replaceInFile(
+    path.join(rootDir, "mobile-app", "index.html"),
+    /(id="drawerVersion"[^>]*>MIX-PROMOÇÃO )V[^<]+(<\/)/g,
+    `$1V${targetVersion}$2`
+  );
+
+  const gradlePath = path.join(androidDir, "app", "build.gradle");
+  if (fs.existsSync(gradlePath)) {
+    const code = toVersionCode(targetVersion);
+    replaceInFile(gradlePath, /versionCode\s+\d+/, `versionCode ${code}`);
+    replaceInFile(gradlePath, /versionName\s+"[^"]+"/, `versionName "V${targetVersion}"`);
+  }
+
+  console.log(`Versão sincronizada no site e no app: V${targetVersion}`);
+  try {
+    run("node scripts/sync-products-to-app.js");
+  } catch (_) {}
+  if (!isCI) {
+    try {
+      run("npm run prepare:docs");
+    } catch (_) {}
+  }
+}
+
 function main() {
+  syncSiteAndAppVersions();
   writeServerConfig();
   if (!fs.existsSync(capCoreDir) || !fs.existsSync(capAndroidDir) || !fs.existsSync(capLocalNotifDir)) {
     console.log("1/4 Instalando Capacitor, plataforma Android e notificações locais...");
