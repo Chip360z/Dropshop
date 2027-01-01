@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "V1.0.51";
+  const APP_VERSION = "V1.0.52";
   const CACHE_KEY = "mix_app_produtos_cache";
   const CART_KEY = "mix_app_carrinho";
   const API_OVERRIDE_KEY = "mix_app_api_url";
@@ -176,6 +176,70 @@
     }
     const raw = String(p.desconto || "").replace(/[^\d]/g, "");
     return parseInt(raw, 10) || 0;
+  }
+
+  function isInternationalProduct(p) {
+    if (!p) return false;
+    if (p.origem === "internacional" || p.internacional === true || p.internacional === "true" || p.internacional === 1 || p.internacional === "1") {
+      return true;
+    }
+    if (p.origem === "nacional" || p.internacional === false || p.internacional === "false" || p.internacional === 0 || p.internacional === "0") {
+      return false;
+    }
+    const sku = String(p.sku || "");
+    const nome = String(p.nome || "").toLowerCase();
+    return Boolean(
+      sku.includes("0005") || sku.includes("0006") || sku.includes("0001") ||
+      nome.includes("smartwatch") || nome.includes("xiaomi")
+    );
+  }
+
+  function isFlashOffer(p) {
+    if (!p) return false;
+    return Boolean(
+      p.ofertaRelampago === true || p.ofertaRelampago === "true" || p.ofertaRelampago === 1 || p.ofertaRelampago === "1" ||
+      p.superOferta === true || p.superOferta === "true" || p.superOferta === 1 || p.superOferta === "1"
+    );
+  }
+
+  function getDiscountBadgeText(p) {
+    if (!p) return "";
+    const rawDesc = p.desconto ? String(p.desconto).trim() : "";
+    if (rawDesc) return rawDesc.replace(/^⚡\s*/, "");
+    const pct = getDiscountPct(p);
+    return pct > 0 ? `-${pct}% OFF` : "";
+  }
+
+  function isProductOnOffer(p) {
+    if (!p) return false;
+    return (
+      isFlashOffer(p) ||
+      getDiscountPct(p) > 0 ||
+      Boolean(p.desconto && String(p.desconto).trim() !== "") ||
+      p.promocao === true || p.promocao === "true" ||
+      p.emOferta === true || p.emOferta === "true"
+    );
+  }
+
+  function getOriginBadgeHtml(p) {
+    return isInternationalProduct(p)
+      ? `<span class="badge-origem badge-internacional"><i class="fa-solid fa-plane-departure"></i> INTERNACIONAL</span>`
+      : `<span class="badge-origem badge-nacional"><span class="origem-flag">BR</span> BR NACIONAL</span>`;
+  }
+
+  function getProductTopBadgesHtml(p) {
+    const badges = [];
+    if (isFlashOffer(p)) {
+      badges.push(`<span class="badge-flash"><i class="fa-solid fa-bolt"></i> Oferta Relâmpago</span>`);
+    }
+    const discountText = getDiscountBadgeText(p);
+    if (discountText) {
+      badges.push(`<span class="badge-discount"><i class="fa-solid fa-bolt"></i> ${escapeHtml(discountText)}</span>`);
+    }
+    if (hasFreeShipping(p)) {
+      badges.push(`<span class="badge-frete">🚚 Frete Grátis</span>`);
+    }
+    return badges.join("");
   }
 
   // ===== Autenticação do Cliente (mesma conta do site) =====
@@ -582,7 +646,7 @@
         const cat = String(p.categoria || "outros").trim().toLowerCase();
         if (cat !== activeCategory) return false;
       }
-      if (onlyOffers && getDiscountPct(p) <= 0) return false;
+      if (onlyOffers && !isProductOnOffer(p)) return false;
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase().trim();
         const nome = String(p.nome || "").toLowerCase();
@@ -610,8 +674,8 @@
     list.forEach((p) => {
       const curr = parsePrice(p.precoAtual || p.preco_atual || p.preco);
       const old = parsePrice(p.precoAntigo || p.preco_antigo);
-      const pct = getDiscountPct(p);
-      const freeShip = hasFreeShipping(p);
+      const topBadgesHtml = getProductTopBadgesHtml(p);
+      const originBadgeHtml = getOriginBadgeHtml(p);
       const sku = p.sku || `SKU-${String(p.id || "0001").padStart(4, "0")}`;
       const pix = curr * 0.9;
 
@@ -619,12 +683,14 @@
       card.className = "product-card";
       card.innerHTML = `
         <div class="product-img-wrap">
-          ${pct > 0 ? `<span class="badge-discount">-${pct}% OFF</span>` : ""}
-          ${freeShip ? `<span class="badge-frete">Frete Grátis</span>` : ""}
+          ${topBadgesHtml ? `<div class="product-badges-top">${topBadgesHtml}</div>` : ""}
           <img src="${escapeHtml(p.imagem || placeholder)}" alt="${escapeHtml(p.nome)}" loading="lazy" onerror="this.onerror=null;this.src='${placeholder}';" />
         </div>
         <div class="product-body">
-          <span class="product-sku">${escapeHtml(sku)}</span>
+          <div class="product-meta-row">
+            ${originBadgeHtml}
+            <span class="product-sku">${escapeHtml(sku)}</span>
+          </div>
           <h3 class="product-title">${escapeHtml(p.nome || "Produto")}</h3>
           ${old > curr ? `<span class="product-old-price">${formatMoney(old)}</span>` : ""}
           <div class="product-price">${formatMoney(curr)}</div>
@@ -652,9 +718,38 @@
     const pix = curr * 0.9;
     const placeholder = "https://placehold.co/400x300?text=MIX-PROMOCAO";
     const estoqueInfo = p.quantidade !== undefined ? `Estoque disponível: ${p.quantidade} un.` : "";
+    const gallery = Array.from(
+      new Set([p.imagem, ...(Array.isArray(p.imagensExtras) ? p.imagensExtras : [])].filter(Boolean))
+    );
+    if (gallery.length === 0) gallery.push(placeholder);
+
+    const thumbsHtml = gallery.length > 1
+      ? `<div class="app-gallery-thumbs" id="appGalleryThumbs">
+          ${gallery.map((src, i) => `<button type="button" class="app-gallery-thumb ${i === 0 ? "active" : ""}" data-idx="${i}"><img src="${escapeHtml(src)}" alt="Miniatura ${i + 1}" onerror="this.onerror=null;this.src='${placeholder}';" /></button>`).join("")}
+        </div>`
+      : "";
+
+    const dotsHtml = gallery.length > 1
+      ? `<div class="app-gallery-dots" id="appGalleryDots">
+          ${gallery.map((_, i) => `<button type="button" class="app-gallery-dot ${i === 0 ? "active" : ""}" data-idx="${i}" aria-label="Foto ${i + 1}"></button>`).join("")}
+        </div>`
+      : "";
 
     productModalBody.innerHTML = `
-      <img class="detail-img" src="${escapeHtml(p.imagem || placeholder)}" alt="${escapeHtml(p.nome)}" onerror="this.onerror=null;this.src='${placeholder}';" />
+      <div class="app-gallery-wrap">
+        ${thumbsHtml}
+        <div class="app-gallery-main-box" id="appGalleryMainBox">
+          <span class="app-gallery-counter" id="appGalleryCounter">1 / ${gallery.length}</span>
+          ${gallery.length > 1 ? '<button type="button" class="app-gallery-arrow prev" id="appGalleryPrev" aria-label="Foto anterior"><i class="fa-solid fa-chevron-left"></i></button>' : ""}
+          <img id="appGalleryMainImg" class="detail-img" src="${escapeHtml(gallery[0])}" alt="${escapeHtml(p.nome)}" onerror="this.onerror=null;this.src='${placeholder}';" />
+          ${gallery.length > 1 ? '<button type="button" class="app-gallery-arrow next" id="appGalleryNext" aria-label="Próxima foto"><i class="fa-solid fa-chevron-right"></i></button>' : ""}
+          ${dotsHtml}
+        </div>
+      </div>
+      <div class="detail-badges-row">
+        ${getOriginBadgeHtml(p)}
+        ${getProductTopBadgesHtml(p)}
+      </div>
       <span class="product-sku">${escapeHtml(p.sku || "")} ${p.categoria ? "• " + escapeHtml(p.categoria) : ""}</span>
       <h2 style="font-size:1.15rem;margin:4px 0 8px;">${escapeHtml(p.nomeDetalhes || p.nome)}</h2>
       ${old > curr ? `<div class="product-old-price">${formatMoney(old)}</div>` : ""}
@@ -721,6 +816,56 @@
       addToCart(p);
       productModal.classList.remove("open");
     });
+
+    if (gallery.length > 1) {
+      let currentIdx = 0;
+      const mainImg = productModalBody.querySelector("#appGalleryMainImg");
+      const counterEl = productModalBody.querySelector("#appGalleryCounter");
+      const thumbEls = productModalBody.querySelectorAll("#appGalleryThumbs .app-gallery-thumb");
+      const dotEls = productModalBody.querySelectorAll("#appGalleryDots .app-gallery-dot");
+      const prevBtn = productModalBody.querySelector("#appGalleryPrev");
+      const nextBtn = productModalBody.querySelector("#appGalleryNext");
+      const mainBox = productModalBody.querySelector("#appGalleryMainBox");
+
+      const setGalleryIndex = (newIdx) => {
+        currentIdx = (newIdx + gallery.length) % gallery.length;
+        if (mainImg) mainImg.src = gallery[currentIdx];
+        if (counterEl) counterEl.textContent = `${currentIdx + 1} / ${gallery.length}`;
+        thumbEls.forEach((btn, idx) => btn.classList.toggle("active", idx === currentIdx));
+        dotEls.forEach((btn, idx) => btn.classList.toggle("active", idx === currentIdx));
+        const activeThumb = thumbEls[currentIdx];
+        if (activeThumb) {
+          activeThumb.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
+        }
+      };
+
+      thumbEls.forEach((btn) => {
+        btn.addEventListener("click", () => setGalleryIndex(Number(btn.dataset.idx || 0)));
+      });
+      dotEls.forEach((btn) => {
+        btn.addEventListener("click", () => setGalleryIndex(Number(btn.dataset.idx || 0)));
+      });
+      if (prevBtn) prevBtn.addEventListener("click", () => setGalleryIndex(currentIdx - 1));
+      if (nextBtn) nextBtn.addEventListener("click", () => setGalleryIndex(currentIdx + 1));
+
+      if (mainBox) {
+        let touchStartX = 0;
+        let touchStartY = 0;
+        mainBox.addEventListener("touchstart", (e) => {
+          if (!e.touches || !e.touches.length) return;
+          touchStartX = e.touches[0].clientX;
+          touchStartY = e.touches[0].clientY;
+        }, { passive: true });
+        mainBox.addEventListener("touchend", (e) => {
+          if (!e.changedTouches || !e.changedTouches.length) return;
+          const dx = e.changedTouches[0].clientX - touchStartX;
+          const dy = e.changedTouches[0].clientY - touchStartY;
+          if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+            setGalleryIndex(dx < 0 ? currentIdx + 1 : currentIdx - 1);
+          }
+        }, { passive: true });
+      }
+    }
 
     const btnToggleForm = productModalBody.querySelector("#btnToggleAppReviewForm");
     const reviewFormEl = productModalBody.querySelector("#appReviewForm");

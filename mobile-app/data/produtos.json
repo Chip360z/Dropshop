@@ -24,32 +24,11 @@
       "https://down-br.img.susercontent.com/file/br-11134207-820lo-muiix0jhryf54c@resize_w450_nl.webp",
       "https://down-br.img.susercontent.com/file/br-11134207-820ll-muiix0jhqjupfd.webp"
     ],
-    "quantidade": 1
-  },
-  {
-    "id": 90001,
-    "sku": "4756-425",
-    "nome": "Controle GameSir Kaleid com Fio",
-    "nomeDetalhes": "Controle GameSir Kaleid com Fio para Xbox Series X, Xbox Series S, Xbox One, com Joystick de Efeito Hall",
-    "categoria": "outros",
-    "subcategoria": "Diversos",
-    "precoAntigo": "",
-    "precoAtual": "R$ 266,41",
-    "desconto": "",
-    "imagem": "https://ae-pic-a1.aliexpress-media.com/kf/S14db77e3e6d646669182351b47c4e0b8i.png?has_lang=1&ver=2_220x220.png_.avif",
-    "video": "",
-    "descricao": "✨ CONTROLE GAMESIR KALEID COM FIO ✨\n\n⭐ Controle GameSir Kaleid com Fio para Xbox Series X, Xbox Series S, Xbox One, com Joystick de Efeito Hall\n\nSe você procura qualidade superior, praticidade e excelente custo-benefício, o **Controle GameSir Kaleid com Fio** é a escolha ideal! Projetado para atender suas necessidades com excelência, ele une tecnologia, design e durabilidade.\n\n───────────────────────────────────────\n✨ PRINCIPAIS DESTAQUES & BENEFÍCIOS:\n🚀 Alta Performance: Padrão elevado de rendimento e estabilidade.\n💎 Acabamento Premium: Construção reforçada com matérias-primas de alta durabilidade.\n🛡️ Qualidade Assegurada: Rigorosos testes de fábrica para máxima confiança.\n👌 Praticidade no Dia a Dia: Simples de usar, ergonômico e moderno.\n📸 Fidelidade Visual Total: Produto idêntico às imagens do anúncio (1 fotos com riqueza de detalhes).\n🎬 Demonstração em Vídeo: Acompanhe o funcionamento prático através do vídeo demonstrativo.\n\n───────────────────────────────────────\n📋 ESPECIFICAÇÕES TÉCNICAS:\n• Item: Controle GameSir Kaleid com Fio\n• Categoria: Outros (Diversos)\n• Disponibilidade: Pronta Entrega (300 unidades em estoque)\n• Garantia: 90 dias contra defeitos de fabricação\n• Condição: Produto 100% Novo e Lacrado na Caixa\n\n───────────────────────────────────────\n💰 CONDIÇÕES ESPECIAIS:\n🔥 Promoção Imperdível: De R$279,18 por APENAS R$214,07!\n• 💳 Cartão de crédito (até 12x)\n• 🏦 Boleto bancário\n• 📱 PIX com 10% OFF\n\n───────────────────────────────────────\n🚚 ENVIO & ENTREGA SEGURA:\n📦 Despacho Rápido: Embalagem reforçada anti-impacto com código de rastreamento.\n🔒 Compra 100% Protegida: Garantia de recebimento ou seu dinheiro de volta.\n\n⚡ GARANTA O SEU AGORA MESMO! ⚡\nUnidades limitadas com preço promocional. Aproveite enquanto durar o estoque!",
-    "pagamento": [
-      "💳 Cartão de crédito (até 12x)",
-      "🏦 Boleto bancário",
-      "📱 PIX com 10% OFF"
-    ],
-    "imagensExtras": [
-      "https://ae-pic-a1.aliexpress-media.com/kf/S95d3c90c970b4a36adf9ce548c8c403eJ.jpg?has_lang=1&ver=2_220x220q75.jpg_.avif",
-      "https://ae-pic-a1.aliexpress-media.com/kf/S95d3c90c970b4a36adf9ce548c8c403eJ.jpg?has_lang=1&ver=2_220x220q75.jpg_.avif",
-      "https://ae-pic-a1.aliexpress-media.com/kf/S2ee8f389ad7a482db9bd5db773e52170d.jpg?has_lang=1&ver=2_220x220q75.jpg_.avif"
-    ],
-    "quantidade": 300
+    "quantidade": 1,
+    "dataCadastro": "01/01/2027, 07:49",
+    "visualizacoes": 18,
+    "custoBase": 227,
+    "margemLucro": 5
   },
   {
     "id": 60001,
@@ -76,6 +55,43 @@
       "https://ae-pic-a1.aliexpress-media.com/kf/S0b2781aabee74df7b78b4389a1e23476v.jpg_220x220q75.jpg_.avif",
       "https://ae-pic-a1.aliexpress-media.com/kf/Sb953a0b606a9416f9699cb48e783af90e.jpg_220x220q75.jpg_.avif"
     ],
-    "quantidade": 100
+    "quantidade": 100,
+    "dataCadastro": "14/11/2026, 12:25",
+    "visualizacoes": 12,
+    "custoBase": 111,
+    "freteMedio": 15,
+    "custosExtra": 5,
+    "margemLucro": 10
+  },
+  {
+    "id": 90001,
+    "sku": "4756-425",
+    "nome": "Controle GameSir Kaleid com Fio",
+    "nomeDetalhes": "Controle GameSir Kaleid com Fio para Xbox Series X, Xbox Series S, Xbox One, com Joystick de Efeito Hall",
+    "categoria": "outros",
+    "subcategoria": "Diversos",
+    "precoAntigo": "",
+    "precoAtual": "R$ 266,41",
+    "desconto": "",
+    "imagem": "https://ae-pic-a1.aliexpress-media.com/kf/S14db77e3e6d646669182351b47c4e0b8i.png?has_lang=1&ver=2_220x220.png_.avif",
+    "video": "",
+    "descricao": "✨ CONTROLE GAMESIR KALEID COM FIO ✨\n\n⭐ Controle GameSir Kaleid com Fio para Xbox Series X, Xbox Series S, Xbox One, com Joystick de Efeito Hall\n\nSe você procura qualidade superior, praticidade e excelente custo-benefício, o **Controle GameSir Kaleid com Fio** é a escolha ideal! Projetado para atender suas necessidades com excelência, ele une tecnologia, design e durabilidade.\n\n───────────────────────────────────────\n✨ PRINCIPAIS DESTAQUES & BENEFÍCIOS:\n🚀 Alta Performance: Padrão elevado de rendimento e estabilidade.\n💎 Acabamento Premium: Construção reforçada com matérias-primas de alta durabilidade.\n🛡️ Qualidade Assegurada: Rigorosos testes de fábrica para máxima confiança.\n👌 Praticidade no Dia a Dia: Simples de usar, ergonômico e moderno.\n📸 Fidelidade Visual Total: Produto idêntico às imagens do anúncio (1 fotos com riqueza de detalhes).\n🎬 Demonstração em Vídeo: Acompanhe o funcionamento prático através do vídeo demonstrativo.\n\n───────────────────────────────────────\n📋 ESPECIFICAÇÕES TÉCNICAS:\n• Item: Controle GameSir Kaleid com Fio\n• Categoria: Outros (Diversos)\n• Disponibilidade: Pronta Entrega (300 unidades em estoque)\n• Garantia: 90 dias contra defeitos de fabricação\n• Condição: Produto 100% Novo e Lacrado na Caixa\n\n───────────────────────────────────────\n💰 CONDIÇÕES ESPECIAIS:\n🔥 Promoção Imperdível: De R$279,18 por APENAS R$214,07!\n• 💳 Cartão de crédito (até 12x)\n• 🏦 Boleto bancário\n• 📱 PIX com 10% OFF\n\n───────────────────────────────────────\n🚚 ENVIO & ENTREGA SEGURA:\n📦 Despacho Rápido: Embalagem reforçada anti-impacto com código de rastreamento.\n🔒 Compra 100% Protegida: Garantia de recebimento ou seu dinheiro de volta.\n\n⚡ GARANTA O SEU AGORA MESMO! ⚡\nUnidades limitadas com preço promocional. Aproveite enquanto durar o estoque!",
+    "pagamento": [
+      "💳 Cartão de crédito (até 12x)",
+      "🏦 Boleto bancário",
+      "📱 PIX com 10% OFF"
+    ],
+    "imagensExtras": [
+      "https://ae-pic-a1.aliexpress-media.com/kf/S95d3c90c970b4a36adf9ce548c8c403eJ.jpg?has_lang=1&ver=2_220x220q75.jpg_.avif",
+      "https://ae-pic-a1.aliexpress-media.com/kf/S95d3c90c970b4a36adf9ce548c8c403eJ.jpg?has_lang=1&ver=2_220x220q75.jpg_.avif",
+      "https://ae-pic-a1.aliexpress-media.com/kf/S2ee8f389ad7a482db9bd5db773e52170d.jpg?has_lang=1&ver=2_220x220q75.jpg_.avif"
+    ],
+    "quantidade": 300,
+    "dataCadastro": "14/11/2026, 12:20",
+    "visualizacoes": 11,
+    "custoBase": 214.07,
+    "freteMedio": 15,
+    "custosExtra": 5,
+    "margemLucro": 10
   }
 ]
