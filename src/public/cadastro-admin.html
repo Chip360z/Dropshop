@@ -13,12 +13,22 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
     <link rel="stylesheet" href="./css/responsive.css" />
     <link rel="stylesheet" href="./css/responsive-universal.css" />
-  <link rel="stylesheet" href="./css/tema-mobile.css" />
-</head>
+    <link rel="stylesheet" href="./css/tema-mobile.css" />
+    <link rel="stylesheet" href="./css/dark-theme.css" />
+    <script src="./js/theme-toggle.js"></script>
+  </head>
   <body>
+    <header class="cadastro-logo-topo">
+      <a href="./admin-area.html" class="cadastro-logo-pill" title="Voltar ao Painel">
+        <i class="fas fa-shopping-cart"></i>
+        <span>MIX-PROMOÇÃO</span>
+      </a>
+    </header>
+
     <div class="container">
+      <span class="cadastro-area-badge">Área Administrativa</span>
       <h2>Cadastrar Novo Administrador</h2>
-      
+
       <form id="cadastroForm" class="form">
         <!-- Usuário -->
         <div class="campo">
@@ -67,14 +77,10 @@
       <p id="mensagemCadastro" role="alert"></p>
     </div>
 
-    
-
     <!-- Script JS -->
     <script src="./js/cadastro-admin.js"></script>
     <script src="./js/btn-topo.js"></script>
     <script src="./js/bloquear-copia.js"></script>
-
     <script src="./js/responsive-nav.js"></script>
-
   </body>
 </html>

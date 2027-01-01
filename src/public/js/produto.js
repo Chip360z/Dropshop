@@ -263,12 +263,18 @@ function inicializarPaginaProduto() {
         elOrigem.style.border = '1px solid #bfdbfe';
         elOrigem.style.display = 'inline-flex';
       } else {
-        elOrigem.innerHTML = '<span>🇧🇷</span> BR NACIONAL';
+        elOrigem.innerHTML = '<span style="display:inline-flex;align-items:center;flex-shrink:0;"><svg width="18" height="12" viewBox="0 0 18 12" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="display:block;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,0.08);"><rect width="18" height="12" fill="#009c3b"/><polygon points="9,1.2 16.2,6 9,10.8 1.8,6" fill="#ffdf00"/><circle cx="9" cy="6" r="2.7" fill="#002776"/><path d="M6.4 5.5 Q9 4.5 11.6 6.2" stroke="#ffffff" stroke-width="0.65" fill="none"/></svg></span><span>NACIONAL</span>';
         elOrigem.style.background = '#f0fdf4';
         elOrigem.style.color = '#15803d';
         elOrigem.style.border = '1px solid #bbf7d0';
         elOrigem.style.display = 'inline-flex';
+        elOrigem.style.alignItems = 'center';
+        elOrigem.style.gap = '6px';
       }
+    }
+
+    if (typeof inicializarFreteProduto === "function") {
+      inicializarFreteProduto(produto, isInter);
     }
 
     const elInternacional = document.getElementById("detalheInternacional");
@@ -297,7 +303,19 @@ function inicializarPaginaProduto() {
         const oldTimer = elPrecoAtual.parentNode.parentNode.querySelector('.super-oferta-timer-produto');
         if (oldTimer) oldTimer.remove();
         
-        const tempoEnd = Date.now() + (Number(produto.superOfertaTempo) || 6) * 3600000 + Math.floor(Math.random() * 3600000);
+        const hOferta = Number(produto.superOfertaTempo || produto.ofertaRelampagoTempo || 6) || 6;
+        const keyOferta = `mix_oferta_endtime_${produto.id || 'default'}`;
+        let tempoEnd = 0;
+        try {
+          const saved = JSON.parse(localStorage.getItem(keyOferta) || 'null');
+          if (saved && Number(saved.hours) === hOferta && Number(saved.endTime) > Date.now()) {
+            tempoEnd = Number(saved.endTime);
+          }
+        } catch (_) {}
+        if (!tempoEnd) {
+          tempoEnd = Date.now() + hOferta * 3600000;
+          try { localStorage.setItem(keyOferta, JSON.stringify({ hours: hOferta, endTime: tempoEnd })); } catch (_) {}
+        }
         
         const timerDiv = document.createElement('div');
         timerDiv.className = 'super-oferta-timer super-oferta-timer-produto';
@@ -405,8 +423,31 @@ function inicializarPaginaProduto() {
 
     // ── Descrição ──
     const descricaoElement = document.getElementById("detalheDescricao");
-    if (descricaoElement && produto.descricao) {
-      descricaoElement.innerHTML = produto.descricao;
+    if (descricaoElement) {
+      if (produto.descricao) {
+        descricaoElement.innerHTML = produto.descricao;
+      }
+      if (isInter) {
+        const cotacaoUsd = parseFloat(localStorage.getItem("cotacaoDolar")) || 5.50;
+        const valorUsd = precoNum > 0 ? (precoNum / cotacaoUsd) : 0;
+        const acimaDe50 = valorUsd > 50;
+        const avisoImportacaoHtml = `
+          <div style="margin-top:16px;padding:14px 16px;border-radius:12px;background:${acimaDe50 ? "rgba(245,158,11,0.12)" : "rgba(16,185,129,0.12)"};border:1px solid ${acimaDe50 ? "rgba(251,191,36,0.38)" : "rgba(52,211,153,0.35)"};color:#e2e8f0;font-size:0.88rem;line-height:1.5;">
+            <div style="font-weight:800;color:${acimaDe50 ? "#fbbf24" : "#34d399"};margin-bottom:6px;display:flex;align-items:center;gap:7px;">
+              <i class="fa-solid fa-plane-departure"></i> Informações de Importação (Remessa Conforme)
+            </div>
+            <div>
+              Este produto possui envio internacional (valor estimado: <strong>US$ ${valorUsd.toFixed(2)}</strong>).<br>
+              ${acimaDe50
+                ? "• <strong>Acima de US$ 50,00:</strong> Incide <strong>Imposto de Importação federal de 60%</strong> (com dedução legal de US$ 20,00) + <strong>ICMS estadual de 17%</strong> calculados no carrinho."
+                : "• <strong>Até US$ 50,00:</strong> Isento do imposto federal de importação (incide apenas <strong>ICMS estadual de 17%</strong> no carrinho). Caso o total do pedido ultrapasse US$ 50,00, a taxa federal será aplicada automaticamente."
+              }<br>
+              • <strong>Prazo de entrega estimado:</strong> 10 a 18 dias úteis (Packet Standard) ou 4 a 7 dias úteis (DHL Express).
+            </div>
+          </div>
+        `;
+        descricaoElement.insertAdjacentHTML("beforeend", avisoImportacaoHtml);
+      }
     }
 
     // ── Seleção de pacotes/kits, cores e tamanhos (estilo Shopee/AliExpress) ──
@@ -1001,6 +1042,167 @@ function inicializarPaginaProduto() {
         tamanhosGrid.appendChild(btn);
       });
     }
+  }
+
+  function inicializarFreteProduto(produto, isInter) {
+    const cepInput = document.getElementById("produtoCepInput");
+    const btnCalc = document.getElementById("btnCalcularFreteProduto");
+    const resultadoEl = document.getElementById("produtoFreteResultado");
+    const cepRow = document.getElementById("produtoCepInputRow");
+    const origemTag = document.getElementById("produtoFreteOrigemTag");
+    if (!resultadoEl) return;
+
+    const isFreteGratis = Boolean(
+      produto.freteGratis === true || produto.freteGratis === "true" || produto.freteGratis === 1 || produto.freteGratis === "1"
+    );
+
+    if (origemTag) {
+      origemTag.textContent = isInter ? "Envio Internacional" : "Envio Nacional (Brasil)";
+    }
+
+    if (isFreteGratis) {
+      if (cepRow) cepRow.style.display = "none";
+      const prazoGratis = isInter ? "10 a 18 dias úteis" : "3 a 7 dias úteis";
+      resultadoEl.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:10px;background:rgba(16,185,129,0.14);border:1px solid rgba(52,211,153,0.35);">
+          <div>
+            <strong style="display:block;font-size:0.86rem;color:#6ee7b7;"><i class="fa-solid fa-truck-fast"></i> Frete Grátis</strong>
+            <span style="font-size:0.76rem;color:#cbd5e1;">Prazo estimado de chegada: <strong>${prazoGratis}</strong></span>
+          </div>
+          <span style="font-weight:800;font-size:0.8rem;color:#042f2e;background:#34d399;padding:4px 9px;border-radius:6px;">GRÁTIS</span>
+        </div>
+      `;
+      return;
+    }
+
+    if (cepRow) cepRow.style.display = "flex";
+
+    function formatarCep(v) {
+      const limpo = String(v || "").replace(/\D/g, "").slice(0, 8);
+      return limpo.length > 5 ? `${limpo.slice(0, 5)}-${limpo.slice(5)}` : limpo;
+    }
+
+    function calcularLocalPorCep(cepStr) {
+      if (isInter) {
+        return [
+          { tipo: "INTER_STANDARD", nome: "Packet Standard Internacional", transportadora: "Postal Global / Receita Federal", preco: 29.90, prazo: "10 a 18 dias úteis" },
+          { tipo: "INTER_EXPRESS", nome: "DHL Express Internacional", transportadora: "DHL Express", preco: 59.90, prazo: "4 a 7 dias úteis" }
+        ];
+      }
+      const d = cepStr.replace(/\D/g, "").charAt(0);
+      let pacPreco = 18.90, pacPrazo = "4 a 7 dias úteis";
+      let sedexPreco = 32.90, sedexPrazo = "1 a 3 dias úteis";
+      if (d === "0" || d === "1") { pacPreco = 14.90; pacPrazo = "2 a 4 dias úteis"; sedexPreco = 22.50; sedexPrazo = "1 a 2 dias úteis"; }
+      else if (d === "2" || d === "3") { pacPreco = 18.90; pacPrazo = "3 a 5 dias úteis"; sedexPreco = 32.90; sedexPrazo = "1 a 2 dias úteis"; }
+      else if (d === "8" || d === "9") { pacPreco = 22.90; pacPrazo = "4 a 6 dias úteis"; sedexPreco = 39.90; sedexPrazo = "2 a 3 dias úteis"; }
+      else if (d === "7") { pacPreco = 24.90; pacPrazo = "4 a 7 dias úteis"; sedexPreco = 44.90; sedexPrazo = "2 a 3 dias úteis"; }
+      else if (["4", "5", "6"].includes(d)) { pacPreco = 28.90; pacPrazo = "5 a 9 dias úteis"; sedexPreco = 54.90; sedexPrazo = "2 a 4 dias úteis"; }
+      const jadlogPreco = Math.round((pacPreco + 4.00) * 100) / 100;
+      const jadlogPrazo = (d === "0" || d === "1") ? "2 a 3 dias úteis" : "3 a 5 dias úteis";
+      return [
+        { tipo: "PAC", nome: "Correios PAC (Econômico)", transportadora: "Correios", preco: pacPreco, prazo: pacPrazo },
+        { tipo: "JADLOG", nome: "Jadlog .Package (Transportadora)", transportadora: "Jadlog Express", preco: jadlogPreco, prazo: jadlogPrazo },
+        { tipo: "SEDEX", nome: "Correios SEDEX (Expresso)", transportadora: "Correios", preco: sedexPreco, prazo: sedexPrazo }
+      ];
+    }
+
+    function renderOpcoes(opcoes) {
+      const tipoSalvo = localStorage.getItem("tipoFreteSelecionado");
+      const ativa = opcoes.find(o => o.tipo === tipoSalvo) || opcoes[0];
+
+      resultadoEl.innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:7px;">
+          ${opcoes.map(op => {
+            const checked = op.tipo === ativa.tipo;
+            return `
+              <label style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:10px;border:1.5px solid ${checked ? "#38bdf8" : "rgba(148,163,184,0.22)"};background:${checked ? "rgba(56,189,248,0.12)" : "rgba(8,19,38,0.75)"};">
+                <div style="display:flex;align-items:center;gap:9px;min-width:0;">
+                  <input type="radio" name="produtoOpcaoFrete" value="${op.preco}" data-tipo="${op.tipo}" data-prazo="${op.prazo}" ${checked ? "checked" : ""} style="accent-color:#38bdf8;margin:0;">
+                  <div style="min-width:0;">
+                    <strong style="display:block;font-size:0.82rem;color:#f8fafc;">${op.nome}</strong>
+                    <span style="display:block;font-size:0.74rem;color:#94a3b8;">Prazo de entrega: <strong style="color:#cbd5e1;">${op.prazo}</strong></span>
+                  </div>
+                </div>
+                <strong style="font-size:0.86rem;color:#38bdf8;white-space:nowrap;">R$ ${Number(op.preco).toFixed(2).replace(".", ",")}</strong>
+              </label>
+            `;
+          }).join("")}
+        </div>
+      `;
+
+      const salvarEscolha = (opTipo, opPreco, opPrazo) => {
+        localStorage.setItem("tipoFreteSelecionado", opTipo);
+        localStorage.setItem("valorFreteSelecionado", String(opPreco));
+        localStorage.setItem("prazoFreteSelecionado", opPrazo);
+        localStorage.setItem("calculouFrete", "1");
+      };
+
+      salvarEscolha(ativa.tipo, ativa.preco, ativa.prazo);
+
+      resultadoEl.querySelectorAll("input[name='produtoOpcaoFrete']").forEach(radio => {
+        radio.addEventListener("change", (e) => {
+          salvarEscolha(
+            e.target.getAttribute("data-tipo"),
+            parseFloat(e.target.value) || 0,
+            e.target.getAttribute("data-prazo") || ""
+          );
+          renderOpcoes(opcoes);
+        });
+      });
+    }
+
+    async function consultar() {
+      const cepVal = cepInput ? cepInput.value.trim() : "";
+      if (cepVal.replace(/\D/g, "").length !== 8) {
+        resultadoEl.innerHTML = `<span style="font-size:0.78rem;color:#fca5a5;"><i class="fa-solid fa-triangle-exclamation"></i> Digite um CEP válido com 8 dígitos.</span>`;
+        return;
+      }
+
+      localStorage.setItem("cepDestino", cepVal);
+      localStorage.setItem("paisFreteSelecionado", "BR");
+
+      const base = (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") && window.location.port !== "3000"
+        ? `${window.location.protocol}//${window.location.hostname}:3000`
+        : window.location.origin;
+
+      let opcoes = null;
+      try {
+        const resp = await fetch(`${base}/api/frete/calcular`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            pais: "BR",
+            cep: cepVal,
+            subtotal: parseFloat(String(produto.precoAtual || "0").replace(/[^\d,]/g, "").replace(",", ".")) || 0,
+            itens: [{ id: produto.id, nome: produto.nome, origem: isInter ? "internacional" : "nacional", qtd: 1, freteGratis: false }]
+          })
+        });
+        if (resp.ok) {
+          const data = await resp.json();
+          if (data && data.sucesso && Array.isArray(data.opcoes) && data.opcoes.length) {
+            opcoes = data.opcoes;
+          }
+        }
+      } catch (_) {}
+
+      renderOpcoes(opcoes || calcularLocalPorCep(cepVal));
+    }
+
+    if (cepInput) {
+      const cepSalvo = localStorage.getItem("cepDestino") || "";
+      if (cepSalvo) {
+        cepInput.value = formatarCep(cepSalvo);
+        if (cepInput.value.replace(/\D/g, "").length === 8) consultar();
+      }
+      cepInput.addEventListener("input", (e) => {
+        e.target.value = formatarCep(e.target.value);
+        if (e.target.value.replace(/\D/g, "").length === 8) consultar();
+      });
+      cepInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); consultar(); }
+      });
+    }
+    if (btnCalc) btnCalc.addEventListener("click", consultar);
   }
 
   // Inicializa carregamento

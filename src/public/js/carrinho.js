@@ -46,13 +46,63 @@ document.addEventListener("DOMContentLoaded", () => {
   const CUPONS_VALIDOS = {
     "PROMO10": { percentual: 10, descricao: "10% de desconto", minValor: 0 },
     "DROPSHOP10": { percentual: 10, descricao: "10% de desconto", minValor: 0 },
-    "PRIMEIRACOMPRA": { percentual: 15, descricao: "15% de desconto", minValor: 0 },
+    "PRIMEIRACOMPRA": { percentual: 15, descricao: "15% de desconto", minValor: 0, usoUnico: true },
     "DESCONTO5": { percentual: 5, descricao: "5% de desconto", minValor: 0 },
     "MIX120": { percentual: 15, descricao: "15% OFF", minValor: 200 },
     "MIX315": { percentual: 20, descricao: "20% OFF", minValor: 2500 },
     "MIX445": { percentual: 25, descricao: "25% OFF", minValor: 3900 },
-    "BEMVINDO": { percentual: 10, descricao: "10% na primeira compra", minValor: 0 }
+    "BEMVINDO": { percentual: 10, descricao: "10% na primeira compra", minValor: 0, usoUnico: true }
   };
+
+  function getChaveCuponsUsados() {
+    const idUser = (localStorage.getItem("email") || localStorage.getItem("clienteId") || "anonimo").trim().toLowerCase();
+    return `mix_cupons_usados_${idUser}`;
+  }
+
+  function getCuponsUsados() {
+    try {
+      const porUsuario = JSON.parse(localStorage.getItem(getChaveCuponsUsados()) || "[]");
+      const geral = JSON.parse(localStorage.getItem("mix_cupons_usados_geral") || "[]");
+      return Array.from(new Set([...(Array.isArray(porUsuario) ? porUsuario : []), ...(Array.isArray(geral) ? geral : [])]));
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function cupomJaUsado(codigo) {
+    const cod = String(codigo || "").toUpperCase();
+    if (getCuponsUsados().includes(cod)) return true;
+    // Se for cupom de boas-vindas / primeira compra, verifica também se o cliente já concluiu algum pedido
+    if (cod === "BEMVINDO" || cod === "PRIMEIRACOMPRA") {
+      try {
+        const clienteIdAtual = localStorage.getItem("clienteId");
+        const pedidos = JSON.parse(localStorage.getItem("mixPedidosCliente") || "[]");
+        if (clienteIdAtual && Array.isArray(pedidos)) {
+          const jaComprou = pedidos.some(p => String(p.clienteId) === String(clienteIdAtual) && String(p.status || "").toLowerCase() !== "cancelado");
+          if (jaComprou) return true;
+        }
+      } catch (_) {}
+    }
+    return false;
+  }
+
+  function registrarCupomUsado(codigo) {
+    const cod = String(codigo || "").toUpperCase();
+    if (!cod) return;
+    try {
+      const chave = getChaveCuponsUsados();
+      const lista = JSON.parse(localStorage.getItem(chave) || "[]");
+      if (!lista.includes(cod)) {
+        lista.push(cod);
+        localStorage.setItem(chave, JSON.stringify(lista));
+      }
+      const geral = JSON.parse(localStorage.getItem("mix_cupons_usados_geral") || "[]");
+      if (!geral.includes(cod)) {
+        geral.push(cod);
+        localStorage.setItem("mix_cupons_usados_geral", JSON.stringify(geral));
+      }
+    } catch (_) {}
+  }
 
   function getCotacaoDolar() {
     const cotacaoSalva = parseFloat(localStorage.getItem("cotacaoDolar"));
@@ -121,22 +171,28 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function isProdutoInternacional(p) {
     if (!p) return false;
-    // 1. Verifica diretamente nas propriedades do item
-    if (p.internacional === true || p.internacional === "true" || p.internacional === 1 || p.internacional === "1" ||
-        p.origem === 'internacional' || p.tipoEnvio === 'internacional') {
-      return true;
-    }
-    // 2. Consulta no catálogo da loja caso a propriedade não esteja salva no carrinho
+    // 1. Consulta primeiro o catálogo atualizado da loja para respeitar alterações de origem
     try {
       const catalogo = JSON.parse(localStorage.getItem("loja") || "[]");
       const prodOriginal = catalogo.find(item => Number(item.id) === Number(p.id));
       if (prodOriginal) {
+        if (prodOriginal.origem === 'nacional' || prodOriginal.internacional === false || prodOriginal.internacional === "false" || prodOriginal.internacional === 0 || prodOriginal.internacional === "0") {
+          return false;
+        }
         if (prodOriginal.internacional === true || prodOriginal.internacional === "true" || prodOriginal.internacional === 1 || prodOriginal.internacional === "1" ||
             prodOriginal.origem === 'internacional' || prodOriginal.tipoEnvio === 'internacional') {
           return true;
         }
       }
     } catch (_) {}
+    // 2. Fallback para propriedades salvas no item do carrinho
+    if (p.origem === 'nacional' || p.internacional === false || p.internacional === "false" || p.internacional === 0 || p.internacional === "0") {
+      return false;
+    }
+    if (p.internacional === true || p.internacional === "true" || p.internacional === 1 || p.internacional === "1" ||
+        p.origem === 'internacional' || p.tipoEnvio === 'internacional') {
+      return true;
+    }
     return false;
   }
 
@@ -163,6 +219,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (cupomSalvo && cupomSalvo.percentual > 0) {
       const cupomOriginal = CUPONS_VALIDOS[cupomSalvo.codigo];
+      if (cupomOriginal && cupomOriginal.usoUnico && cupomJaUsado(cupomSalvo.codigo)) {
+        localStorage.removeItem("cupomAplicado");
+        return 0;
+      }
       if (cupomOriginal && cupomOriginal.minValor && subtotal < cupomOriginal.minValor) {
         return 0;
       }
@@ -188,7 +248,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const calculouFrete = localStorage.getItem("calculouFrete") === "1";
     const valorFreteSalvo = parseFloat(localStorage.getItem("valorFreteSelecionado"));
-    const temValorCalculado = calculouFrete && !isNaN(valorFreteSalvo) && valorFreteSalvo >= 0;
+    // Como não é frete grátis (todosFreteGratis é false), não aceita valor 0 residual de frete grátis anterior
+    const temValorCalculado = calculouFrete && !isNaN(valorFreteSalvo) && valorFreteSalvo > 0;
 
     // Se o país de destino for internacional
     if (paisSelecionado !== "BR") {
@@ -200,11 +261,14 @@ document.addEventListener("DOMContentLoaded", () => {
       };
     }
 
+    const itensInter = Array.isArray(carrinho) ? carrinho.filter(isProdutoInternacional) : [];
+    const interFreteGratis = itensInter.length > 0 && itensInter.every(isProdutoFreteGratis);
+
     // Se o país de destino for Brasil
     if (temValorCalculado) {
       return {
         freteNacional: temNacional ? valorFreteSalvo : 0,
-        freteInternacional: temInternacional ? (temNacional ? 30.00 : valorFreteSalvo) : 0,
+        freteInternacional: (temInternacional && !interFreteGratis) ? (temNacional ? 30.00 : valorFreteSalvo) : 0,
         totalFrete: valorFreteSalvo
       };
     }
@@ -212,7 +276,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // Carrinho misto padrão (nacional + internacional)
     if (temNacional && temInternacional) {
       freteNacional = 18.90;
-      freteInternacional = 30.00; // Taxa de envio internacional fixa
+      freteInternacional = interFreteGratis ? 0 : 30.00;
       return {
         freteNacional,
         freteInternacional,
@@ -224,7 +288,7 @@ document.addEventListener("DOMContentLoaded", () => {
       freteNacional = 18.90; // PAC Padrão
     }
     if (temInternacional) {
-      freteInternacional = 30.00;
+      freteInternacional = interFreteGratis ? 0 : 30.00;
     }
 
     return {
@@ -271,21 +335,29 @@ document.addEventListener("DOMContentLoaded", () => {
     const valorAduaneiroBRL = subtotalInterComDesconto + valorFrete;
     const totalUSD = valorAduaneiroBRL / cotacaoDolar;
 
-    // REGRA SOLICITADA: Mesmo que passe de 50 dólares, NÃO MOSTRAR e NÃO COBRAR taxa de imposto de importação federal
+    // REGRA REMESSA CONFORME:
+    // • Até US$ 50,00: Isenção de Imposto de Importação federal (R$ 0,00)
+    // • Acima de US$ 50,00: Alíquota federal de 60% com dedução legal de US$ 20,00
     let impostoImportacao = 0;
     let impostoImportacaoUSD = 0;
-    const isento = true; // Isenção mantida para o cliente (Imposto de Importação = R$ 0,00)
+    let isento = true;
 
-    // ICMS estadual de 17% calculado "por dentro": Valor / (1 - 0.17)
-    const baseICMS = valorAduaneiroBRL / (1 - ALIQUOTA_ICMS);
+    if (totalUSD > 50) {
+      isento = false;
+      impostoImportacaoUSD = Math.max(0, totalUSD * 0.60 - 20.00);
+      impostoImportacao = impostoImportacaoUSD * cotacaoDolar;
+    }
+
+    // ICMS estadual de 17% calculado "por dentro": (Valor Aduaneiro + Imposto Importação) / (1 - 0.17)
+    const baseICMS = (valorAduaneiroBRL + impostoImportacao) / (1 - ALIQUOTA_ICMS);
     const valorICMS = baseICMS * ALIQUOTA_ICMS;
 
     return {
       temInternacional: true,
       totalUSD,
-      isento: true,
-      impostoImportacaoUSD: 0,
-      impostoImportacao: 0,
+      isento,
+      impostoImportacaoUSD,
+      impostoImportacao,
       baseICMS,
       valorICMS
     };
@@ -393,12 +465,13 @@ document.addEventListener("DOMContentLoaded", () => {
     // 4. Badges de Origem no Cabeçalho do Resumo
     const resumoOrigemBadges = document.getElementById("resumoOrigemBadges");
     if (resumoOrigemBadges) {
+      const svgFlagBR = '<svg width="15" height="10" viewBox="0 0 18 12" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="display:inline-block;vertical-align:middle;border-radius:2px;flex-shrink:0;"><rect width="18" height="12" fill="#009c3b"/><polygon points="9,1.2 16.2,6 9,10.8 1.8,6" fill="#ffdf00"/><circle cx="9" cy="6" r="2.7" fill="#002776"/><path d="M6.4 5.5 Q9 4.5 11.6 6.2" stroke="#ffffff" stroke-width="0.65" fill="none"/></svg>';
       let badgesHtml = "";
       if (temNacional) {
-        badgesHtml += `<span class="badge-nacional" title="Compra Nacional" style="background:#e0f2fe; color:#0369a1; border:1px solid #bae6fd; font-weight:700; font-size:0.75rem; padding:3px 8px; border-radius:6px; display:inline-flex; align-items:center; gap:4px;"><img src="./images/bandeira-brasil.png" class="flag-icon-img" alt="Brasil" style="width:14px; height:10px;"> BRASIL</span>`;
+        badgesHtml += `<span class="badge-nacional" title="Compra Nacional" style="background:#f0fdf4; color:#15803d; border:1px solid #bbf7d0; font-weight:800; font-size:0.74rem; padding:3px 8px; border-radius:6px; display:inline-flex; align-items:center; gap:5px;">${svgFlagBR} NACIONAL</span>`;
       }
       if (temInternacional) {
-        badgesHtml += `<span class="badge-internacional" title="Compra Internacional" style="background:#ede9fe; color:#6d28d9; border:1px solid #ddd6fe; font-weight:700; font-size:0.75rem; padding:3px 8px; border-radius:6px; display:inline-flex; align-items:center; gap:4px;"><i class="fa-solid fa-plane-departure"></i> IMPORTAÇÃO</span>`;
+        badgesHtml += `<span class="badge-internacional" title="Compra Internacional" style="background:#eff6ff; color:#1e40af; border:1px solid #bfdbfe; font-weight:800; font-size:0.74rem; padding:3px 8px; border-radius:6px; display:inline-flex; align-items:center; gap:5px;"><i class="fa-solid fa-plane-departure"></i> IMPORTAÇÃO</span>`;
       }
       resumoOrigemBadges.innerHTML = badgesHtml;
     }
@@ -423,10 +496,17 @@ document.addEventListener("DOMContentLoaded", () => {
       } else {
         statusTributacaoBadge.style.display = "flex";
         const iconeEl = statusTributacaoBadge.querySelector(".status-tributo-icon");
-        statusTributacaoBadge.className = "status-tributo-card isento";
-        if (iconeEl) iconeEl.innerHTML = '<i class="fa-solid fa-circle-check"></i>';
-        if (statusTributacaoTitulo) statusTributacaoTitulo.textContent = `Isenção do Imposto Federal (US$ ${tributos.totalUSD.toFixed(2)})`;
-        if (statusTributacaoDesc) statusTributacaoDesc.textContent = "Compra internacional com isenção do imposto de importação federal (apenas ICMS estadual de 17%).";
+        if (tributos.isento) {
+          statusTributacaoBadge.className = "status-tributo-card isento";
+          if (iconeEl) iconeEl.innerHTML = '<i class="fa-solid fa-circle-check"></i>';
+          if (statusTributacaoTitulo) statusTributacaoTitulo.textContent = `Isenção do Imposto Federal (US$ ${tributos.totalUSD.toFixed(2)})`;
+          if (statusTributacaoDesc) statusTributacaoDesc.textContent = "Compra internacional até US$ 50,00: isenta do imposto federal (apenas ICMS estadual de 17%).";
+        } else {
+          statusTributacaoBadge.className = "status-tributo-card tributado";
+          if (iconeEl) iconeEl.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>';
+          if (statusTributacaoTitulo) statusTributacaoTitulo.textContent = `Acima de US$ 50,00 — Imposto Aplicado (US$ ${tributos.totalUSD.toFixed(2)})`;
+          if (statusTributacaoDesc) statusTributacaoDesc.textContent = "Alíquota federal de 60% com dedução de US$ 20,00 + ICMS estadual de 17% (Remessa Conforme).";
+        }
       }
     }
 
@@ -486,6 +566,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const cupomValido = CUPONS_VALIDOS[codigo];
       if (cupomValido) {
+        if (cupomValido.usoUnico && cupomJaUsado(codigo)) {
+          if (cupomMensagem) {
+            cupomMensagem.style.display = "block";
+            cupomMensagem.className = "cupom-feedback-msg erro";
+            cupomMensagem.textContent = `O cupom ${codigo} é válido apenas uma vez por cliente e já foi utilizado!`;
+          }
+          return;
+        }
+
         let subtotalLocal = 0;
         const cartData = JSON.parse(localStorage.getItem("carrinho") || "[]");
         cartData.forEach(item => {
@@ -595,63 +684,97 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
 
-    carrinho.forEach((produto, index) => {
-      const precoUnitario = extrairPrecoReal(produto.preco, produto.id);
-      const subtotalProduto = precoUnitario * (parseInt(produto.qtd) || 1);
-      const isInter = isProdutoInternacional(produto);
+    const svgFlagBrasil = '<svg width="16" height="11" viewBox="0 0 18 12" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="display:block;border-radius:2px;flex-shrink:0;"><rect width="18" height="12" fill="#009c3b"/><polygon points="9,1.2 16.2,6 9,10.8 1.8,6" fill="#ffdf00"/><circle cx="9" cy="6" r="2.7" fill="#002776"/><path d="M6.4 5.5 Q9 4.5 11.6 6.2" stroke="#ffffff" stroke-width="0.65" fill="none"/></svg>';
 
-      // Badge de Frete específico do item (conforme opção manual de Frete Grátis)
-      let freteBadgeHtml = "";
-      const temFreteGratisItem = isProdutoFreteGratis(produto);
-      if (isInter) {
-        if (temFreteGratisItem) {
-          freteBadgeHtml = `<span class="frete-gratis-inline" style="background:#ecfdf5; color:#047857; font-size:0.75rem; padding:2px 8px; border-radius:6px; font-weight:700;"><i class="fa-solid fa-truck"></i> Frete Grátis Internacional</span>`;
+    // Agrupa visualmente Nacional vs Internacional quando houver os dois no carrinho
+    const itensNacionais = [];
+    const itensInternacionais = [];
+    carrinho.forEach((p, idx) => {
+      if (isProdutoInternacional(p)) itensInternacionais.push({ produto: p, index: idx });
+      else itensNacionais.push({ produto: p, index: idx });
+    });
+
+    const grupos = [];
+    if (itensNacionais.length > 0) {
+      grupos.push({
+        titulo: `${svgFlagBrasil} <span>Produtos Nacionais (Envio do Brasil)</span>`,
+        corBorda: "rgba(16, 185, 129, 0.35)",
+        itens: itensNacionais
+      });
+    }
+    if (itensInternacionais.length > 0) {
+      grupos.push({
+        titulo: `<i class="fa-solid fa-plane-departure" style="color:#60a5fa;"></i> <span>Produtos Internacionais (Importação)</span>`,
+        corBorda: "rgba(59, 130, 246, 0.35)",
+        itens: itensInternacionais
+      });
+    }
+
+    grupos.forEach(grupo => {
+      const headerGrupo = document.createElement("div");
+      headerGrupo.className = "carrinho-grupo-header";
+      headerGrupo.style.cssText = `display:flex;align-items:center;gap:8px;padding:8px 12px;margin:4px 0 6px;border-radius:10px;background:rgba(15,23,42,0.55);border:1px solid ${grupo.corBorda};font-size:0.82rem;font-weight:800;color:#e2e8f0;letter-spacing:0.02em;`;
+      headerGrupo.innerHTML = grupo.titulo;
+      lista.appendChild(headerGrupo);
+
+      grupo.itens.forEach(({ produto, index }) => {
+        const precoUnitario = extrairPrecoReal(produto.preco, produto.id);
+        const subtotalProduto = precoUnitario * (parseInt(produto.qtd) || 1);
+        const isInter = isProdutoInternacional(produto);
+
+        // Badge de Frete específico do item (conforme opção manual de Frete Grátis)
+        let freteBadgeHtml = "";
+        const temFreteGratisItem = isProdutoFreteGratis(produto);
+        if (isInter) {
+          if (temFreteGratisItem) {
+            freteBadgeHtml = `<span class="frete-gratis-inline" style="background:#ecfdf5; color:#047857; font-size:0.75rem; padding:3px 9px; border-radius:6px; font-weight:700; display:inline-flex; align-items:center; gap:5px;"><i class="fa-solid fa-truck"></i> Frete Grátis Internacional • 10 a 18 dias úteis</span>`;
+          } else {
+            freteBadgeHtml = `<span style="background:#eff6ff; color:#1e40af; font-size:0.75rem; padding:3px 9px; border-radius:6px; font-weight:600; display:inline-flex; align-items:center; gap:5px;"><i class="fa-solid fa-plane-arrival"></i> Envio Internacional • 10 a 18 dias úteis (ou 4-7d DHL)</span>`;
+          }
         } else {
-          freteBadgeHtml = `<span style="background:#f1f5f9; color:#475569; font-size:0.75rem; padding:2px 8px; border-radius:6px; font-weight:600;"><i class="fa-solid fa-plane-arrival"></i> Envio Internacional</span>`;
+          if (temFreteGratisItem) {
+            freteBadgeHtml = `<span class="frete-gratis-inline" style="background:#ecfdf5; color:#047857; font-size:0.75rem; padding:3px 9px; border-radius:6px; font-weight:700; display:inline-flex; align-items:center; gap:5px;"><i class="fa-solid fa-truck"></i> Frete Grátis • 3 a 7 dias úteis</span>`;
+          } else {
+            freteBadgeHtml = `<span style="background:#f1f5f9; color:#334155; font-size:0.75rem; padding:3px 9px; border-radius:6px; font-weight:600; display:inline-flex; align-items:center; gap:5px;"><i class="fa-solid fa-calculator"></i> Frete por CEP (PAC / Jadlog / SEDEX)</span>`;
+          }
         }
-      } else {
-        if (temFreteGratisItem) {
-          freteBadgeHtml = `<span class="frete-gratis-inline" style="background:#ecfdf5; color:#047857; font-size:0.75rem; padding:2px 8px; border-radius:6px; font-weight:700;"><i class="fa-solid fa-truck"></i> Frete Grátis</span>`;
-        } else {
-          freteBadgeHtml = `<span style="background:#f1f5f9; color:#475569; font-size:0.75rem; padding:2px 8px; border-radius:6px; font-weight:600;"><i class="fa-solid fa-calculator"></i> Frete por CEP</span>`;
-        }
-      }
 
-      // Badge de Origem
-      const badgeOrigemHtml = isInter
-        ? `<span class="badge-internacional" style="background:#ede9fe; color:#6d28d9; border:1px solid #ddd6fe; font-size:0.74rem; font-weight:700; padding:2px 8px; border-radius:6px;"><i class="fa-solid fa-plane-departure"></i> INTERNACIONAL</span>`
-        : `<span class="badge-nacional" style="background:#e0f2fe; color:#0369a1; border:1px solid #bae6fd; font-size:0.74rem; font-weight:700; padding:2px 8px; border-radius:6px; display:inline-flex; align-items:center; gap:4px;"><img src="./images/bandeira-brasil.png" class="flag-icon-img" alt="Brasil" style="width:13px; height:9px;"> BR NACIONAL</span>`;
+        // Badge de Origem
+        const badgeOrigemHtml = isInter
+          ? `<span class="badge-internacional" style="background:#eff6ff; color:#1e40af; border:1px solid #bfdbfe; font-size:0.74rem; font-weight:800; padding:2px 8px; border-radius:6px; display:inline-flex; align-items:center; gap:5px;"><i class="fa-solid fa-plane-departure"></i> INTERNACIONAL</span>`
+          : `<span class="badge-nacional" style="background:#f0fdf4; color:#15803d; border:1px solid #bbf7d0; font-size:0.74rem; font-weight:800; padding:2px 8px; border-radius:6px; display:inline-flex; align-items:center; gap:5px;">${svgFlagBrasil} NACIONAL</span>`;
 
-      const tamanhoHtml = produto.tamanho ? `<span class="tamanho-badge">Tam: ${produto.tamanho}</span>` : "";
-      const corHtml = produto.cor ? `<span class="tamanho-badge" style="background:#eff6ff; color:#1e40af; border-color:#bfdbfe; margin-left:4px;">Cor: ${produto.cor}</span>` : "";
+        const tamanhoHtml = produto.tamanho ? `<span class="tamanho-badge">Tam: ${produto.tamanho}</span>` : "";
+        const corHtml = produto.cor ? `<span class="tamanho-badge" style="background:#eff6ff; color:#1e40af; border-color:#bfdbfe; margin-left:4px;">Cor: ${produto.cor}</span>` : "";
 
-      const card = document.createElement("div");
-      card.className = "carrinho-card";
-      card.innerHTML = `
-        <div class="card-img-wrapper">
-          <img src="${produto.imagem || 'https://placehold.co/120x120?text=Produto'}" alt="${produto.nome}" onerror="this.src='https://placehold.co/120x120?text=Produto';" />
-        </div>
-        <div class="card-info">
-          <span class="card-nome">${produto.nome}</span>
-          <span class="card-preco-unitario">R$ ${precoUnitario.toFixed(2).replace(".", ",")} / un</span>
-          <div style="display:flex; flex-wrap:wrap; gap:6px; margin:6px 0; align-items:center;">
-            ${tamanhoHtml}${corHtml}${badgeOrigemHtml}
+        const card = document.createElement("div");
+        card.className = "carrinho-card";
+        card.innerHTML = `
+          <div class="card-img-wrapper">
+            <img src="${produto.imagem || 'https://placehold.co/120x120?text=Produto'}" alt="${produto.nome}" onerror="this.src='https://placehold.co/120x120?text=Produto';" />
           </div>
-          <div style="margin-top:4px;">
-            ${freteBadgeHtml}
+          <div class="card-info">
+            <span class="card-nome">${produto.nome}</span>
+            <span class="card-preco-unitario">R$ ${precoUnitario.toFixed(2).replace(".", ",")} / un</span>
+            <div style="display:flex; flex-wrap:wrap; gap:6px; margin:6px 0; align-items:center;">
+              ${tamanhoHtml}${corHtml}${badgeOrigemHtml}
+            </div>
+            <div style="margin-top:4px;">
+              ${freteBadgeHtml}
+            </div>
           </div>
-        </div>
-        <div class="card-actions">
-          <span class="card-subtotal">R$ ${subtotalProduto.toFixed(2).replace(".", ",")}</span>
-          <div class="qty-control">
-            <button class="qty-btn qty-menos" data-index="${index}" aria-label="Diminuir quantidade">−</button>
-            <input type="number" class="qty-value" value="${produto.qtd}" min="1" data-index="${index}" />
-            <button class="qty-btn qty-mais" data-index="${index}" aria-label="Aumentar quantidade">+</button>
+          <div class="card-actions">
+            <span class="card-subtotal">R$ ${subtotalProduto.toFixed(2).replace(".", ",")}</span>
+            <div class="qty-control">
+              <button class="qty-btn qty-menos" data-index="${index}" aria-label="Diminuir quantidade">−</button>
+              <input type="number" class="qty-value" value="${produto.qtd}" min="1" data-index="${index}" />
+              <button class="qty-btn qty-mais" data-index="${index}" aria-label="Aumentar quantidade">+</button>
+            </div>
+            <button class="btn-remover-card" data-index="${index}"><i class="fa-solid fa-trash-can"></i> Remover</button>
           </div>
-          <button class="btn-remover-card" data-index="${index}"><i class="fa-solid fa-trash-can"></i> Remover</button>
-        </div>
-      `;
-      lista.appendChild(card);
+        `;
+        lista.appendChild(card);
+      });
     });
 
     atualizarResumo();
@@ -732,10 +855,169 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Botão finalizar compra
+  // Botão finalizar compra — exige login e cadastro completo antes de concluir a venda
+  function getApiBaseCarrinho() {
+    if (window.API_BASE) return String(window.API_BASE).replace(/\/$/, "");
+    if (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") {
+      return `${window.location.protocol}//${window.location.hostname}:3000`;
+    }
+    return window.location.origin;
+  }
+
+  function abrirModalCompletarCadastroSite(dadosAtuais, onComplete) {
+    const existing = document.getElementById("mixCompleteRegModal");
+    if (existing) existing.remove();
+
+    const overlay = document.createElement("div");
+    overlay.id = "mixCompleteRegModal";
+    overlay.style.cssText = "position:fixed;inset:0;z-index:10050;background:rgba(4,9,20,0.78);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;";
+    overlay.innerHTML = `
+      <div style="width:100%;max-width:460px;background:#0f1d32;color:#f1f5f9;border:1px solid rgba(0,208,255,0.35);border-radius:20px;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,0.6);max-height:90vh;overflow-y:auto;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <h3 style="margin:0;font-size:1.15rem;color:#ffffff;"><i class="fa-solid fa-user-check" style="color:#00d0ff;"></i> Complete seu Cadastro</h3>
+          <button type="button" id="mixCloseCompleteReg" style="background:none;border:none;color:#94a3b8;font-size:1.4rem;cursor:pointer;">&times;</button>
+        </div>
+        <p style="margin:0 0 14px;font-size:0.85rem;color:#cbd5e1;line-height:1.45;">
+          Para concluir sua venda com segurança e entrega garantida, preencha os dados que faltam no seu cadastro:
+        </p>
+        <form id="mixCompleteRegForm" style="display:flex;flex-direction:column;gap:10px;">
+          <label style="font-size:0.8rem;font-weight:700;color:#cbd5e1;">CPF *</label>
+          <input id="mcrCpf" type="text" value="${dadosAtuais.cpf || ""}" placeholder="000.000.000-00" required style="padding:10px;border-radius:10px;border:1px solid rgba(0,208,255,0.28);background:#081326;color:#fff;" />
+          <label style="font-size:0.8rem;font-weight:700;color:#cbd5e1;">Telefone / WhatsApp *</label>
+          <input id="mcrTel" type="tel" value="${dadosAtuais.telefone || ""}" placeholder="(00) 00000-0000" required style="padding:10px;border-radius:10px;border:1px solid rgba(0,208,255,0.28);background:#081326;color:#fff;" />
+          <div style="display:grid;grid-template-columns:1fr 90px;gap:8px;">
+            <div>
+              <label style="font-size:0.8rem;font-weight:700;color:#cbd5e1;display:block;margin-bottom:4px;">CEP *</label>
+              <input id="mcrCep" type="text" value="${dadosAtuais.cep || ""}" placeholder="00000-000" required style="width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid rgba(0,208,255,0.28);background:#081326;color:#fff;" />
+            </div>
+            <div>
+              <label style="font-size:0.8rem;font-weight:700;color:#cbd5e1;display:block;margin-bottom:4px;">UF *</label>
+              <input id="mcrEstado" type="text" maxlength="2" value="${dadosAtuais.estado || ""}" placeholder="SP" required style="width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid rgba(0,208,255,0.28);background:#081326;color:#fff;text-transform:uppercase;" />
+            </div>
+          </div>
+          <label style="font-size:0.8rem;font-weight:700;color:#cbd5e1;">Rua / Avenida *</label>
+          <input id="mcrRua" type="text" value="${dadosAtuais.rua || ""}" placeholder="Nome da rua" required style="padding:10px;border-radius:10px;border:1px solid rgba(0,208,255,0.28);background:#081326;color:#fff;" />
+          <div style="display:grid;grid-template-columns:100px 1fr;gap:8px;">
+            <div>
+              <label style="font-size:0.8rem;font-weight:700;color:#cbd5e1;display:block;margin-bottom:4px;">Número *</label>
+              <input id="mcrNumero" type="text" value="${dadosAtuais.numero || ""}" placeholder="123" required style="width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid rgba(0,208,255,0.28);background:#081326;color:#fff;" />
+            </div>
+            <div>
+              <label style="font-size:0.8rem;font-weight:700;color:#cbd5e1;display:block;margin-bottom:4px;">Bairro *</label>
+              <input id="mcrBairro" type="text" value="${dadosAtuais.bairro || ""}" placeholder="Centro" required style="width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid rgba(0,208,255,0.28);background:#081326;color:#fff;" />
+            </div>
+          </div>
+          <p id="mcrMsg" style="margin:2px 0;font-size:0.82rem;min-height:18px;color:#fbbf24;"></p>
+          <button type="submit" style="padding:12px;border:none;border-radius:12px;background:linear-gradient(135deg,#0284c7,#00d0ff);color:#fff;font-weight:800;font-size:0.95rem;cursor:pointer;">
+            Salvar Cadastro e Continuar Compra
+          </button>
+        </form>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+    overlay.querySelector("#mixCloseCompleteReg").addEventListener("click", () => overlay.remove());
+    overlay.querySelector("#mixCompleteRegForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const msgEl = overlay.querySelector("#mcrMsg");
+      msgEl.textContent = "Salvando dados no cadastro...";
+      const payload = {
+        clienteId: localStorage.getItem("clienteId") || null,
+        email: localStorage.getItem("email") || "",
+        cpf: overlay.querySelector("#mcrCpf").value.trim(),
+        telefone: overlay.querySelector("#mcrTel").value.trim(),
+        cep: overlay.querySelector("#mcrCep").value.trim(),
+        estado: overlay.querySelector("#mcrEstado").value.trim().toUpperCase(),
+        rua: overlay.querySelector("#mcrRua").value.trim(),
+        numero: overlay.querySelector("#mcrNumero").value.trim(),
+        bairro: overlay.querySelector("#mcrBairro").value.trim()
+      };
+      try {
+        await fetch(`${getApiBaseCarrinho()}/api/cliente/completar-cadastro`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+      } catch (_) {}
+      localStorage.setItem("clienteCPF", payload.cpf);
+      localStorage.setItem("clienteTelefone", payload.telefone);
+      overlay.remove();
+      onComplete();
+    });
+  }
+
+  function abrirPopupLoginNecessario() {
+    const existing = document.getElementById("mixLoginReqOverlay");
+    if (existing) existing.remove();
+
+    const overlay = document.createElement("div");
+    overlay.id = "mixLoginReqOverlay";
+    overlay.style.cssText = "position:fixed;inset:0;z-index:10060;background:rgba(4,9,20,0.78);backdrop-filter:blur(7px);display:flex;align-items:center;justify-content:center;padding:16px;";
+    overlay.innerHTML = `
+      <div style="width:100%;max-width:400px;background:linear-gradient(160deg,#0f1d32 0%,#091324 100%);border:1px solid rgba(0,208,255,0.38);border-radius:20px;padding:28px 24px 22px;text-align:center;color:#f8fafc;box-shadow:0 24px 60px rgba(0,0,0,0.6);">
+        <div style="width:56px;height:56px;margin:0 auto 14px;border-radius:16px;background:linear-gradient(135deg,#0284c7,#00d0ff);color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 8px 22px rgba(0,208,255,0.35);">
+          <i class="fa-solid fa-user-lock"></i>
+        </div>
+        <h3 style="margin:0 0 8px;font-size:1.2rem;font-weight:800;color:#fff;">Entre na sua Conta</h3>
+        <p style="margin:0 0 20px;font-size:0.9rem;line-height:1.5;color:#cbd5e1;">
+          Para finalizar sua compra com segurança, entre na sua conta ou faça seu cadastro agora mesmo.
+        </p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button type="button" id="mixLoginReqVoltar" style="flex:1;min-width:110px;padding:11px 14px;border-radius:12px;border:1px solid rgba(148,163,184,0.35);background:rgba(30,41,59,0.8);color:#e2e8f0;font-weight:700;cursor:pointer;">Voltar</button>
+          <button type="button" id="mixLoginReqIr" style="flex:1;min-width:150px;padding:11px 16px;border-radius:12px;border:none;background:linear-gradient(135deg,#0284c7,#00d0ff);color:#fff;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(0,208,255,0.32);">Entrar / Cadastrar</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+    overlay.querySelector("#mixLoginReqVoltar").addEventListener("click", () => overlay.remove());
+    overlay.querySelector("#mixLoginReqIr").addEventListener("click", () => {
+      window.location.href = "login-cliente.html";
+    });
+    overlay.addEventListener("click", (e) => { if (e.target === overlay) overlay.remove(); });
+  }
+
   const btnFinalizar = document.querySelector(".btn-finalizar");
   if (btnFinalizar) {
-    btnFinalizar.addEventListener("click", () => {
+    btnFinalizar.addEventListener("click", async () => {
+      const token = localStorage.getItem("token");
+      const email = localStorage.getItem("email");
+      if (!token || !email) {
+        localStorage.setItem("checkoutPendente", "1");
+        abrirPopupLoginNecessario();
+        return;
+      }
+
+      try {
+        const res = await fetch(`${getApiBaseCarrinho()}/api/cliente/me`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (res.ok) {
+          const cli = await res.json();
+          const faltando = !cli.cpf || !cli.telefone || !cli.cep || !cli.rua || !cli.numero || !cli.bairro || !cli.estado;
+          if (faltando) {
+            abrirModalCompletarCadastroSite(cli, () => {
+              // Registra cupom de uso único (ex: BEMVINDO) ao ir para finalização da compra
+      try {
+        const cupomAtual = JSON.parse(localStorage.getItem("cupomAplicado") || "null");
+        if (cupomAtual && cupomAtual.codigo && CUPONS_VALIDOS[cupomAtual.codigo]?.usoUnico) {
+          registrarCupomUsado(cupomAtual.codigo);
+        }
+      } catch (_) {}
+
+      window.location.href = "checkout.html";
+            });
+            return;
+          }
+        }
+      } catch (_) {}
+
+      // Registra cupom de uso único (ex: BEMVINDO) ao ir para finalização da compra
+      try {
+        const cupomAtual = JSON.parse(localStorage.getItem("cupomAplicado") || "null");
+        if (cupomAtual && cupomAtual.codigo && CUPONS_VALIDOS[cupomAtual.codigo]?.usoUnico) {
+          registrarCupomUsado(cupomAtual.codigo);
+        }
+      } catch (_) {}
+
       window.location.href = "checkout.html";
     });
   }

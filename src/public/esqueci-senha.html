@@ -1,25 +1,171 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
   <script src="./js/device-mode.js"></script>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Esqueci Minha Senha</title>
-    <link rel="stylesheet" href="../css/esqueci-senha.css">
-    <link rel="stylesheet" href="./css/responsive.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Recuperar Senha - MIX-PROMOÇÃO</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="./css/responsive.css" />
   <link rel="stylesheet" href="./css/responsive-universal.css" />
   <link rel="stylesheet" href="./css/tema-mobile.css" />
+  <link rel="stylesheet" href="./css/dark-theme.css" />
+  <script src="./js/theme-toggle.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 16px;
+      font-family: "Inter", "Poppins", "Segoe UI", sans-serif;
+      background: radial-gradient(circle at 50% 0%, #0d2240 0%, #060f1e 55%, #040914 100%) !important;
+      color: #f1f5f9;
+    }
+    html.theme-light body {
+      background: linear-gradient(135deg, #e0f2fe 0%, #f8fafc 50%, #fef3c7 100%) !important;
+      color: #0f172a;
+    }
+    .rec-logo-topo { margin-bottom: 18px; }
+    .rec-logo-pill {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 10px 20px; border-radius: 999px;
+      background: rgba(12, 26, 48, 0.9);
+      border: 1px solid rgba(0, 208, 255, 0.35);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      text-decoration: none;
+    }
+    .rec-logo-pill i { font-size: 1.3rem; color: #00d0ff; }
+    .rec-logo-pill span { font-size: 1.2rem; font-weight: 900; color: #ffffff; letter-spacing: 0.03em; }
+    html.theme-light .rec-logo-pill { background: #ffffff; border-color: #cbd5e1; }
+    html.theme-light .rec-logo-pill span { color: #0f172a; }
+
+    .container {
+      width: 100% !important;
+      max-width: 460px !important;
+      margin: 0 auto !important;
+      background: linear-gradient(180deg, #10203a 0%, #0b172c 100%) !important;
+      border: 1px solid rgba(0, 208, 255, 0.25);
+      border-radius: 22px;
+      padding: 30px 26px 26px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      color: #f1f5f9;
+    }
+    html.theme-light .container {
+      background: #ffffff !important;
+      border-color: #e2e8f0;
+      color: #0f172a;
+      box-shadow: 0 18px 45px rgba(15, 23, 42, 0.12);
+    }
+    .rec-badge {
+      display: block; width: fit-content; margin: 0 auto 12px;
+      padding: 6px 16px; border-radius: 999px;
+      background: rgba(0, 208, 255, 0.14);
+      border: 1px solid rgba(0, 208, 255, 0.45);
+      font-size: 0.74rem; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.08em; color: #7dd3fc;
+    }
+    .container h2 { margin: 0 0 8px; text-align: center; font-size: 1.45rem; font-weight: 800; color: #ffffff; }
+    html.theme-light .container h2 { color: #0f172a; }
+    .rec-subtitle { margin: 0 0 20px; text-align: center; font-size: 0.85rem; color: #94a3b8; line-height: 1.45; }
+    html.theme-light .rec-subtitle { color: #475569; }
+
+    .rec-form { display: flex; flex-direction: column; gap: 12px; }
+    .rec-form label { font-size: 0.84rem; font-weight: 700; color: #cbd5e1; }
+    html.theme-light .rec-form label { color: #334155; }
+    .rec-form input {
+      width: 100%; padding: 12px 14px; border-radius: 12px;
+      border: 1px solid rgba(0, 208, 255, 0.25);
+      background: #081326; color: #ffffff; font-size: 0.94rem; outline: none;
+    }
+    .rec-form input:focus { border-color: #00d0ff; box-shadow: 0 0 0 3px rgba(0, 208, 255, 0.18); }
+    html.theme-light .rec-form input { background: #f8fafc; color: #0f172a; border-color: #cbd5e1; }
+
+    .senha-wrapper { position: relative; display: flex; align-items: center; }
+    .senha-wrapper input { padding-right: 44px; }
+    .toggle-btn {
+      position: absolute; right: 12px; background: transparent; border: none;
+      color: #94a3b8; font-size: 1rem; cursor: pointer; padding: 4px;
+    }
+
+    .btn-rec {
+      margin-top: 6px; width: 100%; padding: 13px; border: none; border-radius: 12px;
+      background: linear-gradient(135deg, #0284c7, #00d0ff);
+      color: #ffffff; font-size: 0.98rem; font-weight: 800; cursor: pointer;
+      box-shadow: 0 8px 22px rgba(0, 208, 255, 0.28);
+    }
+    .btn-rec:disabled { opacity: 0.65; cursor: not-allowed; }
+    .btn-rec-sucesso { background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 8px 22px rgba(16, 185, 129, 0.28); }
+
+    .conta-encontrada-box {
+      padding: 12px 14px; border-radius: 12px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      color: #a7f3d0; font-size: 0.85rem; line-height: 1.45;
+    }
+    #mensagem { margin-top: 12px; font-size: 0.86rem; font-weight: 600; text-align: center; min-height: 20px; }
+    .rec-footer {
+      margin-top: 16px; padding-top: 14px;
+      border-top: 1px solid rgba(148, 163, 184, 0.16);
+      text-align: center; font-size: 0.84rem;
+    }
+    .rec-footer a { color: #38bdf8; text-decoration: none; font-weight: 700; }
+    .rec-footer a:hover { text-decoration: underline; }
+  </style>
 </head>
 <body>
-    <div class="container">
-        <h2>Esqueci Minha Senha</h2>
-        <form id="esqueciSenhaForm">
-            <label for="email">Digite seu e-mail cadastrado:</label>
-            <input type="email" id="email" name="email" required>
-            <button type="submit">Enviar link de redefinição</button>
-        </form>
-        <div id="mensagem"></div>
+  <header class="rec-logo-topo">
+    <a href="./index.html" class="rec-logo-pill" title="Voltar à Loja">
+      <i class="fas fa-shopping-cart"></i>
+      <span>MIX-PROMOÇÃO</span>
+    </a>
+  </header>
+
+  <main class="container">
+    <span class="rec-badge"><i class="fa-solid fa-key"></i> Recuperação de Acesso</span>
+    <h2>Esqueci Minha Senha</h2>
+    <p class="rec-subtitle">Informe seu <strong>E-mail</strong> ou <strong>CPF</strong> cadastrado para validar sua conta e definir uma nova senha.</p>
+
+    <!-- Passo 1: Verificar E-mail ou CPF -->
+    <form id="esqueciSenhaForm" class="rec-form" autocomplete="off">
+      <label for="identificador"><i class="fa-solid fa-id-card"></i> E-mail ou CPF cadastrado</label>
+      <input type="text" id="identificador" name="identificador" placeholder="Ex: cliente@email.com ou 000.000.000-00" required />
+      <button type="submit" id="btnVerificarConta" class="btn-rec">
+        <i class="fa-solid fa-magnifying-glass"></i> Verificar Conta
+      </button>
+    </form>
+
+    <!-- Passo 2: Definir Nova Senha -->
+    <form id="novaSenhaForm" class="rec-form" style="display:none;" autocomplete="off">
+      <div id="contaEncontradaInfo" class="conta-encontrada-box"></div>
+
+      <label for="novaSenha"><i class="fa-solid fa-lock"></i> Nova Senha (mín. 6 caracteres)</label>
+      <div class="senha-wrapper">
+        <input type="password" id="novaSenha" minlength="6" placeholder="Digite a nova senha" autocomplete="new-password" required />
+        <button type="button" id="toggleNovaSenha" class="toggle-btn" aria-label="Mostrar senha"><i class="fa-solid fa-eye"></i></button>
+      </div>
+
+      <label for="confirmarNovaSenha"><i class="fa-solid fa-shield-halved"></i> Confirmar Nova Senha</label>
+      <div class="senha-wrapper">
+        <input type="password" id="confirmarNovaSenha" minlength="6" placeholder="Repita a nova senha" autocomplete="new-password" required />
+        <button type="button" id="toggleConfirmarNovaSenha" class="toggle-btn" aria-label="Mostrar confirmação"><i class="fa-solid fa-eye"></i></button>
+      </div>
+
+      <button type="submit" id="btnAtualizarSenha" class="btn-rec btn-rec-sucesso">
+        <i class="fa-solid fa-check"></i> Atualizar Senha
+      </button>
+    </form>
+
+    <div id="mensagem" role="alert"></div>
+
+    <div class="rec-footer">
+      <a href="./login-cliente.html"><i class="fa-solid fa-arrow-left"></i> Voltar para o Login do Cliente</a>
     </div>
-    <script src="../js/esqueci-senha.js"></script>
+  </main>
+
+  <script src="./js/esqueci-senha.js"></script>
 </body>
 </html>

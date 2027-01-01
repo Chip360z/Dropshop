@@ -158,6 +158,8 @@ function calcularFreteLocalmente(dadosCarrinho) {
       };
     }
 
+    const jadlogPreco = Math.round((pacPreco + 4.00) * 100) / 100;
+    const jadlogPrazo = digito === '0' || digito === '1' ? '2 a 3 dias úteis' : '3 a 5 dias úteis';
     return {
       sucesso: true,
       pais: 'BR',
@@ -171,6 +173,14 @@ function calcularFreteLocalmente(dadosCarrinho) {
           preco: pacPreco,
           prazo: pacPrazo,
           selecionado: true
+        },
+        {
+          tipo: 'JADLOG',
+          nome: 'Jadlog .Package (Transportadora)',
+          transportadora: 'Jadlog Express',
+          preco: jadlogPreco,
+          prazo: jadlogPrazo,
+          selecionado: false
         },
         {
           tipo: 'SEDEX',
@@ -371,6 +381,16 @@ async function calcularFrete() {
     };
   });
 
+  // Se o carrinho estiver vazio, oculta as opções de frete
+  if (!carrinho.length) {
+    localStorage.removeItem("tipoFreteSelecionado");
+    localStorage.removeItem("valorFreteSelecionado");
+    localStorage.removeItem("prazoFreteSelecionado");
+    localStorage.removeItem("calculouFrete");
+    if (resultadoFrete) resultadoFrete.innerHTML = "";
+    return;
+  }
+
   // Se TODOS os produtos do carrinho têm frete grátis, não precisa de CEP nem país:
   const todosPossuemFreteGratis = itensMapeados.length > 0 && itensMapeados.every(i => i.freteGratis);
   if (todosPossuemFreteGratis) {
@@ -389,14 +409,31 @@ async function calcularFrete() {
   if (inputGroup) inputGroup.style.display = "";
   if (labelFrete) labelFrete.style.display = "";
 
+  // Limpa frete grátis residual caso o carrinho atual tenha produtos que pagam frete
+  const tipoSalvoAtual = localStorage.getItem("tipoFreteSelecionado") || "";
+  const valorSalvoAtual = parseFloat(localStorage.getItem("valorFreteSelecionado"));
+  if (tipoSalvoAtual.includes("GRATIS") || valorSalvoAtual === 0) {
+    localStorage.removeItem("tipoFreteSelecionado");
+    localStorage.removeItem("valorFreteSelecionado");
+    localStorage.removeItem("prazoFreteSelecionado");
+    localStorage.removeItem("calculouFrete");
+    if (typeof window.atualizarResumoCarrinho === "function") {
+      window.atualizarResumoCarrinho();
+    }
+  }
+
   // 1. Validação básica antes de enviar
   if (!codigoPostal) {
+    localStorage.removeItem("cepDestino");
+    localStorage.removeItem("tipoFreteSelecionado");
+    localStorage.removeItem("valorFreteSelecionado");
+    localStorage.removeItem("prazoFreteSelecionado");
+    localStorage.removeItem("calculouFrete");
+    if (typeof window.atualizarResumoCarrinho === "function") {
+      window.atualizarResumoCarrinho();
+    }
     if (resultadoFrete) {
-      resultadoFrete.innerHTML = `
-        <div style="color: #64748b; font-size: 0.82rem; margin-top: 6px; padding: 6px 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;">
-          <i class="fa-solid fa-location-dot"></i> Informe o seu ${isBrasil ? "CEP" : "Postal Code"} para calcular as opções de entrega.
-        </div>
-      `;
+      resultadoFrete.innerHTML = "";
     }
     return;
   }
@@ -517,8 +554,9 @@ function renderizarOpcoesFrete(opcoes, paisCodigo) {
   const inputGroup = document.querySelector(".frete-input-group");
   const labelFrete = document.querySelector(".resumo-frete label");
 
+  const todasGratis = opcoes.length > 0 && opcoes.every(op => Number(op.preco) === 0);
   if (todasGratis) {
-    selecionarFrete(opcaoPadrao.tipo, 0);
+    selecionarFrete(opcaoPadrao.tipo, 0, opcaoPadrao.prazo);
     if (wrapperPais) wrapperPais.style.display = "none";
     if (inputGroup) inputGroup.style.display = "none";
     if (labelFrete) labelFrete.style.display = "none";
@@ -555,15 +593,15 @@ function renderizarOpcoesFrete(opcoes, paisCodigo) {
     const icone = op.tipo.includes('SEDEX') || op.tipo.includes('EXPRESS') ? '🚀' : (isBrasil ? '📦' : '✈️');
 
     html += `
-      <label class="frete-opcao ${isAtiva ? 'frete-opcao-ativa' : ''}" style="cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 14px; border:1.5px solid ${isAtiva ? '#2563eb' : '#e2e8f0'}; border-radius:10px; background:${isAtiva ? '#f0f7ff' : '#ffffff'}; transition:all 0.2s;">
-        <div style="display:flex; align-items:center; gap:10px; flex:1; min-width:0;">
-          <input type="radio" name="opcaoFrete" value="${op.preco}" data-tipo="${op.tipo}" ${isAtiva ? "checked" : ""} style="accent-color:#2563eb; width:17px; height:17px; margin:0; flex-shrink:0;">
-          <div style="min-width:0;">
-            <strong style="display:block; font-size:0.86rem; color:#0f172a; line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${icone} ${op.nome}</strong>
-            <span style="font-size:0.75rem; color:#64748b; display:block; margin-top:2px;">${op.transportadora ? `${op.transportadora} • ` : ''}Prazo: ${op.prazo}</span>
+      <label class="frete-opcao ${isAtiva ? 'frete-opcao-ativa' : ''}" style="cursor:pointer; width:100%; box-sizing:border-box; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; border:1.5px solid ${isAtiva ? '#2563eb' : '#e2e8f0'}; border-radius:10px; background:${isAtiva ? '#f0f7ff' : '#ffffff'}; transition:all 0.2s;">
+        <div style="display:flex; align-items:flex-start; gap:10px; flex:1; min-width:0;">
+          <input type="radio" name="opcaoFrete" value="${op.preco}" data-tipo="${op.tipo}" data-prazo="${op.prazo || ''}" ${isAtiva ? "checked" : ""} style="accent-color:#2563eb; width:16px; height:16px; margin:2px 0 0; flex-shrink:0;">
+          <div style="flex:1; min-width:0;">
+            <strong style="display:block; font-size:0.84rem; color:#0f172a; line-height:1.3; white-space:normal; word-break:break-word;">${icone} ${op.nome}</strong>
+            <span style="font-size:0.74rem; color:#475569; display:block; margin-top:3px; line-height:1.35; white-space:normal; word-break:break-word;">${op.transportadora ? `${op.transportadora}<br>` : ''}<strong>Prazo de chegada: ${op.prazo}</strong></span>
           </div>
         </div>
-        <span style="font-weight:800; color:${isGratis ? '#16a34a' : '#2563eb'}; font-size:0.92rem; white-space:nowrap; flex-shrink:0; text-align:right; margin-left:8px;">
+        <span style="font-weight:800; color:${isGratis ? '#16a34a' : '#2563eb'}; font-size:0.9rem; white-space:nowrap; flex-shrink:0; text-align:right;">
           ${isGratis ? 'GRÁTIS' : formatarMoedaFrete(op.preco)}
         </span>
       </label>
@@ -577,8 +615,9 @@ function renderizarOpcoesFrete(opcoes, paisCodigo) {
   document.querySelectorAll("input[name='opcaoFrete']").forEach(radio => {
     radio.addEventListener("change", (e) => {
       const tipoEscolhido = e.target.getAttribute("data-tipo");
+      const prazoEscolhido = e.target.getAttribute("data-prazo") || "";
       const precoEscolhido = parseFloat(e.target.value) || 0;
-      selecionarFrete(tipoEscolhido, precoEscolhido);
+      selecionarFrete(tipoEscolhido, precoEscolhido, prazoEscolhido);
 
       document.querySelectorAll(".frete-opcao").forEach(card => card.classList.remove("frete-opcao-ativa"));
       const cardPai = e.target.closest(".frete-opcao");
@@ -587,18 +626,19 @@ function renderizarOpcoesFrete(opcoes, paisCodigo) {
   });
 
   // Aplica a opção padrão selecionada
-  selecionarFrete(opcaoPadrao.tipo, opcaoPadrao.preco);
+  selecionarFrete(opcaoPadrao.tipo, opcaoPadrao.preco, opcaoPadrao.prazo);
 }
 
 /**
  * Atualiza o frete escolhido no localStorage e no resumo do carrinho
  */
-function selecionarFrete(tipo, preco) {
+function selecionarFrete(tipo, preco, prazo = "") {
   const valorFreteEl = document.getElementById("valorFrete");
   const tipoFreteEl = document.getElementById("tipoFreteSelecionado");
 
   localStorage.setItem("tipoFreteSelecionado", tipo);
   localStorage.setItem("valorFreteSelecionado", preco.toString());
+  if (prazo) localStorage.setItem("prazoFreteSelecionado", prazo);
   localStorage.setItem("calculouFrete", "1");
 
   if (valorFreteEl) {
@@ -608,7 +648,8 @@ function selecionarFrete(tipo, preco) {
   }
 
   if (tipoFreteEl) {
-    tipoFreteEl.textContent = `(${tipo})`;
+    const prazoSalvo = prazo || localStorage.getItem("prazoFreteSelecionado") || "";
+    tipoFreteEl.textContent = prazoSalvo ? `(${tipo} • Prazo: ${prazoSalvo})` : `(${tipo})`;
   }
 
   // Recalcula totais do carrinho
@@ -679,13 +720,36 @@ function inicializarEventosFrete() {
   if (cepInput) {
     cepInput.addEventListener("input", (e) => {
       const paisAtual = selectPais ? selectPais.value : "BR";
+      const resultadoFreteEl = document.getElementById("resultadoFrete");
       if (paisAtual === "BR") {
         e.target.value = formatarCepMascara(e.target.value);
-        if (e.target.value.replace(/\D/g, '').length === 8) {
+        const digitos = e.target.value.replace(/\D/g, '');
+        if (digitos.length === 8) {
           calcularFrete();
+        } else {
+          localStorage.removeItem("cepDestino");
+          localStorage.removeItem("tipoFreteSelecionado");
+          localStorage.removeItem("valorFreteSelecionado");
+          localStorage.removeItem("prazoFreteSelecionado");
+          localStorage.removeItem("calculouFrete");
+          if (resultadoFreteEl) resultadoFreteEl.innerHTML = "";
+          if (typeof window.atualizarResumoCarrinho === "function") {
+            window.atualizarResumoCarrinho();
+          }
         }
       } else {
         e.target.value = e.target.value.toUpperCase();
+        if (!e.target.value.trim()) {
+          localStorage.removeItem("cepDestino");
+          localStorage.removeItem("tipoFreteSelecionado");
+          localStorage.removeItem("valorFreteSelecionado");
+          localStorage.removeItem("prazoFreteSelecionado");
+          localStorage.removeItem("calculouFrete");
+          if (resultadoFreteEl) resultadoFreteEl.innerHTML = "";
+          if (typeof window.atualizarResumoCarrinho === "function") {
+            window.atualizarResumoCarrinho();
+          }
+        }
       }
     });
 

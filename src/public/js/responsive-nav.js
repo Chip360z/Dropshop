@@ -18,16 +18,29 @@ document.addEventListener('DOMContentLoaded', function () {
   const logo = header.querySelector('.logo');
   const loginButtons = header.querySelector('#loginButtons');
 
-  // Ajusta textos dos botões de login se existirem
+  const isComputadorLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.protocol === 'file:';
+  if (isComputadorLocal) {
+    try { localStorage.setItem('mix_dev_owner_pc', '1'); } catch (_) {}
+  }
+  const isComputadorAutorizado = isComputadorLocal;
+
+  // Ajusta textos dos botões de login se existirem (oculta Admin/Funcionário fora deste computador)
   if (loginButtons) {
     const adminButton = loginButtons.querySelector('a.btn-login.admin[href*="admin-login.html"]');
     const funcionarioButton = loginButtons.querySelector('a.btn-login[href*="login-funcionario.html"]');
 
-    if (adminButton) adminButton.innerHTML = '👤 Login Admin';
+    if (adminButton) {
+      if (isComputadorAutorizado) adminButton.innerHTML = '👤 Login Admin';
+      else adminButton.style.display = 'none';
+    }
     if (funcionarioButton) {
-      funcionarioButton.classList.remove('admin');
-      funcionarioButton.classList.add('funcionario');
-      funcionarioButton.innerHTML = '👤 Login Funcionário';
+      if (isComputadorAutorizado) {
+        funcionarioButton.classList.remove('admin');
+        funcionarioButton.classList.add('funcionario');
+        funcionarioButton.innerHTML = '👤 Login Funcionário';
+      } else {
+        funcionarioButton.style.display = 'none';
+      }
     }
   }
 
@@ -312,13 +325,19 @@ document.addEventListener('DOMContentLoaded', function () {
         </ul>
       `;
 
+      const botoesEquipeLocalHtml = isComputadorAutorizado
+        ? `
+          <li><a href="${rootPath}admin-login.html"><i class="fa-solid fa-crown"></i> Painel Administrador</a></li>
+          <li><a href="${rootPath}login-funcionario.html"><i class="fa-solid fa-id-badge"></i> Acesso Funcionário</a></li>
+        `
+        : '';
+
       acessoContaHtml = `
         <span class="drawer-menu-title"><i class="fa-solid fa-user-lock"></i> Acesso & Cadastro</span>
         <ul class="drawer-nav-list">
           <li><a href="${rootPath}login-cliente.html"><i class="fa-solid fa-arrow-right-to-bracket"></i> Entrar na Conta</a></li>
           <li><a href="${rootPath}cadastro-cliente-novo.html" class="drawer-highlight-link"><i class="fa-solid fa-user-plus"></i> <strong>Cadastre-se Agora</strong></a></li>
-          <li><a href="${rootPath}admin-login.html"><i class="fa-solid fa-crown"></i> Painel Administrador</a></li>
-          <li><a href="${rootPath}login-funcionario.html"><i class="fa-solid fa-id-badge"></i> Acesso Funcionário</a></li>
+          ${botoesEquipeLocalHtml}
         </ul>
       `;
     }

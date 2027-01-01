@@ -56,9 +56,48 @@
     applyTheme(localStorage.getItem(THEME_KEY) || "dark");
   }
 
+  function atualizarContadorCarrinhoGlobal() {
+    try {
+      const lista = JSON.parse(localStorage.getItem("carrinho") || "[]");
+      const total = Array.isArray(lista)
+        ? lista.reduce((acc, item) => acc + (parseInt(item?.qtd, 10) || parseInt(item?.quantidade, 10) || 1), 0)
+        : 0;
+      document.querySelectorAll("#cart-count, .cart-count").forEach((el) => {
+        el.textContent = String(total);
+        el.style.display = "inline-flex";
+        el.style.alignItems = "center";
+        el.style.justifyContent = "center";
+      });
+    } catch (_) {}
+  }
+
+  // Atualiza automaticamente quando localStorage('carrinho') mudar na mesma aba ou em outra
+  try {
+    const origSetItem = localStorage.setItem.bind(localStorage);
+    if (!localStorage.__mixCartPatched) {
+      localStorage.setItem = function (k, v) {
+        origSetItem(k, v);
+        if (k === "carrinho") {
+          setTimeout(atualizarContadorCarrinhoGlobal, 0);
+        }
+      };
+      localStorage.__mixCartPatched = true;
+    }
+  } catch (_) {}
+
+  window.atualizarContadorCarrinhoGlobal = atualizarContadorCarrinhoGlobal;
+  window.addEventListener("storage", (e) => {
+    if (e.key === "carrinho") atualizarContadorCarrinhoGlobal();
+  });
+  window.addEventListener("carrinhoAtualizado", atualizarContadorCarrinhoGlobal);
+
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", mountThemeButton);
+    document.addEventListener("DOMContentLoaded", () => {
+      mountThemeButton();
+      atualizarContadorCarrinhoGlobal();
+    });
   } else {
     mountThemeButton();
+    atualizarContadorCarrinhoGlobal();
   }
 })();

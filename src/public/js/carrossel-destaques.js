@@ -162,7 +162,7 @@
 
     const badgeOrigem = isInternacional
       ? `<span class="badge-origem badge-internacional" title="Compra Internacional"><i class="fa-solid fa-plane-departure"></i> INTERNACIONAL</span>`
-      : `<span class="badge-origem badge-nacional" title="Produto Nacional"><span class="origem-flag">🇧🇷</span> NACIONAL</span>`;
+      : `<span class="badge-origem badge-nacional" title="Produto Nacional"><span class="origem-flag"><svg width="18" height="12" viewBox="0 0 18 12" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="display:inline-block;vertical-align:middle;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,0.08);"><rect width="18" height="12" fill="#009c3b"/><polygon points="9,1.2 16.2,6 9,10.8 1.8,6" fill="#ffdf00"/><circle cx="9" cy="6" r="2.7" fill="#002776"/><path d="M6.4 5.5 Q9 4.5 11.6 6.2" stroke="#ffffff" stroke-width="0.65" fill="none"/></svg></span> NACIONAL</span>`;
 
     const parcelasValor = pAtual > 0 ? (pAtual / 12) : 0;
     const pixComDesconto = pAtual > 0 ? (pAtual * 0.90) : 0;
@@ -180,7 +180,20 @@
       if (eFreteGratis && badgeFrete) badges.push(badgeFrete);
       if (badgeDesconto) badges.push(badgeDesconto);
       htmlBadges = badges.join(" ");
-      htmlTimer = '<div class="super-oferta-timer" data-endtime="' + (Date.now() + (Number(produto.superOfertaTempo) || 6) * 3600000 + Math.floor(Math.random() * 3600000)) + '"><i class="fa-solid fa-clock"></i> Termina em: <span class="timer-countdown">06:10:20</span> <i class="fa-solid fa-chevron-right"></i></div>';
+      const hOferta = Number(produto.superOfertaTempo || produto.ofertaRelampagoTempo || 6) || 6;
+      const keyOferta = `mix_oferta_endtime_${produto.id || 'default'}`;
+      let endOferta = 0;
+      try {
+        const saved = JSON.parse(localStorage.getItem(keyOferta) || 'null');
+        if (saved && Number(saved.hours) === hOferta && Number(saved.endTime) > Date.now()) {
+          endOferta = Number(saved.endTime);
+        }
+      } catch (_) {}
+      if (!endOferta) {
+        endOferta = Date.now() + hOferta * 3600000;
+        try { localStorage.setItem(keyOferta, JSON.stringify({ hours: hOferta, endTime: endOferta })); } catch (_) {}
+      }
+      htmlTimer = '<div class="super-oferta-timer" data-endtime="' + endOferta + '"><i class="fa-solid fa-clock"></i> Termina em: <span class="timer-countdown">06:00:00</span> <i class="fa-solid fa-chevron-right"></i></div>';
     } else {
       const badges = [];
       if (eFreteGratis && badgeFrete) badges.push(badgeFrete);
@@ -390,7 +403,35 @@
       if (res.ok) {
         const data = await res.json();
         if (data && data.sucesso && Array.isArray(data.produtos)) {
-          const limpos = data.produtos.filter(p => !isProdutoIndesejado(p));
+          let locaisMap = new Map();
+          try {
+            const rawLocal = JSON.parse(localStorage.getItem("loja") || "[]");
+            if (Array.isArray(rawLocal)) {
+              rawLocal.forEach(lp => {
+                if (lp && lp.id != null) locaisMap.set(String(lp.id), lp);
+              });
+            }
+          } catch (_) {}
+
+          const mesclados = data.produtos.map(p => {
+            const lp = locaisMap.get(String(p.id));
+            if (lp && lp._editadoLocal) {
+              return {
+                ...p,
+                origem: lp.origem || p.origem,
+                internacional: lp.internacional !== undefined ? lp.internacional : p.internacional,
+                tipoEnvio: lp.tipoEnvio || p.tipoEnvio,
+                freteGratis: lp.freteGratis !== undefined ? lp.freteGratis : p.freteGratis,
+                ofertaRelampago: lp.ofertaRelampago !== undefined ? lp.ofertaRelampago : p.ofertaRelampago,
+                superOferta: lp.superOferta !== undefined ? lp.superOferta : p.superOferta,
+                linkFornecedor: lp.linkFornecedor || p.linkFornecedor || "",
+                _editadoLocal: lp._editadoLocal
+              };
+            }
+            return p;
+          });
+
+          const limpos = mesclados.filter(p => !isProdutoIndesejado(p));
           if (typeof window.deduplicarListaProdutos === "function") {
             window.produtos = window.deduplicarListaProdutos(limpos);
           } else {

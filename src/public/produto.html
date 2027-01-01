@@ -170,6 +170,23 @@
           </div>
         </div>
 
+        <!-- Calculadora de Frete e Prazo (CEP) -->
+        <div id="boxFreteProduto" class="box-frete-produto" style="margin:14px 0;padding:14px;border-radius:14px;background:rgba(15,23,42,0.72);border:1px solid rgba(0,208,255,0.22);">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+            <span style="font-size:0.86rem;font-weight:700;color:#e2e8f0;display:inline-flex;align-items:center;gap:6px;">
+              <i class="fa-solid fa-truck-fast" style="color:#38bdf8;"></i> Calcular Frete e Prazo de Entrega
+            </span>
+            <span id="produtoFreteOrigemTag" style="font-size:0.72rem;font-weight:700;color:#7dd3fc;"></span>
+          </div>
+          <div id="produtoCepInputRow" style="display:flex;gap:8px;align-items:center;">
+            <input type="text" id="produtoCepInput" maxlength="9" placeholder="Digite seu CEP (00000-000)" style="flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:1px solid rgba(0,208,255,0.3);background:#081326;color:#ffffff;font-size:0.9rem;outline:none;" />
+            <button type="button" id="btnCalcularFreteProduto" style="padding:10px 16px;border:none;border-radius:10px;background:linear-gradient(135deg,#0284c7,#2563eb);color:#ffffff;font-weight:700;font-size:0.86rem;cursor:pointer;white-space:nowrap;">
+              Calcular
+            </button>
+          </div>
+          <div id="produtoFreteResultado" style="margin-top:10px;"></div>
+        </div>
+
         <!-- Botão Comprar -->
         <div class="botao-compra">
           <button id="btnAdicionarCarrinho"><i class="fa-solid fa-cart-plus"></i> Adicionar ao Carrinho</button>

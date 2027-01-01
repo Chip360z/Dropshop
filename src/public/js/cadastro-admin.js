@@ -107,7 +107,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const role = document.getElementById('role')?.value || 'admin';
       const avatarInput = document.getElementById('inputAvatar');
-      const apiUrl = 'http://localhost:3000/admins';
+      const apiBase = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') && window.location.port !== '3000'
+        ? `${window.location.protocol}//${window.location.hostname}:3000`
+        : '';
+      const apiUrl = `${apiBase}/admins`;
       const formData = new FormData();
       formData.append('usuario', usuario);
       formData.append('senha', senha);
@@ -145,7 +148,7 @@ document.addEventListener("DOMContentLoaded", () => {
           showPopup();
           setTimeout(() => {
             hidePopup();
-            window.location.href = "./admin-login.html";
+            window.location.href = role === 'funcionario' ? "./login-funcionario.html" : "./admin-login.html";
           }, 2200);
         } else {
           const errorMessage = data?.mensagem || `Erro ao cadastrar! Status ${response.status}`;

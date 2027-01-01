@@ -114,8 +114,8 @@ document.addEventListener("DOMContentLoaded", () => {
     localStorage.setItem("mixTema", "light");
   } catch (e) { /* ignore */ }
 
-  // Modal helpers para confirmação com senha
-  function abrirModalConfirmacao() {
+  // Modal helpers para confirmação com senha (ou confirmação direta para login social/Google)
+  function abrirModalConfirmacao(isSocialLogin = false) {
     return new Promise(resolve => {
       // criar modal dinamicamente para evitar qualquer estado pré-existente no DOM
       const existing = document.getElementById('confirmExcluirModal');
@@ -126,18 +126,22 @@ document.addEventListener("DOMContentLoaded", () => {
       overlay.className = 'modal-overlay';
       overlay.setAttribute('aria-hidden', 'true');
 
+      const instrucaoTexto = 'Por favor, digite seu <strong>E-mail cadastrado</strong>, sua <strong>Senha</strong> ou a palavra <strong>EXCLUIR</strong> para confirmar a remoção permanente da sua conta.';
+      const labelTexto = 'E-mail, Senha ou "EXCLUIR"';
+      const placeholderTexto = 'Digite seu E-mail, Senha ou EXCLUIR';
+      const inputType = 'text';
+
       overlay.innerHTML = `
         <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
           <button class="modal-close" id="modalCloseBtn" aria-label="Fechar">×</button>
           <h2 id="modalTitle">Confirmar exclusão de conta</h2>
-          <p>Por favor, digite sua senha para confirmar a exclusão permanente da sua conta.</p>
-          <p class="modal-warning">Aviso sobre privacidade e proteção de dados: ao confirmar a exclusão e autenticar com sua senha, sua conta e os dados pessoais a ela vinculados serão solicitados para remoção definitiva de nossos sistemas. Exceções poderão ser aplicadas quando houver obrigação legal ou regulatória de manutenção de determinados registros (por exemplo, para fins fiscais, contábeis ou processos judiciais). O procedimento de exclusão será conduzido em conformidade com a Lei nº 13.709/2018 (LGPD). Em caso de dúvidas ou necessidade de esclarecimentos, entre em contato com nosso suporte antes de confirmar.</p>
+          <p>${instrucaoTexto}</p>
+          <p class="modal-warning">Aviso sobre privacidade e proteção de dados: ao confirmar a exclusão, sua conta e os dados pessoais a ela vinculados serão solicitados para remoção definitiva de nossos sistemas. Exceções poderão ser aplicadas quando houver obrigação legal ou regulatória de manutenção de determinados registros (por exemplo, para fins fiscais, contábeis ou processos judiciais). O procedimento de exclusão será conduzido em conformidade com a Lei nº 13.709/2018 (LGPD). Em caso de dúvidas ou necessidade de esclarecimentos, entre em contato com nosso suporte antes de confirmar.</p>
           <div class="modal-warning-actions"><button id="modalAjuda" class="modal-warning-btn">Ajuda</button></div>
           <div class="modal-body">
-            <label for="modalSenha" class="modal-label">Senha</label>
+            <label for="modalSenha" class="modal-label">${labelTexto}</label>
             <div class="input-icon modal-input-wrap">
-              <input id="modalSenha" class="modal-input" type="password" autocomplete="current-password" placeholder="Digite sua senha">
-              <button type="button" id="modalToggleSenha" class="modal-eye" aria-label="Mostrar senha"><i class="fa fa-eye"></i></button>
+              <input id="modalSenha" class="modal-input" type="${inputType}" autocomplete="off" placeholder="${placeholderTexto}">
             </div>
             <div id="modalError" class="modal-error" role="alert" aria-live="assertive" style="display:none;"></div>
             <div class="modal-actions">
@@ -210,7 +214,7 @@ document.addEventListener("DOMContentLoaded", () => {
         overlay.setAttribute('aria-hidden', 'false');
       });
 
-      senhaInput && senhaInput.setAttribute('type', 'password');
+      senhaInput && senhaInput.setAttribute('type', 'text');
       if (btnToggle) {
         const icInit = btnToggle.querySelector('i'); if (icInit) { icInit.classList.remove('fa-eye-slash'); icInit.classList.add('fa-eye'); }
       }
@@ -2155,26 +2159,41 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
+      const isSocial = Boolean(localStorage.getItem('socialProvider') || localStorage.getItem('loginSocial'));
+
       // Abrir modal sempre que o usuário clicar para confirmar a exclusão
-      const senha = await abrirModalConfirmacao();
-      if (!senha) {
+      const confirmacao = await abrirModalConfirmacao(isSocial);
+      if (!confirmacao || !confirmacao.senha) {
         // usuário cancelou
         return;
       }
 
       try {
-        const resp = await fetch((typeof apiBase !== 'undefined' ? apiBase : '') + `/api/cliente/${clienteId}/excluir-com-senha`, {
+        const base = typeof apiBase !== 'undefined' ? apiBase : '';
+        const authToken = localStorage.getItem('token') || localStorage.getItem('tokenCliente') || '';
+        const emailLocal = (localStorage.getItem('email') || '').trim().toLowerCase();
+        const textoDigitado = String(confirmacao.senha || '').trim();
+        const confirmouDadosOuExcluir = textoDigitado.toUpperCase() === 'EXCLUIR' || (emailLocal && textoDigitado.toLowerCase() === emailLocal);
+
+        let resp = await fetch(`${base}/api/cliente/${clienteId}/excluir-com-senha`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ senha })
+          headers: Object.assign({ 'Content-Type': 'application/json' }, authToken ? { 'Authorization': `Bearer ${authToken}` } : {}),
+          body: JSON.stringify({ senha: confirmacao.senha, confirmarSocial: true })
         });
+
+        // Fallback automático para DELETE /api/cliente/:id caso o servidor ainda não tenha sido reiniciado
+        if (!resp.ok && authToken && confirmouDadosOuExcluir) {
+          resp = await fetch(`${base}/api/cliente/${clienteId}`, {
+            method: 'DELETE',
+            headers: { 'Authorization': `Bearer ${authToken}` }
+          });
+        }
         const j = await resp.json().catch(()=>({sucesso:false}));
         if (resp.ok && j.sucesso) {
-          localStorage.removeItem('token');
-          localStorage.removeItem('clienteId');
+          ['token', 'tokenCliente', 'clienteId', 'tipoUsuario', 'nome', 'sobrenome', 'email', 'foto', 'fotoMime', 'clienteCPF', 'clienteTelefone', 'socialProvider', 'loginSocial'].forEach(k => localStorage.removeItem(k));
           mostrarPopup('Conta excluída com sucesso.', 'sucesso');
-          // redirecionar imediatamente para a tela de login do cliente
-          window.location.href = 'login-cliente.html';
+          // redirecionar para a página principal
+          window.location.href = './index.html';
           return;
         }
 
@@ -2518,8 +2537,110 @@ document.addEventListener("DOMContentLoaded", () => {
       .join("");
   }
 
-  function cancelarPedido(pedidoId) {
-    if (!confirm("Tem certeza que deseja cancelar este pedido?")) {
+  function confirmarCancelamentoPedidoPopup(pedidoId) {
+    return new Promise((resolve) => {
+      const antigo = document.getElementById("modalConfirmarCancelamentoPedido");
+      if (antigo) antigo.remove();
+
+      if (!document.getElementById("estiloPopupCancelarPedido")) {
+        const style = document.createElement("style");
+        style.id = "estiloPopupCancelarPedido";
+        style.textContent = `
+          @keyframes popInCancelOrder {
+            0% { opacity: 0; transform: scale(0.92) translateY(14px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+          }
+          .cancel-order-overlay {
+            position: fixed; inset: 0; z-index: 10060;
+            background: rgba(2, 6, 23, 0.72);
+            backdrop-filter: blur(7px);
+            display: flex; align-items: center; justify-content: center;
+            padding: 18px;
+          }
+          .cancel-order-card {
+            width: 100%; max-width: 420px;
+            background: linear-gradient(160deg, #0f172a 0%, #1e293b 100%);
+            border: 1px solid rgba(248, 113, 113, 0.38);
+            border-radius: 20px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 36px rgba(239, 68, 68, 0.16);
+            color: #f8fafc;
+            padding: 26px 24px 22px;
+            text-align: center;
+            animation: popInCancelOrder 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+          }
+          .cancel-order-icon {
+            width: 58px; height: 58px; margin: 0 auto 14px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: #ffffff;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 26px;
+            box-shadow: 0 10px 24px rgba(239, 68, 68, 0.38);
+          }
+          .cancel-order-card h3 {
+            margin: 0 0 8px; font-size: 1.2rem; font-weight: 800; color: #ffffff;
+          }
+          .cancel-order-card p {
+            margin: 0 0 20px; font-size: 0.94rem; line-height: 1.5; color: #cbd5e1;
+          }
+          .cancel-order-actions {
+            display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;
+          }
+          .cancel-order-btn-nao {
+            flex: 1; min-width: 120px; padding: 11px 16px; border-radius: 12px;
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            background: rgba(30, 41, 59, 0.85); color: #e2e8f0;
+            font-weight: 700; font-size: 0.9rem; cursor: pointer;
+            transition: background 0.18s ease, transform 0.15s ease;
+          }
+          .cancel-order-btn-nao:hover { background: rgba(51, 65, 85, 0.95); transform: translateY(-1px); }
+          .cancel-order-btn-sim {
+            flex: 1; min-width: 150px; padding: 11px 16px; border-radius: 12px;
+            border: none;
+            background: linear-gradient(135deg, #ef4444, #dc2626); color: #ffffff;
+            font-weight: 800; font-size: 0.9rem; cursor: pointer;
+            box-shadow: 0 8px 20px rgba(239, 68, 68, 0.35);
+            transition: filter 0.18s ease, transform 0.15s ease;
+          }
+          .cancel-order-btn-sim:hover { filter: brightness(1.08); transform: translateY(-1px); }
+        `;
+        document.head.appendChild(style);
+      }
+
+      const overlay = document.createElement("div");
+      overlay.id = "modalConfirmarCancelamentoPedido";
+      overlay.className = "cancel-order-overlay";
+      overlay.innerHTML = `
+        <div class="cancel-order-card" role="dialog" aria-modal="true">
+          <div class="cancel-order-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+          <h3>Cancelar Pedido</h3>
+          <p>Tem certeza que deseja cancelar este pedido?<br><small style="color:#94a3b8;">Pedido: ${pedidoId}</small></p>
+          <div class="cancel-order-actions">
+            <button type="button" class="cancel-order-btn-nao" id="btnCancelOrderNao">Não, voltar</button>
+            <button type="button" class="cancel-order-btn-sim" id="btnCancelOrderSim">Sim, cancelar</button>
+          </div>
+        </div>
+      `;
+
+      document.body.appendChild(overlay);
+
+      const fechar = (confirmado) => {
+        window.removeEventListener("keydown", onEsc);
+        overlay.remove();
+        resolve(confirmado);
+      };
+      const onEsc = (e) => { if (e.key === "Escape") fechar(false); };
+
+      window.addEventListener("keydown", onEsc);
+      overlay.querySelector("#btnCancelOrderNao").addEventListener("click", () => fechar(false));
+      overlay.querySelector("#btnCancelOrderSim").addEventListener("click", () => fechar(true));
+      overlay.addEventListener("click", (e) => { if (e.target === overlay) fechar(false); });
+    });
+  }
+
+  async function cancelarPedido(pedidoId) {
+    const confirmado = await confirmarCancelamentoPedidoPopup(pedidoId);
+    if (!confirmado) {
       return;
     }
     const pedidos = JSON.parse(localStorage.getItem("mixPedidosCliente")) || [];

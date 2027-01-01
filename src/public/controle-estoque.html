@@ -24,7 +24,11 @@
     </div>
     <div class="estoque-pro-toolbar" style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between;">
       <span class="estoque-pro-toolbar-info"><i class="fa-solid fa-warehouse"></i> Produtos em estoque: <span id="estoque-pro-contador">0</span></span>
-      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+        <button type="button" id="btnNotificacoesEstoque" class="estoque-pro-toolbar-btn" style="background: linear-gradient(135deg, #1e293b, #334155); border: 1px solid rgba(148,163,184,0.28); cursor: pointer; color: #f8fafc; display: inline-flex; align-items: center; gap: 8px; position: relative;">
+          <i class="fa-solid fa-bell"></i> Notificações
+          <span id="badgeNotificacoesEstoque" style="display:none; background: #ef4444; color: #fff; font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 999px; line-height: 1.2; box-shadow: 0 0 10px rgba(239,68,68,0.6);">0</span>
+        </button>
         <button type="button" id="btnVerificarFornecedores" class="estoque-pro-toolbar-btn" style="background: linear-gradient(135deg, #0284c7, #2563eb); border: none; cursor: pointer; color: white; display: inline-flex; align-items: center; gap: 8px;">
           <i class="fa-solid fa-satellite-dish"></i> Verificar Links dos Fornecedores
         </button>
@@ -40,6 +44,7 @@
           <th class="col-th-preco">Preço</th>
           <th class="col-th-qtd">Quantidade</th>
           <th class="col-th-fornecedor">Link Fornecedor (Origem)</th>
+          <th class="col-th-monitor">Monitoramento</th>
           <th class="col-th-data">Data de Postagem</th>
           <th class="col-th-acoes">Ações</th>
         </tr>

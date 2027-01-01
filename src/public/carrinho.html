@@ -95,8 +95,8 @@
     <!-- Coluna lateral: resumo -->
     <aside class="carrinho-resumo">
       <div class="resumo-card">
-        <div class="resumo-card-header">
-          <h3>Resumo</h3>
+        <div class="resumo-card-header" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+          <h3 style="margin:0; white-space:nowrap; flex-shrink:0;">Resumo</h3>
           <div id="resumoOrigemBadges" class="resumo-origem-badges" style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
 
           </div>
@@ -186,36 +186,6 @@
           </div>
         </div>
 
-        <!-- Frete -->
-        <div class="resumo-frete">
-          <label for="cep">
-            <i class="fa-solid fa-truck-fast"></i> 
-            <span id="labelFreteTexto">Calcular frete</span>
-          </label>
-          <div class="frete-pais-wrapper">
-            <select id="paisFrete" class="select-pais-frete" aria-label="Selecione o País de Entrega">
-              <option value="BR" data-bandeira="🇧🇷" data-placeholder="00000-000" data-label="CEP (Brasil)" selected>🇧🇷 Brasil</option>
-              <option value="US" data-bandeira="🇺🇸" data-placeholder="Postal Code (ex: 90210)" data-label="Postal Code (USA)">🇺🇸 Estados Unidos</option>
-              <option value="PT" data-bandeira="🇵🇹" data-placeholder="Código Postal (ex: 1000-001)" data-label="Código Postal (Portugal)">🇵🇹 Portugal</option>
-              <option value="ES" data-bandeira="🇪🇸" data-placeholder="Código Postal (ex: 28001)" data-label="Código Postal (Espanha)">🇪🇸 Espanha</option>
-              <option value="GB" data-bandeira="🇬🇧" data-placeholder="Postcode (ex: SW1A 1AA)" data-label="Postcode (Reino Unido)">🇬🇧 Reino Unido</option>
-              <option value="FR" data-bandeira="🇫🇷" data-placeholder="Code Postal (ex: 75001)" data-label="Code Postal (França)">🇫🇷 França</option>
-              <option value="DE" data-bandeira="🇩🇪" data-placeholder="Postleitzahl (ex: 10115)" data-label="Postleitzahl (Alemanha)">🇩🇪 Alemanha</option>
-              <option value="IT" data-bandeira="🇮🇹" data-placeholder="CAP (ex: 00185)" data-label="CAP (Itália)">🇮🇹 Itália</option>
-              <option value="CA" data-bandeira="🇨🇦" data-placeholder="Postal Code (ex: M5V 2T6)" data-label="Postal Code (Canadá)">🇨🇦 Canadá</option>
-              <option value="AR" data-bandeira="🇦🇷" data-placeholder="Código Postal (ex: C1024)" data-label="Código Postal (Argentina)">🇦🇷 Argentina</option>
-              <option value="CN" data-bandeira="🇨🇳" data-placeholder="Postal Code (ex: 100000)" data-label="Postal Code (China)">🇨🇳 China</option>
-              <option value="OUTRO" data-bandeira="🌍" data-placeholder="Postal Code" data-label="Postal Code (Internacional)">🌍 Outro País</option>
-            </select>
-          </div>
-          <div class="frete-input-group">
-            <span class="frete-input-prefix" id="prefixoBandeiraPais" title="País selecionado">🇧🇷</span>
-            <input type="text" id="cepFrete" placeholder="00000-000" maxlength="9" autocomplete="postal-code">
-            <button id="btnCalcularFrete">Calcular</button>
-          </div>
-          <div id="resultadoFrete"></div>
-        </div>
-
         <!-- Botão finalizar -->
         <button class="btn-finalizar">
           <i class="fa-solid fa-lock"></i> Finalizar Compra
@@ -245,7 +215,7 @@
           <div class="feature-icon"><i class="fa-solid fa-truck-fast"></i></div>
           <div class="feature-text">
             <h4>Frete Grátis</h4>
-            <p>Em compras acima de R$ 100</p>
+            <p>Nos produtos com selo Frete Grátis</p>
           </div>
         </div>
         <div class="feature-item">
@@ -341,7 +311,6 @@
 
   <!-- Scripts -->
   <script src="./js/carrinho.js"></script>
-  <script src="./js/frete.js"></script>
   <script src="./js/carrossel.js"></script>
   <script src="./js/statusLogin.js"></script>
   <script src="./js/logo.js"></script>

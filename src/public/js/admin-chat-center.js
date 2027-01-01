@@ -457,12 +457,14 @@
         lastMsg = 'Solicitação de atendimento';
       }
       const unreadCount = Number(c.unread) || 0;
-      const fotoUrl = (c.foto_url && !c.foto_url.includes('foto-por-email')) ? (c.foto_url.startsWith('http') ? c.foto_url : `${apiBase}${c.foto_url.startsWith('/') ? '' : '/'}${c.foto_url}`) : null;
+      const fotoUrl = (c.foto_url && !c.foto_url.includes('foto-por-email'))
+        ? (c.foto_url.startsWith('http') ? c.foto_url : `${apiBase}${c.foto_url.startsWith('/') ? '' : '/'}${c.foto_url}`)
+        : (c.cliente_id ? `${apiBase}/api/cliente/${c.cliente_id}/foto` : null);
 
       let avatarInner = initials;
       if (fotoUrl) {
         avatarInner = `
-          <img src="${escapeHtml(fotoUrl)}" alt="Foto de ${escapeHtml(nomeLimpo)}" class="avatar-img" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';" />
+          <img src="${escapeHtml(fotoUrl)}" alt="Foto de ${escapeHtml(nomeLimpo)}" class="avatar-img" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block;" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';" />
           <span class="avatar-fallback" style="display:none; width:100%; height:100%; align-items:center; justify-content:center;">${initials}</span>
         `;
       }
@@ -658,10 +660,12 @@
 
     if (clientAvatarBox) {
       const initials = extrairIniciaisCliente(c.name);
-      const fotoUrl = (c.foto_url && !c.foto_url.includes('foto-por-email')) ? (c.foto_url.startsWith('http') ? c.foto_url : `${apiBase}${c.foto_url.startsWith('/') ? '' : '/'}${c.foto_url}`) : null;
+      const fotoUrl = (c.foto_url && !c.foto_url.includes('foto-por-email'))
+        ? (c.foto_url.startsWith('http') ? c.foto_url : `${apiBase}${c.foto_url.startsWith('/') ? '' : '/'}${c.foto_url}`)
+        : (c.cliente_id ? `${apiBase}/api/cliente/${c.cliente_id}/foto` : null);
       if (fotoUrl) {
         clientAvatarBox.innerHTML = `
-          <img src="${escapeHtml(fotoUrl)}" alt="Foto de ${escapeHtml(nomeLimpo)}" class="avatar-img" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';" />
+          <img src="${escapeHtml(fotoUrl)}" alt="Foto de ${escapeHtml(nomeLimpo)}" class="avatar-img" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block;" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';" />
           <span class="avatar-fallback" style="display:none; width:100%; height:100%; align-items:center; justify-content:center; font-weight:800; font-size:1.15rem; color:#fff;">${initials}</span>
         `;
       } else {

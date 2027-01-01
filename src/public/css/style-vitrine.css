@@ -278,15 +278,16 @@
   flex: 1;
 }
 
-/* Container de meta tags (Origem e SKU centralizados juntos) */
+/* Container de meta tags (Origem e SKU centralizados juntos sem cortar nas bordas) */
 .card-meta-tags {
   display: flex !important;
   flex-direction: row !important;
   align-items: center !important;
   justify-content: center !important;
-  gap: 8px !important;
+  gap: 5px !important;
   margin: 0 auto 10px auto !important;
   width: 100% !important;
+  max-width: 100% !important;
   box-sizing: border-box !important;
   flex-wrap: nowrap !important;
 }
@@ -295,12 +296,12 @@
 .badge-origem {
   display: inline-flex !important;
   align-items: center !important;
-  gap: 6px !important;
-  font-size: 0.74rem !important;
+  gap: 4px !important;
+  font-size: 0.62rem !important;
   font-weight: 800 !important;
-  padding: 4px 10px !important;
-  border-radius: 8px !important;
-  letter-spacing: 0.04em !important;
+  padding: 3px 7px !important;
+  border-radius: 7px !important;
+  letter-spacing: 0.02em !important;
   text-transform: uppercase !important;
   line-height: 1.2 !important;
   white-space: nowrap !important;
@@ -308,6 +309,7 @@
   word-break: keep-all !important;
   word-wrap: normal !important;
   flex-shrink: 0 !important;
+  box-sizing: border-box !important;
 }
 
 .badge-origem,
@@ -319,13 +321,29 @@
 }
 
 .badge-nacional {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
   color: #166534 !important;
   background: #f0fdf4 !important;
   border: 1px solid #bbf7d0 !important;
 }
 .badge-nacional .origem-flag {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+  width: 18px !important;
+  height: 12px !important;
   font-size: 0.95rem;
   line-height: 1;
+}
+.badge-nacional .origem-flag svg {
+  display: block !important;
+  width: 18px !important;
+  height: 12px !important;
+  flex-shrink: 0 !important;
 }
 
 .badge-internacional {
@@ -342,21 +360,22 @@
 .card-sku-tag {
   display: inline-flex !important;
   align-items: center !important;
-  gap: 6px !important;
-  font-size: 0.74rem !important;
+  gap: 4px !important;
+  font-size: 0.62rem !important;
   font-weight: 600 !important;
   color: #475569 !important;
   background: #f8fafc !important;
   border: 1px solid #e2e8f0 !important;
-  border-radius: 8px !important;
-  padding: 4px 10px !important;
-  letter-spacing: 0.02em !important;
+  border-radius: 7px !important;
+  padding: 3px 7px !important;
+  letter-spacing: 0.01em !important;
   line-height: 1.2 !important;
   white-space: nowrap !important;
-  overflow-wrap: normal !important;
-  word-break: keep-all !important;
-  word-wrap: normal !important;
-  flex-shrink: 0 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
 }
 
 .card-sku-tag,
@@ -415,9 +434,10 @@
 .preco-antigo,
 #detalhePrecoAntigo {
   font-size: 0.82rem;
-  color: #94a3b8;
+  color: #ef4444;
   text-decoration: line-through;
-  font-weight: 500;
+  text-decoration-color: #ef4444;
+  font-weight: 600;
   display: block;
   text-align: left;
   line-height: 1.2;

@@ -88,8 +88,66 @@ html:not(.theme-light) .produto-info h1,
 html:not(.theme-light) .produto-info h2,
 html:not(.theme-light) .resumo-card h2,
 html:not(.theme-light) .resumo-card h3,
-html:not(.theme-light) .item-carrinho h3 {
+html:not(.theme-light) .item-carrinho h3,
+html:not(.theme-light) .carrinho-header-bar h2,
+html:not(.theme-light) .carrinho-card .card-nome,
+html:not(.theme-light) .carrinho-vazio h3 {
   color: #ffffff !important;
+}
+
+/* Textos de alta visibilidade no Carrinho (Tema Dark) */
+html:not(.theme-light) .carrinho-breadcrumb,
+html:not(.theme-light) .carrinho-breadcrumb span,
+html:not(.theme-light) .carrinho-breadcrumb i {
+  color: #cbd5e1 !important;
+}
+
+html:not(.theme-light) .carrinho-breadcrumb a {
+  color: #38bdf8 !important;
+}
+
+html:not(.theme-light) .carrinho-header-bar h2 i {
+  color: #38bdf8 !important;
+}
+
+html:not(.theme-light) .carrinho-card .card-preco-unitario,
+html:not(.theme-light) .carrinho-vazio p {
+  color: #cbd5e1 !important;
+}
+
+html:not(.theme-light) .carrinho-card .card-subtotal {
+  color: #34d399 !important;
+  font-weight: 800 !important;
+}
+
+html:not(.theme-light) .resumo-card .resumo-valor,
+html:not(.theme-light) .resumo-card .resumo-total,
+html:not(.theme-light) .resumo-card .resumo-total-valor,
+html:not(.theme-light) .resumo-card .cupom-toggle-link {
+  color: #f8fafc !important;
+}
+
+html:not(.theme-light) .resumo-card #tipoFreteSelecionado {
+  color: #94a3b8 !important;
+}
+
+html:not(.theme-light) .resumo-frete label,
+html:not(.theme-light) .resumo-frete #labelFreteTexto {
+  color: #e2e8f0 !important;
+}
+
+html:not(.theme-light) .select-pais-frete,
+html:not(.theme-light) .frete-input-group input,
+html:not(.theme-light) #cupomDesconto {
+  background: #081326 !important;
+  color: #ffffff !important;
+  border-color: rgba(0, 208, 255, 0.28) !important;
+}
+
+html:not(.theme-light) .frete-input-prefix {
+  background: #0f1d32 !important;
+  color: #f8fafc !important;
+  border-color: rgba(0, 208, 255, 0.28) !important;
 }
 
 html:not(.theme-light) .card-imagem-container,
@@ -134,6 +192,9 @@ html:not(.theme-light) .card-sku-tag {
   background: rgba(0, 208, 255, 0.14) !important;
   color: #7dd3fc !important;
   border: 1px solid rgba(0, 208, 255, 0.28) !important;
+  font-size: 0.65rem !important;
+  padding: 3px 7px !important;
+  white-space: nowrap;
 }
 
 html:not(.theme-light) .card-sku-tag strong {
@@ -145,8 +206,11 @@ html:not(.theme-light) .produto-preco {
   color: #34d399 !important;
 }
 
-html:not(.theme-light) .preco-antigo {
-  color: #94a3b8 !important;
+html:not(.theme-light) .preco-antigo,
+html:not(.theme-light) #detalhePrecoAntigo,
+html:not(.theme-light) .preco-original {
+  color: #f87171 !important;
+  text-decoration-color: #f87171 !important;
 }
 
 html:not(.theme-light) .btn-detalhes,

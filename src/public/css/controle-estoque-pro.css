@@ -13,13 +13,13 @@ html, body {
 
 /* Container Principal */
 .estoque-pro-container {
-  max-width: 1400px;
-  width: 96%;
-  margin: 32px auto 48px auto;
+  max-width: 1560px;
+  width: 98%;
+  margin: 24px auto 48px auto;
   background: #ffffff;
   border-radius: 20px;
   box-shadow: 0 8px 32px rgba(15, 23, 42, 0.08);
-  padding: 32px;
+  padding: 24px 20px;
   box-sizing: border-box;
 }
 
@@ -176,7 +176,6 @@ html, body {
 /* Estrutura da Tabela */
 .estoque-pro-table {
   width: 100%;
-  min-width: 980px;
   border-collapse: separate;
   border-spacing: 0 10px;
   table-layout: auto;
@@ -185,11 +184,11 @@ html, body {
 /* Cabeçalho da Tabela */
 .estoque-pro-table thead th {
   color: #64748b;
-  font-size: 0.8rem;
+  font-size: 0.74rem;
   font-weight: 700;
-  padding: 8px 12px;
+  padding: 8px 8px;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
   white-space: nowrap;
   border: none;
   background: transparent;
@@ -197,33 +196,37 @@ html, body {
 
 .estoque-pro-table thead th.col-th-imagem {
   text-align: center;
-  width: 80px;
-  padding-left: 16px;
+  width: 68px;
+  padding-left: 10px;
 }
 .estoque-pro-table thead th.col-th-nome {
   text-align: left;
-  min-width: 220px;
+  min-width: 155px;
 }
 .estoque-pro-table thead th.col-th-preco {
   text-align: center;
-  width: 110px;
+  width: 90px;
 }
 .estoque-pro-table thead th.col-th-qtd {
   text-align: center;
-  width: 90px;
+  width: 78px;
 }
 .estoque-pro-table thead th.col-th-fornecedor {
   text-align: center;
-  min-width: 170px;
+  min-width: 120px;
+}
+.estoque-pro-table thead th.col-th-monitor {
+  text-align: center;
+  width: 125px;
 }
 .estoque-pro-table thead th.col-th-data {
   text-align: center;
-  width: 165px;
+  width: 120px;
 }
 .estoque-pro-table thead th.col-th-acoes {
   text-align: right;
-  width: 330px;
-  padding-right: 20px;
+  width: 235px;
+  padding-right: 12px;
 }
 
 /* Linhas / Cards do Estoque */
@@ -233,7 +236,7 @@ html, body {
 
 .estoque-pro-table tbody tr td {
   background: #f8fafc;
-  padding: 12px 14px;
+  padding: 10px 8px;
   vertical-align: middle;
   border-top: 1px solid #e2e8f0;
   border-bottom: 1px solid #e2e8f0;
@@ -290,7 +293,7 @@ html, body {
 
 .col-td-nome {
   text-align: left;
-  min-width: 220px;
+  min-width: 170px;
 }
 .estoque-prod-titulo {
   font-size: 0.95rem;
@@ -332,11 +335,12 @@ html, body {
 
 .col-td-qtd {
   text-align: center;
-  width: 90px;
+  width: 78px;
   white-space: nowrap;
 }
 .estoque-pro-qtd {
-  width: 52px;
+  width: 64px;
+  min-width: 64px;
   padding: 5px 6px;
   border-radius: 8px;
   border: 1.5px solid #cbd5e1;
@@ -346,6 +350,13 @@ html, body {
   color: #1e293b;
   text-align: center;
   box-sizing: border-box;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.estoque-pro-qtd::-webkit-outer-spin-button,
+.estoque-pro-qtd::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }
 
 .col-td-data {

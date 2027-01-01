@@ -305,8 +305,10 @@ function mapearProdutoBanco(produto) {
     freteGratis: Boolean(produto.frete_gratis === 1 || produto.frete_gratis === true || produto.freteGratis === true || produto.freteGratis === "true"),
     ofertaRelampago: Boolean(produto.oferta_relampago === 1 || produto.oferta_relampago === true || produto.ofertaRelampago === true || produto.ofertaRelampago === "true"),
     superOferta: Boolean(produto.super_oferta === 1 || produto.super_oferta === true || produto.superOferta === true || produto.superOferta === "true"),
-    origem: produto.origem || "",
-    internacional: Boolean(produto.internacional === 1 || produto.internacional === true || produto.internacional === "true" || produto.origem === "internacional")
+    superOfertaTempo: Number(produto.super_oferta_tempo || produto.superOfertaTempo) || 6,
+    origem: produto.origem || (produto.internacional ? "internacional" : "nacional"),
+    internacional: Boolean(produto.internacional === 1 || produto.internacional === true || produto.internacional === "true" || produto.origem === "internacional"),
+    linkFornecedor: produto.link_fornecedor || produto.linkFornecedor || ""
   };
 }
 
@@ -355,20 +357,35 @@ async function garantirTabelas() {
       atualizado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
     )
   `);
-  await connection.execute(`
-    ALTER TABLE produtos
-    ADD COLUMN IF NOT EXISTS visualizacoes INT NOT NULL DEFAULT 0
-  `);
-  try {
-    await connection.execute(`
-      ALTER TABLE produtos
-      ADD COLUMN IF NOT EXISTS sku VARCHAR(100) NULL,
-      ADD COLUMN IF NOT EXISTS custo_base DECIMAL(10,2) NULL,
-      ADD COLUMN IF NOT EXISTS frete_medio DECIMAL(10,2) NULL,
-      ADD COLUMN IF NOT EXISTS custos_extra DECIMAL(10,2) NULL,
-      ADD COLUMN IF NOT EXISTS margem_lucro DECIMAL(10,2) NULL
-    `);
-  } catch (_) {}
+  // Garante colunas extras na tabela produtos (compatível com MySQL 5.7/8.0 e MariaDB)
+  const colunasProdutosExtras = [
+    { nome: "visualizacoes", def: "INT NOT NULL DEFAULT 0" },
+    { nome: "sku", def: "VARCHAR(100) NULL" },
+    { nome: "custo_base", def: "DECIMAL(10,2) NULL" },
+    { nome: "frete_medio", def: "DECIMAL(10,2) NULL" },
+    { nome: "custos_extra", def: "DECIMAL(10,2) NULL" },
+    { nome: "margem_lucro", def: "DECIMAL(10,2) NULL" },
+    { nome: "link_fornecedor", def: "TEXT NULL" },
+    { nome: "origem", def: "VARCHAR(40) NULL DEFAULT 'nacional'" },
+    { nome: "internacional", def: "TINYINT(1) NOT NULL DEFAULT 0" },
+    { nome: "frete_gratis", def: "TINYINT(1) NOT NULL DEFAULT 0" },
+    { nome: "oferta_relampago", def: "TINYINT(1) NOT NULL DEFAULT 0" },
+    { nome: "super_oferta", def: "TINYINT(1) NOT NULL DEFAULT 0" },
+    { nome: "super_oferta_tempo", def: "INT NOT NULL DEFAULT 6" }
+  ];
+  for (const col of colunasProdutosExtras) {
+    try {
+      const [existeCol] = await connection.execute(
+        `SELECT COUNT(*) AS cnt FROM information_schema.COLUMNS WHERE table_schema = ? AND table_name = 'produtos' AND column_name = ?`,
+        [dbConfig.database, col.nome]
+      );
+      if (!existeCol || !existeCol[0] || Number(existeCol[0].cnt) === 0) {
+        await connection.execute(`ALTER TABLE produtos ADD COLUMN \`${col.nome}\` ${col.def}`);
+      }
+    } catch (colErr) {
+      console.debug(`garantirTabelas: falha ao garantir coluna ${col.nome} em produtos:`, colErr && colErr.message);
+    }
+  }
 
   // Tabela para Administradores
   await connection.execute(`
@@ -1935,6 +1952,7 @@ app.get('/api/conversations', (req, res) => {
           UNIX_TIMESTAMP(c.created_at)*1000 AS createdAt, 
           UNIX_TIMESTAMP(c.updated_at)*1000 AS updatedAt,
           MAX(cli.id) AS cliente_id,
+          MAX(TRIM(CONCAT(COALESCE(cli.nome,''), ' ', COALESCE(cli.sobrenome,'')))) AS cliente_nome_real,
           MAX(CASE WHEN cli.foto IS NOT NULL OR cli.foto_path IS NOT NULL THEN 1 ELSE 0 END) AS tem_foto
         FROM chat_conversations c
         LEFT JOIN clientes cli ON (
@@ -1971,20 +1989,29 @@ app.get('/api/conversations', (req, res) => {
       await conn.end();
 
       if (Array.isArray(rows)) {
-        return res.json(rows.map(r => ({
-          id: r.id,
-          name: r.name || 'Cliente',
-          protocol: r.protocol || (`#CLI-${r.id}`),
-          status: r.status || 'aguardando_atendente',
-          unread: Number(r.unread) || 0,
-          lastMessagePreview: r.lastMessagePreview || '',
-          online: !!r.online,
-          cliente_email: r.cliente_email || null,
-          cliente_id: r.cliente_id || null,
-          foto_url: (r.cliente_id && r.tem_foto) ? `/api/cliente/${r.cliente_id}/foto` : null,
-          createdAt: r.createdAt || Date.now(),
-          updatedAt: r.updatedAt || Date.now()
-        })));
+        return res.json(rows.map(r => {
+          const rawName = String(r.name || '').trim();
+          const realName = String(r.cliente_nome_real || '').trim();
+          const isGenericName = !rawName || /^(atendimento\s*-\s*)?cliente(\s+app)?$/i.test(rawName);
+          const resolvedName = (isGenericName && realName)
+            ? (/\[Via App\]|📱/i.test(rawName) ? `📱 [Via App] ${realName}` : realName)
+            : (rawName || realName || 'Cliente');
+
+          return {
+            id: r.id,
+            name: resolvedName,
+            protocol: r.protocol || (`#CLI-${r.id}`),
+            status: r.status || 'aguardando_atendente',
+            unread: Number(r.unread) || 0,
+            lastMessagePreview: r.lastMessagePreview || '',
+            online: !!r.online,
+            cliente_email: r.cliente_email || null,
+            cliente_id: r.cliente_id || null,
+            foto_url: (r.cliente_id && r.tem_foto) ? `/api/cliente/${r.cliente_id}/foto` : null,
+            createdAt: r.createdAt || Date.now(),
+            updatedAt: r.updatedAt || Date.now()
+          };
+        }));
       }
     } catch (e) {
       console.warn('GET /api/conversations DB error, using fallback:', e && e.message);
@@ -2028,14 +2055,19 @@ app.post('/api/conversations', express.json(), (req, res) => {
       // Buscar cliente_id e foto no banco para vincular ao chamado
       let clienteId = null;
       let temFoto = false;
+      let nomeResolvido = name;
       try {
         const [cliRows] = await conn.execute(
-          `SELECT id, (foto IS NOT NULL OR foto_path IS NOT NULL) AS tem_foto FROM clientes WHERE (email IS NOT NULL AND LOWER(TRIM(email)) = ?) OR (nome IS NOT NULL AND LOWER(TRIM(nome)) LIKE ?) LIMIT 1`,
+          `SELECT id, nome, sobrenome, (foto IS NOT NULL OR foto_path IS NOT NULL) AS tem_foto FROM clientes WHERE (email IS NOT NULL AND LOWER(TRIM(email)) = ?) OR (nome IS NOT NULL AND LOWER(TRIM(nome)) LIKE ?) LIMIT 1`,
           [clienteEmail ? clienteEmail.toLowerCase() : '', `${name.toLowerCase()}%`]
         );
         if (cliRows && cliRows.length > 0) {
           clienteId = cliRows[0].id;
           temFoto = !!cliRows[0].tem_foto;
+          const nomeBanco = [cliRows[0].nome, cliRows[0].sobrenome].filter(Boolean).join(' ').trim();
+          if (nomeBanco && /^(atendimento\s*-\s*)?cliente(\s+app)?$/i.test(String(name || '').trim())) {
+            nomeResolvido = /\[Via App\]|📱/i.test(String(name || '')) ? `📱 [Via App] ${nomeBanco}` : nomeBanco;
+          }
         }
       } catch (_) {}
 
@@ -2809,8 +2841,11 @@ app.post('/api/frete/calcular', express.json(), async (req, res) => {
     const temInternacional = Array.isArray(itens) && itens.some(i => (i.origem || '').toLowerCase() === 'internacional');
     const isMisto = temNacional && temInternacional;
 
-    // 1. Regra de Frete Grátis acima de R$ 100,00
-    if (subtotalNum >= 100) {
+    // 1. Regra de Frete Grátis apenas quando os produtos tiverem Frete Grátis ativado
+    const todosFreteGratis = Array.isArray(itens) && itens.length > 0 && itens.every(i => {
+      return i.freteGratis === true || i.freteGratis === "true" || i.freteGratis === 1 || i.freteGratis === "1";
+    });
+    if (todosFreteGratis) {
       let nomeOpcao = paisUpper === 'BR' ? 'Frete Grátis (Brasil)' : 'Frete Grátis Internacional';
       if (isMisto && paisUpper === 'BR') {
         nomeOpcao = 'Envio Combinado Grátis (Nacional + Internacional)';
@@ -2820,14 +2855,14 @@ app.post('/api/frete/calcular', express.json(), async (req, res) => {
         pais: paisUpper,
         isMisto: isMisto,
         freteGratis: true,
-        mensagem: 'Frete Grátis aplicado em compras a partir de R$ 100,00!',
+        mensagem: 'Frete Grátis aplicado nos produtos selecionados!',
         opcoes: [
           {
             tipo: isMisto ? 'COMBINADO_GRATIS' : 'GRATIS',
             nome: nomeOpcao,
             transportadora: isMisto ? 'Correios + Envio Internacional' : (paisUpper === 'BR' ? 'Correios / Transportadora' : 'Global Shipping'),
             preco: 0,
-            prazo: isMisto ? 'Nacional: 3-5 dias | Inter: 8-15 dias' : (paisUpper === 'BR' ? '3 a 7 dias úteis' : '8 a 15 dias úteis'),
+            prazo: isMisto ? 'Nacional: 3 a 5 dias úteis | Internacional: 10 a 18 dias úteis' : (paisUpper === 'BR' ? '3 a 7 dias úteis' : '10 a 18 dias úteis'),
             selecionado: true
           }
         ]
@@ -2923,6 +2958,8 @@ app.post('/api/frete/calcular', express.json(), async (req, res) => {
       }
 
       // Se houver apenas produtos nacionais
+      const jadlogPreco = Math.round((pacPreco + 4.00) * 100) / 100;
+      const jadlogPrazo = primeiroDigito === '0' || primeiroDigito === '1' ? '2 a 3 dias úteis' : '3 a 5 dias úteis';
       return res.json({
         sucesso: true,
         pais: 'BR',
@@ -2936,6 +2973,14 @@ app.post('/api/frete/calcular', express.json(), async (req, res) => {
             preco: pacPreco,
             prazo: pacPrazo,
             selecionado: true
+          },
+          {
+            tipo: 'JADLOG',
+            nome: 'Jadlog .Package (Transportadora)',
+            transportadora: 'Jadlog Express',
+            preco: jadlogPreco,
+            prazo: jadlogPrazo,
+            selecionado: false
           },
           {
             tipo: 'SEDEX',
@@ -3832,7 +3877,14 @@ app.post("/api/produtos", autenticarAdminFlexivel, async (req, res) => {
       custoBase,
       freteMedio,
       custosExtra,
-      margemLucro
+      margemLucro,
+      linkFornecedor,
+      origem,
+      internacional,
+      freteGratis,
+      ofertaRelampago,
+      superOferta,
+      superOfertaTempo
     } = req.body;
 
     if (!nome || !precoAtual) {
@@ -3842,10 +3894,18 @@ app.post("/api/produtos", autenticarAdminFlexivel, async (req, res) => {
     const connection = await createDbConnection();
     const dataCadastroFormatada = parseDataCadastro(dataCadastro) || new Date();
     const skuFinal = (sku && String(sku).trim()) ? String(sku).trim() : null;
+    const linkFornecedorFinal = (linkFornecedor && String(linkFornecedor).trim()) ? String(linkFornecedor).trim() : null;
+    const isInter = Boolean(internacional === true || internacional === "true" || internacional === 1 || internacional === "1" || origem === "internacional");
+    const origemFinal = isInter ? "internacional" : "nacional";
+    const isFrete = Boolean(freteGratis === true || freteGratis === "true" || freteGratis === 1 || freteGratis === "1");
+    const isFlash = Boolean(ofertaRelampago === true || ofertaRelampago === "true" || ofertaRelampago === 1 || ofertaRelampago === "1");
+    const isSuper = Boolean(superOferta === true || superOferta === "true" || superOferta === 1 || superOferta === "1" || isFlash);
+    const tempoOfertaFinal = Number(superOfertaTempo) || 6;
+
     const [result] = await connection.execute(
       `INSERT INTO produtos
-       (nome, sku, nome_detalhes, categoria, subcategoria, preco_antigo, preco_atual, desconto, imagem, video, descricao, pagamento_json, imagens_extras_json, quantidade, data_cadastro, custo_base, frete_medio, custos_extra, margem_lucro)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       (nome, sku, nome_detalhes, categoria, subcategoria, preco_antigo, preco_atual, desconto, imagem, video, descricao, pagamento_json, imagens_extras_json, quantidade, data_cadastro, custo_base, frete_medio, custos_extra, margem_lucro, link_fornecedor, origem, internacional, frete_gratis, oferta_relampago, super_oferta, super_oferta_tempo)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         nome,
         skuFinal,
@@ -3865,7 +3925,14 @@ app.post("/api/produtos", autenticarAdminFlexivel, async (req, res) => {
         extrairPrecoNumero(custoBase) || null,
         extrairPrecoNumero(freteMedio) || null,
         extrairPrecoNumero(custosExtra) || null,
-        extrairPrecoNumero(margemLucro) || null
+        extrairPrecoNumero(margemLucro) || null,
+        linkFornecedorFinal,
+        origemFinal,
+        isInter ? 1 : 0,
+        isFrete ? 1 : 0,
+        isFlash ? 1 : 0,
+        isSuper ? 1 : 0,
+        tempoOfertaFinal
       ]
     );
 
@@ -4086,7 +4153,14 @@ app.put("/api/produtos/:id", autenticarAdminFlexivel, async (req, res) => {
       custoBase,
       freteMedio,
       custosExtra,
-      margemLucro
+      margemLucro,
+      linkFornecedor,
+      origem,
+      internacional,
+      freteGratis,
+      ofertaRelampago,
+      superOferta,
+      superOfertaTempo
     } = req.body;
 
     if (!nome || !precoAtual) {
@@ -4095,9 +4169,17 @@ app.put("/api/produtos/:id", autenticarAdminFlexivel, async (req, res) => {
 
     const connection = await createDbConnection();
     const skuFinal = (sku && String(sku).trim()) ? String(sku).trim() : null;
+    const linkFornecedorFinal = (linkFornecedor && String(linkFornecedor).trim()) ? String(linkFornecedor).trim() : null;
+    const isInter = Boolean(internacional === true || internacional === "true" || internacional === 1 || internacional === "1" || origem === "internacional");
+    const origemFinal = isInter ? "internacional" : "nacional";
+    const isFrete = Boolean(freteGratis === true || freteGratis === "true" || freteGratis === 1 || freteGratis === "1");
+    const isFlash = Boolean(ofertaRelampago === true || ofertaRelampago === "true" || ofertaRelampago === 1 || ofertaRelampago === "1");
+    const isSuper = Boolean(superOferta === true || superOferta === "true" || superOferta === 1 || superOferta === "1" || isFlash);
+    const tempoOfertaFinal = Number(superOfertaTempo) || 6;
+
     await connection.execute(
       `UPDATE produtos
-       SET nome = ?, sku = ?, nome_detalhes = ?, categoria = ?, subcategoria = ?, preco_antigo = ?, preco_atual = ?, desconto = ?, imagem = ?, video = ?, descricao = ?, pagamento_json = ?, imagens_extras_json = ?, quantidade = ?, data_cadastro = ?, custo_base = ?, frete_medio = ?, custos_extra = ?, margem_lucro = ?
+       SET nome = ?, sku = ?, nome_detalhes = ?, categoria = ?, subcategoria = ?, preco_antigo = ?, preco_atual = ?, desconto = ?, imagem = ?, video = ?, descricao = ?, pagamento_json = ?, imagens_extras_json = ?, quantidade = ?, data_cadastro = ?, custo_base = ?, frete_medio = ?, custos_extra = ?, margem_lucro = ?, link_fornecedor = ?, origem = ?, internacional = ?, frete_gratis = ?, oferta_relampago = ?, super_oferta = ?, super_oferta_tempo = ?
        WHERE id = ?`,
       [
         nome,
@@ -4119,6 +4201,13 @@ app.put("/api/produtos/:id", autenticarAdminFlexivel, async (req, res) => {
         extrairPrecoNumero(freteMedio) || null,
         extrairPrecoNumero(custosExtra) || null,
         extrairPrecoNumero(margemLucro) || null,
+        linkFornecedorFinal,
+        origemFinal,
+        isInter ? 1 : 0,
+        isFrete ? 1 : 0,
+        isFlash ? 1 : 0,
+        isSuper ? 1 : 0,
+        tempoOfertaFinal,
         id
       ]
     );
@@ -4129,8 +4218,8 @@ app.put("/api/produtos/:id", autenticarAdminFlexivel, async (req, res) => {
       // Se produto não existia pelo ID, insere para persistir
       const [insertResult] = await connection.execute(
         `INSERT INTO produtos
-         (nome, sku, nome_detalhes, categoria, subcategoria, preco_antigo, preco_atual, desconto, imagem, video, descricao, pagamento_json, imagens_extras_json, quantidade, data_cadastro, custo_base, frete_medio, custos_extra, margem_lucro)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         (nome, sku, nome_detalhes, categoria, subcategoria, preco_antigo, preco_atual, desconto, imagem, video, descricao, pagamento_json, imagens_extras_json, quantidade, data_cadastro, custo_base, frete_medio, custos_extra, margem_lucro, link_fornecedor, origem, internacional, frete_gratis, oferta_relampago, super_oferta, super_oferta_tempo)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           nome,
           skuFinal,
@@ -4150,7 +4239,14 @@ app.put("/api/produtos/:id", autenticarAdminFlexivel, async (req, res) => {
           extrairPrecoNumero(custoBase) || null,
           extrairPrecoNumero(freteMedio) || null,
           extrairPrecoNumero(custosExtra) || null,
-          extrairPrecoNumero(margemLucro) || null
+          extrairPrecoNumero(margemLucro) || null,
+          linkFornecedorFinal,
+          origemFinal,
+          isInter ? 1 : 0,
+          isFrete ? 1 : 0,
+          isFlash ? 1 : 0,
+          isSuper ? 1 : 0,
+          tempoOfertaFinal
         ]
       );
       const [insertedRows] = await connection.execute("SELECT * FROM produtos WHERE id = ?", [insertResult.insertId]);
@@ -5351,15 +5447,17 @@ app.delete('/api/cliente/:id', autenticarToken, async (req, res) => {
     try {
       await connection.beginTransaction();
 
-      // Tentar remover dados relacionados primeiro (se existirem). Se a tabela não existir,
-      // o erro será capturado e continuamos — isso garante compatibilidade com esquemas variados.
-      try {
-        await connection.execute('DELETE FROM pedidos WHERE cliente_id = ?', [id]);
-      } catch (e) {
-        if (e && e.code === 'ER_NO_SUCH_TABLE') {
-          // tabela pedidos não existe — ignorar
-        } else {
-          throw e;
+      // Tentar remover dados relacionados primeiro (se existirem).
+      for (const sqlRel of [
+        'DELETE FROM pedidos WHERE cliente_id = ?',
+        'DELETE FROM compras WHERE cliente_id = ?',
+        'DELETE FROM comentarios WHERE cliente_id = ?',
+        'DELETE FROM usuarios WHERE cliente_id = ?'
+      ]) {
+        try {
+          await connection.execute(sqlRel, [id]);
+        } catch (e) {
+          if (e && e.code !== 'ER_NO_SUCH_TABLE' && e.code !== 'ER_BAD_FIELD_ERROR') throw e;
         }
       }
 
@@ -5389,8 +5487,8 @@ app.post('/api/cliente/:id/excluir-com-senha', async (req, res) => {
   try {
     console.debug('[server] POST /api/cliente/:id/excluir-com-senha called', { params: req.params, bodyPreview: typeof req.body === 'object' ? Object.keys(req.body) : typeof req.body });
     const { id } = req.params;
-    const { senha } = req.body || {};
-    if (!senha) return res.status(400).json({ sucesso: false, mensagem: 'Senha obrigatória.' });
+    const { senha, confirmarSocial } = req.body || {};
+    if (!senha && !confirmarSocial) return res.status(400).json({ sucesso: false, mensagem: 'Senha obrigatória.' });
 
     const connection = await createDbConnection();
     try {
@@ -5402,25 +5500,45 @@ app.post('/api/cliente/:id/excluir-com-senha', async (req, res) => {
       }
       const cliente = rows[0];
 
-      const senhaValida = await bcrypt.compare(senha, cliente.senha_hash);
+      let autenticadoPorTokenSocial = false;
+      const authHeader = req.headers['authorization'];
+      const bearerToken = authHeader && authHeader.split(' ')[1];
+      if (bearerToken) {
+        try {
+          const decoded = jwt.verify(bearerToken, SECRET);
+          if (decoded && String(decoded.id) === String(id)) {
+            autenticadoPorTokenSocial = true;
+          }
+        } catch (_) {}
+      }
+
+      const senhaTexto = typeof senha === 'object' && senha !== null ? String(senha.senha || '') : String(senha || '');
+      const textoLimpo = senhaTexto.trim();
+      const emailCliente = String(cliente.email || '').trim().toLowerCase();
+      const confereEmail = emailCliente && textoLimpo.toLowerCase() === emailCliente;
+      const confereExcluir = textoLimpo.toUpperCase() === 'EXCLUIR';
+      const senhaValida = (confereExcluir && (autenticadoPorTokenSocial || confirmarSocial)) ||
+        confereEmail ||
+        (cliente.senha_hash ? await bcrypt.compare(senhaTexto, String(cliente.senha_hash)) : false);
       if (!senhaValida) {
         await connection.end();
-        return res.status(401).json({ sucesso: false, mensagem: 'Senha incorreta.' });
+        return res.status(401).json({ sucesso: false, mensagem: 'Confirmação inválida. Digite seu e-mail cadastrado, sua senha ou EXCLUIR.' });
       }
 
       // Realiza deleção em transação, removendo dados relacionados quando possível
       await connection.beginTransaction();
       try {
-        try {
-          await connection.execute('DELETE FROM pedidos WHERE cliente_id = ?', [id]);
-        } catch (e) {
-          if (e && e.code !== 'ER_NO_SUCH_TABLE') throw e;
-        }
-        // também remover entrada em tabela de usuários (quando houver vínculo)
-        try {
-          await connection.execute('DELETE FROM usuarios WHERE cliente_id = ?', [id]);
-        } catch (e) {
-          if (e && e.code !== 'ER_NO_SUCH_TABLE') throw e;
+        for (const sqlRel of [
+          'DELETE FROM pedidos WHERE cliente_id = ?',
+          'DELETE FROM compras WHERE cliente_id = ?',
+          'DELETE FROM comentarios WHERE cliente_id = ?',
+          'DELETE FROM usuarios WHERE cliente_id = ?'
+        ]) {
+          try {
+            await connection.execute(sqlRel, [id]);
+          } catch (e) {
+            if (e && e.code !== 'ER_NO_SUCH_TABLE' && e.code !== 'ER_BAD_FIELD_ERROR') throw e;
+          }
         }
         const [result] = await connection.execute('DELETE FROM clientes WHERE id = ?', [id]);
         await connection.commit();
@@ -6106,6 +6224,115 @@ app.post("/api/redefinir-senha", async (req, res) => {
   }
 });
 
+// Verificar conta do cliente por E-mail ou CPF para recuperação direta de senha
+app.post("/api/cliente/verificar-recuperacao", async (req, res) => {
+  try {
+    const raw = String(req.body?.identificador || req.body?.email || req.body?.cpf || "").trim();
+    if (!raw) {
+      return res.status(400).json({ sucesso: false, mensagem: "Informe o E-mail ou CPF cadastrado." });
+    }
+
+    const emailLimpo = raw.toLowerCase();
+    const cpfDigitos = raw.replace(/\D/g, "");
+    const connection = await createDbConnection();
+
+    let clienteEncontrado = null;
+
+    if (raw.includes("@")) {
+      const [rows] = await connection.execute(
+        "SELECT id, nome, email FROM clientes WHERE LOWER(TRIM(email)) = ? LIMIT 1",
+        [emailLimpo]
+      );
+      if (rows && rows.length) clienteEncontrado = rows[0];
+    } else if (cpfDigitos.length === 11) {
+      const [rows] = await connection.execute("SELECT id, nome, email, cpf FROM clientes WHERE cpf IS NOT NULL");
+      for (const row of rows || []) {
+        let cpfBanco = "";
+        try {
+          cpfBanco = String(decryptCPF(row.cpf) || "").replace(/\D/g, "");
+        } catch (_) {
+          cpfBanco = String(row.cpf || "").replace(/\D/g, "");
+        }
+        if (cpfBanco === cpfDigitos || String(row.cpf || "").replace(/\D/g, "") === cpfDigitos) {
+          clienteEncontrado = row;
+          break;
+        }
+      }
+    } else {
+      await connection.end();
+      return res.status(400).json({ sucesso: false, mensagem: "Digite um E-mail válido ou um CPF com 11 dígitos." });
+    }
+
+    await connection.end();
+
+    if (!clienteEncontrado) {
+      return res.status(404).json({ sucesso: false, mensagem: "Nenhuma conta encontrada com este E-mail ou CPF." });
+    }
+
+    const tokenRecuperacao = jwt.sign(
+      { id: clienteEncontrado.id, purpose: "reset_cliente" },
+      SECRET,
+      { expiresIn: "15m" }
+    );
+
+    const partesEmail = String(clienteEncontrado.email || "").split("@");
+    const emailMascarado = partesEmail.length === 2
+      ? `${partesEmail[0].slice(0, 2)}***@${partesEmail[1]}`
+      : "";
+
+    return res.json({
+      sucesso: true,
+      nome: clienteEncontrado.nome || "Cliente",
+      emailMascarado,
+      tokenRecuperacao
+    });
+  } catch (error) {
+    console.error("Erro ao verificar recuperação por E-mail/CPF:", error.message);
+    return res.status(500).json({ sucesso: false, mensagem: "Erro no servidor ao verificar conta." });
+  }
+});
+
+// Atualizar senha do cliente após verificação por E-mail ou CPF
+app.post("/api/cliente/atualizar-senha-recuperacao", async (req, res) => {
+  try {
+    const { tokenRecuperacao, novaSenha } = req.body || {};
+    if (!tokenRecuperacao || !novaSenha) {
+      return res.status(400).json({ sucesso: false, mensagem: "Token e nova senha são obrigatórios." });
+    }
+    if (String(novaSenha).length < 6) {
+      return res.status(400).json({ sucesso: false, mensagem: "A nova senha deve ter pelo menos 6 caracteres." });
+    }
+
+    let payload;
+    try {
+      payload = jwt.verify(tokenRecuperacao, SECRET);
+    } catch (_) {
+      return res.status(401).json({ sucesso: false, mensagem: "Sessão de recuperação expirada. Verifique seu E-mail ou CPF novamente." });
+    }
+
+    if (!payload || payload.purpose !== "reset_cliente" || !payload.id) {
+      return res.status(401).json({ sucesso: false, mensagem: "Token de recuperação inválido." });
+    }
+
+    const senhaHash = await bcrypt.hash(String(novaSenha), 10);
+    const connection = await createDbConnection();
+    const [result] = await connection.execute(
+      "UPDATE clientes SET senha_hash = ? WHERE id = ?",
+      [senhaHash, payload.id]
+    );
+    await connection.end();
+
+    if (!result || Number(result.affectedRows) === 0) {
+      return res.status(404).json({ sucesso: false, mensagem: "Cliente não encontrado." });
+    }
+
+    return res.json({ sucesso: true, mensagem: "Senha atualizada com sucesso!" });
+  } catch (error) {
+    console.error("Erro ao atualizar senha na recuperação:", error.message);
+    return res.status(500).json({ sucesso: false, mensagem: "Erro ao atualizar a senha." });
+  }
+});
+
 // ---------------- E-MAIL DE CONFIRMAÇÃO DE COMPRA ---------------- //
 function formatarMoedaEmail(valor) {
   const n = Number(valor || 0);
@@ -6633,6 +6860,120 @@ Usuário: "${mensagem}"`;
   } catch (error) {
     console.error("Erro no chat banner Gemini:", error);
     res.status(500).json({ sucesso: false, mensagem: "Erro na IA", erro: error.message });
+  }
+});
+
+// ---------------- MONITORAMENTO AUTOMÁTICO DE LINKS DE FORNECEDORES ---------------- //
+app.post("/api/fornecedor/verificar-links", async (req, res) => {
+  try {
+    const autoDeletar = req.body?.autoDeletar !== false;
+    let lista = Array.isArray(req.body?.produtos) ? req.body.produtos : [];
+
+    // Se não vier lista no body, busca do banco de dados
+    if (!lista.length && pool) {
+      try {
+        const [rows] = await pool.query(
+          "SELECT id, nome, sku, imagem, link_fornecedor AS linkFornecedor FROM produtos WHERE link_fornecedor IS NOT NULL AND TRIM(link_fornecedor) <> ''"
+        );
+        lista = rows || [];
+      } catch (dbErr) {
+        console.warn("[FORNECEDOR] Falha ao buscar produtos no banco:", dbErr.message);
+      }
+    }
+
+    const comLink = lista.filter((p) => p && p.linkFornecedor && String(p.linkFornecedor).trim() !== "");
+    const detalhes = [];
+    const removidos = [];
+
+    for (const prod of comLink) {
+      const urlRaw = String(prod.linkFornecedor).trim();
+      let online = true;
+      let statusHttp = null;
+      let motivo = "Link ativo e acessível";
+
+      if (!/^https?:\/\//i.test(urlRaw)) {
+        online = false;
+        motivo = "URL do fornecedor inválida";
+      } else {
+        try {
+          const resp = await axios.get(urlRaw, {
+            timeout: 9000,
+            maxRedirects: 5,
+            validateStatus: () => true,
+            headers: {
+              "User-Agent":
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+              "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+              "Accept-Language": "pt-BR,pt;q=0.9,en;q=0.8"
+            }
+          });
+          statusHttp = resp.status;
+
+          // 404, 410 ou 5xx indicam página removida ou servidor fora do ar
+          // 403/429 são bloqueios anti-bot comuns em marketplaces, não significam produto deletado
+          if (statusHttp === 404 || statusHttp === 410 || statusHttp >= 500) {
+            online = false;
+            motivo =
+              statusHttp === 404 || statusHttp === 410
+                ? `Página não encontrada no fornecedor (HTTP ${statusHttp})`
+                : `Site do fornecedor fora do ar (HTTP ${statusHttp})`;
+          }
+        } catch (err) {
+          online = false;
+          const code = err?.code || "";
+          if (code === "ENOTFOUND" || code === "EAI_AGAIN") {
+            motivo = "Domínio do fornecedor saiu do ar (DNS não encontrado)";
+          } else if (code === "ECONNREFUSED" || code === "ECONNRESET") {
+            motivo = "Conexão recusada pelo servidor do fornecedor";
+          } else if (code === "ECONNABORTED" || code === "ETIMEDOUT") {
+            motivo = "Tempo limite esgotado — link fora do ar";
+          } else {
+            motivo = `Link inacessível (${code || err.message || "erro de rede"})`;
+          }
+        }
+      }
+
+      let deletado = false;
+      if (!online && autoDeletar && prod.id != null) {
+        if (pool) {
+          try {
+            await pool.query("DELETE FROM produtos WHERE id = ?", [prod.id]);
+            deletado = true;
+          } catch (delErr) {
+            console.warn(`[FORNECEDOR] Erro ao deletar produto ${prod.id} do banco:`, delErr.message);
+          }
+        } else {
+          deletado = true;
+        }
+      }
+
+      const registro = {
+        id: prod.id,
+        nome: prod.nome || "Produto",
+        sku: prod.sku || "",
+        imagem: prod.imagem || "",
+        linkFornecedor: urlRaw,
+        online,
+        status: statusHttp,
+        motivo,
+        deletado
+      };
+
+      detalhes.push(registro);
+      if (!online) removidos.push(registro);
+    }
+
+    return res.json({
+      sucesso: true,
+      totalVerificados: comLink.length,
+      totalOnline: comLink.length - removidos.length,
+      totalOffline: removidos.length,
+      removidos,
+      detalhes
+    });
+  } catch (error) {
+    console.error("[FORNECEDOR] Erro ao verificar links:", error);
+    return res.status(500).json({ sucesso: false, mensagem: "Erro ao verificar links dos fornecedores." });
   }
 });
 

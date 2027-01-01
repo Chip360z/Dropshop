@@ -360,7 +360,11 @@
                 });
                 subcatDiv.appendChild(btnTodos);
 
-                window.subcategoriasPorCategoria[cat].forEach(sub => {
+                const listaSubcats = window.subcategoriasPorCategoria[cat];
+                const LIMITE_VISIVEL = 3;
+                const extras = listaSubcats.slice(LIMITE_VISIVEL);
+
+                listaSubcats.slice(0, LIMITE_VISIVEL).forEach((sub) => {
                   const b = document.createElement('button');
                   b.className = 'categoria-btn subcategoria-btn';
                   b.setAttribute('data-value', sub.value);
@@ -372,6 +376,56 @@
                   });
                   subcatDiv.appendChild(b);
                 });
+
+                if (extras.length > 0) {
+                  const wrap = document.createElement('div');
+                  wrap.style.cssText = 'position:relative;display:inline-flex;';
+
+                  const btnOutros = document.createElement('button');
+                  btnOutros.type = 'button';
+                  btnOutros.className = 'categoria-btn subcategoria-btn subcat-outros-btn';
+                  btnOutros.innerHTML = `Outros <i class="fa-solid fa-chevron-down" style="font-size:0.72em;margin-left:4px;"></i>`;
+
+                  const menu = document.createElement('div');
+                  menu.style.cssText = 'display:none;position:absolute;top:calc(100% + 6px);left:0;z-index:60;flex-direction:column;gap:6px;min-width:210px;padding:8px;border-radius:14px;background:#0f1d32;border:1px solid rgba(0,208,255,0.35);box-shadow:0 14px 32px rgba(0,0,0,0.48);';
+
+                  extras.forEach((sub) => {
+                    const b = document.createElement('button');
+                    b.type = 'button';
+                    b.className = 'categoria-btn subcategoria-btn';
+                    b.style.cssText = 'width:100%;justify-content:flex-start;text-align:left;border-radius:10px;';
+                    b.setAttribute('data-value', sub.value);
+                    b.textContent = sub.label;
+                    b.addEventListener('click', function() {
+                      subcatDiv.querySelectorAll('.subcategoria-btn').forEach(btnItem => btnItem.classList.remove('active'));
+                      b.classList.add('active');
+                      btnOutros.classList.add('active');
+                      menu.style.display = 'none';
+                      btnOutros.innerHTML = `${sub.label} <i class="fa-solid fa-chevron-down" style="font-size:0.72em;margin-left:4px;"></i>`;
+                      filtrarProdutosPorSubcat(cat, sub.value);
+                    });
+                    menu.appendChild(b);
+                  });
+
+                  btnOutros.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const aberto = menu.style.display === 'flex';
+                    menu.style.display = aberto ? 'none' : 'flex';
+                    btnOutros.querySelector('i').className = aberto ? 'fa-solid fa-chevron-down' : 'fa-solid fa-chevron-up';
+                  });
+
+                  document.addEventListener('click', function closeOutros(ev) {
+                    if (!wrap.contains(ev.target)) {
+                      menu.style.display = 'none';
+                      const icon = btnOutros.querySelector('i');
+                      if (icon) icon.className = 'fa-solid fa-chevron-down';
+                    }
+                  });
+
+                  wrap.appendChild(btnOutros);
+                  wrap.appendChild(menu);
+                  subcatDiv.appendChild(wrap);
+                }
                 subcatDiv.style.display = 'flex';
                 window.subcategoriaAtiva = 'todos';
                 filtrarProdutosPorSubcat(cat, 'todos');

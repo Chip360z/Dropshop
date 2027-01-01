@@ -190,7 +190,28 @@
         p.ofertaRelampago === true || p.ofertaRelampago === "true" || p.ofertaRelampago === 1 || p.ofertaRelampago === "1" ||
         p.superOferta === true || p.superOferta === "true" || p.superOferta === 1
       );
+      const ofertaHoras = Number(p.superOfertaTempo || p.ofertaRelampagoTempo || 6) || 6;
+      const ofertaEndTime = obterOfertaEndTime(p.id, ofertaHoras, p.ofertaFim || p.ofertaRelampagoFim);
       const pequenaDesc = gerarPequenaDescricao(p, index);
+
+      // Calcula avaliação real apenas se houver comentários/avaliações reais
+      let totalAvaliacoes = 0;
+      let mediaAvaliacao = "";
+      try {
+        const cacheAv = window.__mixAvaliacoesCache && window.__mixAvaliacoesCache[String(p.id)];
+        if (cacheAv && cacheAv.total > 0) {
+          totalAvaliacoes = cacheAv.total;
+          mediaAvaliacao = cacheAv.media;
+        } else {
+          const comLocais = JSON.parse(localStorage.getItem(`comentarios_produto_${p.id}`) || "[]");
+          const comNotas = Array.isArray(comLocais) ? comLocais.filter(c => Number(c.nota) > 0) : [];
+          if (comNotas.length > 0) {
+            totalAvaliacoes = comNotas.length;
+            const soma = comNotas.reduce((acc, c) => acc + Number(c.nota), 0);
+            mediaAvaliacao = (soma / totalAvaliacoes).toFixed(1);
+          }
+        }
+      } catch (_) {}
 
       return {
         id: p.id,
@@ -199,14 +220,15 @@
         desconto: descontoStr,
         temFreteGratis: temFrete,
         isOfertaRelampago: isRelampago,
+        ofertaEndTime,
         de: valorAntigo > precoFinal ? formatarMoeda(valorAntigo) : "",
         por: formatarMoeda(precoFinal),
         parcelas: `ou 12x de ${formatarMoeda(precoFinal / 12)} sem juros`,
         img: imagemSrc,
         link: linkCompra,
         produtoOriginal: p,
-        rating: "4.9",
-        avaliacoes: (140 + (index * 25)).toString()
+        rating: mediaAvaliacao,
+        avaliacoes: totalAvaliacoes
       };
     });
 
@@ -329,11 +351,13 @@
               <span class="promo-order-tag">
                 <i class="fa-solid fa-layer-group"></i> ${indiceAtual + 1} de ${listaPromocoes.length}
               </span>
+              ${Number(promo.avaliacoes) > 0 ? `
               <div class="rating-box">
                 <i class="fas fa-star"></i>
                 <span>${promo.rating}</span>
                 <span class="rating-count">(${promo.avaliacoes})</span>
               </div>
+              ` : ''}
             </div>
 
             <!-- Nome do Produto -->
@@ -351,10 +375,12 @@
                 <span class="current-price">${promo.por}</span>
                 <span class="installments">${promo.parcelas}</span>
               </div>
+              ${promo.isOfertaRelampago ? `
               <div class="countdown-timer">
                 <div class="countdown-label">Termina em</div>
                 <div class="countdown-digits" id="promoCountdown">00:00:00</div>
               </div>
+              ` : ''}
             </div>
 
             <div class="promo-actions">
@@ -462,15 +488,31 @@
     timerRegressivo = setInterval(atualizarTextoContador, 1000);
   }
 
+  function obterOfertaEndTime(prodId, horas, explicitEnd) {
+    if (explicitEnd) {
+      const ts = new Date(explicitEnd).getTime();
+      if (!Number.isNaN(ts) && ts > 0) return ts;
+    }
+    const h = Number(horas) || 6;
+    const key = `mix_oferta_endtime_${prodId || 'default'}`;
+    try {
+      const saved = JSON.parse(localStorage.getItem(key) || 'null');
+      if (saved && Number(saved.hours) === h && Number(saved.endTime) > Date.now()) {
+        return Number(saved.endTime);
+      }
+    } catch (_) {}
+    const endTime = Date.now() + h * 3600000;
+    try { localStorage.setItem(key, JSON.stringify({ hours: h, endTime })); } catch (_) {}
+    return endTime;
+  }
+
   function atualizarTextoContador() {
     const el = document.getElementById('promoCountdown');
     if (!el) return;
 
-    const agora = new Date();
-    const meiaNoite = new Date(agora);
-    meiaNoite.setHours(23, 59, 59, 999);
-
-    const diff = meiaNoite - agora;
+    const promo = listaPromocoes[indiceAtual];
+    const endTs = (promo && promo.ofertaEndTime) ? promo.ofertaEndTime : Date.now();
+    const diff = endTs - Date.now();
     if (diff <= 0) {
       el.textContent = "00:00:00";
       return;
@@ -542,6 +584,33 @@
         .then(res => res.json())
         .then(data => {
           if (data && data.sucesso && Array.isArray(data.produtos) && data.produtos.length > 0) {
+            carregarProdutosQualificados();
+            renderizarCard(indiceAtual);
+          }
+        })
+        .catch(() => {});
+
+      fetch(`${apiBase}/api/comentarios`)
+        .then(res => res.json())
+        .then(lista => {
+          if (Array.isArray(lista) && lista.length > 0) {
+            const mapa = {};
+            lista.forEach(c => {
+              const pid = String(c.produtoId || c.produto_id || "");
+              const nota = Number(c.nota || 0);
+              if (!pid || nota <= 0) return;
+              if (!mapa[pid]) mapa[pid] = { soma: 0, total: 0 };
+              mapa[pid].soma += nota;
+              mapa[pid].total += 1;
+            });
+            const cache = {};
+            Object.keys(mapa).forEach(pid => {
+              cache[pid] = {
+                total: mapa[pid].total,
+                media: (mapa[pid].soma / mapa[pid].total).toFixed(1)
+              };
+            });
+            window.__mixAvaliacoesCache = cache;
             carregarProdutosQualificados();
             renderizarCard(indiceAtual);
           }

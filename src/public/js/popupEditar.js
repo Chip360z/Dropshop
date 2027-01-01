@@ -504,6 +504,7 @@ async function salvarProduto() {
     listaProdutos = window.deduplicarListaProdutos(listaProdutos);
   }
   localStorage.setItem("loja", JSON.stringify(listaProdutos));
+  try { localStorage.removeItem(`mix_oferta_endtime_${id}`); } catch (_) {}
 
   // 2. Atualiza no localStorage 'produtosLoja' (controle de estoque)
   try {
@@ -596,8 +597,44 @@ async function salvarProduto() {
     vitrineContainer.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
-  // 7. Alerta de sucesso
-  alert(isNovo ? "✅ Novo produto adicionado com sucesso!" : "✅ Produto atualizado com sucesso!");
+  // 7. Popup estilizado de sucesso
+  (function mostrarPopupSucessoSalvar() {
+    const existing = document.getElementById("mixPopupSalvoOverlay");
+    if (existing) existing.remove();
+
+    const overlay = document.createElement("div");
+    overlay.id = "mixPopupSalvoOverlay";
+    overlay.style.cssText = "position:fixed;inset:0;z-index:10090;background:rgba(4,9,20,0.72);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;";
+
+    const card = document.createElement("div");
+    card.style.cssText = "width:100%;max-width:380px;background:linear-gradient(165deg,#10203a 0%,#0a1628 100%);border:1px solid rgba(16,185,129,0.45);border-radius:22px;padding:28px 24px;text-align:center;color:#f1f5f9;box-shadow:0 24px 60px rgba(0,0,0,0.6);font-family:system-ui,-apple-system,sans-serif;";
+
+    const titulo = isNovo ? "Novo Produto Adicionado!" : "Produto Salvo com Sucesso!";
+    const subtitulo = isNovo
+      ? "O novo produto já está disponível na vitrine da loja."
+      : "Todas as alterações foram aplicadas e atualizadas na loja.";
+
+    card.innerHTML = `
+      <div style="width:64px;height:64px;margin:0 auto 14px;border-radius:50%;background:linear-gradient(135deg,#10b981,#059669);color:#ffffff;display:flex;align-items:center;justify-content:center;font-size:1.9rem;box-shadow:0 10px 26px rgba(16,185,129,0.4);">
+        <i class="fa-solid fa-check"></i>
+      </div>
+      <h3 style="margin:0 0 8px;font-size:1.25rem;font-weight:800;color:#ffffff;">${titulo}</h3>
+      <p style="margin:0 0 18px;font-size:0.88rem;color:#cbd5e1;line-height:1.5;">${subtitulo}</p>
+      <button type="button" id="mixPopupSalvoOk" style="width:100%;padding:12px 18px;border:none;border-radius:12px;background:linear-gradient(135deg,#10b981,#059669);color:#ffffff;font-size:0.95rem;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(16,185,129,0.35);">
+        OK, Entendido
+      </button>
+    `;
+
+    overlay.appendChild(card);
+    document.body.appendChild(overlay);
+
+    const fechar = () => {
+      if (overlay.parentNode) overlay.remove();
+    };
+    card.querySelector("#mixPopupSalvoOk").addEventListener("click", fechar);
+    overlay.addEventListener("click", (e) => { if (e.target === overlay) fechar(); });
+    setTimeout(fechar, 4000);
+  })();
 
   // 8. Envio assíncrono para o servidor com API_BASE correto
   try {
@@ -1077,19 +1114,20 @@ window.calcularPrecoBot = function() {
   // Margem sobre a venda = Custos / (1 - Margem%)
   let precoFinal = 0;
   if (margem >= 100) {
-    precoFinal = totalCustos; // Evita divisão por zero/negativo
+    precoFinal = totalCustos * (1 + (margem / 100)); // Markup se >= 100%
   } else {
     precoFinal = totalCustos / (1 - (margem / 100));
   }
+  const lucroLiquido = Math.max(0, precoFinal - totalCustos);
 
   const elResultado = document.getElementById("resultadoPrecoVenda");
   if (elResultado) {
-    elResultado.innerHTML = `<strong>R$ ${precoFinal.toFixed(2).replace('.', ',')}</strong>`;
+    elResultado.innerHTML = `<strong>R$ ${precoFinal.toFixed(2).replace('.', ',')}</strong> <span style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:rgba(16,185,129,0.18);color:#10b981;font-size:0.82rem;font-weight:700;">Lucro: +R$ ${lucroLiquido.toFixed(2).replace('.', ',')}</span>`;
     
-    // Atualiza o input de preço da vitrine opcionalmente
+    // Atualiza o input de preço da vitrine
     const inputPreco = document.getElementById("editPrecoAtual");
     if (inputPreco && precoFinal > 0) {
-      inputPreco.value = precoFinal.toFixed(2);
+      inputPreco.value = precoFinal.toFixed(2).replace('.', ',');
       if (typeof calcularDesconto === "function") calcularDesconto();
     }
   }
@@ -1262,6 +1300,16 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
   }
+
+  // Cálculo automático ao digitar na calculadora de lucro dropshipping
+  ["calcCusto", "calcFrete", "calcCustosExtra", "calcMargem"].forEach(idCampo => {
+    const elCampo = document.getElementById(idCampo);
+    if (elCampo) {
+      elCampo.addEventListener("input", () => {
+        if (typeof window.calcularPrecoBot === "function") window.calcularPrecoBot();
+      });
+    }
+  });
 
   // Exporta função global moderna para que outros scripts possam abrir o popup
   window.abrirPopupEditarModerno = abrirPopupEditar;
