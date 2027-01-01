@@ -15,17 +15,30 @@
     }
   }
 
-  // Aplica imediatamente antes da renderização para evitar flash branco (padrão: dark)
+  // Aplica imediatamente antes da renderização (padrão: dark)
   const saved = localStorage.getItem(THEME_KEY) || "dark";
   applyTheme(saved);
 
-  document.addEventListener("DOMContentLoaded", () => {
+  function mountThemeButton() {
+    if (!document.body) return;
     if (!document.getElementById("mixThemeToggleBtn")) {
       const btn = document.createElement("button");
       btn.id = "mixThemeToggleBtn";
       btn.type = "button";
       btn.className = "mix-theme-toggle-btn";
-      document.body.appendChild(btn);
+
+      const header = document.querySelector(".site-header");
+      if (header) {
+        btn.classList.add("in-header");
+        const cartIcon = header.querySelector(".cart-icon");
+        if (cartIcon && cartIcon.parentNode === header) {
+          header.insertBefore(btn, cartIcon);
+        } else {
+          header.appendChild(btn);
+        }
+      } else {
+        document.body.appendChild(btn);
+      }
 
       btn.addEventListener("click", () => {
         const next = document.documentElement.classList.contains("theme-light") ? "dark" : "light";
@@ -34,5 +47,11 @@
       });
     }
     applyTheme(localStorage.getItem(THEME_KEY) || "dark");
-  });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", mountThemeButton);
+  } else {
+    mountThemeButton();
+  }
 })();
