@@ -27,12 +27,12 @@
     "uuid": "^14.0.0"
   },
   "name": "dropshop",
-  "version": "1.0.41",
+  "version": "1.0.42",
   "description": "",
   "main": "index.js",
   "scripts": {
     "start": "node src/server.js",
-    "dev": "concurrently -k -n \"SERVER,FRONT\" -c \"blue,green\" \"node src/server.js\" \"live-server src/public --port=5501 --open=index.html --wait=500\"",
+    "dev": "npx kill-port 5501 3000 && concurrently -n \"SERVER,FRONT\" -c \"blue,green\" \"node src/server.js\" \"live-server src/public --port=5501 --open=index.html --wait=500\"",
     "stop": "npx kill-port 5501 3000",
     "dev:clean": "npx kill-port 5501 3000 && npm run dev",
     "dev:server": "node src/server.js",

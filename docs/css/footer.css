@@ -199,6 +199,7 @@ main, .site-main, .loja-container, .cliente-dashboard, .carrinho-container, .vit
   color: #f59e0b;
   background: linear-gradient(135deg, #f59e0b, #fbbf24);
   -webkit-background-clip: text;
+  background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
@@ -279,6 +280,7 @@ main, .site-main, .loja-container, .cliente-dashboard, .carrinho-container, .vit
   display: flex;
   align-items: center;
   gap: 10px;
+  white-space: nowrap;
 }
 
 .footer-links h4 i {

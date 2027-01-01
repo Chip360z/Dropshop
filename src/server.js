@@ -696,7 +696,7 @@ app.use(cors({
 }));
 
 // responder preflight globalmente
-// (o middleware `app.use(cors(...))` já trata preflight para as rotas permitidas)
+app.options(/.*/, cors());
 
 // Allow larger JSON payloads (used by dev base64 upload route)
 app.use(express.json({ limit: '2gb' }));
@@ -791,11 +791,87 @@ function getBaseUrlFromReq(req) {
   return `${proto}://${host}`;
 }
 
+function renderSocialFallbackPopup(res, provider, returnTo, isPopup) {
+  const labels = {
+    google: { title: 'Google', color: '#db4437', placeholder: 'seu-email@gmail.com', field: 'E-mail do Google' },
+    facebook: { title: 'Facebook', color: '#1877f2', placeholder: 'seu-email@facebook.com', field: 'E-mail do Facebook' },
+    instagram: { title: 'Instagram', color: '#e1306c', placeholder: '@seu_usuario', field: 'Usuário ou E-mail do Instagram' }
+  };
+  const cfg = labels[provider] || labels.google;
+  return res.send(`<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Entrar com ${cfg.title} - MIX-PROMOÇÃO</title>
+  <style>
+    body { margin:0; font-family:'Segoe UI',sans-serif; background:#0f172a; color:#f8fafc; display:flex; align-items:center; justify-content:center; min-height:100vh; padding:20px; box-sizing:border-box; }
+    .card { width:100%; max-width:380px; background:#1e293b; border:1px solid rgba(255,255,255,0.12); border-radius:18px; padding:24px; box-shadow:0 20px 50px rgba(0,0,0,0.45); }
+    .badge { display:inline-block; padding:4px 12px; border-radius:999px; background:${cfg.color}; color:#fff; font-size:12px; font-weight:800; margin-bottom:12px; }
+    h2 { margin:0 0 8px; font-size:1.25rem; }
+    p { margin:0 0 16px; font-size:0.86rem; color:#94a3b8; line-height:1.45; }
+    label { display:block; font-size:0.8rem; font-weight:700; color:#cbd5e1; margin-bottom:5px; }
+    input { width:100%; box-sizing:border-box; padding:10px 12px; border-radius:10px; border:1px solid #475569; background:#0f172a; color:#fff; font-size:0.95rem; margin-bottom:12px; outline:none; }
+    button { width:100%; padding:12px; border:none; border-radius:10px; background:${cfg.color}; color:#fff; font-weight:800; font-size:0.95rem; cursor:pointer; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <span class="badge">${cfg.title}</span>
+    <h2>Entrar com ${cfg.title}</h2>
+    <p>Informe os dados da sua conta ${cfg.title} para acessar a loja MIX-PROMOÇÃO.</p>
+    <form method="POST" action="/auth/social-popup">
+      <input type="hidden" name="provider" value="${provider}" />
+      <input type="hidden" name="returnTo" value="${String(returnTo || '/login-cliente.html').replace(/"/g, '&quot;')}" />
+      <input type="hidden" name="isPopup" value="${isPopup ? '1' : '0'}" />
+      <label>Seu Nome</label>
+      <input type="text" name="nome" placeholder="Ex: Maria Silva" required />
+      <label>${cfg.field}</label>
+      <input type="text" name="identificador" placeholder="${cfg.placeholder}" required />
+      <button type="submit">Continuar com ${cfg.title}</button>
+    </form>
+  </div>
+</body>
+</html>`);
+}
+
+app.post('/auth/social-popup', async (req, res) => {
+  const { provider = 'google', nome = 'Cliente', identificador = '', returnTo = '/login-cliente.html', isPopup = '0' } = req.body || {};
+  const popupFlag = isPopup === '1';
+  try {
+    const cleanId = String(identificador).trim();
+    const email = cleanId.includes('@') && !cleanId.startsWith('@')
+      ? cleanId
+      : `${cleanId.replace(/^@/, '').replace(/\s+/g, '.')}@${provider}.mixpromocao.local`;
+    const parts = String(nome).trim().split(/\s+/);
+    const firstName = parts[0] || 'Cliente';
+    const lastName = parts.slice(1).join(' ');
+
+    const { token, cliente } = await upsertClienteSocial({
+      provider,
+      nome: firstName,
+      sobrenome: lastName,
+      email
+    });
+
+    return redirectSocialResult(res, returnTo, {
+      social_token: token,
+      clienteId: cliente.id,
+      nome: cliente.nome,
+      sobrenome: cliente.sobrenome,
+      email: cliente.email
+    }, popupFlag);
+  } catch (err) {
+    return redirectSocialResult(res, returnTo, { social_error: 'Erro ao autenticar conta social.' }, popupFlag);
+  }
+});
+
 app.get('/auth/google', (req, res) => {
   const clientId = process.env.GOOGLE_CLIENT_ID;
   const returnTo = req.query.returnTo || '/login-cliente.html';
   const isPopup = req.query.popup === '1';
   if (!clientId) {
+    if (!EM_PRODUCAO) return renderSocialFallbackPopup(res, 'google', returnTo, isPopup);
     return redirectSocialResult(res, returnTo, { social_error: 'Configure GOOGLE_CLIENT_ID e GOOGLE_CLIENT_SECRET no .env do servidor.' }, isPopup);
   }
   const redirectUri = `${getBaseUrlFromReq(req)}/auth/google/callback`;
@@ -850,6 +926,7 @@ app.get('/auth/facebook', (req, res) => {
   const returnTo = req.query.returnTo || '/login-cliente.html';
   const isPopup = req.query.popup === '1';
   if (!appId) {
+    if (!EM_PRODUCAO) return renderSocialFallbackPopup(res, 'facebook', returnTo, isPopup);
     return redirectSocialResult(res, returnTo, { social_error: 'Configure FACEBOOK_APP_ID e FACEBOOK_APP_SECRET no .env do servidor.' }, isPopup);
   }
   const redirectUri = `${getBaseUrlFromReq(req)}/auth/facebook/callback`;
@@ -904,6 +981,7 @@ app.get('/auth/instagram', (req, res) => {
   const returnTo = req.query.returnTo || '/login-cliente.html';
   const isPopup = req.query.popup === '1';
   if (!appId) {
+    if (!EM_PRODUCAO) return renderSocialFallbackPopup(res, 'instagram', returnTo, isPopup);
     return redirectSocialResult(res, returnTo, { social_error: 'Configure INSTAGRAM_APP_ID e INSTAGRAM_APP_SECRET no .env do servidor.' }, isPopup);
   }
   const redirectUri = `${getBaseUrlFromReq(req)}/auth/instagram/callback`;
@@ -6522,25 +6600,26 @@ app.use((req, res, next) => {
 
 (async () => {
   try {
-    const ok = await tryInitPoolCandidates();
-    if (ok) {
-      try {
-        await garantirTabelas();
-      } catch (e) {
-        console.warn('Aviso: falha ao garantir tabelas:', e && e.message);
-      }
-    } else {
-      console.warn('ATENÇÃO: Nenhuma credencial válida encontrada. O servidor iniciará em modo limitado (sem acesso ao DB). Configure suas credenciais em .env ou execute o script de criação de usuário.');
-    }
-
+    // Sobe o servidor HTTP imediatamente para evitar ERR_CONNECTION_REFUSED enquanto conecta ao banco na nuvem
     app.listen(PORT, '0.0.0.0', () => {
       console.log(`Servidor rodando em http://localhost:${PORT}`);
       console.log(`Ambiente: ${NODE_ENV}`);
       console.log(`PagBank API: ${PAGBANK_API}`);
       console.log(`Webhook: ${PAGBANK_NOTIFICATION_URL}`);
     });
+
+    const ok = await tryInitPoolCandidates();
+    if (ok) {
+      try {
+        await garantirTabelas();
+        console.log('Banco de dados pronto e tabelas verificadas.');
+      } catch (e) {
+        console.warn('Aviso: falha ao garantir tabelas:', e && e.message);
+      }
+    } else {
+      console.warn('ATENÇÃO: Nenhuma credencial válida encontrada. O servidor continuará rodando em modo limitado até conectar ao DB.');
+    }
   } catch (error) {
     console.error("Erro ao iniciar servidor:", error.message);
-    process.exit(1);
   }
 })();

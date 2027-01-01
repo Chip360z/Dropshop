@@ -4,7 +4,7 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "V1.0.41";
+  const APP_VERSION = "V1.0.42";
   if (typeof window !== "undefined") window.APP_VERSION = APP_VERSION;
 
   if (typeof window === "undefined") return;
@@ -130,9 +130,8 @@
       <div style="display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:rgba(245,158,11,0.16);border:1px solid rgba(245,158,11,0.45);color:#fbbf24;font-size:0.75rem;font-weight:800;letter-spacing:0.05em;margin-bottom:12px;">
         <i class="fa-solid fa-bolt"></i> APP OFICIAL • ${APP_VERSION}
       </div>
-      <div style="font-size:1.45rem;font-weight:900;line-height:1.25;margin-bottom:8px;">
-        🛒 <span style="color:#fff;">MIX</span><span style="color:#f59e0b;">PROMOÇÃO</span><br/>
-        <span style="font-size:1.25rem;color:#f8fafc;">no seu Celular!</span>
+      <div style="font-size:clamp(1rem, 3.6vw, 1.22rem);font-weight:900;line-height:1.25;margin-bottom:8px;white-space:nowrap;">
+        🛒 <span style="color:#fff;">MIX</span><span style="color:#f59e0b;">PROMOÇÃO</span> <span style="color:#f8fafc;">no seu Celular!</span>
       </div>
       <p style="font-size:0.9rem;color:#cbd5e1;line-height:1.5;margin-bottom:14px;">
         Baixe agora o aplicativo oficial da loja e aproveite ofertas exclusivas direto no seu celular!
