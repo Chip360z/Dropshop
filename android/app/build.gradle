@@ -13,8 +13,8 @@ android {
     defaultConfig {
         applicationId "com.mixpromocao.dropshop"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 10074
-        versionName "V1.0.74"
+        versionCode 10075
+        versionName "V1.0.75"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
