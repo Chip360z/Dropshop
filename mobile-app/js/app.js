@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "V1.0.55";
+  const APP_VERSION = "V1.0.56";
   const CACHE_KEY = "mix_app_produtos_cache";
   const CART_KEY = "mix_app_carrinho";
   const API_OVERRIDE_KEY = "mix_app_api_url";
@@ -120,6 +120,9 @@
   const updateToast = document.getElementById("updateToast");
   const updateToastMsg = document.getElementById("updateToastMsg");
   const btnUpdateAction = document.getElementById("btnUpdateAction");
+  const updateProgressWrap = document.getElementById("updateProgressWrap");
+  const updateProgressBar = document.getElementById("updateProgressBar");
+  const updateProgressPct = document.getElementById("updateProgressPct");
   const CHAT_CONV_KEY = "mix_app_chat_conv_id";
   const CHAT_HUMAN_KEY = "mix_app_chat_human_mode";
   const serverModal = document.getElementById("serverModal");
@@ -1452,16 +1455,30 @@
     setTimeout(() => { if (card.parentNode) card.remove(); }, 8000);
   }
 
-  function showUpdateNotification(message, actionLabel, actionUrl, autoHideMs) {
+  function showUpdateNotification(message, actionLabel, actionUrl, autoHideMs, isAppUpdate) {
     const couponMatch = String(actionUrl || "").match(/^#apply-coupon:([A-Z0-9_-]+)$/i);
+    if (!isAppUpdate && updateToast && updateToast.style.display === "flex" && updateToast.dataset.isUpdate === "1") {
+      addNotificationToHistory({
+        title: couponMatch ? "🎟️ Cupom de Desconto" : "🔔 Aviso MIX-PROMOÇÃO",
+        body: message,
+        couponCode: couponMatch ? couponMatch[1].toUpperCase() : "",
+        actionUrl: !couponMatch && actionUrl ? actionUrl : ""
+      });
+      return;
+    }
     addNotificationToHistory({
-      title: couponMatch ? "🎟️ Cupom de Desconto" : "🔔 Aviso MIX-PROMOÇÃO",
+      title: isAppUpdate ? "🚀 Nova Versão do App" : (couponMatch ? "🎟️ Cupom de Desconto" : "🔔 Aviso MIX-PROMOÇÃO"),
       body: message,
       couponCode: couponMatch ? couponMatch[1].toUpperCase() : "",
       actionUrl: !couponMatch && actionUrl ? actionUrl : ""
     });
     if (!updateToast || !updateToastMsg) return;
     if (updateToastTimer) clearTimeout(updateToastTimer);
+    updateToast.dataset.isUpdate = isAppUpdate ? "1" : "0";
+    if (updateProgressWrap) updateProgressWrap.style.display = "none";
+    if (updateProgressBar) updateProgressBar.style.width = "0%";
+    if (updateProgressPct) updateProgressPct.textContent = "0%";
+    if (btnUpdateAction) btnUpdateAction.disabled = false;
     updateToastMsg.textContent = message;
     if (btnUpdateAction && actionLabel && actionUrl) {
       btnUpdateAction.textContent = actionLabel;
@@ -1473,9 +1490,68 @@
     updateToast.style.display = "flex";
     if (autoHideMs) {
       updateToastTimer = setTimeout(() => {
+        updateToast.dataset.isUpdate = "0";
         updateToast.style.display = "none";
       }, autoHideMs);
     }
+  }
+
+  async function runAppUpdateWithProgress(remoteVer, downloadUrl) {
+    if (!updateToast || !updateToastMsg) return;
+    if (updateToastTimer) clearTimeout(updateToastTimer);
+    updateToast.dataset.isUpdate = "1";
+    updateToast.style.display = "flex";
+    if (updateProgressWrap) updateProgressWrap.style.display = "flex";
+    if (btnUpdateAction) {
+      btnUpdateAction.disabled = true;
+      btnUpdateAction.textContent = "Atualizando...";
+    }
+    updateToastMsg.textContent = `Atualizando aplicativo${remoteVer ? ` (${remoteVer})` : ""}...`;
+
+    let pct = 0;
+    const setProgress = (v) => {
+      pct = Math.max(0, Math.min(100, v));
+      if (updateProgressBar) updateProgressBar.style.width = `${pct}%`;
+      if (updateProgressPct) updateProgressPct.textContent = `${pct}%`;
+    };
+    setProgress(5);
+
+    const progressTimer = setInterval(() => {
+      if (pct < 90) setProgress(pct + 7);
+    }, 90);
+
+    try {
+      await syncCatalog();
+    } catch (_) {}
+
+    clearInterval(progressTimer);
+    setProgress(100);
+
+    const successMsg = `✅ Atualizado com sucesso${remoteVer ? ` (${remoteVer})` : ""}!`;
+    updateToastMsg.textContent = successMsg;
+    if (btnUpdateAction) {
+      btnUpdateAction.style.display = "none";
+      btnUpdateAction.disabled = false;
+    }
+
+    addNotificationToHistory({
+      title: "✅ Atualização Concluída",
+      body: successMsg,
+      actionUrl: downloadUrl || ""
+    });
+    sendNativePhoneNotification("MIX-PROMOÇÃO", successMsg, null);
+
+    if (downloadUrl) {
+      setTimeout(() => {
+        window.open(downloadUrl, "_blank");
+      }, 650);
+    }
+
+    updateToastTimer = setTimeout(() => {
+      updateToast.dataset.isUpdate = "0";
+      updateToast.style.display = "none";
+      if (updateProgressWrap) updateProgressWrap.style.display = "none";
+    }, 4000);
   }
 
   function parseSemver(v) {
@@ -1496,7 +1572,7 @@
     try {
       const ts = Date.now();
       let remoteVer = null;
-      let downloadUrl = "https://github.com/Chip360z/Dropshop/releases/latest";
+      let downloadUrl = "https://github.com/Chip360z/Dropshop/releases/latest/download/mix-promocao.apk";
 
       const [pkgRes, relRes] = await Promise.allSettled([
         fetch(`https://raw.githubusercontent.com/Chip360z/Dropshop/main/package.json?t=${ts}`, { cache: "no-store" }),
@@ -1527,9 +1603,14 @@
         if (appVersionBadge) appVersionBadge.textContent = `${APP_VERSION} → ${remoteVer}`;
         showUpdateNotification(
           `🚀 Nova atualização disponível (${remoteVer})!`,
-          "Baixar APK",
-          downloadUrl
+          "Atualizar",
+          downloadUrl,
+          null,
+          true
         );
+        if (btnUpdateAction) {
+          btnUpdateAction.onclick = () => runAppUpdateWithProgress(remoteVer, downloadUrl);
+        }
       } else if (manualCheck) {
         showUpdateNotification(`✅ Loja e app atualizados (${APP_VERSION})!`, null, null, 3000);
       }

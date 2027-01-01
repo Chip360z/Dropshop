@@ -601,12 +601,49 @@ body {
   color: #ffffff;
   border: 1px solid rgba(245, 158, 11, 0.55);
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
   font-size: 0.84rem;
   font-weight: 600;
   box-shadow: 0 6px 18px rgba(15, 23, 42, 0.25);
+}
+
+.update-toast-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.update-progress-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.update-progress-track {
+  flex: 1;
+  height: 7px;
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.update-progress-bar {
+  width: 0%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f59e0b, #10b981);
+  transition: width 0.12s ease;
+}
+
+.update-progress-pct {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #fbbf24;
+  min-width: 36px;
+  text-align: right;
 }
 
 .update-toast-actions {
