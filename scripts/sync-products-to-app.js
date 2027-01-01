@@ -84,7 +84,12 @@ async function fetchFromMysql() {
         descricao: p.descricao || "",
         pagamento,
         imagensExtras,
-        quantidade: p.quantidade || 1
+        quantidade: p.quantidade || 1,
+        freteGratis: Boolean(p.frete_gratis === 1 || p.frete_gratis === true || p.freteGratis === true || p.freteGratis === "true"),
+        ofertaRelampago: Boolean(p.oferta_relampago === 1 || p.oferta_relampago === true || p.ofertaRelampago === true || p.ofertaRelampago === "true"),
+        superOferta: Boolean(p.super_oferta === 1 || p.super_oferta === true || p.superOferta === true || p.superOferta === "true"),
+        origem: p.origem || "",
+        internacional: Boolean(p.internacional === 1 || p.internacional === true || p.internacional === "true" || p.origem === "internacional")
       };
     });
   } catch (_) {

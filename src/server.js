@@ -301,7 +301,12 @@ function mapearProdutoBanco(produto) {
     custoBase: extrairPrecoNumero(produto.custo_base) || undefined,
     freteMedio: extrairPrecoNumero(produto.frete_medio) || undefined,
     custosExtra: extrairPrecoNumero(produto.custos_extra) || undefined,
-    margemLucro: extrairPrecoNumero(produto.margem_lucro) || undefined
+    margemLucro: extrairPrecoNumero(produto.margem_lucro) || undefined,
+    freteGratis: Boolean(produto.frete_gratis === 1 || produto.frete_gratis === true || produto.freteGratis === true || produto.freteGratis === "true"),
+    ofertaRelampago: Boolean(produto.oferta_relampago === 1 || produto.oferta_relampago === true || produto.ofertaRelampago === true || produto.ofertaRelampago === "true"),
+    superOferta: Boolean(produto.super_oferta === 1 || produto.super_oferta === true || produto.superOferta === true || produto.superOferta === "true"),
+    origem: produto.origem || "",
+    internacional: Boolean(produto.internacional === 1 || produto.internacional === true || produto.internacional === "true" || produto.origem === "internacional")
   };
 }
 

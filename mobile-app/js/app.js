@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "V1.0.54";
+  const APP_VERSION = "V1.0.55";
   const CACHE_KEY = "mix_app_produtos_cache";
   const CART_KEY = "mix_app_carrinho";
   const API_OVERRIDE_KEY = "mix_app_api_url";
@@ -60,8 +60,23 @@
   const cartCouponInput = document.getElementById("cartCouponInput");
   const btnApplyCoupon = document.getElementById("btnApplyCoupon");
   const cartCouponMsg = document.getElementById("cartCouponMsg");
+  const cartCountrySelect = document.getElementById("cartCountrySelect");
+  const cartCepRow = document.getElementById("cartCepRow");
+  const cartCepInput = document.getElementById("cartCepInput");
+  const btnCalcFrete = document.getElementById("btnCalcFrete");
+  const cartShippingMsg = document.getElementById("cartShippingMsg");
+  const cartFreteNacRow = document.getElementById("cartFreteNacRow");
+  const cartFreteNacVal = document.getElementById("cartFreteNacVal");
+  const cartFreteIntRow = document.getElementById("cartFreteIntRow");
+  const cartFreteIntVal = document.getElementById("cartFreteIntVal");
+  const cartIcmsRow = document.getElementById("cartIcmsRow");
+  const cartIcmsVal = document.getElementById("cartIcmsVal");
   const closeCartModal = document.getElementById("closeCartModal");
   const btnCheckout = document.getElementById("btnCheckout");
+  const SHIPPING_COUNTRY_KEY = "mix_app_pais_frete";
+  const SHIPPING_CEP_KEY = "mix_app_cep_frete";
+  let shippingCountry = localStorage.getItem(SHIPPING_COUNTRY_KEY) || "BR";
+  let shippingCep = localStorage.getItem(SHIPPING_CEP_KEY) || "";
 
   const CUPONS_VALIDOS = {
     PROMO10: { percentual: 10, descricao: "10% OFF", minValor: 0 },
@@ -174,7 +189,12 @@
   }
 
   function hasFreeShipping(p) {
-    return p && (p.freteGratis === true || p.freteGratis === "true" || p.freteGratis === 1 || p.freteGratis === "1");
+    return Boolean(
+      p && (
+        p.freteGratis === true || p.freteGratis === "true" || p.freteGratis === 1 || p.freteGratis === "1" ||
+        p.frete_gratis === true || p.frete_gratis === "true" || p.frete_gratis === 1 || p.frete_gratis === "1"
+      )
+    );
   }
 
   function getDiscountPct(p) {
@@ -207,7 +227,9 @@
     if (!p) return false;
     return Boolean(
       p.ofertaRelampago === true || p.ofertaRelampago === "true" || p.ofertaRelampago === 1 || p.ofertaRelampago === "1" ||
-      p.superOferta === true || p.superOferta === "true" || p.superOferta === 1 || p.superOferta === "1"
+      p.oferta_relampago === true || p.oferta_relampago === "true" || p.oferta_relampago === 1 || p.oferta_relampago === "1" ||
+      p.superOferta === true || p.superOferta === "true" || p.superOferta === 1 || p.superOferta === "1" ||
+      p.super_oferta === true || p.super_oferta === "true" || p.super_oferta === 1 || p.super_oferta === "1"
     );
   }
 
@@ -612,12 +634,16 @@
     const existing = cart.find((i) => String(i.id) === id);
     if (existing) {
       existing.qty += 1;
+      existing.internacional = isInternationalProduct(product);
+      existing.freteGratis = hasFreeShipping(product);
     } else {
       cart.push({
         id: product.id,
         nome: product.nome || "Produto",
         imagem: product.imagem || "",
         preco: parsePrice(product.precoAtual || product.preco_atual || product.preco),
+        internacional: isInternationalProduct(product),
+        freteGratis: hasFreeShipping(product),
         qty: 1
       });
     }
@@ -1047,25 +1073,38 @@
     if (!cartItemsList || !cartTotalEl) return;
     cartItemsList.innerHTML = "";
 
+    if (cartCountrySelect) cartCountrySelect.value = shippingCountry;
+    if (cartCepInput && shippingCep && !cartCepInput.value) cartCepInput.value = shippingCep;
+    if (cartCepRow) cartCepRow.style.display = shippingCountry === "BR" ? "flex" : "none";
+
     if (cart.length === 0) {
       cartItemsList.innerHTML = '<p style="text-align:center;color:#64748b;padding:24px 0;">Seu carrinho está vazio.</p>';
       if (cartSubtotalEl) cartSubtotalEl.textContent = "R$ 0,00";
+      if (cartFreteNacRow) cartFreteNacRow.style.display = "none";
+      if (cartFreteIntRow) cartFreteIntRow.style.display = "none";
+      if (cartIcmsRow) cartIcmsRow.style.display = "none";
       if (cartDiscountRow) cartDiscountRow.style.display = "none";
+      if (cartShippingMsg) cartShippingMsg.textContent = "";
       cartTotalEl.textContent = "R$ 0,00";
       return;
     }
 
-    let subtotal = 0;
     const placeholder = "https://placehold.co/80x80?text=MIX";
 
     cart.forEach((item, idx) => {
-      subtotal += (item.preco || 0) * (item.qty || 1);
+      const meta = resolveCartItemMeta(item);
       const row = document.createElement("div");
       row.className = "cart-item";
       row.innerHTML = `
         <img src="${escapeHtml(item.imagem || placeholder)}" alt="${escapeHtml(item.nome)}" onerror="this.onerror=null;this.src='${placeholder}';" />
         <div class="cart-item-info">
           <div class="cart-item-title">${escapeHtml(item.nome)}</div>
+          <div class="cart-item-badges">
+            ${meta.internacional
+              ? '<span class="badge-origem badge-internacional"><i class="fa-solid fa-plane-departure"></i> INTERNACIONAL</span>'
+              : '<span class="badge-origem badge-nacional"><span class="origem-flag">BR</span> BR NACIONAL</span>'}
+            ${meta.freteGratis ? '<span class="cart-free-tag">🚚 Frete Grátis</span>' : ""}
+          </div>
           <div class="cart-item-price">${formatMoney(item.preco)}</div>
         </div>
         <div class="cart-qty">
@@ -1088,22 +1127,66 @@
       cartItemsList.appendChild(row);
     });
 
-    if (cartSubtotalEl) cartSubtotalEl.textContent = formatMoney(subtotal);
+    const totals = getCartTotals();
+    if (cartSubtotalEl) cartSubtotalEl.textContent = formatMoney(totals.subtotal);
 
-    let desconto = 0;
-    const cupomObj = appliedCoupon ? CUPONS_VALIDOS[appliedCoupon] : null;
-    if (cupomObj && subtotal >= cupomObj.minValor) {
-      desconto = subtotal * (cupomObj.percentual / 100);
+    if (cartFreteNacRow && cartFreteNacVal) {
+      if (totals.temNacional && shippingCountry === "BR") {
+        cartFreteNacRow.style.display = "flex";
+        cartFreteNacVal.innerHTML = totals.freteNacional === 0
+          ? '<strong style="color:#16a34a;">Grátis</strong>'
+          : formatMoney(totals.freteNacional);
+      } else {
+        cartFreteNacRow.style.display = "none";
+      }
+    }
+
+    if (cartFreteIntRow && cartFreteIntVal) {
+      if (totals.temInternacional || shippingCountry !== "BR") {
+        cartFreteIntRow.style.display = "flex";
+        cartFreteIntVal.innerHTML = totals.freteInternacional === 0
+          ? '<strong style="color:#16a34a;">Grátis</strong>'
+          : formatMoney(totals.freteInternacional);
+      } else {
+        cartFreteIntRow.style.display = "none";
+      }
+    }
+
+    if (cartIcmsRow && cartIcmsVal) {
+      if (totals.temInternacional && totals.valorICMS > 0) {
+        cartIcmsRow.style.display = "flex";
+        cartIcmsVal.textContent = formatMoney(totals.valorICMS);
+      } else {
+        cartIcmsRow.style.display = "none";
+      }
+    }
+
+    if (cartShippingMsg) {
+      if (totals.todosFreteGratis) {
+        cartShippingMsg.textContent = "🚚 Todos os itens possuem Frete Grátis!";
+        cartShippingMsg.style.color = "#16a34a";
+      } else if (totals.temNacional && totals.freteNacional === 0 && shippingCountry === "BR") {
+        cartShippingMsg.textContent = "✅ Frete Nacional Grátis aplicado (compras a partir de R$ 100,00)!";
+        cartShippingMsg.style.color = "#16a34a";
+      } else if (totals.temInternacional) {
+        cartShippingMsg.textContent = "✈️ Compra internacional: Imposto de Importação isento • ICMS 17% incluso.";
+        cartShippingMsg.style.color = "#475569";
+      } else {
+        cartShippingMsg.textContent = "💡 Frete Nacional Grátis em compras a partir de R$ 100,00.";
+        cartShippingMsg.style.color = "#64748b";
+      }
+    }
+
+    if (totals.desconto > 0 && totals.cupomObj) {
       if (cartDiscountRow) cartDiscountRow.style.display = "flex";
-      if (cartDiscountLabel) cartDiscountLabel.textContent = `Cupom ${appliedCoupon} (${cupomObj.percentual}% OFF):`;
-      if (cartDiscountValue) cartDiscountValue.textContent = `- ${formatMoney(desconto)}`;
+      if (cartDiscountLabel) cartDiscountLabel.textContent = `Cupom ${appliedCoupon} (${totals.cupomObj.percentual}% OFF):`;
+      if (cartDiscountValue) cartDiscountValue.textContent = `- ${formatMoney(totals.desconto)}`;
       if (cartCouponInput && !cartCouponInput.value) cartCouponInput.value = appliedCoupon;
     } else {
       if (cartDiscountRow) cartDiscountRow.style.display = "none";
     }
 
-    const finalTotal = Math.max(0, subtotal - desconto);
-    cartTotalEl.textContent = formatMoney(finalTotal);
+    cartTotalEl.textContent = formatMoney(totals.finalTotal);
   }
 
   async function fetchProductsFromApi(baseUrl) {
@@ -1541,13 +1624,102 @@
     }
   }
 
+  function resolveCartItemMeta(item) {
+    const prod = allProducts.find((p) => String(p.id) === String(item.id));
+    const internacional = typeof item.internacional === "boolean"
+      ? item.internacional
+      : (prod ? isInternationalProduct(prod) : false);
+    const freteGratis = typeof item.freteGratis === "boolean"
+      ? item.freteGratis
+      : (prod ? hasFreeShipping(prod) : false);
+    return { internacional, freteGratis };
+  }
+
+  function getCepBaseShipping(cepStr) {
+    const digits = String(cepStr || "").replace(/\D/g, "");
+    if (digits.length < 8) return 18.90;
+    const first = parseInt(digits[0], 10);
+    if (first <= 3) return 14.90; // Sudeste
+    if (first >= 8) return 18.90; // Sul
+    if (first === 7) return 19.90; // Centro-Oeste
+    return 24.90; // Norte / Nordeste
+  }
+
   function getCartTotals() {
-    const subtotal = cart.reduce((sum, item) => sum + (item.preco || 0) * (item.qty || 1), 0);
+    let subtotal = 0;
+    let subtotalNacional = 0;
+    let subtotalInternacional = 0;
+    let temNacional = false;
+    let temInternacional = false;
+    let todosNacionaisGratis = true;
+    let todosInternacionaisGratis = true;
+
+    cart.forEach((item) => {
+      const lineTotal = (item.preco || 0) * (item.qty || 1);
+      const meta = resolveCartItemMeta(item);
+      subtotal += lineTotal;
+      if (meta.internacional) {
+        temInternacional = true;
+        subtotalInternacional += lineTotal;
+        if (!meta.freteGratis) todosInternacionaisGratis = false;
+      } else {
+        temNacional = true;
+        subtotalNacional += lineTotal;
+        if (!meta.freteGratis) todosNacionaisGratis = false;
+      }
+    });
+
+    const todosFreteGratis = cart.length > 0 &&
+      (!temNacional || todosNacionaisGratis) &&
+      (!temInternacional || todosInternacionaisGratis);
+
     const cupomObj = appliedCoupon ? CUPONS_VALIDOS[appliedCoupon] : null;
     const desconto = (cupomObj && subtotal >= cupomObj.minValor) ? subtotal * (cupomObj.percentual / 100) : 0;
-    const finalTotal = Math.max(0, subtotal - desconto);
-    const frete = finalTotal >= 100 ? 0 : 0;
-    return { subtotal, desconto, finalTotal, frete };
+
+    let freteNacional = 0;
+    let freteInternacional = 0;
+
+    if (!todosFreteGratis && cart.length > 0) {
+      if (shippingCountry !== "BR") {
+        freteInternacional = 24.90;
+      } else {
+        if (temNacional && !todosNacionaisGratis && subtotalNacional < 100) {
+          freteNacional = getCepBaseShipping(shippingCep);
+        }
+        if (temInternacional && !todosInternacionaisGratis) {
+          freteInternacional = 30.00;
+        }
+      }
+    }
+
+    const frete = freteNacional + freteInternacional;
+
+    // ICMS estadual (17% por dentro) apenas para itens internacionais, mantendo Imposto de Importação isento
+    let valorICMS = 0;
+    if (temInternacional && subtotalInternacional > 0) {
+      const proporcaoInter = subtotal > 0 ? (subtotalInternacional / subtotal) : 1;
+      const subtotalInterComDesconto = Math.max(0, subtotalInternacional - desconto * proporcaoInter);
+      const valorAduaneiroBRL = subtotalInterComDesconto + freteInternacional;
+      const baseICMS = valorAduaneiroBRL / (1 - 0.17);
+      valorICMS = baseICMS * 0.17;
+    }
+
+    const finalTotal = Math.max(0, subtotal - desconto) + frete + valorICMS;
+    return {
+      subtotal,
+      subtotalNacional,
+      subtotalInternacional,
+      temNacional,
+      temInternacional,
+      todosFreteGratis,
+      freteNacional,
+      freteInternacional,
+      frete,
+      valorICMS,
+      desconto,
+      cupomObj,
+      finalTotal
+    };
   }
 
   async function openPagbankCheckout() {
@@ -1907,6 +2079,23 @@
         if (e.target === modal) modal.classList.remove("open");
       });
     });
+
+    if (cartCountrySelect) {
+      cartCountrySelect.addEventListener("change", () => {
+        shippingCountry = cartCountrySelect.value || "BR";
+        localStorage.setItem(SHIPPING_COUNTRY_KEY, shippingCountry);
+        renderCartModal();
+      });
+    }
+
+    if (btnCalcFrete && cartCepInput) {
+      btnCalcFrete.addEventListener("click", () => {
+        const cep = (cartCepInput.value || "").trim();
+        shippingCep = cep;
+        localStorage.setItem(SHIPPING_CEP_KEY, cep);
+        renderCartModal();
+      });
+    }
 
     // Checkout exige login do cliente
     if (btnApplyCoupon && cartCouponInput) {
