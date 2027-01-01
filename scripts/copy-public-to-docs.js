@@ -15,6 +15,13 @@ async function copyRecursive(src, dest) {
     if (entry.isDirectory()) {
       await copyRecursive(srcPath, destPath);
     } else if (entry.isFile()) {
+      const stat = await fs.promises.stat(srcPath);
+      if (stat.size < 512) {
+        const head = await fs.promises.readFile(srcPath, 'utf8').catch(() => '');
+        if (head.includes('git-lfs.github.com/spec/v1')) {
+          continue;
+        }
+      }
       await fs.promises.copyFile(srcPath, destPath);
     }
   }

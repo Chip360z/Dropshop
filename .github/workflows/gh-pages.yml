@@ -62,10 +62,11 @@ jobs:
           # ensure Pages serves the files raw (disable Jekyll processing)
           mkdir -p docs
           printf "" > docs/.nojekyll
-          # remove qualquer ponteiro Git LFS não resolvido em docs/ e desativa hooks LFS locais para evitar erro GH008 no push
-          find docs -type f -exec grep -l "git-lfs.github.com/spec/v1" {} + | xargs -r rm -f || true
+          # remove qualquer ponteiro Git LFS não resolvido em docs/ (inclusive nomes com espaços)
+          find docs -type f -exec grep -q "git-lfs.github.com/spec/v1" {} \; -delete || true
           rm -f .gitattributes docs/.gitattributes .git/hooks/pre-push || true
           git lfs uninstall --local || true
+          git config --global lfs.allowincompletepush true || true
 
       - name: Deploy to GitHub Pages
         uses: peaceiris/actions-gh-pages@v3
