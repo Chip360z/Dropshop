@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "V1.0.45";
+  const APP_VERSION = "V1.0.46";
   const CACHE_KEY = "mix_app_produtos_cache";
   const CART_KEY = "mix_app_carrinho";
   const API_OVERRIDE_KEY = "mix_app_api_url";
@@ -665,12 +665,220 @@
       <button id="modalAddBtn" class="btn-primary btn-full" type="button">
         <i class="fa-solid fa-cart-shopping"></i> Adicionar ao Carrinho
       </button>
+
+      <div class="app-reviews-section">
+        <div class="app-reviews-header">
+          <h3>Avaliações do Produto</h3>
+        </div>
+        <div id="appReviewStatus" class="review-summary-status">Nenhum comentário ainda.</div>
+        <div class="review-avg-row">
+          <span id="appReviewsAvg">-</span>
+          <span id="appReviewsAvgStars" class="review-avg-stars">☆☆☆☆☆</span>
+        </div>
+
+        <div id="appReviewFilters" class="review-filter-pills">
+          <button type="button" class="review-filter-btn active" data-star="0">Tudo</button>
+          <button type="button" class="review-filter-btn" data-star="5">5 Estrelas (0)</button>
+          <button type="button" class="review-filter-btn" data-star="4">4 Estrelas (0)</button>
+          <button type="button" class="review-filter-btn" data-star="3">3 Estrelas (0)</button>
+          <button type="button" class="review-filter-btn" data-star="2">2 Estrelas (0)</button>
+          <button type="button" class="review-filter-btn" data-star="1">1 Estrela (0)</button>
+        </div>
+
+        <div id="appReviewBars" class="review-bars">
+          <div class="review-bar-row"><span class="review-bar-label">5 estrelas:</span><div class="review-bar-track"><div class="review-bar-fill" data-bar="5"></div></div><span class="review-bar-pct" data-pct="5">0%</span></div>
+          <div class="review-bar-row"><span class="review-bar-label">4 estrelas:</span><div class="review-bar-track"><div class="review-bar-fill" data-bar="4"></div></div><span class="review-bar-pct" data-pct="4">0%</span></div>
+          <div class="review-bar-row"><span class="review-bar-label">3 estrelas:</span><div class="review-bar-track"><div class="review-bar-fill" data-bar="3"></div></div><span class="review-bar-pct" data-pct="3">0%</span></div>
+          <div class="review-bar-row"><span class="review-bar-label">2 estrelas:</span><div class="review-bar-track"><div class="review-bar-fill" data-bar="2"></div></div><span class="review-bar-pct" data-pct="2">0%</span></div>
+          <div class="review-bar-row"><span class="review-bar-label">1 estrela:</span><div class="review-bar-track"><div class="review-bar-fill" data-bar="1"></div></div><span class="review-bar-pct" data-pct="1">0%</span></div>
+        </div>
+
+        <h3 style="font-size:0.96rem;color:#0f172a;margin:4px 0 10px;">Comentários dos Clientes</h3>
+        <button id="btnToggleAppReviewForm" class="btn-avaliar-app" type="button">Avalie o produto</button>
+
+        <form id="appReviewForm" class="app-review-form" style="display:none;">
+          <div class="star-picker" id="appStarPicker" aria-label="Nota de 1 a 5 estrelas">
+            <button type="button" data-star="1" class="active">★</button>
+            <button type="button" data-star="2" class="active">★</button>
+            <button type="button" data-star="3" class="active">★</button>
+            <button type="button" data-star="4" class="active">★</button>
+            <button type="button" data-star="5" class="active">★</button>
+          </div>
+          <textarea id="appReviewText" placeholder="Escreva seu comentário sobre este produto..." required></textarea>
+          <p id="appReviewMsg" class="form-msg"></p>
+          <button class="btn-primary" type="submit" style="width:100%;">
+            <i class="fa-solid fa-paper-plane"></i> Enviar Avaliação
+          </button>
+        </form>
+
+        <div id="appReviewsList" class="app-reviews-list">
+          <p style="font-size:0.82rem;color:#64748b;text-align:center;">Carregando avaliações...</p>
+        </div>
+      </div>
     `;
 
     productModalBody.querySelector("#modalAddBtn").addEventListener("click", () => {
       addToCart(p);
       productModal.classList.remove("open");
     });
+
+    const btnToggleForm = productModalBody.querySelector("#btnToggleAppReviewForm");
+    const reviewFormEl = productModalBody.querySelector("#appReviewForm");
+    if (btnToggleForm && reviewFormEl) {
+      btnToggleForm.addEventListener("click", () => {
+        if (!currentUser || !currentUser.email) {
+          productModal.classList.remove("open");
+          openAuthModal("Entre na sua conta ou cadastre-se para avaliar este produto.");
+          return;
+        }
+        reviewFormEl.style.display = reviewFormEl.style.display === "none" ? "flex" : "none";
+      });
+    }
+
+    let selectedStars = 5;
+    const starBtns = productModalBody.querySelectorAll("#appStarPicker button");
+    starBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedStars = Number(btn.dataset.star || 5);
+        starBtns.forEach((b) => b.classList.toggle("active", Number(b.dataset.star) <= selectedStars));
+      });
+    });
+
+    let allLoadedComments = [];
+    let activeStarFilter = 0;
+
+    function renderCommentsList() {
+      const listEl = productModalBody.querySelector("#appReviewsList");
+      if (!listEl) return;
+      const filtrados = activeStarFilter === 0
+        ? allLoadedComments
+        : allLoadedComments.filter((c) => Number(c.nota || c.notaProduto || 5) === activeStarFilter);
+
+      if (filtrados.length === 0) {
+        listEl.innerHTML = '<p style="font-size:0.82rem;color:#64748b;text-align:center;">Nenhum comentário encontrado.</p>';
+        return;
+      }
+
+      listEl.innerHTML = "";
+      filtrados.forEach((c) => {
+        const nota = Math.max(1, Math.min(5, Number(c.nota || c.notaProduto || 5)));
+        const stars = "★".repeat(nota) + "☆".repeat(5 - nota);
+        const item = document.createElement("div");
+        item.className = "app-review-item";
+        item.innerHTML = `
+          <div class="app-review-top">
+            <span class="app-review-author">${escapeHtml(c.autor || "Cliente")}</span>
+            <span class="app-review-stars">${stars}</span>
+          </div>
+          <div class="app-review-text">${escapeHtml(c.texto || "")}</div>
+        `;
+        listEl.appendChild(item);
+      });
+    }
+
+    productModalBody.querySelectorAll("#appReviewFilters .review-filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        productModalBody.querySelectorAll("#appReviewFilters .review-filter-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeStarFilter = Number(btn.dataset.star || 0);
+        renderCommentsList();
+      });
+    });
+
+    async function loadAppProductComments() {
+      const listEl = productModalBody.querySelector("#appReviewsList");
+      const statusEl = productModalBody.querySelector("#appReviewStatus");
+      const avgEl = productModalBody.querySelector("#appReviewsAvg");
+      const avgStarsEl = productModalBody.querySelector("#appReviewsAvgStars");
+      if (!listEl) return;
+
+      try {
+        const base = await resolveApiBase();
+        const res = await fetch(`${base.replace(/\/$/, "")}/api/comentarios?produtoId=${encodeURIComponent(p.id)}`, { cache: "no-store" });
+        const lista = res.ok ? await res.json() : [];
+        allLoadedComments = Array.isArray(lista) ? lista : [];
+
+        const total = allLoadedComments.length;
+        const counts = [0, 0, 0, 0, 0, 0];
+        let soma = 0;
+        allLoadedComments.forEach((c) => {
+          const n = Math.max(1, Math.min(5, Number(c.nota || c.notaProduto || 5)));
+          counts[n] += 1;
+          soma += n;
+        });
+
+        if (total === 0) {
+          if (statusEl) statusEl.textContent = "Nenhum comentário ainda.";
+          if (avgEl) avgEl.textContent = "-";
+          if (avgStarsEl) avgStarsEl.textContent = "☆☆☆☆☆";
+        } else {
+          const media = (soma / total).toFixed(1);
+          const cheias = Math.round(Number(media));
+          if (statusEl) statusEl.textContent = `${total} avaliação(ões) de clientes`;
+          if (avgEl) avgEl.textContent = media;
+          if (avgStarsEl) avgStarsEl.textContent = "★".repeat(cheias) + "☆".repeat(5 - cheias);
+        }
+
+        for (let s = 1; s <= 5; s++) {
+          const btnF = productModalBody.querySelector(`#appReviewFilters .review-filter-btn[data-star="${s}"]`);
+          if (btnF) btnF.textContent = `${s} ${s === 1 ? "Estrela" : "Estrelas"} (${counts[s]})`;
+          const pct = total > 0 ? Math.round((counts[s] / total) * 100) : 0;
+          const barEl = productModalBody.querySelector(`#appReviewBars .review-bar-fill[data-bar="${s}"]`);
+          const pctEl = productModalBody.querySelector(`#appReviewBars .review-bar-pct[data-pct="${s}"]`);
+          if (barEl) barEl.style.width = `${pct}%`;
+          if (pctEl) pctEl.textContent = `${pct}%`;
+        }
+
+        renderCommentsList();
+      } catch (_) {
+        if (listEl) listEl.innerHTML = '<p style="font-size:0.82rem;color:#64748b;text-align:center;">Conecte-se ao servidor para ver as avaliações.</p>';
+      }
+    }
+
+    const reviewForm = productModalBody.querySelector("#appReviewForm");
+    if (reviewForm) {
+      reviewForm.addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        const textEl = productModalBody.querySelector("#appReviewText");
+        const msgEl = productModalBody.querySelector("#appReviewMsg");
+        const texto = (textEl?.value || "").trim();
+        if (!texto) return;
+
+        if (!currentUser || !currentUser.email) {
+          productModal.classList.remove("open");
+          openAuthModal("Entre na sua conta ou cadastre-se para enviar um comentário.");
+          return;
+        }
+
+        if (msgEl) { msgEl.textContent = "Enviando..."; msgEl.style.color = "#475569"; }
+        try {
+          const base = await resolveApiBase();
+          const autor = [currentUser.nome, currentUser.sobrenome].filter(Boolean).join(" ") || currentUser.email;
+          const res = await fetch(`${base.replace(/\/$/, "")}/api/comentarios`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              ...(currentUser.token ? { Authorization: `Bearer ${currentUser.token}` } : {})
+            },
+            body: JSON.stringify({
+              produtoId: p.id,
+              autor,
+              clienteId: currentUser.id || null,
+              texto,
+              nota: selectedStars
+            })
+          });
+          if (!res.ok) throw new Error("Erro ao enviar");
+          if (textEl) textEl.value = "";
+          if (msgEl) { msgEl.textContent = "Avaliação publicada!"; msgEl.style.color = "#16a34a"; }
+          await loadAppProductComments();
+        } catch (_) {
+          if (msgEl) { msgEl.textContent = "Não foi possível enviar o comentário."; msgEl.style.color = "#ef4444"; }
+        }
+      });
+    }
+
+    loadAppProductComments();
 
     productModal.classList.add("open");
 
