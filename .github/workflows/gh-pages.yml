@@ -19,9 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          # permitir que o workflow faça push (necessário para actions-gh-pages)
           persist-credentials: true
-          fetch-depth: 0
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -68,11 +66,14 @@ jobs:
           git lfs uninstall --local || true
           git config --global lfs.allowincompletepush true || true
 
-      - name: Deploy to GitHub Pages
-        uses: peaceiris/actions-gh-pages@v3
-        with:
-          publish_dir: ./docs
-          publish_branch: gh-pages
-          force_orphan: true
-          # prefer GITHUB_TOKEN, but allow using a PAT if the repo or org blocks the bot
-          github_token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Deploy to GitHub Pages (clean orphan without LFS)
+        run: |
+          cd docs
+          rm -rf .git
+          git init
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b gh-pages
+          git add -A
+          git commit -m "Deploy GitHub Pages"
+          git push --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" gh-pages
