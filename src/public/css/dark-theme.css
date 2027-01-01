@@ -177,11 +177,34 @@ html:not(.theme-light) .trust-card,
 html:not(.theme-light) .feature-card {
   background: var(--mix-dark-card) !important;
   border: 1px solid var(--mix-dark-border) !important;
-  color: var(--mix-dark-text) !important;
+  color: #ffffff !important;
+}
+
+html:not(.theme-light) .feature-card h3,
+html:not(.theme-light) .feature-card h4,
+html:not(.theme-light) .feature-card strong,
+html:not(.theme-light) .beneficio-card h3,
+html:not(.theme-light) .beneficio-card h4,
+html:not(.theme-light) .beneficio-card strong,
+html:not(.theme-light) .info-card h3,
+html:not(.theme-light) .info-card h4,
+html:not(.theme-light) .info-card strong,
+html:not(.theme-light) .trust-card h3,
+html:not(.theme-light) .trust-card h4,
+html:not(.theme-light) .trust-card strong {
+  color: #ffffff !important;
+}
+
+html:not(.theme-light) .feature-icon-box {
+  background: rgba(0, 208, 255, 0.16) !important;
+  color: #38bdf8 !important;
+  border: 1px solid rgba(0, 208, 255, 0.28) !important;
 }
 
 html:not(.theme-light) .beneficio-card p,
 html:not(.theme-light) .info-card p,
+html:not(.theme-light) .feature-card p,
+html:not(.theme-light) .feature-card span,
 html:not(.theme-light) .section-subtitle,
 html:not(.theme-light) .produto-descricao,
 html:not(.theme-light) .resumo-linha {
