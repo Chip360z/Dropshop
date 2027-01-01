@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "V1.0.43";
+  const APP_VERSION = "V1.0.44";
   const CACHE_KEY = "mix_app_produtos_cache";
   const CART_KEY = "mix_app_carrinho";
   const API_OVERRIDE_KEY = "mix_app_api_url";
@@ -834,7 +834,7 @@
     return false;
   }
 
-  async function checkSiteAppUpdate() {
+  async function checkSiteAppUpdate(manualCheck) {
     try {
       const ts = Date.now();
       let remoteVer = null;
@@ -845,9 +845,14 @@
         fetch(`https://api.github.com/repos/Chip360z/Dropshop/releases/latest`, { cache: "no-store" })
       ]);
 
+      if (pkgRes.status === "fulfilled" && pkgRes.value.ok) {
+        const pkg = await pkgRes.value.json();
+        if (pkg && pkg.version) remoteVer = `V${pkg.version}`;
+      }
+
       if (relRes.status === "fulfilled" && relRes.value.ok) {
         const rel = await relRes.value.json();
-        if (rel && rel.tag_name) {
+        if (!remoteVer && rel && rel.tag_name) {
           remoteVer = rel.tag_name.startsWith("V") || rel.tag_name.startsWith("v")
             ? rel.tag_name.toUpperCase()
             : `V${rel.tag_name}`;
@@ -860,19 +865,21 @@
         }
       }
 
-      if (!remoteVer && pkgRes.status === "fulfilled" && pkgRes.value.ok) {
-        const pkg = await pkgRes.value.json();
-        if (pkg && pkg.version) remoteVer = `V${pkg.version}`;
-      }
-
       if (remoteVer && isNewerVersion(remoteVer, APP_VERSION)) {
+        if (appVersionBadge) appVersionBadge.textContent = `${APP_VERSION} → ${remoteVer}`;
         showUpdateNotification(
-          `🚀 Nova atualização do site disponível (${remoteVer})!`,
+          `🚀 Nova atualização disponível (${remoteVer})!`,
           "Baixar APK",
           downloadUrl
         );
+      } else if (manualCheck) {
+        showUpdateNotification(`✅ Loja e app atualizados (${APP_VERSION})!`, null, null, 3000);
       }
-    } catch (_) {}
+    } catch (_) {
+      if (manualCheck) {
+        showUpdateNotification(`✅ Catálogo sincronizado (${APP_VERSION})!`, null, null, 3000);
+      }
+    }
   }
 
   async function fetchProductsFromGithubOrBundle() {
@@ -905,52 +912,55 @@
     if (btnSync) btnSync.classList.add("is-spinning");
     if (syncStatusText) syncStatusText.textContent = "Atualizando produtos da loja...";
 
-    let fetched = null;
-    const candidates = activeApiBase ? [activeApiBase, ...API_CANDIDATES] : API_CANDIDATES;
-    const uniqueCandidates = Array.from(new Set(candidates));
+    try {
+      let fetched = null;
+      const candidates = activeApiBase ? [activeApiBase, ...API_CANDIDATES] : API_CANDIDATES;
+      const uniqueCandidates = Array.from(new Set(candidates));
 
-    for (const base of uniqueCandidates) {
-      const result = await fetchProductsFromApi(base);
-      if (result !== null) {
-        fetched = result;
-        activeApiBase = base;
-        break;
+      for (const base of uniqueCandidates) {
+        const result = await fetchProductsFromApi(base);
+        if (result !== null) {
+          fetched = result;
+          activeApiBase = base;
+          break;
+        }
       }
+
+      let fromInternetCatalog = false;
+      if (fetched === null) {
+        fetched = await fetchProductsFromGithubOrBundle();
+        fromInternetCatalog = Boolean(fetched !== null);
+      }
+
+      if (fetched !== null) {
+        const prevCache = localStorage.getItem(CACHE_KEY);
+        const nextCache = JSON.stringify(fetched);
+        if (prevCache && prevCache !== nextCache) {
+          showUpdateNotification("🔔 Produtos atualizados pelo site!", null, null, 4500);
+        }
+        allProducts = fetched;
+        localStorage.setItem(CACHE_KEY, nextCache);
+        const now = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+        if (syncStatusText) {
+          syncStatusText.textContent = fromInternetCatalog
+            ? `Online (Wi-Fi/Dados Móveis) • ${allProducts.length} produto(s) às ${now}`
+            : `${allProducts.length} produto(s) do site sincronizado(s) às ${now}`;
+        }
+      } else {
+        try {
+          const cached = localStorage.getItem(CACHE_KEY);
+          allProducts = cached ? JSON.parse(cached) : [];
+        } catch (_) {
+          allProducts = [];
+        }
+        if (syncStatusText) syncStatusText.textContent = "Sem conexão com o servidor • Configure o endereço no menu ☰";
+      }
+
+      renderCategories();
+      renderProducts();
+    } finally {
+      if (btnSync) btnSync.classList.remove("is-spinning");
     }
-
-    let fromInternetCatalog = false;
-    if (fetched === null) {
-      fetched = await fetchProductsFromGithubOrBundle();
-      fromInternetCatalog = Boolean(fetched !== null);
-    }
-
-    if (fetched !== null) {
-      const prevCache = localStorage.getItem(CACHE_KEY);
-      const nextCache = JSON.stringify(fetched);
-      if (prevCache && prevCache !== nextCache) {
-        showUpdateNotification("🔔 Produtos atualizados pelo site!", null, null, 4500);
-      }
-      allProducts = fetched;
-      localStorage.setItem(CACHE_KEY, nextCache);
-      const now = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-      if (syncStatusText) {
-        syncStatusText.textContent = fromInternetCatalog
-          ? `Online (Wi-Fi/Dados Móveis) • ${allProducts.length} produto(s) às ${now}`
-          : `${allProducts.length} produto(s) do site sincronizado(s) às ${now}`;
-      }
-    } else {
-      try {
-        const cached = localStorage.getItem(CACHE_KEY);
-        allProducts = cached ? JSON.parse(cached) : [];
-      } catch (_) {
-        allProducts = [];
-      }
-      if (syncStatusText) syncStatusText.textContent = "Sem conexão com o servidor • Configure o endereço no menu ☰";
-    }
-
-    renderCategories();
-    renderProducts();
-    if (btnSync) btnSync.classList.remove("is-spinning");
   }
 
   function getCartTotals() {
@@ -1001,8 +1011,8 @@
       });
     }
 
-    if (btnSync) btnSync.addEventListener("click", () => { syncCatalog(); checkSiteAppUpdate(); });
-    if (btnRetrySync) btnRetrySync.addEventListener("click", () => { syncCatalog(); checkSiteAppUpdate(); });
+    if (btnSync) btnSync.addEventListener("click", async () => { await syncCatalog(); await checkSiteAppUpdate(true); });
+    if (btnRetrySync) btnRetrySync.addEventListener("click", async () => { await syncCatalog(); await checkSiteAppUpdate(true); });
 
     if (btnOpenCart) {
       btnOpenCart.addEventListener("click", () => {
