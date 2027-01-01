@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "V1.0.44";
+  const APP_VERSION = "V1.0.45";
   const CACHE_KEY = "mix_app_produtos_cache";
   const CART_KEY = "mix_app_carrinho";
   const API_OVERRIDE_KEY = "mix_app_api_url";
@@ -801,6 +801,76 @@
     }
   }
 
+  // ===== Notificações Personalizadas no Celular (Capacitor LocalNotifications + Banner Visual) =====
+  async function requestAppNotificationPermission() {
+    try {
+      const localNotif = window.Capacitor?.Plugins?.LocalNotifications;
+      if (localNotif && typeof localNotif.requestPermissions === "function") {
+        await localNotif.requestPermissions();
+      } else if ("Notification" in window && Notification.permission === "default") {
+        await Notification.requestPermission();
+      }
+    } catch (_) {}
+  }
+
+  async function sendNativePhoneNotification(title, body) {
+    try {
+      const localNotif = window.Capacitor?.Plugins?.LocalNotifications;
+      if (localNotif && typeof localNotif.schedule === "function") {
+        await localNotif.schedule({
+          notifications: [
+            {
+              title,
+              body,
+              id: Math.floor(Date.now() % 2147483647),
+              schedule: { at: new Date(Date.now() + 400) },
+              smallIcon: "ic_launcher"
+            }
+          ]
+        });
+        return;
+      }
+      if ("Notification" in window && Notification.permission === "granted") {
+        new Notification(title, { body, icon: "./icons/icon-192.png" });
+      }
+    } catch (_) {}
+  }
+
+  function showPersonalizedPromoNotification(product, badgeText) {
+    if (!product) return;
+    const existing = document.getElementById("promoPushCard");
+    if (existing) existing.remove();
+
+    const priceStr = formatMoney(product.precoAtual || product.preco_atual || product.preco);
+    const title = `🛒 ${badgeText || "OFERTA MIX-PROMOÇÃO"}`;
+    const body = `${product.nome} por ${priceStr} • 10% OFF no PIX!`;
+    sendNativePhoneNotification(title, body);
+
+    const placeholder = "https://placehold.co/80x80?text=MIX";
+    const card = document.createElement("div");
+    card.id = "promoPushCard";
+    card.className = "promo-push-card";
+    card.innerHTML = `
+      <img src="${escapeHtml(product.imagem || placeholder)}" alt="${escapeHtml(product.nome)}" onerror="this.onerror=null;this.src='${placeholder}';" />
+      <div class="promo-push-info">
+        <div class="promo-push-badge">🔥 ${escapeHtml(badgeText || "PROMOÇÃO EXCLUSIVA")}</div>
+        <div class="promo-push-title">${escapeHtml(product.nome || "Oferta Especial")}</div>
+        <div class="promo-push-price">${priceStr} • Cupom BEMVINDO (10% OFF)</div>
+      </div>
+      <button class="promo-push-btn" type="button">Ver</button>
+      <button class="promo-push-close" type="button" aria-label="Fechar">&times;</button>
+    `;
+
+    card.querySelector(".promo-push-btn").addEventListener("click", () => {
+      card.remove();
+      openProductDetail(product);
+    });
+    card.querySelector(".promo-push-close").addEventListener("click", () => card.remove());
+    document.body.appendChild(card);
+
+    setTimeout(() => { if (card.parentNode) card.remove(); }, 8000);
+  }
+
   function showUpdateNotification(message, actionLabel, actionUrl, autoHideMs) {
     if (!updateToast || !updateToastMsg) return;
     if (updateToastTimer) clearTimeout(updateToastTimer);
@@ -937,6 +1007,9 @@
         const nextCache = JSON.stringify(fetched);
         if (prevCache && prevCache !== nextCache) {
           showUpdateNotification("🔔 Produtos atualizados pelo site!", null, null, 4500);
+          if (Array.isArray(fetched) && fetched.length > 0) {
+            showPersonalizedPromoNotification(fetched[0], "NOVIDADE NA LOJA");
+          }
         }
         allProducts = fetched;
         localStorage.setItem(CACHE_KEY, nextCache);
@@ -1651,6 +1724,20 @@
     handleAppOAuthReturn();
     loadCart();
     initEvents();
+    requestAppNotificationPermission();
+
+    let promoNotifIdx = 0;
+    function schedulePromoNotifications() {
+      if (!Array.isArray(allProducts) || allProducts.length === 0) return;
+      const prod = allProducts[promoNotifIdx % allProducts.length];
+      promoNotifIdx += 1;
+      const pct = getDiscountPct(prod);
+      const badge = pct > 0 ? `OFERTA -${pct}% OFF` : "DESTAQUE MIX-PROMOÇÃO";
+      showPersonalizedPromoNotification(prod, badge);
+    }
+
+    setTimeout(schedulePromoNotifications, 18000);
+    setInterval(schedulePromoNotifications, 90000);
 
     if (closeServerModal && serverModal) {
       closeServerModal.addEventListener("click", () => serverModal.classList.remove("open"));

@@ -7,6 +7,7 @@ const rootDir = path.resolve(__dirname, "..");
 const androidDir = path.join(rootDir, "android");
 const capCoreDir = path.join(rootDir, "node_modules", "@capacitor", "core");
 const capAndroidDir = path.join(rootDir, "node_modules", "@capacitor", "android");
+const capLocalNotifDir = path.join(rootDir, "node_modules", "@capacitor", "local-notifications");
 const outputApkDir = path.join(rootDir, "apk");
 
 function run(cmd, cwd = rootDir) {
@@ -66,11 +67,11 @@ function writeServerConfig() {
 
 function main() {
   writeServerConfig();
-  if (!fs.existsSync(capCoreDir) || !fs.existsSync(capAndroidDir)) {
-    console.log("1/4 Instalando Capacitor e plataforma Android...");
-    run("npm install --save-dev @capacitor/core @capacitor/cli @capacitor/android");
+  if (!fs.existsSync(capCoreDir) || !fs.existsSync(capAndroidDir) || !fs.existsSync(capLocalNotifDir)) {
+    console.log("1/4 Instalando Capacitor, plataforma Android e notificações locais...");
+    run("npm install --save-dev @capacitor/core @capacitor/cli @capacitor/android @capacitor/local-notifications");
   } else {
-    console.log("1/4 Capacitor já instalado.");
+    console.log("1/4 Capacitor e notificações já instalados.");
   }
 
   if (!fs.existsSync(androidDir)) {
