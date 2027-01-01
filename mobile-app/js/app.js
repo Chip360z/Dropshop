@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "V1.0.50";
+  const APP_VERSION = "V1.0.51";
   const CACHE_KEY = "mix_app_produtos_cache";
   const CART_KEY = "mix_app_carrinho";
   const API_OVERRIDE_KEY = "mix_app_api_url";
@@ -1013,33 +1013,55 @@
   async function requestAppNotificationPermission() {
     try {
       const localNotif = window.Capacitor?.Plugins?.LocalNotifications;
-      if (localNotif && typeof localNotif.requestPermissions === "function") {
-        await localNotif.requestPermissions();
+      if (localNotif && typeof localNotif.checkPermissions === "function") {
+        const status = await localNotif.checkPermissions();
+        if (status?.display !== "granted" && typeof localNotif.requestPermissions === "function") {
+          await localNotif.requestPermissions();
+        }
+        if (typeof localNotif.addListener === "function" && !window.__mixNotifTapBound) {
+          window.__mixNotifTapBound = true;
+          localNotif.addListener("localNotificationActionPerformed", (ev) => {
+            const pid = ev?.notification?.extra?.productId;
+            if (pid && Array.isArray(allProducts)) {
+              const found = allProducts.find((item) => String(item.id) === String(pid));
+              if (found) openProductDetail(found);
+            }
+          });
+        }
       } else if ("Notification" in window && Notification.permission === "default") {
         await Notification.requestPermission();
       }
     } catch (_) {}
   }
 
-  async function sendNativePhoneNotification(title, body) {
+  async function sendNativePhoneNotification(title, body, product) {
     try {
       const localNotif = window.Capacitor?.Plugins?.LocalNotifications;
       if (localNotif && typeof localNotif.schedule === "function") {
+        const imgUrl = product && product.imagem && /^https?:\/\//i.test(product.imagem) ? product.imagem : null;
         await localNotif.schedule({
           notifications: [
             {
               title,
               body,
+              largeBody: body,
               id: Math.floor(Date.now() % 2147483647),
               schedule: { at: new Date(Date.now() + 400) },
-              smallIcon: "ic_launcher"
+              smallIcon: "ic_launcher",
+              iconColor: "#f59e0b",
+              ...(imgUrl ? { attachments: [{ id: "prod-img", url: imgUrl }] } : {}),
+              extra: product ? { productId: product.id } : {}
             }
           ]
         });
         return;
       }
       if ("Notification" in window && Notification.permission === "granted") {
-        new Notification(title, { body, icon: "./icons/icon-192.png" });
+        new Notification(title, {
+          body,
+          icon: (product && product.imagem) || "./icons/icon-192.png",
+          image: (product && product.imagem) || undefined
+        });
       }
     } catch (_) {}
   }
@@ -1052,7 +1074,7 @@
     const priceStr = formatMoney(product.precoAtual || product.preco_atual || product.preco);
     const title = `🛒 ${badgeText || "OFERTA MIX-PROMOÇÃO"}`;
     const body = `${product.nome} por ${priceStr} • 10% OFF no PIX!`;
-    sendNativePhoneNotification(title, body);
+    sendNativePhoneNotification(title, body, product);
 
     const placeholder = "https://placehold.co/80x80?text=MIX";
     const card = document.createElement("div");
