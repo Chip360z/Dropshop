@@ -1,0 +1,149 @@
+/* ==========================================================================
+   MIX-PROMOÇÃO — TEMA DARK PREMIUM (mesma paleta de Ajuda & Termos)
+   ========================================================================== */
+
+:root {
+  --mix-dark-bg: #060f1e;
+  --mix-dark-surface: #0c1a30;
+  --mix-dark-card: #112340;
+  --mix-dark-border: rgba(0, 208, 255, 0.22);
+  --mix-dark-cyan: #00d0ff;
+  --mix-dark-teal: #00f0c6;
+  --mix-dark-text: #f1f5f9;
+  --mix-dark-muted: #94a3b8;
+}
+
+body {
+  background: radial-gradient(circle at 50% 0%, #0d2240 0%, #060f1e 48%, #040914 100%) !important;
+  color: var(--mix-dark-text) !important;
+}
+
+main,
+section,
+.vitrine-container,
+.produtos-container,
+.loja-container,
+.carrossel-wrapper {
+  background-color: transparent !important;
+  color: var(--mix-dark-text);
+}
+
+/* Cabeçalho e Menus */
+.site-header {
+  background: rgba(6, 15, 30, 0.94) !important;
+  border-bottom: 1px solid var(--mix-dark-border) !important;
+  backdrop-filter: blur(12px);
+}
+
+.barra-busca,
+.filtros-barra,
+.filtros-loja,
+.search-bar,
+.categorias-barra {
+  background: var(--mix-dark-surface) !important;
+  border-color: var(--mix-dark-border) !important;
+  color: var(--mix-dark-text) !important;
+}
+
+.barra-busca input,
+.filtros-loja select,
+.filtros-loja input {
+  background: #081326 !important;
+  color: #f8fafc !important;
+  border: 1px solid var(--mix-dark-border) !important;
+}
+
+/* Cards de Produtos e Vitrine */
+.card-produto,
+.produto-card,
+.carrossel-card-modern {
+  background: linear-gradient(180deg, #10203a 0%, #0b172c 100%) !important;
+  border: 1px solid rgba(0, 208, 255, 0.2) !important;
+  color: #f1f5f9 !important;
+  box-shadow: 0 12px 32px rgba(2, 8, 23, 0.55) !important;
+}
+
+.card-produto:hover,
+.produto-card:hover,
+.carrossel-card-modern:hover {
+  border-color: rgba(0, 208, 255, 0.55) !important;
+  box-shadow: 0 16px 38px rgba(0, 208, 255, 0.16) !important;
+}
+
+.card-produto h3,
+.produto-card h3,
+.card-produto-info h3 {
+  color: #f8fafc !important;
+}
+
+.card-imagem-container,
+.produto-imagem-wrap {
+  background: #ffffff !important;
+  border-radius: 12px;
+}
+
+.card-condicoes-pro,
+.condicoes-pagamento {
+  background: rgba(6, 15, 30, 0.72) !important;
+  border: 1px solid rgba(0, 208, 255, 0.16) !important;
+  color: #cbd5e1 !important;
+}
+
+.card-sku-tag {
+  background: rgba(0, 208, 255, 0.12) !important;
+  color: #7dd3fc !important;
+  border: 1px solid rgba(0, 208, 255, 0.25) !important;
+}
+
+.preco,
+.produto-preco {
+  color: #34d399 !important;
+}
+
+.preco-antigo {
+  color: #94a3b8 !important;
+}
+
+.btn-detalhes,
+.btn-comprar {
+  background: linear-gradient(135deg, #0284c7, #00b4d8) !important;
+  color: #ffffff !important;
+  border: none !important;
+}
+
+/* Carrossel em Destaque / Frete Grátis */
+.carrossel-container {
+  background: linear-gradient(135deg, #091529 0%, #0d213f 50%, #071326 100%) !important;
+  border: 1px solid rgba(0, 208, 255, 0.22) !important;
+}
+
+.carrossel-container::before {
+  background: linear-gradient(to right, #091529, transparent) !important;
+}
+
+.carrossel-container::after {
+  background: linear-gradient(to left, #071326, transparent) !important;
+}
+
+/* Benefícios / Selos */
+.beneficio-card,
+.info-card,
+.trust-card,
+.feature-card {
+  background: var(--mix-dark-card) !important;
+  border: 1px solid var(--mix-dark-border) !important;
+  color: var(--mix-dark-text) !important;
+}
+
+.beneficio-card p,
+.info-card p,
+.section-subtitle {
+  color: var(--mix-dark-muted) !important;
+}
+
+/* Títulos de Seção */
+.section-title,
+.vitrine-titulo h2,
+.produtos-header h2 {
+  color: #ffffff !important;
+}
