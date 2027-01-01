@@ -295,9 +295,9 @@
       container.appendChild(montarCardHTML(prod));
     });
 
-    const tempoAnimacao = Math.max(base.length * 22, durationSeconds || 110);
-    container.style.animation = `scrollCarrossel ${tempoAnimacao}s linear infinite`;
-    container.style.animationDuration = `${tempoAnimacao}s`;
+    const tempoAnimacao = Math.max(base.length * 25, durationSeconds || 120);
+    container.style.setProperty("animation", `scrollCarrossel ${tempoAnimacao}s linear infinite`, "important");
+    container.style.setProperty("animation-duration", `${tempoAnimacao}s`, "important");
     container.style.setProperty("--scroll-duration", `${tempoAnimacao}s`);
 
     ligarPausaHover(container);
@@ -350,35 +350,34 @@
     }
   }
 
-  // Controles de navegação manual (botões anterior / próximo opcionais)
+  // Controles de navegação manual (botões anterior / próximo)
   function configurarBotoesNavegacao() {
     document.querySelectorAll(".carrossel-container").forEach(wrapper => {
+      const viewport = wrapper.querySelector(".carrossel-viewport") || wrapper;
       const trilho = wrapper.querySelector(".carrossel-vitrines");
       if (!trilho) return;
 
       const btnPrev = wrapper.querySelector(".carrossel-btn-prev");
       const btnNext = wrapper.querySelector(".carrossel-btn-next");
+      let resumeTimer = null;
+
+      function mover(delta) {
+        trilho.style.setProperty("animation-play-state", "paused", "important");
+        viewport.scrollBy({ left: delta, behavior: "smooth" });
+        if (resumeTimer) clearTimeout(resumeTimer);
+        resumeTimer = setTimeout(() => {
+          trilho.style.setProperty("animation-play-state", "running");
+        }, 4000);
+      }
 
       if (btnPrev && !btnPrev.dataset.bound) {
         btnPrev.dataset.bound = "true";
-        btnPrev.addEventListener("click", () => {
-          trilho.style.animationPlayState = "paused";
-          wrapper.scrollBy({ left: -320, behavior: "smooth" });
-          setTimeout(() => {
-            trilho.style.animationPlayState = "running";
-          }, 3000);
-        });
+        btnPrev.addEventListener("click", () => mover(-320));
       }
 
       if (btnNext && !btnNext.dataset.bound) {
         btnNext.dataset.bound = "true";
-        btnNext.addEventListener("click", () => {
-          trilho.style.animationPlayState = "paused";
-          wrapper.scrollBy({ left: 320, behavior: "smooth" });
-          setTimeout(() => {
-            trilho.style.animationPlayState = "running";
-          }, 3000);
-        });
+        btnNext.addEventListener("click", () => mover(320));
       }
     });
   }

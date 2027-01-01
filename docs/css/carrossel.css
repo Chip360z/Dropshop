@@ -72,6 +72,52 @@
   font-size: 0.95rem;
 }
 
+.carrossel-viewport {
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-behavior: smooth;
+  width: 100%;
+}
+
+.carrossel-viewport::-webkit-scrollbar {
+  display: none;
+}
+
+.carrossel-btn {
+  position: absolute;
+  top: 56%;
+  transform: translateY(-50%);
+  z-index: 12;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(15, 23, 42, 0.82);
+  color: #ffffff;
+  font-size: 1.1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4);
+  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.carrossel-btn:hover {
+  background: linear-gradient(135deg, #8b5cf6, #6366f1);
+  border-color: #a78bfa;
+  transform: translateY(-50%) scale(1.08);
+}
+
+.carrossel-btn-prev {
+  left: 16px;
+}
+
+.carrossel-btn-next {
+  right: 16px;
+}
+
 /* Faixa deslizante horizontal contínua */
 .carrossel-vitrines {
   display: flex !important;
@@ -82,7 +128,8 @@
   min-height: 380px;
   padding: 12px 20px;
   margin: 0;
-  animation: scrollCarrossel var(--scroll-duration, 110s) linear infinite;
+  animation: scrollCarrossel var(--scroll-duration, 120s) linear infinite !important;
+  animation-duration: var(--scroll-duration, 120s) !important;
   will-change: transform;
 }
 
