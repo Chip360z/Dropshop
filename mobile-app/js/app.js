@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "V1.0.79";
+  const APP_VERSION = "V1.0.80";
   const CACHE_KEY = "mix_app_produtos_cache";
   const CART_KEY = "mix_app_carrinho";
   const API_OVERRIDE_KEY = "mix_app_api_url";
@@ -368,6 +368,12 @@
 
     if (/(oi|ola|bom dia|boa tarde|boa noite|tudo bem)/.test(t)) {
       return "Olá! Eu sou a MixIA, assistente virtual da MIX-PROMOÇÃO. Posso ajudar com produtos, preços, frete, PIX ou chamar um atendente humano quando quiser!";
+    }
+    if (/(rastrear|rastreio|pedido|encomenda)/.test(t)) {
+      return "Para rastrear seu pedido, acesse sua conta no app ou informe o número do pedido aqui que verificamos para você! Caso prefira, digite 'atendente' para falar com nossa equipe.";
+    }
+    if (/(como comprar|comprar no app|comprar no site)/.test(t)) {
+      return "É muito fácil: escolha o produto, toque em 'Comprar' para adicionar ao carrinho, aplique seu cupom (ex: BEMVINDO ou PROMO10) e finalize via PIX (10% OFF), cartão ou boleto pelo PagBank!";
     }
     if (/(frete|entrega|envio|prazo|correio)/.test(t)) {
       return "Oferecemos Frete Grátis para compras acima de R$ 100,00 para todo o Brasil! Pedidos abaixo desse valor têm frete calculado pelo CEP.";

@@ -849,6 +849,9 @@ function renderSocialFallbackPopup(res, provider, returnTo, isPopup) {
       <input type="text" name="identificador" placeholder="${cfg.placeholder}" required />
       <button type="submit">Continuar com ${cfg.title}</button>
     </form>
+    <p style="margin-top:14px;font-size:0.74rem;color:#64748b;line-height:1.4;">
+      💡 Para abrir a tela oficial de login do <strong>${cfg.title}</strong>, configure o Client ID / Secret no arquivo <code>.env</code> do servidor e reinicie o Node.js.
+    </p>
   </div>
 </body>
 </html>`);
@@ -895,7 +898,7 @@ app.get('/auth/google', (req, res) => {
   }
   const redirectUri = `${getBaseUrlFromReq(req)}/auth/google/callback`;
   const state = Buffer.from(JSON.stringify({ returnTo, isPopup })).toString('base64url');
-  const url = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${encodeURIComponent(clientId)}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=code&scope=openid%20email%20profile&state=${encodeURIComponent(state)}`;
+  const url = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${encodeURIComponent(clientId)}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=code&scope=openid%20email%20profile&prompt=select_account&state=${encodeURIComponent(state)}`;
   return res.redirect(url);
 });
 
