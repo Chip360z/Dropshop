@@ -295,7 +295,7 @@
       container.appendChild(montarCardHTML(prod));
     });
 
-    const tempoAnimacao = Math.max(base.length * 11, durationSeconds || 65);
+    const tempoAnimacao = Math.max(base.length * 22, durationSeconds || 110);
     container.style.animation = `scrollCarrossel ${tempoAnimacao}s linear infinite`;
     container.style.animationDuration = `${tempoAnimacao}s`;
     container.style.setProperty("--scroll-duration", `${tempoAnimacao}s`);
@@ -334,7 +334,7 @@
 
     // 1. Carrossel Destaques (Exibe TODOS os produtos da loja passando continuamente)
     if (trilhoDestaques) {
-      preencherTrilho(trilhoDestaques, catalogo, 65);
+      preencherTrilho(trilhoDestaques, catalogo, 110);
       ligarAcoesTrilho(trilhoDestaques);
     }
 

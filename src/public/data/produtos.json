@@ -1,5 +1,36 @@
 [
   {
+    "id": 120001,
+    "sku": "SKU-7374-546",
+    "nome": "Painel Ripado Nairóbi Tv até 60",
+    "nomeDetalhes": "Painel Ripado Nairóbi Tv até 60 Polegadas Com Nicho Inferior Prateleira Superior Home Suspenso Suporte Parede Sala",
+    "categoria": "casa",
+    "subcategoria": "Decoração",
+    "precoAntigo": "R$ 227,05",
+    "precoAtual": "R$ 238,95",
+    "desconto": "",
+    "imagem": "https://down-br.img.susercontent.com/file/br-11134207-820lw-muiix0jhtczlc9.webp",
+    "video": "",
+    "descricao": "✨ PAINEL RIPADO NAIRÓBI TV ATÉ 60 ✨\n\n⭐ Painel Ripado Nairóbi Tv até 60 Polegadas Com Nicho Inferior Prateleira Superior Home Suspenso Suporte Parede Sala\n\nSe você procura qualidade superior, praticidade e excelente custo-benefício, o **Painel Ripado Nairóbi Tv até 60** é a escolha ideal! Projetado para atender suas necessidades com excelência, ele une tecnologia, design e durabilidade.\n\n───────────────────────────────────────\n✨ PRINCIPAIS DESTAQUES & BENEFÍCIOS:\n🚀 Alta Performance: Padrão elevado de rendimento e estabilidade.\n💎 Acabamento Premium: Construção reforçada com matérias-primas de alta durabilidade.\n🛡️ Qualidade Assegurada: Rigorosos testes de fábrica para máxima confiança.\n👌 Praticidade no Dia a Dia: Simples de usar, ergonômico e moderno.\n📸 Fidelidade Visual Total: Produto idêntico às imagens do anúncio (1 fotos com riqueza de detalhes).\n🎬 Demonstração em Vídeo: Acompanhe o funcionamento prático através do vídeo demonstrativo.\n\n───────────────────────────────────────\n📋 ESPECIFICAÇÕES TÉCNICAS:\n• Item: Painel Ripado Nairóbi Tv até 60\n• Categoria: Casa & Decoração (Decoração)\n• Disponibilidade: Pronta Entrega (1 unidades em estoque)\n• Garantia: 90 dias contra defeitos de fabricação\n• Condição: Produto 100% Novo e Lacrado na Caixa\n\n───────────────────────────────────────\n💰 CONDIÇÕES ESPECIAIS:\n🔥 Preço Promocional: Apenas R$227,05 (15% OFF)!\n• 💳 Cartão de crédito (até 12x)\n• 🏦 Boleto bancário\n• 📱 PIX com 10% OFF\n\n───────────────────────────────────────\n🚚 ENVIO & ENTREGA SEGURA:\n📦 Despacho Rápido: Embalagem reforçada anti-impacto com código de rastreamento.\n🔒 Compra 100% Protegida: Garantia de recebimento ou seu dinheiro de volta.\n\n⚡ GARANTA O SEU AGORA MESMO! ⚡\nUnidades limitadas com preço promocional. Aproveite enquanto durar o estoque!",
+    "pagamento": [
+      "💳 Cartão de crédito (até 12x)",
+      "🏦 Boleto bancário",
+      "📱 PIX com 10% OFF"
+    ],
+    "imagensExtras": [
+      "https://down-br.img.susercontent.com/file/br-11134207-820lw-muiix0jhtczlc9@resize_w450_nl.webp",
+      "https://down-br.img.susercontent.com/file/br-11134207-820le-mu50kthw1o1s5a@resize_w450_nl.webp",
+      "https://down-br.img.susercontent.com/file/br-11134207-820m6-mtvtq2mm69kycc@resize_w450_nl.webp",
+      "https://down-br.img.susercontent.com/file/br-11134207-820lo-muiix0jhryf54c@resize_w450_nl.webp",
+      "https://down-br.img.susercontent.com/file/br-11134207-820ll-muiix0jhqjupfd.webp"
+    ],
+    "quantidade": 1,
+    "dataCadastro": "01/01/2027, 07:49",
+    "visualizacoes": 0,
+    "custoBase": 227,
+    "margemLucro": 5
+  },
+  {
     "id": 60001,
     "sku": "8222-811",
     "nome": "Placa-mãe MACHINIST X99 RS9",

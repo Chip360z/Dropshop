@@ -82,7 +82,7 @@
   min-height: 380px;
   padding: 12px 20px;
   margin: 0;
-  animation: scrollCarrossel var(--scroll-duration, 65s) linear infinite;
+  animation: scrollCarrossel var(--scroll-duration, 110s) linear infinite;
   will-change: transform;
 }
 
