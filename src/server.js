@@ -545,6 +545,7 @@ async function garantirTabelas() {
       CREATE TABLE IF NOT EXISTS chat_conversations (
         id BIGINT PRIMARY KEY AUTO_INCREMENT,
         name VARCHAR(255) DEFAULT 'Cliente',
+        protocol VARCHAR(80) NULL,
         status VARCHAR(40) DEFAULT 'open',
         unread INT DEFAULT 0,
         last_message_preview VARCHAR(1000),
@@ -554,7 +555,7 @@ async function garantirTabelas() {
       )
     `);
 
-    // garantir coluna cliente_email se não existir
+    // garantir colunas cliente_email e protocol se não existirem
     try {
       const [cols] = await connection.execute(
         `SELECT COUNT(*) as cnt FROM information_schema.COLUMNS WHERE table_schema = ? AND table_name = 'chat_conversations' AND column_name = 'cliente_email'`,
@@ -567,6 +568,19 @@ async function garantirTabelas() {
         } catch (e) { console.debug('garantirTabelas: failed to add cliente_email', e && e.message); }
       }
     } catch (e) { console.debug('garantirTabelas: check cliente_email failed', e && e.message); }
+
+    try {
+      const [pCols] = await connection.execute(
+        `SELECT COUNT(*) as cnt FROM information_schema.COLUMNS WHERE table_schema = ? AND table_name = 'chat_conversations' AND column_name = 'protocol'`,
+        [dbConfig.database]
+      );
+      const existsProtocol = pCols && pCols[0] && Number(pCols[0].cnt) > 0;
+      if (!existsProtocol) {
+        try {
+          await connection.execute(`ALTER TABLE chat_conversations ADD COLUMN protocol VARCHAR(80) NULL`);
+        } catch (e) { console.debug('garantirTabelas: failed to add protocol', e && e.message); }
+      }
+    } catch (e) { console.debug('garantirTabelas: check protocol failed', e && e.message); }
 
     await connection.execute(`
       CREATE TABLE IF NOT EXISTS chat (
