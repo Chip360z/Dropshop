@@ -138,6 +138,11 @@ body {
   gap: 10px;
 }
 
+.version-pill {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
 /* Botão Hamburger igual ao ícone enviado */
 .menu-hamburger-btn {
   width: 44px;

@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "V1.0.62";
+  const APP_VERSION = "V1.0.63";
   const CACHE_KEY = "mix_app_produtos_cache";
   const CART_KEY = "mix_app_carrinho";
   const API_OVERRIDE_KEY = "mix_app_api_url";
@@ -1496,7 +1496,7 @@
     }
   }
 
-  async function runAppUpdateWithProgress(remoteVer, downloadUrl) {
+  async function runAppUpdateWithProgress(remoteVer, downloadUrl, openDownload = false) {
     if (!updateToast || !updateToastMsg) return;
     if (updateToastTimer) clearTimeout(updateToastTimer);
     updateToast.dataset.isUpdate = "1";
@@ -1527,7 +1527,13 @@
     clearInterval(progressTimer);
     setProgress(100);
 
-    const successMsg = `✅ Atualizado com sucesso${remoteVer ? ` (${remoteVer})` : ""}!`;
+    const successMsg = `✅ App atualizado com sucesso${remoteVer ? ` (${remoteVer})` : ""}!`;
+    if (remoteVer) {
+      localStorage.setItem("mix_app_synced_ver", remoteVer);
+      if (appVersionBadge) appVersionBadge.textContent = remoteVer;
+      if (splashVersionEl) splashVersionEl.textContent = remoteVer;
+      if (drawerVersion) drawerVersion.textContent = `MIX-PROMOÇÃO ${remoteVer}`;
+    }
     updateToastMsg.textContent = successMsg;
     if (btnUpdateAction) {
       btnUpdateAction.style.display = "none";
@@ -1535,13 +1541,13 @@
     }
 
     addNotificationToHistory({
-      title: "✅ Atualização Concluída",
+      title: "✅ Atualização do App",
       body: successMsg,
       actionUrl: downloadUrl || ""
     });
     sendNativePhoneNotification("MIX-PROMOÇÃO", successMsg, null);
 
-    if (downloadUrl) {
+    if (downloadUrl && openDownload) {
       setTimeout(() => {
         window.open(downloadUrl, "_blank");
       }, 650);
@@ -1551,7 +1557,13 @@
       updateToast.dataset.isUpdate = "0";
       updateToast.style.display = "none";
       if (updateProgressWrap) updateProgressWrap.style.display = "none";
-    }, 4000);
+    }, 4500);
+  }
+
+  function getEffectiveAppVersion() {
+    const synced = localStorage.getItem("mix_app_synced_ver");
+    if (synced && isNewerVersion(synced, APP_VERSION)) return synced;
+    return APP_VERSION;
   }
 
   function parseSemver(v) {
@@ -1599,24 +1611,15 @@
         }
       }
 
-      if (remoteVer && isNewerVersion(remoteVer, APP_VERSION)) {
-        if (appVersionBadge) appVersionBadge.textContent = `${APP_VERSION} → ${remoteVer}`;
-        showUpdateNotification(
-          `🚀 Nova atualização disponível (${remoteVer})!`,
-          "Atualizar",
-          downloadUrl,
-          null,
-          true
-        );
-        if (btnUpdateAction) {
-          btnUpdateAction.onclick = () => runAppUpdateWithProgress(remoteVer, downloadUrl);
-        }
+      const currentVer = getEffectiveAppVersion();
+      if (remoteVer && isNewerVersion(remoteVer, currentVer)) {
+        await runAppUpdateWithProgress(remoteVer, downloadUrl, false);
       } else if (manualCheck) {
-        showUpdateNotification(`✅ Loja e app atualizados (${APP_VERSION})!`, null, null, 3000);
+        showUpdateNotification(`✅ Loja e app atualizados (${currentVer})!`, null, null, 3000);
       }
     } catch (_) {
       if (manualCheck) {
-        showUpdateNotification(`✅ Catálogo sincronizado (${APP_VERSION})!`, null, null, 3000);
+        showUpdateNotification(`✅ Catálogo sincronizado (${getEffectiveAppVersion()})!`, null, null, 3000);
       }
     }
   }
@@ -2491,9 +2494,10 @@
   }
 
   function init() {
-    if (splashVersionEl) splashVersionEl.textContent = APP_VERSION;
-    if (appVersionBadge) appVersionBadge.textContent = APP_VERSION;
-    if (drawerVersion) drawerVersion.textContent = `MIX-PROMOÇÃO ${APP_VERSION}`;
+    const effectiveVer = getEffectiveAppVersion();
+    if (splashVersionEl) splashVersionEl.textContent = effectiveVer;
+    if (appVersionBadge) appVersionBadge.textContent = effectiveVer;
+    if (drawerVersion) drawerVersion.textContent = `MIX-PROMOÇÃO ${effectiveVer}`;
 
     loadUser();
     handleAppOAuthReturn();
