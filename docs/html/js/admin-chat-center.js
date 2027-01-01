@@ -467,6 +467,11 @@
         `;
       }
 
+      const isFromApp = /\[Via App\]|Atendimento App/i.test(String(c.name || '') + ' ' + String(c.lastMessagePreview || ''));
+      const originBadge = isFromApp
+        ? `<span style="background:rgba(16,185,129,0.18);color:#34d399;border:1px solid rgba(16,185,129,0.35);padding:1px 6px;border-radius:8px;font-size:0.68rem;font-weight:700;margin-left:4px;">📱 App</span>`
+        : '';
+
       return `
         <div class="conv-item ${isSelected ? 'active' : ''}" data-id="${c.id}">
           <div class="conv-avatar" style="${isAguardando ? 'background:linear-gradient(135deg,#f59e0b,#d97706);' : ''}">
@@ -475,6 +480,7 @@
           <div class="conv-info">
             <div class="name">
               <span class="client-name-text" title="${escapeHtml(nomeLimpo)}">${escapeHtml(nomeLimpo)}</span>
+              ${originBadge}
               ${statusBadge}
             </div>
             <div class="meta" title="${escapeHtml(lastMsg)}">
