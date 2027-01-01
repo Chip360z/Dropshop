@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "V1.0.71";
+  const APP_VERSION = "V1.0.72";
   const CACHE_KEY = "mix_app_produtos_cache";
   const CART_KEY = "mix_app_carrinho";
   const API_OVERRIDE_KEY = "mix_app_api_url";
@@ -2247,11 +2247,33 @@
       });
     }
 
-    if (toggleLoginPass) {
-      toggleLoginPass.addEventListener("click", () => {
-        const inp = document.getElementById("loginPassword");
+    function bindPasswordToggle(btnId, inputId) {
+      const btn = typeof btnId === "string" ? document.getElementById(btnId) : btnId;
+      if (!btn) return;
+      btn.addEventListener("click", () => {
+        const inp = document.getElementById(inputId);
         if (!inp) return;
-        inp.type = inp.type === "password" ? "text" : "password";
+        const show = inp.type === "password";
+        inp.type = show ? "text" : "password";
+        const icon = btn.querySelector("i");
+        if (icon) {
+          icon.classList.toggle("fa-eye", !show);
+          icon.classList.toggle("fa-eye-slash", show);
+        }
+      });
+    }
+
+    bindPasswordToggle(toggleLoginPass, "loginPassword");
+    bindPasswordToggle("toggleRegPass", "regSenha");
+    bindPasswordToggle("toggleRegConfirmPass", "regConfirmaSenha");
+
+    const regSenhaInput = document.getElementById("regSenha");
+    const regPassCounter = document.getElementById("regPassCounter");
+    if (regSenhaInput && regPassCounter) {
+      regSenhaInput.addEventListener("input", () => {
+        const len = regSenhaInput.value.length;
+        regPassCounter.textContent = `${len} / 20 caracteres (mínimo 6)`;
+        regPassCounter.style.color = len >= 6 ? "#16a34a" : "#64748b";
       });
     }
 
@@ -2358,6 +2380,11 @@
         const senha = document.getElementById("regSenha").value;
         const confirma = document.getElementById("regConfirmaSenha").value;
 
+        if (senha.length < 6 || senha.length > 20) {
+          registerError.textContent = "A senha deve ter entre 6 e 20 caracteres.";
+          registerError.style.color = "#ef4444";
+          return;
+        }
         if (senha !== confirma) {
           registerError.textContent = "As senhas não coincidem.";
           registerError.style.color = "#ef4444";
