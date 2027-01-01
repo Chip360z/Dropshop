@@ -112,10 +112,7 @@ function main() {
     run("node scripts/generate-apk-icon.js");
   } catch (_) {}
 
-  console.log("3/5 Atualizando pasta docs...");
-  run("npm run prepare:docs");
-
-  console.log("4/5 Salvando todo o projeto no Git...");
+  console.log("3/4 Salvando todo o projeto no Git...");
   run("git add -A");
   run(`git commit -m "Versão V${newVersion}"`);
   run(`git tag -f V${newVersion}`);

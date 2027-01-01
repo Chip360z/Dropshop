@@ -150,11 +150,6 @@ function syncSiteAndAppVersions() {
   try {
     run("node scripts/sync-products-to-app.js");
   } catch (_) {}
-  if (!isCI) {
-    try {
-      run("npm run prepare:docs");
-    } catch (_) {}
-  }
 }
 
 function main() {

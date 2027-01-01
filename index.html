@@ -324,13 +324,13 @@
     </p>
 
     <div class="portal-grid">
-      <div class="mode-card desktop" onclick="window.location.href='./docs/index.html'">
+      <div class="mode-card desktop" onclick="window.location.href='./src/public/index.html'">
         <div class="mode-icon"><i class="fa-solid fa-desktop"></i></div>
         <div class="mode-name">Loja Web (Site)</div>
         <div class="mode-desc">Vitrine, Carrossel, Carrinho Inteligente, Login e Painel</div>
         <div class="mode-actions">
-          <a class="mini-btn" href="./docs/index.html" onclick="event.stopPropagation();">Abrir Site</a>
-          <a class="mini-btn" href="./docs/admin-login.html" onclick="event.stopPropagation();">Admin</a>
+          <a class="mini-btn" href="./src/public/index.html" onclick="event.stopPropagation();">Abrir Site</a>
+          <a class="mini-btn" href="./src/public/admin-login.html" onclick="event.stopPropagation();">Admin</a>
         </div>
       </div>
 
@@ -422,7 +422,7 @@
 
     async function testCatalogAndBadges() {
       logLine("▶ [Teste 1] Verificando catálogo e badges (BR/Internacional/Frete/Oferta)...", "log-info");
-      const urls = ["./mobile-app/data/produtos.json", "./docs/data/produtos.json"];
+      const urls = ["./mobile-app/data/produtos.json", "./src/public/data/produtos.json"];
       let loaded = null;
       for (const u of urls) {
         try {
