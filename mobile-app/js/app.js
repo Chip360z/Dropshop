@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "V1.0.83";
+  const APP_VERSION = "V1.0.85";
   const CACHE_KEY = "mix_app_produtos_cache";
   const CART_KEY = "mix_app_carrinho";
   const API_OVERRIDE_KEY = "mix_app_api_url";
@@ -315,6 +315,22 @@
     }
     if (profileName) profileName.textContent = fullName;
     if (profileEmail) profileEmail.textContent = logged ? currentUser.email : "";
+
+    const profileDetailsCard = document.getElementById("profileDetailsCard");
+    if (profileDetailsCard) {
+      if (logged && currentUser) {
+        const endStr = [currentUser.rua, currentUser.numero, currentUser.bairro, currentUser.cidade, currentUser.estado]
+          .filter(Boolean).join(", ");
+        profileDetailsCard.innerHTML = `
+          <div><strong><i class="fa-solid fa-phone" style="color:#2563eb;width:16px;"></i> Telefone:</strong> ${escapeHtml(currentUser.telefone || "Não informado")}</div>
+          <div><strong><i class="fa-solid fa-id-card" style="color:#2563eb;width:16px;"></i> CPF:</strong> ${escapeHtml(currentUser.cpf || "Não informado")}</div>
+          <div><strong><i class="fa-solid fa-location-dot" style="color:#2563eb;width:16px;"></i> Endereço:</strong> ${escapeHtml(endStr || "Não informado")}</div>
+          ${currentUser.cep ? `<div><strong><i class="fa-solid fa-map-pin" style="color:#2563eb;width:16px;"></i> CEP:</strong> ${escapeHtml(currentUser.cep)}</div>` : ""}
+        `;
+      } else {
+        profileDetailsCard.innerHTML = "";
+      }
+    }
   }
 
   function openInfoModal(type) {
@@ -2375,6 +2391,46 @@
       });
     }
 
+    // Máscaras e auto-preenchimento de CEP no cadastro do app
+    const regTelEl = document.getElementById("regTelefone");
+    const regCpfEl = document.getElementById("regCpf");
+    const regCepEl = document.getElementById("regCep");
+    if (regTelEl) {
+      regTelEl.addEventListener("input", (e) => {
+        const d = e.target.value.replace(/\D/g, "").slice(0, 11);
+        if (d.length > 6) e.target.value = `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+        else if (d.length > 2) e.target.value = `(${d.slice(0, 2)}) ${d.slice(2)}`;
+        else e.target.value = d;
+      });
+    }
+    if (regCpfEl) {
+      regCpfEl.addEventListener("input", (e) => {
+        const d = e.target.value.replace(/\D/g, "").slice(0, 11);
+        if (d.length > 9) e.target.value = `${d.slice(0, 3)}.${d.slice(3, 6)}.${d.slice(6, 9)}-${d.slice(9)}`;
+        else if (d.length > 6) e.target.value = `${d.slice(0, 3)}.${d.slice(3, 6)}.${d.slice(6)}`;
+        else if (d.length > 3) e.target.value = `${d.slice(0, 3)}.${d.slice(3)}`;
+        else e.target.value = d;
+      });
+    }
+    if (regCepEl) {
+      regCepEl.addEventListener("input", async (e) => {
+        const d = e.target.value.replace(/\D/g, "").slice(0, 8);
+        e.target.value = d.length > 5 ? `${d.slice(0, 5)}-${d.slice(5)}` : d;
+        if (d.length === 8) {
+          try {
+            const r = await fetch(`https://viacep.com.br/ws/${d}/json/`);
+            const v = await r.json();
+            if (v && !v.erro) {
+              if (document.getElementById("regRua") && v.logradouro) document.getElementById("regRua").value = v.logradouro;
+              if (document.getElementById("regBairro") && v.bairro) document.getElementById("regBairro").value = v.bairro;
+              if (document.getElementById("regCidade") && v.localidade) document.getElementById("regCidade").value = v.localidade;
+              if (document.getElementById("regEstado") && v.uf) document.getElementById("regEstado").value = v.uf;
+            }
+          } catch (_) {}
+        }
+      });
+    }
+
     // Submit Cadastro
     if (appRegisterForm) {
       appRegisterForm.addEventListener("submit", async (e) => {
@@ -2383,6 +2439,15 @@
         const sobrenome = document.getElementById("regSobrenome").value.trim();
         const email = document.getElementById("regEmail").value.trim();
         const telefone = document.getElementById("regTelefone").value.trim();
+        const cpf = (document.getElementById("regCpf")?.value || "").trim();
+        const dataNascimento = (document.getElementById("regDataNascimento")?.value || "").trim();
+        const cep = (document.getElementById("regCep")?.value || "").trim();
+        const estado = (document.getElementById("regEstado")?.value || "").trim().toUpperCase();
+        const rua = (document.getElementById("regRua")?.value || "").trim();
+        const numero = (document.getElementById("regNumero")?.value || "").trim();
+        const bairro = (document.getElementById("regBairro")?.value || "").trim();
+        const cidade = (document.getElementById("regCidade")?.value || "").trim();
+        const complemento = (document.getElementById("regComplemento")?.value || "").trim();
         const senha = document.getElementById("regSenha").value;
         const confirma = document.getElementById("regConfirmaSenha").value;
 
@@ -2397,20 +2462,24 @@
           return;
         }
 
-        registerError.textContent = "Criando conta...";
+        registerError.textContent = "Salvando cadastro no banco da nuvem...";
         registerError.style.color = "#475569";
 
         try {
           const base = await resolveApiBase();
-          const res = await fetch(`${base.replace(/\/$/, "")}/cliente/cadastro`, {
+          const res = await fetch(`${base.replace(/\/$/, "")}/api/app/clientes/cadastro`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ nome, sobrenome, email, telefone, senha })
+            body: JSON.stringify({
+              nome, sobrenome, email, telefone, cpf, dataNascimento,
+              cep, estado, rua, numero, bairro, cidade, complemento,
+              senha, plataforma: "Android APK", versaoApp: typeof getEffectiveAppVersion === "function" ? getEffectiveAppVersion() : ""
+            })
           });
           const data = await res.json();
 
           if (res.ok && data.sucesso) {
-            registerError.textContent = "Conta salva no banco! Entrando...";
+            registerError.textContent = "Conta criada e salva na tabela do app!";
             registerError.style.color = "#16a34a";
 
             let token = data.token || "";
@@ -2426,12 +2495,21 @@
               clienteId = loginData.id || clienteId;
             }
 
+            const cliSalvo = data.cliente || {};
             saveUser({
               id: clienteId,
               token,
-              nome: data.nome || nome,
-              sobrenome: data.sobrenome || sobrenome,
-              email: data.email || email
+              nome: cliSalvo.nome || nome,
+              sobrenome: cliSalvo.sobrenome || sobrenome,
+              email: cliSalvo.email || email,
+              telefone: cliSalvo.telefone || telefone,
+              cpf: cliSalvo.cpf || cpf,
+              cep: cliSalvo.cep || cep,
+              rua: cliSalvo.rua || rua,
+              numero: cliSalvo.numero || numero,
+              bairro: cliSalvo.bairro || bairro,
+              cidade: cliSalvo.cidade || cidade,
+              estado: cliSalvo.estado || estado
             });
 
             setTimeout(() => {

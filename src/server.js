@@ -435,6 +435,31 @@ async function garantirTabelas() {
     )
   `);
 
+  // Tabela exclusiva para clientes cadastrados pelo Aplicativo Mobile (Nuvem)
+  await connection.execute(`
+    CREATE TABLE IF NOT EXISTS clientes_app (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      cliente_id INT NULL,
+      nome VARCHAR(120) NOT NULL,
+      sobrenome VARCHAR(120),
+      email VARCHAR(150) NOT NULL UNIQUE,
+      telefone VARCHAR(40),
+      cpf VARCHAR(120),
+      data_nascimento DATE NULL,
+      cep VARCHAR(20),
+      rua VARCHAR(160),
+      numero VARCHAR(30),
+      complemento VARCHAR(100),
+      bairro VARCHAR(100),
+      cidade VARCHAR(100),
+      estado VARCHAR(40),
+      plataforma VARCHAR(40) DEFAULT 'Android APK',
+      versao_app VARCHAR(30) DEFAULT '',
+      criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      atualizado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    )
+  `);
+
   // Tabela para Campanhas de IA
   await connection.execute(`
     CREATE TABLE IF NOT EXISTS campanhas_ia (
@@ -4225,6 +4250,8 @@ app.put("/api/produtos/:id", autenticarAdminFlexivel, async (req, res) => {
           skuFinal,
           nomeDetalhes || null,
           categoria || "outros",
+
+          
           subcategoria || null,
           extrairPrecoNumero(precoAntigo) || null,
           extrairPrecoNumero(precoAtual),
@@ -4504,6 +4531,136 @@ app.post("/cliente/cadastro", upload.single("foto"), async (req, res) => {
   } catch (error) {
     console.error("Erro no cadastro cliente:", error.message);
     res.status(500).json({ sucesso: false, mensagem: "Erro no servidor!" });
+  }
+});
+
+// Cadastro exclusivo de clientes pelo App Mobile (salva em clientes_app e clientes)
+app.post("/api/app/clientes/cadastro", async (req, res) => {
+  try {
+    function safe(v) {
+      return (v === undefined || v === "") ? null : String(v).trim();
+    }
+    const {
+      nome, sobrenome, email, telefone, senha,
+      rua, bairro, numero, complemento, estado, cidade, cep, dataNascimento, cpf,
+      plataforma, versaoApp
+    } = req.body || {};
+
+    if (!safe(nome) || !safe(email) || !safe(senha)) {
+      return res.status(400).json({ sucesso: false, mensagem: "Nome, e-mail e senha são obrigatórios." });
+    }
+
+    const cleanEmail = String(email).trim().toLowerCase();
+    const hash = await bcrypt.hash(String(senha), 10);
+    const cpfCriptografado = safe(cpf) ? encryptCPF(safe(cpf)) : null;
+
+    const connection = await createDbConnection();
+
+    const [existing] = await connection.execute(
+      "SELECT id FROM clientes WHERE LOWER(TRIM(email)) = ? LIMIT 1",
+      [cleanEmail]
+    );
+    if (existing && existing.length > 0) {
+      await connection.end();
+      return res.status(409).json({ sucesso: false, mensagem: "Este e-mail já está cadastrado." });
+    }
+
+    const [resCliente] = await connection.execute(
+      "INSERT INTO clientes (nome, sobrenome, email, telefone, cpf, senha_hash, rua, bairro, numero, complemento, estado, cidade, cep, data_nascimento) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      [safe(nome), safe(sobrenome), cleanEmail, safe(telefone), cpfCriptografado, hash, safe(rua), safe(bairro), safe(numero), safe(complemento), safe(estado), safe(cidade), safe(cep), safe(dataNascimento)]
+    );
+
+    const clienteId = resCliente && resCliente.insertId ? resCliente.insertId : null;
+
+    await connection.execute(
+      `INSERT INTO clientes_app
+       (cliente_id, nome, sobrenome, email, telefone, cpf, data_nascimento, cep, rua, numero, complemento, bairro, cidade, estado, plataforma, versao_app)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+       ON DUPLICATE KEY UPDATE
+       cliente_id = VALUES(cliente_id), nome = VALUES(nome), sobrenome = VALUES(sobrenome),
+       telefone = VALUES(telefone), cpf = VALUES(cpf), data_nascimento = VALUES(data_nascimento),
+       cep = VALUES(cep), rua = VALUES(rua), numero = VALUES(numero), complemento = VALUES(complemento),
+       bairro = VALUES(bairro), cidade = VALUES(cidade), estado = VALUES(estado),
+       plataforma = VALUES(plataforma), versao_app = VALUES(versao_app)`,
+      [
+        clienteId, safe(nome), safe(sobrenome), cleanEmail, safe(telefone), cpfCriptografado,
+        safe(dataNascimento), safe(cep), safe(rua), safe(numero), safe(complemento),
+        safe(bairro), safe(cidade), safe(estado), safe(plataforma) || "Android APK", safe(versaoApp) || ""
+      ]
+    );
+
+    await connection.end();
+
+    const token = clienteId
+      ? jwt.sign({ id: clienteId, email: cleanEmail, role: "cliente" }, SECRET, { expiresIn: "7d" })
+      : "";
+
+    return res.status(201).json({
+      sucesso: true,
+      mensagem: "Cadastro realizado no banco do app com sucesso!",
+      id: clienteId,
+      token,
+      cliente: {
+        id: clienteId,
+        nome: safe(nome) || "",
+        sobrenome: safe(sobrenome) || "",
+        email: cleanEmail,
+        telefone: safe(telefone) || "",
+        cpf: safe(cpf) || "",
+        dataNascimento: safe(dataNascimento) || "",
+        cep: safe(cep) || "",
+        rua: safe(rua) || "",
+        numero: safe(numero) || "",
+        complemento: safe(complemento) || "",
+        bairro: safe(bairro) || "",
+        cidade: safe(cidade) || "",
+        estado: safe(estado) || "",
+        plataforma: safe(plataforma) || "Android APK",
+        versaoApp: safe(versaoApp) || ""
+      }
+    });
+  } catch (error) {
+    console.error("Erro no cadastro pelo app:", error.message);
+    return res.status(500).json({ sucesso: false, mensagem: "Erro ao cadastrar cliente pelo app." });
+  }
+});
+
+// Listar clientes cadastrados pelo App (tabela clientes_app)
+app.get("/api/app/clientes", async (req, res) => {
+  try {
+    const connection = await createDbConnection();
+    const [rows] = await connection.execute("SELECT * FROM clientes_app ORDER BY criado_em DESC");
+    await connection.end();
+
+    const clientes = (rows || []).map(r => {
+      let cpfDec = "";
+      try { cpfDec = r.cpf ? decryptCPF(r.cpf) : ""; } catch (_) {}
+      return {
+        id: r.id,
+        clienteId: r.cliente_id,
+        nome: r.nome,
+        sobrenome: r.sobrenome,
+        email: r.email,
+        telefone: r.telefone,
+        cpf: cpfDec,
+        dataNascimento: r.data_nascimento,
+        cep: r.cep,
+        rua: r.rua,
+        numero: r.numero,
+        complemento: r.complemento,
+        bairro: r.bairro,
+        cidade: r.cidade,
+        estado: r.estado,
+        plataforma: r.plataforma,
+        versaoApp: r.versao_app,
+        criadoEm: r.criado_em
+      };
+    });
+
+    return res.json({ sucesso: true, total: clientes.length, clientes });
+  } catch (error) {
+    console.error("Erro ao listar clientes_app:", error.message);
+    return res.status(500).json({ sucesso: false, mensagem: "Erro ao listar clientes do app." });
   }
 });
 
