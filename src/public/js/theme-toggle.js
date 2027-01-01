@@ -1,3 +1,5 @@
+
+
 (function () {
   "use strict";
 
@@ -31,8 +33,13 @@
       if (header) {
         btn.classList.add("in-header");
         const cartIcon = header.querySelector(".cart-icon");
-        if (cartIcon && cartIcon.parentNode === header) {
-          header.insertBefore(btn, cartIcon);
+        if (cartIcon && cartIcon.parentNode) {
+          const wrap = document.createElement("div");
+          wrap.className = "mix-header-right-group";
+          wrap.style.cssText = "display:inline-flex;align-items:center;gap:10px;flex-shrink:0;";
+          cartIcon.parentNode.insertBefore(wrap, cartIcon);
+          wrap.appendChild(btn);
+          wrap.appendChild(cartIcon);
         } else {
           header.appendChild(btn);
         }
