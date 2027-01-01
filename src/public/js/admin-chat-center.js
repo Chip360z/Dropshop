@@ -467,10 +467,10 @@
         `;
       }
 
-      const isFromApp = /\[Via App\]|Atendimento App/i.test(String(c.name || '') + ' ' + String(c.lastMessagePreview || ''));
+      const isFromApp = /\[Via App\]|Via App|App Mobile|Atendimento App|📱/i.test(String(c.name || '') + ' ' + String(c.lastMessagePreview || '')) || c.origem === 'app';
       const originBadge = isFromApp
-        ? `<span style="background:rgba(16,185,129,0.18);color:#34d399;border:1px solid rgba(16,185,129,0.35);padding:1px 6px;border-radius:8px;font-size:0.68rem;font-weight:700;margin-left:4px;">📱 App</span>`
-        : '';
+        ? `<span title="Conversa vinda do Aplicativo / Celular" style="background:rgba(16,185,129,0.16);color:#34d399;border:1px solid rgba(16,185,129,0.35);padding:1px 6px;border-radius:8px;font-size:0.68rem;font-weight:700;margin-left:4px;display:inline-flex;align-items:center;gap:4px;"><i class="fa-solid fa-mobile-screen-button"></i> Celular</span>`
+        : `<span title="Conversa vinda do Site / Computador" style="background:rgba(56,189,248,0.14);color:#38bdf8;border:1px solid rgba(56,189,248,0.32);padding:1px 6px;border-radius:8px;font-size:0.68rem;font-weight:700;margin-left:4px;display:inline-flex;align-items:center;gap:4px;"><i class="fa-solid fa-desktop"></i> Site</span>`;
 
       return `
         <div class="conv-item ${isSelected ? 'active' : ''}" data-id="${c.id}">
