@@ -1,5 +1,7 @@
 /* ==========================================================================
-   MIX-PROMOÇÃO — TEMA DARK PREMIUM (mesma paleta de Ajuda & Termos)
+   MIX-PROMOÇÃO — TEMA DARK PADRÃO + BOTÃO DARK / CLARO
+   Ativo por padrão (html:not(.theme-light)). Quando html.theme-light estiver ativo,
+   o site exibe o tema claro original.
    ========================================================================== */
 
 :root {
@@ -10,140 +12,219 @@
   --mix-dark-cyan: #00d0ff;
   --mix-dark-teal: #00f0c6;
   --mix-dark-text: #f1f5f9;
-  --mix-dark-muted: #94a3b8;
+  --mix-dark-muted: #cbd5e1;
 }
 
-body {
+html:not(.theme-light) body {
   background: radial-gradient(circle at 50% 0%, #0d2240 0%, #060f1e 48%, #040914 100%) !important;
   color: var(--mix-dark-text) !important;
 }
 
-main,
-section,
-.vitrine-container,
-.produtos-container,
-.loja-container,
-.carrossel-wrapper {
+html:not(.theme-light) main,
+html:not(.theme-light) section,
+html:not(.theme-light) .vitrine-container,
+html:not(.theme-light) .produtos-container,
+html:not(.theme-light) .loja-container,
+html:not(.theme-light) .carrossel-wrapper,
+html:not(.theme-light) .produto-page,
+html:not(.theme-light) .carrinho-page {
   background-color: transparent !important;
   color: var(--mix-dark-text);
 }
 
 /* Cabeçalho e Menus */
-.site-header {
+html:not(.theme-light) .site-header {
   background: rgba(6, 15, 30, 0.94) !important;
   border-bottom: 1px solid var(--mix-dark-border) !important;
   backdrop-filter: blur(12px);
 }
 
-.barra-busca,
-.filtros-barra,
-.filtros-loja,
-.search-bar,
-.categorias-barra {
+html:not(.theme-light) .barra-busca,
+html:not(.theme-light) .filtros-barra,
+html:not(.theme-light) .filtros-loja,
+html:not(.theme-light) .search-bar,
+html:not(.theme-light) .categorias-barra {
   background: var(--mix-dark-surface) !important;
   border-color: var(--mix-dark-border) !important;
   color: var(--mix-dark-text) !important;
 }
 
-.barra-busca input,
-.filtros-loja select,
-.filtros-loja input {
+html:not(.theme-light) .barra-busca input,
+html:not(.theme-light) .filtros-loja select,
+html:not(.theme-light) .filtros-loja input {
   background: #081326 !important;
   color: #f8fafc !important;
   border: 1px solid var(--mix-dark-border) !important;
 }
 
-/* Cards de Produtos e Vitrine */
-.card-produto,
-.produto-card,
-.carrossel-card-modern {
+/* Cards de Produtos, Carrinho e Detalhes */
+html:not(.theme-light) .card-produto,
+html:not(.theme-light) .produto-card,
+html:not(.theme-light) .carrossel-card-modern,
+html:not(.theme-light) .produto-detalhe-card,
+html:not(.theme-light) .avaliacoes-container,
+html:not(.theme-light) .comentario-card,
+html:not(.theme-light) .resumo-card,
+html:not(.theme-light) .carrinho-card,
+html:not(.theme-light) .item-carrinho {
   background: linear-gradient(180deg, #10203a 0%, #0b172c 100%) !important;
-  border: 1px solid rgba(0, 208, 255, 0.2) !important;
+  border: 1px solid rgba(0, 208, 255, 0.22) !important;
   color: #f1f5f9 !important;
   box-shadow: 0 12px 32px rgba(2, 8, 23, 0.55) !important;
 }
 
-.card-produto:hover,
-.produto-card:hover,
-.carrossel-card-modern:hover {
+html:not(.theme-light) .card-produto:hover,
+html:not(.theme-light) .produto-card:hover,
+html:not(.theme-light) .carrossel-card-modern:hover {
   border-color: rgba(0, 208, 255, 0.55) !important;
   box-shadow: 0 16px 38px rgba(0, 208, 255, 0.16) !important;
 }
 
-.card-produto h3,
-.produto-card h3,
-.card-produto-info h3 {
-  color: #f8fafc !important;
+html:not(.theme-light) .card-produto h3,
+html:not(.theme-light) .produto-card h3,
+html:not(.theme-light) .card-produto-info h3,
+html:not(.theme-light) .card-produto-info h2,
+html:not(.theme-light) .produto-info h1,
+html:not(.theme-light) .produto-info h2,
+html:not(.theme-light) .resumo-card h2,
+html:not(.theme-light) .resumo-card h3,
+html:not(.theme-light) .item-carrinho h3 {
+  color: #ffffff !important;
 }
 
-.card-imagem-container,
-.produto-imagem-wrap {
+html:not(.theme-light) .card-imagem-container,
+html:not(.theme-light) .produto-imagem-wrap {
   background: #ffffff !important;
   border-radius: 12px;
 }
 
-.card-condicoes-pro,
-.condicoes-pagamento {
-  background: rgba(6, 15, 30, 0.72) !important;
-  border: 1px solid rgba(0, 208, 255, 0.16) !important;
-  color: #cbd5e1 !important;
+/* Contraste alto para parcelas, PIX e textos dentro dos cards */
+html:not(.theme-light) .card-condicoes-pro,
+html:not(.theme-light) .condicoes-pagamento {
+  background: rgba(8, 19, 38, 0.85) !important;
+  border: 1px solid rgba(0, 208, 255, 0.2) !important;
+  color: #e2e8f0 !important;
 }
 
-.card-sku-tag {
-  background: rgba(0, 208, 255, 0.12) !important;
-  color: #7dd3fc !important;
-  border: 1px solid rgba(0, 208, 255, 0.25) !important;
+html:not(.theme-light) .card-condicoes-pro .condicao-item,
+html:not(.theme-light) .card-condicoes-pro .condicao-item span {
+  color: #e2e8f0 !important;
 }
 
-.preco,
-.produto-preco {
+html:not(.theme-light) .card-condicoes-pro .condicao-item strong {
+  color: #ffffff !important;
+}
+
+html:not(.theme-light) .card-condicoes-pro .condicao-item.pix,
+html:not(.theme-light) .card-condicoes-pro .condicao-item.pix span {
+  color: #a7f3d0 !important;
+}
+
+html:not(.theme-light) .card-condicoes-pro .condicao-item.pix strong {
   color: #34d399 !important;
 }
 
-.preco-antigo {
+html:not(.theme-light) .card-condicoes-pro .pix-tag {
+  background: #10b981 !important;
+  color: #042f2e !important;
+  font-weight: 800 !important;
+}
+
+html:not(.theme-light) .card-sku-tag {
+  background: rgba(0, 208, 255, 0.14) !important;
+  color: #7dd3fc !important;
+  border: 1px solid rgba(0, 208, 255, 0.28) !important;
+}
+
+html:not(.theme-light) .card-sku-tag strong {
+  color: #e0f2fe !important;
+}
+
+html:not(.theme-light) .preco,
+html:not(.theme-light) .produto-preco {
+  color: #34d399 !important;
+}
+
+html:not(.theme-light) .preco-antigo {
   color: #94a3b8 !important;
 }
 
-.btn-detalhes,
-.btn-comprar {
+html:not(.theme-light) .btn-detalhes,
+html:not(.theme-light) .btn-comprar {
   background: linear-gradient(135deg, #0284c7, #00b4d8) !important;
   color: #ffffff !important;
   border: none !important;
 }
 
 /* Carrossel em Destaque / Frete Grátis */
-.carrossel-container {
+html:not(.theme-light) .carrossel-container {
   background: linear-gradient(135deg, #091529 0%, #0d213f 50%, #071326 100%) !important;
   border: 1px solid rgba(0, 208, 255, 0.22) !important;
 }
 
-.carrossel-container::before {
+html:not(.theme-light) .carrossel-container::before {
   background: linear-gradient(to right, #091529, transparent) !important;
 }
 
-.carrossel-container::after {
+html:not(.theme-light) .carrossel-container::after {
   background: linear-gradient(to left, #071326, transparent) !important;
 }
 
 /* Benefícios / Selos */
-.beneficio-card,
-.info-card,
-.trust-card,
-.feature-card {
+html:not(.theme-light) .beneficio-card,
+html:not(.theme-light) .info-card,
+html:not(.theme-light) .trust-card,
+html:not(.theme-light) .feature-card {
   background: var(--mix-dark-card) !important;
   border: 1px solid var(--mix-dark-border) !important;
   color: var(--mix-dark-text) !important;
 }
 
-.beneficio-card p,
-.info-card p,
-.section-subtitle {
-  color: var(--mix-dark-muted) !important;
+html:not(.theme-light) .beneficio-card p,
+html:not(.theme-light) .info-card p,
+html:not(.theme-light) .section-subtitle,
+html:not(.theme-light) .produto-descricao,
+html:not(.theme-light) .resumo-linha {
+  color: #cbd5e1 !important;
 }
 
 /* Títulos de Seção */
-.section-title,
-.vitrine-titulo h2,
-.produtos-header h2 {
+html:not(.theme-light) .section-title,
+html:not(.theme-light) .vitrine-titulo h2,
+html:not(.theme-light) .produtos-header h2 {
   color: #ffffff !important;
+}
+
+/* Botão Flutuante de Alternância Tema Dark / Tema Claro */
+.mix-theme-toggle-btn {
+  position: fixed;
+  right: 18px;
+  bottom: 84px;
+  z-index: 9990;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 208, 255, 0.45);
+  background: rgba(12, 26, 48, 0.92);
+  color: #f8fafc;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+}
+
+.mix-theme-toggle-btn:hover {
+  transform: translateY(-2px);
+  border-color: #00d0ff;
+}
+
+html.theme-light .mix-theme-toggle-btn {
+  background: rgba(255, 255, 255, 0.95);
+  color: #0f172a;
+  border-color: #cbd5e1;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.15);
 }
