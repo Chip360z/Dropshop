@@ -1093,7 +1093,19 @@ body {
   margin-top: auto;
   padding-top: 8px;
   display: flex;
-  gap: 6px;
+  gap: 5px;
+  width: 100%;
+  min-width: 0;
+}
+
+.product-actions .btn-primary,
+.product-actions .btn-secondary {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 6px;
+  font-size: 0.74rem;
+  gap: 4px;
+  white-space: nowrap;
 }
 
 .btn-primary {

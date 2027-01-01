@@ -1,4 +1,4 @@
-const CACHE_NAME = "mix-promocao-pwa-v1.0.60";
+const CACHE_NAME = "mix-promocao-pwa-v1.0.61";
 const CORE_ASSETS = [
   "./",
   "./index.html",

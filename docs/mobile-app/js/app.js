@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "V1.0.60";
+  const APP_VERSION = "V1.0.61";
   const CACHE_KEY = "mix_app_produtos_cache";
   const CART_KEY = "mix_app_carrinho";
   const API_OVERRIDE_KEY = "mix_app_api_url";
@@ -2535,7 +2535,7 @@
     }
 
     setTimeout(schedulePromoNotifications, 18000);
-    setInterval(schedulePromoNotifications, 90000);
+    setInterval(schedulePromoNotifications, 300000);
 
     if (closeServerModal && serverModal) {
       closeServerModal.addEventListener("click", () => serverModal.classList.remove("open"));
@@ -2670,7 +2670,7 @@
     }
 
     setTimeout(showAppCouponNotification, 8000);
-    setInterval(showAppCouponNotification, 45000);
+    setInterval(showAppCouponNotification, 300000);
 
     const minSplashTime = new Promise((resolve) => setTimeout(resolve, 1600));
     Promise.all([syncCatalog(), minSplashTime]).then(() => {
