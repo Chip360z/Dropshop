@@ -240,15 +240,6 @@ document.addEventListener('DOMContentLoaded', function () {
             <li><a href="${rootPath}admin-avaliacoes.html" class="drawer-nav-card"><i class="fa-solid fa-star"></i> <span>Moderação de Avaliações</span></a></li>
             <li><a href="${rootPath}admin-banco-dados.html" class="drawer-nav-card"><i class="fa-solid fa-database"></i> <span>Banco de Dados & Nuvem</span></a></li>
           </ul>
-
-          <span class="drawer-menu-title"><i class="fa-solid fa-store"></i> Navegação da Loja</span>
-          <ul class="drawer-nav-list">
-            <li><a href="${rootPath}index.html"><i class="fa-solid fa-house"></i> Início da Loja</a></li>
-            <li><a href="${rootPath}loja.html"><i class="fa-solid fa-store"></i> Nossa Loja</a></li>
-            <li><a href="${rootPath}QuemSomos.html"><i class="fa-solid fa-circle-info"></i> Sobre Nós</a></li>
-            <li><a href="${rootPath}termos-de-servico.html"><i class="fa-solid fa-file-contract"></i> Termos de Serviço</a></li>
-            <li><a href="${rootPath}ajuda.html"><i class="fa-solid fa-circle-question"></i> Ajuda & Suporte</a></li>
-          </ul>
         `;
 
         acessoContaHtml = `
@@ -382,8 +373,13 @@ document.addEventListener('DOMContentLoaded', function () {
         ];
         keys.forEach(k => { try { localStorage.removeItem(k); } catch(err){} });
         try { sessionStorage.clear(); } catch(err){}
+        const isDesktopExe = (navigator.userAgent && navigator.userAgent.indexOf('MixPromocaoAdminDesktop') !== -1) || window.mixDesktopApp === true;
         const isHtmlDir = window.location.pathname.includes('/html/');
-        window.location.href = isHtmlDir ? '../index.html?deslogar=1' : './index.html?deslogar=1';
+        if (isDesktopExe) {
+          window.location.href = isHtmlDir ? '../admin-login.html?deslogar=1' : './admin-login.html?deslogar=1';
+        } else {
+          window.location.href = isHtmlDir ? '../index.html?deslogar=1' : './index.html?deslogar=1';
+        }
       });
     }
 

@@ -68,7 +68,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const btnExit = document.getElementById("btnExitHeader");
   if (btnExit) {
     btnExit.addEventListener("click", () => {
-      window.location.href = "./index.html?deslogar=1";
+      const isDesktopExe = (navigator.userAgent && navigator.userAgent.indexOf("MixPromocaoAdminDesktop") !== -1) || window.mixDesktopApp === true;
+      window.location.href = isDesktopExe ? "./admin-login.html?deslogar=1" : "./index.html?deslogar=1";
     });
   }
 

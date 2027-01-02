@@ -125,8 +125,13 @@ document.addEventListener("DOMContentLoaded", () => {
       });
       try { sessionStorage.clear(); } catch(err){}
 
+      const isDesktopExe = (navigator.userAgent && navigator.userAgent.indexOf('MixPromocaoAdminDesktop') !== -1) || window.mixDesktopApp === true;
       const isHtmlDir = window.location.pathname.includes('/html/');
-      window.location.href = isHtmlDir ? 'index.html?deslogar=1' : './index.html?deslogar=1';
+      if (isDesktopExe) {
+        window.location.href = isHtmlDir ? '../admin-login.html?deslogar=1' : './admin-login.html?deslogar=1';
+      } else {
+        window.location.href = isHtmlDir ? 'index.html?deslogar=1' : './index.html?deslogar=1';
+      }
     }
 
     // Garante que os widgets de usuário e logout estejam no header antes do carrinho

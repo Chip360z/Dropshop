@@ -218,9 +218,14 @@ async function criarJanelaAdmin() {
   });
 
   mainWindow.webContents.on("will-navigate", (event, url) => {
-    if ((url.startsWith(`http://localhost:${SERVER_PORT}`) || url.startsWith(`http://127.0.0.1:${SERVER_PORT}`)) && !ehRotaAdmin(url)) {
+    const isLocalServer = url.startsWith(`http://localhost:${SERVER_PORT}`) || url.startsWith(`http://127.0.0.1:${SERVER_PORT}`);
+    if (isLocalServer && !ehRotaAdmin(url)) {
       event.preventDefault();
-      shell.openExternal(url);
+      if (url.includes("deslogar=") || url.includes("logout=") || url.endsWith("/index.html") || url === `http://localhost:${SERVER_PORT}/`) {
+        mainWindow.loadURL(`${ADMIN_START_URL}?deslogar=1`);
+      } else {
+        shell.openExternal(url);
+      }
     }
   });
 
