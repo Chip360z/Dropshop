@@ -247,6 +247,9 @@
             <p>Envie cada produto individualmente com copy própria da IA, ou dispare todos os 5 sequencialmente (um de cada vez com intervalo):</p>
           </div>
           <div class="section-headline-actions">
+            <button type="button" class="btn-headline-action" id="btnAdicionarProdutosWpp" style="background: linear-gradient(135deg, #2563eb, #0284c7); color: #ffffff; border-color: rgba(56,189,248,0.45);" title="Escolher e adicionar produtos do catálogo para enviar no grupo de ofertas do WhatsApp">
+              <i class="fa-solid fa-plus"></i> Adicionar Produtos
+            </button>
             <button type="button" class="btn-headline-action" id="btnSortearCincoProdutos" title="Recarregar ou sortear 5 ofertas da loja">
               <i class="fa-solid fa-arrows-rotate"></i> Recarregar Produtos
             </button>
@@ -378,8 +381,11 @@
               <!-- Aviso de Criptografia -->
               <div class="wpp-encryption-notice">
                 <i class="fa-solid fa-lock"></i>
-                <span>As mensagens são protegidas com a criptografia de ponta a ponta oficial da MIX-PROMOÇÃO.</span>
+                <span id="mockupEncryptionText">As mensagens são protegidas com a criptografia de ponta a ponta oficial da MIX-PROMOÇÃO.</span>
               </div>
+
+              <!-- Mensagens reais do grupo selecionado em tempo real -->
+              <div id="mockupLiveGroupFeed" style="display:none; flex-direction:column; gap:8px; margin-bottom:10px;"></div>
 
               <!-- Balão de Mensagem da Loja -->
               <div class="wpp-message-bubble incoming" id="wppMessageBubble">
@@ -573,6 +579,53 @@
               <button type="button" class="btn-input-action" id="btnTestarLinkGrupoVip" title="Abrir e Testar Link">
                 <i class="fa-solid fa-arrow-up-right-from-square"></i> Testar
               </button>
+            </div>
+          </div>
+
+          <!-- API/Gateway Automático (Foto + Texto sem Ctrl+V) -->
+          <div class="control-box">
+            <label for="inputWppApiWebhookUrl"><i class="fa-solid fa-plug-circle-bolt"></i> URL API / Gateway WhatsApp (Envio 100% Automático Foto+Texto):</label>
+            <input type="url" id="inputWppApiWebhookUrl" class="wpp-input-dark" placeholder="Ex: https://sua-api.com/message/sendMedia/instancia" />
+          </div>
+
+          <div class="control-box">
+            <label for="inputWppGrupoId"><i class="fa-solid fa-hashtag"></i> ID do Grupo / Destino (ex: 120363...@g.us):</label>
+            <input type="text" id="inputWppGrupoId" class="wpp-input-dark" placeholder="120363000000000000@g.us" />
+          </div>
+
+          <div class="control-box">
+            <label for="inputWppApiToken"><i class="fa-solid fa-key"></i> Token / API Key (Opcional):</label>
+            <div class="input-with-button">
+              <input type="password" id="inputWppApiToken" class="wpp-input-dark" placeholder="Sua chave da Evolution API / Z-API" />
+              <button type="button" class="btn-input-action" id="btnTestarWppApi" title="Salvar e testar conexão com a API do WhatsApp">
+                <i class="fa-solid fa-plug"></i> Testar API
+              </button>
+            </div>
+          </div>
+
+          <!-- Bot Gratuito Integrado (QR Code no seu PC, sem pagar nada) -->
+          <div class="control-box" style="grid-column: 1 / -1; background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(52, 211, 153, 0.35); border-radius: 14px; padding: 14px;">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+              <div>
+                <strong style="color:#34d399; font-size:0.95rem;"><i class="fa-solid fa-qrcode"></i> WhatsApp Grátis Integrado (Sem pagar API, Sem Ctrl+V)</strong>
+                <div id="wppBotStatusTexto" style="font-size:0.82rem; color:#cbd5e1; margin-top:3px;">Status: Verificando...</div>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn-input-action" id="btnConectarWppBotGratis" style="background:linear-gradient(135deg,#10b981,#059669); color:#fff; border:none;">
+                  <i class="fa-solid fa-qrcode"></i> Gerar QR Code Grátis
+                </button>
+                <button type="button" class="btn-input-action" id="btnCarregarGruposWppGratis" style="display:none;">
+                  <i class="fa-solid fa-users"></i> Carregar Meus Grupos
+                </button>
+              </div>
+            </div>
+            <div id="wppBotQrContainer" style="display:none; margin-top:12px; text-align:center;">
+              <img id="wppBotQrImg" src="" alt="QR Code WhatsApp" style="width:210px; height:210px; background:#fff; padding:8px; border-radius:12px;" />
+              <div style="font-size:0.78rem; color:#a7f3d0; margin-top:6px;">Abra o WhatsApp no celular → Aparelhos conectados → Conectar aparelho</div>
+            </div>
+            <div id="wppBotGruposWrap" style="display:none; margin-top:10px;">
+              <label for="selectWppBotGrupo" style="font-size:0.8rem; color:#a7f3d0; font-weight:700;">Selecione o Grupo para Envio Automático:</label>
+              <select id="selectWppBotGrupo" class="wpp-select-dark" style="margin-top:4px;"></select>
             </div>
           </div>
 

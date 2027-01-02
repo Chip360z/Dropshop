@@ -7020,6 +7020,378 @@ Usuário: "${mensagem}"`;
   }
 });
 
+// Proxy de imagem para geração de selo de desconto sem erro de CORS no Canvas
+app.get("/api/proxy-imagem", async (req, res) => {
+  try {
+    const imgUrl = String(req.query.url || "").trim();
+    if (!imgUrl || !/^https?:\/\//i.test(imgUrl)) {
+      return res.status(400).send("URL inválida");
+    }
+    const resp = await axios.get(imgUrl, {
+      responseType: "arraybuffer",
+      timeout: 8000,
+      headers: {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+      }
+    });
+    res.setHeader("Access-Control-Allow-Origin", "*");
+    res.setHeader("Content-Type", resp.headers["content-type"] || "image/jpeg");
+    res.setHeader("Cache-Control", "public, max-age=3600");
+    return res.send(Buffer.from(resp.data));
+  } catch (err) {
+    return res.status(502).send("Erro ao carregar imagem");
+  }
+});
+
+const WPP_CONFIG_FILE = path.join(__dirname, "..", "data", "whatsapp-api-config.json");
+
+function readWppApiConfig() {
+  try {
+    if (fs.existsSync(WPP_CONFIG_FILE)) {
+      return JSON.parse(fs.readFileSync(WPP_CONFIG_FILE, "utf8")) || {};
+    }
+  } catch (_) {}
+  return {};
+}
+
+function writeWppApiConfig(cfg) {
+  const dir = path.dirname(WPP_CONFIG_FILE);
+  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(WPP_CONFIG_FILE, JSON.stringify(cfg, null, 2), "utf8");
+}
+
+app.get("/api/whatsapp/config", (req, res) => {
+  const cfg = readWppApiConfig();
+  return res.json({
+    sucesso: true,
+    apiUrl: cfg.apiUrl || process.env.WHATSAPP_API_URL || "",
+    grupoId: cfg.grupoId || process.env.WHATSAPP_GROUP_ID || "",
+    temToken: Boolean(cfg.apiToken || process.env.WHATSAPP_API_TOKEN)
+  });
+});
+
+app.post("/api/whatsapp/config", express.json(), (req, res) => {
+  try {
+    const atual = readWppApiConfig();
+    const novo = {
+      apiUrl: req.body?.apiUrl !== undefined ? String(req.body.apiUrl).trim() : (atual.apiUrl || ""),
+      grupoId: req.body?.grupoId !== undefined ? String(req.body.grupoId).trim() : (atual.grupoId || ""),
+      apiToken: req.body?.apiToken !== undefined ? String(req.body.apiToken).trim() : (atual.apiToken || "")
+    };
+    writeWppApiConfig(novo);
+    return res.json({ sucesso: true, mensagem: "Configuração da API do WhatsApp salva no servidor!" });
+  } catch (err) {
+    return res.status(500).json({ sucesso: false, mensagem: "Erro ao salvar configuração da API." });
+  }
+});
+
+// ---------------- BOT WHATSAPP GRATUITO INTEGRADO (whatsapp-web.js) ---------------- //
+let wppBotClient = null;
+let wppBotReady = false;
+let wppBotQrDataUrl = "";
+let wppBotStatusTexto = "Desconectado";
+let wppBotInicializando = false;
+
+function carregarModulosWppGratuito() {
+  try {
+    const wweb = require("whatsapp-web.js");
+    const QRCode = require("qrcode");
+    return { wweb, QRCode };
+  } catch (err) {
+    return null;
+  }
+}
+
+app.get("/api/whatsapp/bot/status", (req, res) => {
+  const mods = carregarModulosWppGratuito();
+  return res.json({
+    sucesso: true,
+    instalado: Boolean(mods),
+    conectado: wppBotReady,
+    inicializando: wppBotInicializando,
+    statusTexto: mods ? wppBotStatusTexto : "Instale com: npm install whatsapp-web.js qrcode",
+    qrDataUrl: wppBotReady ? "" : wppBotQrDataUrl
+  });
+});
+
+app.post("/api/whatsapp/bot/conectar", async (req, res) => {
+  const mods = carregarModulosWppGratuito();
+  if (!mods) {
+    return res.status(400).json({
+      sucesso: false,
+      precisaInstalar: true,
+      mensagem: "Para usar grátis no seu PC, rode no terminal do VS Code: npm install whatsapp-web.js qrcode"
+    });
+  }
+
+  if (wppBotReady && wppBotClient) {
+    return res.json({ sucesso: true, conectado: true, statusTexto: "Conectado!" });
+  }
+
+  if (!wppBotInicializando && !wppBotClient) {
+    wppBotInicializando = true;
+    wppBotStatusTexto = "Gerando QR Code...";
+    wppBotQrDataUrl = "";
+    try {
+      const { Client, LocalAuth } = mods.wweb;
+      const candidatosBrowser = [
+        process.env.PUPPETEER_EXECUTABLE_PATH,
+        "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+        "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe",
+        path.join(process.env.LOCALAPPDATA || "", "Google\\Chrome\\Application\\chrome.exe"),
+        "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+        "C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe",
+        "/usr/bin/google-chrome",
+        "/usr/bin/chromium-browser"
+      ].filter(Boolean);
+      const executablePath = candidatosBrowser.find((p) => {
+        try { return fs.existsSync(p); } catch (_) { return false; }
+      });
+
+      wppBotClient = new Client({
+        authStrategy: new LocalAuth({ dataPath: path.join(__dirname, "..", "data", ".wwebjs_auth") }),
+        puppeteer: {
+          headless: true,
+          ...(executablePath ? { executablePath } : {}),
+          args: ["--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage"]
+        }
+      });
+
+      wppBotClient.on("qr", async (qr) => {
+        try {
+          wppBotQrDataUrl = await mods.QRCode.toDataURL(qr);
+          wppBotStatusTexto = "Escaneie o QR Code com seu WhatsApp";
+        } catch (_) {}
+      });
+
+      wppBotClient.on("ready", () => {
+        wppBotReady = true;
+        wppBotInicializando = false;
+        wppBotQrDataUrl = "";
+        wppBotStatusTexto = "Conectado ao WhatsApp (100% Grátis)!";
+      });
+
+      wppBotClient.on("disconnected", () => {
+        wppBotReady = false;
+        wppBotInicializando = false;
+        wppBotClient = null;
+        wppBotStatusTexto = "Desconectado";
+      });
+
+      wppBotClient.initialize().catch((e) => {
+        wppBotInicializando = false;
+        wppBotClient = null;
+        wppBotStatusTexto = "Erro ao iniciar: " + (e?.message || "falha");
+      });
+    } catch (e) {
+      wppBotInicializando = false;
+      wppBotClient = null;
+      return res.status(500).json({ sucesso: false, mensagem: "Erro ao iniciar bot gratuito: " + e.message });
+    }
+  }
+
+  return res.json({
+    sucesso: true,
+    conectado: wppBotReady,
+    statusTexto: wppBotStatusTexto,
+    qrDataUrl: wppBotQrDataUrl
+  });
+});
+
+app.get("/api/whatsapp/bot/grupos", async (req, res) => {
+  if (!wppBotReady || !wppBotClient) {
+    return res.status(400).json({ sucesso: false, mensagem: "Conecte seu WhatsApp pelo QR Code primeiro." });
+  }
+  try {
+    const chats = await wppBotClient.getChats();
+    const grupos = (chats || [])
+      .filter(c => c.isGroup)
+      .map(c => ({ id: c.id?._serialized || "", nome: c.name || "Grupo" }))
+      .filter(g => g.id);
+    return res.json({ sucesso: true, grupos });
+  } catch (err) {
+    return res.status(500).json({ sucesso: false, mensagem: "Erro ao listar grupos: " + err.message });
+  }
+});
+
+app.get("/api/whatsapp/bot/mensagens", async (req, res) => {
+  if (!wppBotReady || !wppBotClient) {
+    return res.json({ sucesso: false, conectado: false, mensagens: [] });
+  }
+  try {
+    const savedCfg = readWppApiConfig();
+    let destino = String(req.query.grupoId || savedCfg.grupoId || process.env.WHATSAPP_GROUP_ID || "").trim();
+    if (!destino) {
+      const chats = await wppBotClient.getChats();
+      const grupos = (chats || []).filter(c => c.isGroup && c.id?._serialized);
+      const preferido = grupos.find(g => /mix|promo|oferta/i.test(g.name || "")) || grupos[0];
+      if (preferido) destino = preferido.id._serialized;
+    }
+    if (!destino) {
+      return res.json({ sucesso: false, conectado: true, mensagens: [] });
+    }
+    const chat = await wppBotClient.getChatById(destino);
+    const msgs = await chat.fetchMessages({ limit: 6 });
+    const mensagens = (msgs || []).map(m => {
+      const ts = m.timestamp ? m.timestamp * 1000 : Date.now();
+      const hora = new Date(ts).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+      return {
+        id: m.id?._serialized || String(ts),
+        fromMe: Boolean(m.fromMe),
+        autor: m.fromMe ? "Você" : (m._data?.notifyName || m.author?.split("@")[0] || "Membro"),
+        body: m.body || "",
+        hasMedia: Boolean(m.hasMedia),
+        hora
+      };
+    });
+    return res.json({
+      sucesso: true,
+      conectado: true,
+      grupo: {
+        id: destino,
+        nome: chat.name || "Grupo",
+        participantes: Array.isArray(chat.participants) ? chat.participants.length : 0
+      },
+      mensagens
+    });
+  } catch (err) {
+    return res.status(500).json({ sucesso: false, conectado: true, mensagens: [], mensagem: err.message });
+  }
+});
+
+// Envio automático de oferta (Foto + Legenda) via Bot Gratuito OU API/Gateway do WhatsApp
+app.post("/api/whatsapp/enviar-oferta", async (req, res) => {
+  try {
+    const {
+      apiUrl,
+      apiToken,
+      grupoId,
+      imagemBase64,
+      imagemUrl,
+      legenda
+    } = req.body || {};
+
+    const savedCfg = readWppApiConfig();
+    const endpoint = String(apiUrl || savedCfg.apiUrl || process.env.WHATSAPP_API_URL || "").trim();
+    const token = String(apiToken || savedCfg.apiToken || process.env.WHATSAPP_API_TOKEN || "").trim();
+    let destino = String(grupoId || savedCfg.grupoId || process.env.WHATSAPP_GROUP_ID || "").trim();
+
+    // 1. Se o Bot Gratuito integrado estiver conectado e não houver URL externa, envia direto grátis!
+    if (wppBotReady && wppBotClient && !endpoint) {
+      if (!destino) {
+        try {
+          const chats = await wppBotClient.getChats();
+          const grupos = (chats || []).filter(c => c.isGroup && c.id?._serialized);
+          const preferido = grupos.find(g => /mix|promo|oferta/i.test(g.name || "")) || grupos[0];
+          if (preferido) destino = preferido.id._serialized;
+        } catch (_) {}
+      }
+      if (!destino) {
+        return res.status(400).json({ sucesso: false, mensagem: "Nenhum grupo encontrado no seu WhatsApp." });
+      }
+      const mods = carregarModulosWppGratuito();
+      if (mods && mods.wweb && mods.wweb.MessageMedia) {
+        let media = null;
+        if (imagemBase64 && imagemBase64.includes("base64,")) {
+          const base64Data = imagemBase64.split("base64,")[1];
+          media = new mods.wweb.MessageMedia("image/png", base64Data, "oferta.png");
+        } else if (imagemUrl) {
+          try {
+            let imgBuf = null;
+            if (/^https?:\/\//i.test(imagemUrl)) {
+              const imgResp = await axios.get(imagemUrl, {
+                responseType: "arraybuffer",
+                timeout: 12000,
+                headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36" }
+              });
+              imgBuf = Buffer.from(imgResp.data);
+            } else {
+              const rel = String(imagemUrl).replace(/^\.?\//, "");
+              const localFile = path.join(__dirname, "public", rel);
+              if (fs.existsSync(localFile)) {
+                imgBuf = fs.readFileSync(localFile);
+              }
+            }
+            if (imgBuf) {
+              const pngBuf = await sharp(imgBuf).png().toBuffer();
+              media = new mods.wweb.MessageMedia("image/png", pngBuf.toString("base64"), "oferta.png");
+            }
+          } catch (imgErr) {
+            console.warn("[WHATSAPP BOT] Falha ao baixar/converter imagem:", imgErr.message);
+          }
+        }
+        if (media) {
+          await wppBotClient.sendMessage(destino, media, { caption: legenda || "" });
+        } else {
+          await wppBotClient.sendMessage(destino, legenda || "");
+        }
+        return res.json({
+          sucesso: true,
+          comFoto: Boolean(media),
+          mensagem: media
+            ? "Oferta (Foto + Legenda) enviada GRÁTIS para o grupo pelo servidor!"
+            : "Mensagem enviada para o grupo (sem foto disponível)."
+        });
+      }
+    }
+
+    if (!endpoint) {
+      return res.status(400).json({
+        sucesso: false,
+        mensagem: "Conecte o WhatsApp Grátis (QR Code) ou configure uma URL API na aba 3."
+      });
+    }
+
+    const headers = { "Content-Type": "application/json" };
+    if (token) {
+      headers["apikey"] = token;
+      headers["Authorization"] = `Bearer ${token}`;
+      headers["Client-Token"] = token;
+    }
+
+    const mediaSrc = imagemBase64 || imagemUrl || "";
+    const isEvolution = /sendMedia/i.test(endpoint);
+    const isZApi = /z-api\.io|send-image/i.test(endpoint);
+
+    let payload;
+    if (isEvolution) {
+      payload = {
+        number: destino,
+        mediatype: "image",
+        mimetype: "image/png",
+        caption: legenda || "",
+        media: mediaSrc.replace(/^data:image\/\w+;base64,/, "")
+      };
+    } else if (isZApi) {
+      payload = {
+        phone: destino,
+        image: mediaSrc,
+        caption: legenda || ""
+      };
+    } else {
+      payload = {
+        groupId: destino,
+        image: mediaSrc,
+        imageUrl: imagemUrl || "",
+        caption: legenda || ""
+      };
+    }
+
+    const resp = await axios.post(endpoint, payload, { headers, timeout: 15000 });
+    return res.json({
+      sucesso: true,
+      mensagem: "Oferta (Foto + Legenda) enviada automaticamente para o grupo do WhatsApp!",
+      resposta: resp.data
+    });
+  } catch (err) {
+    console.error("[WHATSAPP API] Erro no envio automático:", err?.response?.data || err.message);
+    return res.status(500).json({
+      sucesso: false,
+      mensagem: err?.response?.data?.message || err.message || "Falha ao enviar para a API do WhatsApp."
+    });
+  }
+});
+
 // ---------------- MONITORAMENTO AUTOMÁTICO DE LINKS DE FORNECEDORES ---------------- //
 app.post("/api/fornecedor/verificar-links", async (req, res) => {
   try {

@@ -177,6 +177,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const inputNomeGrupoVip = document.getElementById("inputNomeGrupoVip");
   const inputLinkGrupoVip = document.getElementById("inputLinkGrupoVip");
+  const inputWppApiWebhookUrl = document.getElementById("inputWppApiWebhookUrl");
+  const inputWppGrupoId = document.getElementById("inputWppGrupoId");
+  const inputWppApiToken = document.getElementById("inputWppApiToken");
   const toggleAutoAddClientes = document.getElementById("toggleAutoAddClientesBanco");
   const txtStatusAutoAdd = document.getElementById("txtStatusAutoAdd");
 
@@ -185,6 +188,15 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   if (inputLinkGrupoVip) {
     inputLinkGrupoVip.value = localStorage.getItem("mixWppGrupoVipUrl") || DEFAULT_GRUPO_VIP_URL;
+  }
+  if (inputWppApiWebhookUrl) {
+    inputWppApiWebhookUrl.value = localStorage.getItem("mixWppApiWebhookUrl") || "";
+  }
+  if (inputWppGrupoId) {
+    inputWppGrupoId.value = localStorage.getItem("mixWppGrupoId") || "";
+  }
+  if (inputWppApiToken) {
+    inputWppApiToken.value = localStorage.getItem("mixWppApiToken") || "";
   }
   if (toggleAutoAddClientes) {
     toggleAutoAddClientes.checked = localStorage.getItem("mixWppAutoAddClientes") !== "false";
@@ -202,6 +214,213 @@ document.addEventListener("DOMContentLoaded", () => {
     txtStatusAutoAdd.textContent = toggleAutoAddClientes.checked ? "AUTOMAÇÃO ATIVA NO CADASTRO" : "AUTOMAÇÃO PAUSADA";
     txtStatusAutoAdd.style.color = toggleAutoAddClientes.checked ? "var(--wpp-green)" : "#94a3b8";
   }
+
+  const btnTestarWppApi = document.getElementById("btnTestarWppApi");
+  if (btnTestarWppApi) {
+    btnTestarWppApi.addEventListener("click", async () => {
+      const apiUrlVal = inputWppApiWebhookUrl ? inputWppApiWebhookUrl.value.trim() : "";
+      const grupoVal = inputWppGrupoId ? inputWppGrupoId.value.trim() : "";
+      const tokenVal = inputWppApiToken ? inputWppApiToken.value.trim() : "";
+      if (!apiUrlVal) {
+        mostrarToast("error", "Informe a URL da API/Gateway (Evolution API ou Z-API) primeiro.");
+        return;
+      }
+      localStorage.setItem("mixWppApiWebhookUrl", apiUrlVal);
+      localStorage.setItem("mixWppGrupoId", grupoVal);
+      localStorage.setItem("mixWppApiToken", tokenVal);
+      try {
+        await fetch(`${apiBase}/api/whatsapp/config`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ apiUrl: apiUrlVal, grupoId: grupoVal, apiToken: tokenVal })
+        });
+        mostrarToast("success", "✅ API do WhatsApp salva no servidor! Clique em 'Testar no Grupo' para disparar foto + texto.");
+      } catch (_) {
+        mostrarToast("error", "Não foi possível salvar no servidor Node.js.");
+      }
+    });
+  }
+
+  // ===== BOT WHATSAPP GRATUITO INTEGRADO (QR CODE) =====
+  let wppBotConectado = false;
+  let wppBotPolling = null;
+  let wppLiveFeedPolling = null;
+  const wppBotStatusTexto = document.getElementById("wppBotStatusTexto");
+  const btnConectarWppBotGratis = document.getElementById("btnConectarWppBotGratis");
+  const btnCarregarGruposWppGratis = document.getElementById("btnCarregarGruposWppGratis");
+  const wppBotQrContainer = document.getElementById("wppBotQrContainer");
+  const wppBotQrImg = document.getElementById("wppBotQrImg");
+  const wppBotGruposWrap = document.getElementById("wppBotGruposWrap");
+  const selectWppBotGrupo = document.getElementById("selectWppBotGrupo");
+
+  function atualizarCabecalhoMockupGrupo(nomeGrupo, statusSubtitulo) {
+    const nomeFinal = (nomeGrupo && String(nomeGrupo).trim()) ||
+      localStorage.getItem("mixWppGrupoSelecionadoNome") ||
+      (inputNomeGrupoVip && inputNomeGrupoVip.value.trim()) ||
+      "MIX-PROMOÇÃO";
+    const elNome = document.querySelector(".whatsapp-app-header .contact-name");
+    const elStatus = document.getElementById("mockupStatusOnline");
+    const elEncrypt = document.getElementById("mockupEncryptionText");
+    if (elNome) elNome.textContent = nomeFinal;
+    if (elStatus) elStatus.textContent = statusSubtitulo || (wppBotConectado ? "Grupo conectado • Em tempo real" : "online");
+    if (elEncrypt) elEncrypt.textContent = `As mensagens são protegidas com a criptografia de ponta a ponta oficial de ${nomeFinal}.`;
+  }
+
+  function escaparHtmlSimples(str) {
+    return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  async function carregarMensagensGrupoAoVivo() {
+    const feedEl = document.getElementById("mockupLiveGroupFeed");
+    if (!wppBotConectado) {
+      if (feedEl) feedEl.style.display = "none";
+      return;
+    }
+    const grupoId = (selectWppBotGrupo && selectWppBotGrupo.value) ||
+      (inputWppGrupoId && inputWppGrupoId.value.trim()) ||
+      localStorage.getItem("mixWppGrupoId") || "";
+    if (!grupoId) {
+      if (feedEl) feedEl.style.display = "none";
+      return;
+    }
+    try {
+      const r = await fetch(`${apiBase}/api/whatsapp/bot/mensagens?grupoId=${encodeURIComponent(grupoId)}`);
+      if (!r.ok) return;
+      const d = await r.json();
+      if (!d.sucesso) return;
+      if (d.grupo && d.grupo.nome) {
+        const sub = d.grupo.participantes > 0
+          ? `Ao vivo • ${d.grupo.participantes} participantes`
+          : "Grupo conectado • Em tempo real";
+        atualizarCabecalhoMockupGrupo(d.grupo.nome, sub);
+      }
+      if (!feedEl) return;
+      const msgs = Array.isArray(d.mensagens) ? d.mensagens : [];
+      if (msgs.length === 0) {
+        feedEl.style.display = "flex";
+        feedEl.innerHTML = `<div style="text-align:center;font-size:11px;color:#94a3b8;padding:6px 10px;background:rgba(15,23,42,0.55);border-radius:8px;">Nenhuma mensagem recente neste grupo. Envie uma oferta para ver aqui ao vivo!</div>`;
+        return;
+      }
+      feedEl.style.display = "flex";
+      feedEl.innerHTML = msgs.map(m => {
+        const bg = m.fromMe ? "#005c4b" : "#202c33";
+        const align = m.fromMe ? "flex-end" : "flex-start";
+        const mediaTag = m.hasMedia ? `<div style="font-size:11px;color:#6ee7b7;margin-bottom:3px;"><i class="fa-solid fa-image"></i> Mídia enviada no grupo</div>` : "";
+        const textoHtml = m.body ? formatarTextoWhatsAppHtml(m.body) : "";
+        return `
+          <div style="align-self:${align};max-width:88%;background:${bg};color:#e9edef;padding:7px 10px;border-radius:10px;font-size:12px;line-height:1.35;box-shadow:0 1px 2px rgba(0,0,0,0.3);">
+            ${!m.fromMe ? `<div style="font-size:10.5px;font-weight:700;color:#34d399;margin-bottom:2px;">${escaparHtmlSimples(m.autor)}</div>` : ""}
+            ${mediaTag}
+            <div style="word-break:break-word;">${textoHtml}</div>
+            <div style="text-align:right;font-size:10px;color:#94a3b8;margin-top:3px;">${escaparHtmlSimples(m.hora)}${m.fromMe ? ' <i class="fa-solid fa-check-double" style="color:#53bdeb;"></i>' : ""}</div>
+          </div>`;
+      }).join("");
+    } catch (_) {}
+  }
+
+  atualizarCabecalhoMockupGrupo();
+
+  async function atualizarStatusWppBot() {
+    try {
+      const r = await fetch(`${apiBase}/api/whatsapp/bot/status`);
+      if (!r.ok) return;
+      const d = await r.json();
+      wppBotConectado = Boolean(d.conectado);
+      if (wppBotStatusTexto) wppBotStatusTexto.textContent = `Status: ${d.statusTexto || "Desconectado"}`;
+      if (d.qrDataUrl && !d.conectado) {
+        if (wppBotQrImg) wppBotQrImg.src = d.qrDataUrl;
+        if (wppBotQrContainer) wppBotQrContainer.style.display = "block";
+      } else if (wppBotQrContainer) {
+        wppBotQrContainer.style.display = "none";
+      }
+      if (btnCarregarGruposWppGratis) {
+        btnCarregarGruposWppGratis.style.display = d.conectado ? "inline-flex" : "none";
+      }
+      if (d.conectado) {
+        if (wppBotPolling) {
+          clearInterval(wppBotPolling);
+          wppBotPolling = null;
+        }
+        if (selectWppBotGrupo && selectWppBotGrupo.options.length <= 1) {
+          await carregarGruposWppBot();
+        }
+        carregarMensagensGrupoAoVivo();
+        if (!wppLiveFeedPolling) {
+          wppLiveFeedPolling = setInterval(carregarMensagensGrupoAoVivo, 5000);
+        }
+      } else if (wppLiveFeedPolling) {
+        clearInterval(wppLiveFeedPolling);
+        wppLiveFeedPolling = null;
+      }
+    } catch (_) {}
+  }
+
+  async function carregarGruposWppBot() {
+    try {
+      const r = await fetch(`${apiBase}/api/whatsapp/bot/grupos`);
+      const d = await r.json();
+      if (r.ok && d.sucesso && Array.isArray(d.grupos) && selectWppBotGrupo) {
+        let salvo = localStorage.getItem("mixWppGrupoId") || "";
+        if (!salvo && d.grupos.length > 0) {
+          const preferido = d.grupos.find(g => /mix|promo|oferta/i.test(g.nome)) || d.grupos[0];
+          salvo = preferido.id;
+          localStorage.setItem("mixWppGrupoId", salvo);
+          if (inputWppGrupoId) inputWppGrupoId.value = salvo;
+        }
+        selectWppBotGrupo.innerHTML = `<option value="">-- Escolha um grupo --</option>` +
+          d.grupos.map(g => `<option value="${g.id}" ${g.id === salvo ? "selected" : ""}>${g.nome}</option>`).join("");
+        if (wppBotGruposWrap) wppBotGruposWrap.style.display = "block";
+        const grupoAtual = d.grupos.find(g => g.id === salvo);
+        if (grupoAtual) {
+          localStorage.setItem("mixWppGrupoSelecionadoNome", grupoAtual.nome);
+          atualizarCabecalhoMockupGrupo(grupoAtual.nome, "Grupo conectado • Em tempo real");
+          carregarMensagensGrupoAoVivo();
+        }
+      }
+    } catch (_) {}
+  }
+
+  if (selectWppBotGrupo) {
+    selectWppBotGrupo.addEventListener("change", () => {
+      const val = selectWppBotGrupo.value;
+      const opt = selectWppBotGrupo.options[selectWppBotGrupo.selectedIndex];
+      const nomeGrupo = opt && val ? opt.textContent.trim() : "";
+      if (inputWppGrupoId) inputWppGrupoId.value = val;
+      localStorage.setItem("mixWppGrupoId", val);
+      if (nomeGrupo) {
+        localStorage.setItem("mixWppGrupoSelecionadoNome", nomeGrupo);
+        atualizarCabecalhoMockupGrupo(nomeGrupo, "Grupo selecionado • Em tempo real");
+      }
+      carregarMensagensGrupoAoVivo();
+      mostrarToast("success", "Grupo selecionado e exibido em tempo real no mockup!");
+    });
+  }
+
+  if (btnCarregarGruposWppGratis) {
+    btnCarregarGruposWppGratis.addEventListener("click", carregarGruposWppBot);
+  }
+
+  if (btnConectarWppBotGratis) {
+    btnConectarWppBotGratis.addEventListener("click", async () => {
+      try {
+        const r = await fetch(`${apiBase}/api/whatsapp/bot/conectar`, { method: "POST" });
+        const d = await r.json();
+        if (!r.ok) {
+          if (wppBotStatusTexto) wppBotStatusTexto.textContent = d.mensagem || "Erro ao iniciar";
+          mostrarToast("error", d.mensagem || "Instale whatsapp-web.js qrcode no terminal.");
+          return;
+        }
+        atualizarStatusWppBot();
+        if (!wppBotPolling) {
+          wppBotPolling = setInterval(atualizarStatusWppBot, 2500);
+        }
+      } catch (_) {
+        mostrarToast("error", "Servidor Node.js offline.");
+      }
+    });
+  }
+
+  atualizarStatusWppBot();
 
   // Botão Testar Link do Grupo VIP
   const btnTestarLinkGrupoVip = document.getElementById("btnTestarLinkGrupoVip");
@@ -260,6 +479,18 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       localStorage.setItem("mixWppGrupoVipNome", nome);
       localStorage.setItem("mixWppGrupoVipUrl", url);
+      if (inputWppApiWebhookUrl) localStorage.setItem("mixWppApiWebhookUrl", inputWppApiWebhookUrl.value.trim());
+      if (inputWppGrupoId) localStorage.setItem("mixWppGrupoId", inputWppGrupoId.value.trim());
+      if (inputWppApiToken) localStorage.setItem("mixWppApiToken", inputWppApiToken.value.trim());
+      fetch(`${apiBase}/api/whatsapp/config`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          apiUrl: inputWppApiWebhookUrl ? inputWppApiWebhookUrl.value.trim() : "",
+          grupoId: inputWppGrupoId ? inputWppGrupoId.value.trim() : "",
+          apiToken: inputWppApiToken ? inputWppApiToken.value.trim() : ""
+        })
+      }).catch(() => {});
 
       if (inputUrlLojaPublica && inputUrlLojaPublica.value.trim()) {
         const urlLoja = inputUrlLojaPublica.value.trim();
@@ -319,40 +550,51 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function parsePreco(valorStr) {
+    if (typeof valorStr === "number") return isNaN(valorStr) ? 0 : valorStr;
     if (!valorStr) return 0;
-    const limpo = String(valorStr).replace(/[^\d,\.]/g, '').replace('.', '').replace(',', '.');
-    const num = parseFloat(limpo);
-    return isNaN(num) ? 0 : num;
+    const s = String(valorStr).trim();
+    if (s.includes(",")) {
+      return parseFloat(s.replace(/\./g, "").replace(/[^\d,]/g, "").replace(",", ".")) || 0;
+    }
+    return parseFloat(s.replace(/[^\d.]/g, "")) || 0;
   }
 
   function formatarMoeda(val) {
     return val.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
   }
 
-  // Filtra até 5 produtos da loja que possuem desconto real ou frete grátis
+  // Seleciona até 5 produtos da loja, priorizando os com desconto, oferta relâmpago ou frete grátis e completando até 5 com o catálogo
   function filtrarProdutosPromocionais(lista) {
     if (!Array.isArray(lista) || lista.length === 0) return [];
 
-    const comPromocao = lista.filter(p => {
+    const comPromocao = [];
+    const demais = [];
+
+    lista.forEach(p => {
       const precoAntigoNum = parsePreco(p.precoAntigo || p.preco_antigo);
-      const precoAtualNum = parsePreco(p.precoAtual || p.preco_atual);
+      const precoAtualNum = parsePreco(p.precoAtual || p.preco_atual || p.preco);
       const temDescontoValor = precoAntigoNum > precoAtualNum && precoAtualNum > 0;
       const temDescontoTexto = Boolean(p.desconto && String(p.desconto).trim() && String(p.desconto).includes('%'));
+      const isFlash = Boolean(p.ofertaRelampago === true || p.ofertaRelampago === 'true' || p.ofertaRelampago === 1 || p.superOferta);
 
       const descr = String(p.descricao || '').toLowerCase();
       const pagto = String(JSON.stringify(p.pagamento || p.pagamento_json || '')).toLowerCase();
       const freteStr = String(p.frete || p.frete_gratis || '').toLowerCase();
-      const temFreteGratis = freteStr.includes('gratis') || freteStr.includes('grátis') ||
-                             descr.includes('frete grátis') || descr.includes('frete gratis') ||
-                             pagto.includes('frete');
+      const temFreteGratis = Boolean(
+        p.freteGratis === true || p.freteGratis === 'true' || p.freteGratis === 1 || p.freteGratis === '1' ||
+        freteStr.includes('gratis') || freteStr.includes('grátis') ||
+        descr.includes('frete grátis') || descr.includes('frete gratis') ||
+        pagto.includes('frete')
+      );
 
-      return temDescontoValor || temDescontoTexto || temFreteGratis;
+      if (temDescontoValor || temDescontoTexto || temFreteGratis || isFlash) {
+        comPromocao.push(p);
+      } else {
+        demais.push(p);
+      }
     });
 
-    if (comPromocao.length > 0) {
-      return comPromocao.slice(0, 5);
-    }
-    return lista.slice(0, 5);
+    return [...comPromocao, ...demais].slice(0, 5);
   }
 
   function iniciarModuloProdutos() {
@@ -386,7 +628,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const descr = String(p.descricao || '').toLowerCase();
       const pagto = String(JSON.stringify(p.pagamento || p.pagamento_json || '')).toLowerCase();
-      const temFreteGratis = descr.includes('frete grátis') || descr.includes('frete gratis') || pagto.includes('frete');
+      const temFreteGratis = Boolean(
+        p.freteGratis === true || p.freteGratis === 'true' || p.freteGratis === 1 || p.freteGratis === '1' ||
+        descr.includes('frete grátis') || descr.includes('frete gratis') || pagto.includes('frete')
+      );
 
       const imagemSrc = p.imagem && !p.imagem.includes("placeholder")
         ? p.imagem
@@ -398,7 +643,6 @@ document.addEventListener("DOMContentLoaded", () => {
       return `
         <article class="product-offer-card ${isAtivo ? 'active-focus' : ''}" data-idx="${idx}">
           <div class="offer-card-tag">${idx + 1}º PRODUTO</div>
-          ${isAtivo ? '<span class="active-focus-badge"><i class="fa-solid fa-eye"></i> EM FOCO NO CELULAR</span>' : ''}
           <div class="product-card-img-box">
             <img src="${imagemSrc}" alt="${p.nome}" class="product-img" />
             ${desconto ? `<span class="product-badge-discount">${desconto}</span>` : ''}
@@ -453,17 +697,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Atualiza classes ativas na grade
     document.querySelectorAll(".five-products-grid .product-offer-card").forEach((card, idx) => {
+      const b = card.querySelector(".active-focus-badge");
+      if (b) b.remove();
       if (idx === index) {
         card.classList.add("active-focus");
-        if (!card.querySelector(".active-focus-badge")) {
-          card.insertAdjacentHTML("afterbegin", '<span class="active-focus-badge"><i class="fa-solid fa-eye"></i> EM FOCO NO CELULAR</span>');
-        }
         const btnFocus = card.querySelector(".btn-focus-product");
         if (btnFocus) btnFocus.innerHTML = '<i class="fa-solid fa-mobile-screen"></i> Visualizando no Celular';
       } else {
         card.classList.remove("active-focus");
-        const b = card.querySelector(".active-focus-badge");
-        if (b) b.remove();
         const btnFocus = card.querySelector(".btn-focus-product");
         if (btnFocus) btnFocus.innerHTML = '<i class="fa-solid fa-mobile-screen"></i> Ver no Celular';
       }
@@ -604,13 +845,13 @@ document.addEventListener("DOMContentLoaded", () => {
       const precoAntigoFormatado = typeof precoAntigo === 'number' ? formatarMoeda(precoAntigo) : (String(precoAntigo).startsWith('R$') ? precoAntigo : `R$ ${precoAntigo}`);
       const desc = p.desconto || (parsePreco(precoAntigo) > parsePreco(precoAtual) ? `-${Math.round((1 - parsePreco(precoAtual) / parsePreco(precoAntigo)) * 100)}% OFF` : "");
 
-      const isFocoAtual = produtosPromocionais[produtoFocoIndex] && produtosPromocionais[produtoFocoIndex].id === p.id;
+      const naListaWpp = produtosPromocionais.some(x => String(x.id) === String(p.id));
       const imagemSrc = p.imagem && !p.imagem.includes("placeholder")
         ? p.imagem
         : "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Crect fill='%230b141a' width='120' height='120'/%3E%3Ctext x='60' y='65' text-anchor='middle' fill='%2325d366' font-size='14' font-weight='bold'%3EMIX%3C/text%3E%3C/svg%3E";
 
       return `
-        <div class="catalogo-modal-card ${isFocoAtual ? 'selected' : ''}" data-id="${p.id}">
+        <div class="catalogo-modal-card ${naListaWpp ? 'selected' : ''}" data-id="${p.id}">
           <div class="catalogo-card-img-wrap">
             <img src="${imagemSrc}" alt="${p.nome}" loading="lazy" />
             ${desc ? `<span class="catalogo-card-badge">${desc}</span>` : ''}
@@ -621,8 +862,8 @@ document.addEventListener("DOMContentLoaded", () => {
               ${precoAntigo ? `<span class="catalogo-card-price-old">${precoAntigoFormatado}</span>` : ''}
               <strong class="catalogo-card-price-current">${precoAtualFormatado}</strong>
             </div>
-            <button type="button" class="btn-select-catalogo-item" data-id="${p.id}">
-              <i class="fa-solid fa-hand-pointer"></i> ${isFocoAtual ? 'Selecionado no Mockup' : 'Selecionar para o WhatsApp'}
+            <button type="button" class="btn-select-catalogo-item" data-id="${p.id}" style="font-size:0.78rem; padding:9px 10px; gap:6px; line-height:1.25; white-space:normal; text-align:center; width:100%; box-sizing:border-box;">
+              <i class="fa-solid ${naListaWpp ? 'fa-check' : 'fa-plus'}"></i> <span>${naListaWpp ? 'Adicionado (Remover)' : 'Adicionar ao WhatsApp'}</span>
             </button>
           </div>
         </div>
@@ -633,17 +874,32 @@ document.addEventListener("DOMContentLoaded", () => {
       btn.addEventListener("click", () => {
         const prodId = btn.getAttribute("data-id");
         const prodSelecionado = produtosCatalogo.find(x => String(x.id) === String(prodId));
-        if (prodSelecionado) {
-          const semEle = produtosPromocionais.filter(x => String(x.id) !== String(prodId));
-          produtosPromocionais = [prodSelecionado, ...semEle].slice(0, 5);
-          produtoFocoIndex = 0;
-          renderizarGradeCincoProdutos();
-          focarProduto(0);
-          fecharModalEscolhaManual();
-          mostrarToast("success", `🎯 Produto "${prodSelecionado.nome}" carregado no Mockup e pronto para envio!`);
+        if (!prodSelecionado) return;
+
+        const jaEsta = produtosPromocionais.some(x => String(x.id) === String(prodId));
+        if (jaEsta) {
+          produtosPromocionais = produtosPromocionais.filter(x => String(x.id) !== String(prodId));
+          mostrarToast("success", `Produto "${prodSelecionado.nome}" removido da lista de disparo.`);
+        } else {
+          if (produtosPromocionais.length >= 5) {
+            produtosPromocionais = [prodSelecionado, ...produtosPromocionais.slice(0, 4)];
+          } else {
+            produtosPromocionais = [prodSelecionado, ...produtosPromocionais];
+          }
+          mostrarToast("success", `✅ "${prodSelecionado.nome}" adicionado para enviar no WhatsApp!`);
         }
+
+        produtoFocoIndex = 0;
+        renderizarGradeCincoProdutos();
+        if (produtosPromocionais.length > 0) focarProduto(0);
+        renderizarProdutosModalCatalogo(inputBuscaModalCatalogo ? inputBuscaModalCatalogo.value : "");
       });
     });
+  }
+
+  const btnAdicionarProdutosWpp = document.getElementById("btnAdicionarProdutosWpp");
+  if (btnAdicionarProdutosWpp) {
+    btnAdicionarProdutosWpp.addEventListener("click", abrirModalEscolhaManual);
   }
 
   // Eventos do seletor de Modo de Escolha
@@ -747,11 +1003,17 @@ document.addEventListener("DOMContentLoaded", () => {
     const precoAtual = p.precoAtual || p.preco_atual || "";
     const precoAtualFormatado = typeof precoAtual === 'number' ? formatarMoeda(precoAtual) : (String(precoAtual).startsWith('R$') ? precoAtual : `R$ ${precoAtual}`);
     const precoAntigoFormatado = typeof precoAntigo === 'number' ? formatarMoeda(precoAntigo) : (String(precoAntigo).startsWith('R$') ? precoAntigo : `R$ ${precoAntigo}`);
-    const desconto = p.desconto || (parsePreco(precoAntigo) > parsePreco(precoAtual) ? `-${Math.round((1 - parsePreco(precoAtual) / parsePreco(precoAntigo)) * 100)}% OFF` : "-50% OFF");
+    const pAntNum = parsePreco(precoAntigo);
+    const pAtuNum = parsePreco(precoAtual);
+    const temDescontoReal = pAntNum > pAtuNum && pAtuNum > 0;
+    const desconto = p.desconto || (temDescontoReal ? `-${Math.round((1 - pAtuNum / pAntNum) * 100)}% OFF` : "");
 
     const descr = String(p.descricao || '').toLowerCase();
     const pagto = String(JSON.stringify(p.pagamento || p.pagamento_json || '')).toLowerCase();
-    const temFreteGratis = descr.includes('frete grátis') || descr.includes('frete gratis') || pagto.includes('frete');
+    const temFreteGratis = Boolean(
+      p.freteGratis === true || p.freteGratis === 'true' || p.freteGratis === 1 ||
+      descr.includes('frete grátis') || descr.includes('frete gratis') || pagto.includes('frete')
+    );
 
     let hookIntro = "";
     if (tomIaAtual === "elegante") {
@@ -764,38 +1026,35 @@ document.addEventListener("DOMContentLoaded", () => {
       hookIntro = "Nova oferta oficial liberada na loja MIX-PROMOÇÃO, agora disponível com super desconto no grupo de ofertas:";
     }
 
-    const linhaPreco = precoAntigo
-      ? `💥 ~De ${precoAntigoFormatado}~ ➡️ *Por apenas ${precoAtualFormatado}!* (${desconto})`
-      : `💥 *Por apenas ${precoAtualFormatado}!* (${desconto})`;
+    const linhaPreco = temDescontoReal
+      ? `💥 ~De ${precoAntigoFormatado}~ ➡️ *Por apenas ${precoAtualFormatado}!*${desconto ? ` (${desconto})` : ''}`
+      : `💥 *Por apenas ${precoAtualFormatado}!*${desconto ? ` (${desconto})` : ''}`;
 
     const benefFrete = temFreteGratis
-      ? `✅ Receber com FRETE GRÁTIS liberado direto na sua casa`
-      : `✅ Frete expresso super reduzido para todo o Brasil`;
+      ? `✅ Frete GRÁTIS`
+      : `✅ Envio rápido p/ todo o Brasil`;
 
     const benefEstrategia = (estrategiaIaAtual === "cupom")
-      ? `✅ Cupom extra MIX10 aplicado no carrinho com desconto adicional`
+      ? `✅ Cupom extra *MIX10* no carrinho`
       : ((estrategiaIaAtual === "leve2")
-        ? `✅ Condição especial com desconto progressivo no pedido`
-        : `✅ Economizar com super desconto exclusivo de ${desconto} no produto`);
+        ? `✅ Desconto progressivo no pedido`
+        : (desconto
+          ? `✅ Super desconto de *${desconto}*`
+          : `✅ Oferta especial do grupo`));
 
     const mensagemFinal = `${hookIntro}
 
 📦 *${p.nome}*
 ${linhaPreco}
 
-Com essa oferta você pode:
 ${benefEstrategia}
 ${benefFrete}
-✅ Parcelar no Pix ou Cartão com aprovação imediata
-✅ Garantir produto 100% original com nota fiscal e garantia oficial da loja
-✅ Tirar dúvidas e receber atendimento rápido com a equipe no grupo
+✅ Pix ou Cartão em até 12x s/ juros
 
-A e dá uma força pro adm, garante o seu produto agora para que possa entregar pra mais pessoas? vlw.
-
-Link Garantir produto na loja ( oficial )
+🛒 *Comprar agora:*
 ${linkBaseLoja}?busca=${encodeURIComponent(p.nome)}
 
-Link Entrar no Grupo VIP ( ofertas secretas )
+🔥 *Grupo VIP:*
 ${grupoUrl}`;
 
     const textareaIa = document.getElementById("textoOfertaIa");
@@ -1434,26 +1693,62 @@ ${grupoUrl}`;
     const urlLojaPublica = obterUrlPublicaLoja() + '?busca=' + encodeURIComponent(p.nome);
     const isMobile = /Android|iPhone|iPad|iPod|Windows Phone/i.test(navigator.userAgent);
 
-    const urlDesktop = codigoGrupo
-      ? ('whatsapp://chat?code=' + codigoGrupo)
-      : ('whatsapp://send?text=' + encodeURIComponent(texto));
+    // Abre o seletor de conversa/grupo do WhatsApp já com o texto da oferta pronto para enviar ao grupo
+    const urlDesktop = 'whatsapp://send?text=' + encodeURIComponent(texto);
+    const urlWeb = 'https://web.whatsapp.com/send?text=' + encodeURIComponent(texto);
+    const urlMobile = 'whatsapp://send?text=' + encodeURIComponent(texto);
 
-    const urlWeb = codigoGrupo
-      ? ('https://chat.whatsapp.com/' + codigoGrupo)
-      : ('https://web.whatsapp.com/send?text=' + encodeURIComponent(texto));
+    // 1.5 Se houver API/Gateway do WhatsApp configurada, envia FOTO + LEGENDA 100% automático (sem precisar de Ctrl+V!)
+    const apiWppUrl = (inputWppApiWebhookUrl && inputWppApiWebhookUrl.value.trim()) || localStorage.getItem("mixWppApiWebhookUrl") || "";
+    const apiWppGrupo = (inputWppGrupoId && inputWppGrupoId.value.trim()) || localStorage.getItem("mixWppGrupoId") || "";
+    const apiWppToken = (inputWppApiToken && inputWppApiToken.value.trim()) || localStorage.getItem("mixWppApiToken") || "";
 
-    const urlMobile = isMobile && codigoGrupo
-      ? ('https://chat.whatsapp.com/' + codigoGrupo)
-      : ('whatsapp://send?text=' + encodeURIComponent(texto));
+    if (apiWppUrl || (wppBotConectado && apiWppGrupo)) {
+      mostrarToast("info", "⏳ Enviando foto + texto automaticamente via API do WhatsApp...");
+      let imgAuto = cacheUltimoResultadoImg;
+      if (!imgAuto || cacheUltimoProdutoId !== p.id) {
+        try { imgAuto = await gerarImagemComSeloDesconto(p); } catch (_) {}
+      }
+      try {
+        const respApi = await fetch(`${apiBase}/api/whatsapp/enviar-oferta`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            apiUrl: apiWppUrl,
+            apiToken: apiWppToken,
+            grupoId: apiWppGrupo,
+            imagemBase64: imgAuto && imgAuto.dataUrl ? imgAuto.dataUrl : "",
+            imagemUrl: p.imagem || "",
+            legenda: texto
+          })
+        });
+        const dataApi = await respApi.json().catch(() => ({}));
+        if (respApi.ok && dataApi.sucesso) {
+          mostrarToast("success", "✅ Foto com selo + texto enviados AUTOMATICAMENTE para o grupo!");
+          setTimeout(carregarMensagensGrupoAoVivo, 800);
+          return;
+        }
+        mostrarToast("error", dataApi.mensagem || "Falha na API do WhatsApp. Abrindo WhatsApp Desktop...");
+      } catch (apiErr) {
+        mostrarToast("error", "Erro ao conectar à API do WhatsApp. Abrindo WhatsApp Desktop...");
+      }
+    }
 
-    // 2. DISPARO SÍNCRONO NO GESTO DO USUÁRIO (Zero atraso, sem setTimeout prévio, evita bloqueio do Chrome)
+    // 2. Copia a foto do cache de forma não-bloqueante ANTES de abrir o WhatsApp Desktop (mantém o gesto síncrono para o Chrome não bloquear whatsapp://)
+    let resultadoImg = (cacheUltimoProdutoId === p.id && cacheUltimoResultadoImg) ? cacheUltimoResultadoImg : null;
+    let copiouFoto = false;
+    if (resultadoImg && resultadoImg.blob && window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+      try {
+        navigator.clipboard.write([new ClipboardItem({ 'image/png': resultadoImg.blob })]).catch(() => {});
+        copiouFoto = true;
+      } catch (_) {}
+    }
+
+    // 3. DISPARO SÍNCRONO NO GESTO DO USUÁRIO para o WhatsApp do PC (whatsapp://send?text=...) abrir sem bloqueio do navegador
     abrirWhatsAppComFallbackDesktopWeb(urlDesktop, urlWeb, urlMobile, isMobile);
 
-    mostrarToast('success', '🚀 Solicitado WhatsApp do Computador! Preparando foto com selo...');
-
-    // 3. Processamento de imagem e cópia para o clipboard
-    let resultadoImg = cacheUltimoResultadoImg;
-    if (!resultadoImg || cacheUltimoProdutoId !== p.id) {
+    // 4. Se a imagem ainda não estava em cache, gera em segundo plano e atualiza o modal
+    if (!resultadoImg) {
       try {
         resultadoImg = await gerarImagemComSeloDesconto(p);
       } catch (e) {
@@ -1475,28 +1770,11 @@ ${grupoUrl}`;
       } catch (err) {}
     }
 
-    // 4. Copia a foto com selo diretamente para o clipboard (para colar com Ctrl+V)
-    let copiouFoto = false;
-    if (resultadoImg && resultadoImg.blob && window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
-      try {
-        await navigator.clipboard.write([
-          new ClipboardItem({ 'image/png': resultadoImg.blob })
-        ]);
-        copiouFoto = true;
-      } catch (err) {
-        console.warn('Clipboard photo error:', err);
-      }
-    }
-
-    if (!copiouFoto && navigator.clipboard && navigator.clipboard.writeText) {
-      try {
-        await navigator.clipboard.writeText(texto);
-      } catch (e) {}
-    }
-
-    // 5. Abre o Modal Assistente com a prévia comparativa e botões de fallback
+    // 5. Abre o Modal Assistente com a prévia comparativa
     abrirModalDisparo(p, texto, urlLojaPublica, urlDesktop, urlWeb, urlMobile, resultadoImg);
-    mostrarToast('success', '📸 Foto oficial com selo copiada! Pressione Ctrl + V no WhatsApp.');
+    mostrarToast('success', copiouFoto
+      ? '📸 Foto com selo copiada! No WhatsApp do PC, aperte Ctrl+V para juntar foto + texto em 1 balão.'
+      : '🚀 WhatsApp aberto! Clique em "Copiar Foto" no modal e aperte Ctrl+V no WhatsApp.');
 
     // 6. Registrar no histórico de envios
     const agora = new Date();
@@ -1552,9 +1830,9 @@ ${grupoUrl}`;
     let urlMobile = '';
 
     if (destino === 'grupo_vip') {
-      urlDesktop = codigoGrupo ? ('whatsapp://chat?code=' + codigoGrupo) : ('whatsapp://send?text=' + encodeURIComponent(texto));
-      urlWeb = codigoGrupo ? ('https://chat.whatsapp.com/' + codigoGrupo) : 'https://web.whatsapp.com/';
-      urlMobile = isMobile && codigoGrupo ? ('https://chat.whatsapp.com/' + codigoGrupo) : ('whatsapp://send?text=' + encodeURIComponent(texto));
+      urlDesktop = 'whatsapp://send?text=' + encodeURIComponent(texto);
+      urlWeb = 'https://web.whatsapp.com/send?text=' + encodeURIComponent(texto);
+      urlMobile = 'whatsapp://send?text=' + encodeURIComponent(texto);
     } else if (destino === 'todos_clientes') {
       const clientesComTel = clientesBanco.filter(c => c.telefone && c.telefone.trim().length >= 8);
       const primeiroTel = clientesComTel.length > 0 ? formatarNumeroWhatsApp(clientesComTel[0].telefone) : '';
@@ -1573,14 +1851,55 @@ ${grupoUrl}`;
       urlMobile = 'whatsapp://send?text=' + encodeURIComponent(texto);
     }
 
-    // 1. DISPARO SÍNCRONO NO GESTO DO USUÁRIO (Zero atraso, sem setTimeout)
+    // 0.5 Se houver API/Gateway do WhatsApp configurada, envia FOTO + LEGENDA 100% automático (sem Ctrl+V!)
+    const apiWppUrlInd = (inputWppApiWebhookUrl && inputWppApiWebhookUrl.value.trim()) || localStorage.getItem("mixWppApiWebhookUrl") || "";
+    const apiWppGrupoInd = (inputWppGrupoId && inputWppGrupoId.value.trim()) || localStorage.getItem("mixWppGrupoId") || "";
+    const apiWppTokenInd = (inputWppApiToken && inputWppApiToken.value.trim()) || localStorage.getItem("mixWppApiToken") || "";
+
+    if ((apiWppUrlInd || (wppBotConectado && apiWppGrupoInd)) && destino === 'grupo_vip') {
+      let imgAutoInd = cacheUltimoResultadoImg;
+      if (!imgAutoInd || cacheUltimoProdutoId !== p.id) {
+        try { imgAutoInd = await gerarImagemComSeloDesconto(p); } catch (_) {}
+      }
+      try {
+        const respApi = await fetch(`${apiBase}/api/whatsapp/enviar-oferta`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            apiUrl: apiWppUrlInd,
+            apiToken: apiWppTokenInd,
+            grupoId: apiWppGrupoInd,
+            imagemBase64: imgAutoInd && imgAutoInd.dataUrl ? imgAutoInd.dataUrl : "",
+            imagemUrl: p.imagem || "",
+            legenda: texto
+          })
+        });
+        const dataApi = await respApi.json().catch(() => ({}));
+        if (respApi.ok && dataApi.sucesso) {
+          if (!ehSequencial) mostrarToast("success", "✅ Foto com selo + texto enviados AUTOMATICAMENTE para o grupo!");
+          setTimeout(carregarMensagensGrupoAoVivo, 800);
+          return;
+        }
+      } catch (_) {}
+    }
+
+    // 1. Copia a foto do cache de forma não-bloqueante ANTES de abrir o WhatsApp do PC (mantém o gesto síncrono para o Chrome não bloquear whatsapp://)
+    let resultadoImg = (cacheUltimoProdutoId === p.id && cacheUltimoResultadoImg) ? cacheUltimoResultadoImg : null;
+    let copiouFoto = false;
+    if (resultadoImg && resultadoImg.blob && window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+      try {
+        navigator.clipboard.write([new ClipboardItem({ 'image/png': resultadoImg.blob })]).catch(() => {});
+        copiouFoto = true;
+      } catch (_) {}
+    }
+
+    // 2. DISPARO SÍNCRONO NO GESTO DO USUÁRIO para o WhatsApp do PC (whatsapp://send?text=...) abrir sem bloqueio
     if (!ehSequencial || (ehSequencial && produtoAlvo === produtosPromocionais[0])) {
       abrirWhatsAppComFallbackDesktopWeb(urlDesktop, urlWeb, urlMobile, isMobile);
     }
 
-    // 2. Processamento em paralelo de foto e clipboard
-    let resultadoImg = cacheUltimoResultadoImg;
-    if (!resultadoImg || cacheUltimoProdutoId !== p.id) {
+    // 3. Se a imagem ainda não estava em cache, gera em segundo plano
+    if (!resultadoImg) {
       try {
         resultadoImg = await gerarImagemComSeloDesconto(p);
       } catch (e) {
@@ -1603,26 +1922,11 @@ ${grupoUrl}`;
       } catch (err) {}
     }
 
-    // Copia a foto com selo diretamente para a área de transferência
-    let copiouFoto = false;
-    if (resultadoImg && resultadoImg.blob && window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
-      try {
-        await navigator.clipboard.write([
-          new ClipboardItem({ 'image/png': resultadoImg.blob })
-        ]);
-        copiouFoto = true;
-      } catch (e) {
-        console.warn('Clipboard photo error:', e);
-      }
-    }
-
-    if (!copiouFoto && navigator.clipboard && navigator.clipboard.writeText) {
-      try { await navigator.clipboard.writeText(texto); } catch (e) {}
-    }
-
     if (!ehSequencial) {
       abrirModalDisparo(p, texto, urlLojaPublica, urlDesktop, urlWeb, urlMobile, resultadoImg);
-      mostrarToast('success', '🚀 Solicitado WhatsApp do Computador! Foto com selo copiada (Ctrl+V no chat).');
+      mostrarToast('success', copiouFoto
+        ? '📸 Foto com selo copiada! No WhatsApp do PC, aperte Ctrl+V para enviar foto + texto em 1 único balão.'
+        : '🚀 WhatsApp aberto! Clique em "Copiar Foto" no modal e aperte Ctrl+V no WhatsApp.');
     }
 
     // Registrar no histórico de envios
