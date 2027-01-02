@@ -24,6 +24,7 @@
     .ig-grad-text {
       background: linear-gradient(135deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
       -webkit-background-clip: text;
+      background-clip: text;
       -webkit-text-fill-color: transparent;
     }
     .ig-grad-btn {
@@ -88,6 +89,121 @@
       background: linear-gradient(135deg, #dc2743, #bc1888) !important;
       color: #fff !important;
       border-color: transparent !important;
+    }
+    .ig-layout-2col {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+    @media (max-width: 980px) {
+      .ig-layout-2col { grid-template-columns: 1fr; }
+    }
+    .ig-products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .ig-prod-card {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 10px;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .ig-prod-card:hover { transform: translateY(-2px); border-color: rgba(244, 63, 94, 0.55); }
+    .ig-prod-card.active-focus {
+      border-color: #f43f5e;
+      box-shadow: 0 0 0 2px rgba(244, 63, 94, 0.28);
+    }
+    .ig-prod-card img {
+      width: 100%;
+      height: 135px;
+      object-fit: cover;
+      border-radius: 10px;
+      background: #0b1120;
+    }
+    .ig-prod-card h4 {
+      margin: 0;
+      font-size: 0.85rem;
+      color: #f8fafc;
+      line-height: 1.3;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .ig-prod-badge {
+      display: inline-block;
+      align-self: flex-start;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(244, 63, 94, 0.18);
+      color: #fda4af;
+    }
+    .ig-textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(9, 14, 26, 0.88);
+      color: #f8fafc;
+      font-family: inherit;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      resize: vertical;
+      box-sizing: border-box;
+    }
+    .ig-btn-full {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.06);
+      color: #fff;
+      transition: all 0.15s;
+    }
+    .ig-btn-full:hover { background: rgba(255,255,255,0.12); }
+    .ig-mockup-workspace {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .ig-mockup-workspace {
+        grid-template-columns: 1fr;
+        justify-items: center;
+      }
+      .ig-mockup-workspace > .mockup-controls-column { width: 100%; }
+    }
+    .ig-smartphone-frame {
+      width: 360px;
+      max-width: 100%;
+      border-radius: 38px;
+      border: 8px solid #1e293b;
+      background: #0b0f17;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+    }
+    .ig-phone-screen {
+      height: 560px;
+      overflow-y: auto;
     }
   </style>
 </head>
@@ -188,24 +304,24 @@
     </section>
 
     <!-- Abas de Navegação -->
-    <div class="wpp-tabs-nav">
-      <button class="wpp-tab-btn active" data-tab="tab-gerador">
+    <nav class="wpp-tabs-bar" role="tablist">
+      <button class="wpp-tab-btn active" data-tab="tab-gerador" type="button">
         <i class="fa-solid fa-wand-magic-sparkles"></i>
         <span>1. Produtos & Legenda IA</span>
       </button>
-      <button class="wpp-tab-btn" data-tab="tab-mockup">
+      <button class="wpp-tab-btn" data-tab="tab-mockup" type="button">
         <i class="fab fa-instagram"></i>
         <span>2. Mockup Instagram & Publicar</span>
       </button>
-      <button class="wpp-tab-btn" data-tab="tab-config">
+      <button class="wpp-tab-btn" data-tab="tab-config" type="button">
         <i class="fa-solid fa-gear"></i>
         <span>3. Configurar Instagram Automático</span>
       </button>
-    </div>
+    </nav>
 
     <!-- ABA 1: PRODUTOS & GERADOR IA -->
     <section id="tab-gerador" class="wpp-tab-content active">
-      <div class="wpp-grid-layout-2">
+      <div class="ig-layout-2col">
         <div class="wpp-glass-card">
           <div class="card-header-flex">
             <div class="header-title-group">
@@ -217,41 +333,29 @@
                 <p>Escolha automaticamente pela IA ou selecione manualmente do catálogo.</p>
               </div>
             </div>
-            <button id="btnRecarregarCatalogoIg" type="button" class="btn-outline-sm">
+            <button id="btnRecarregarCatalogoIg" type="button" class="btn-headline-action">
               <i class="fa-solid fa-rotate"></i> Atualizar
             </button>
           </div>
 
-          <div class="wpp-mode-selector">
-            <label class="mode-option-card">
+          <div class="radio-pill-group" style="margin-bottom:14px;">
+            <label class="radio-pill active">
               <input type="radio" name="modoEscolhaIg" value="ia_auto" checked />
-              <div class="mode-option-inner">
-                <i class="fa-solid fa-robot"></i>
-                <div>
-                  <strong>Seleção Automática IA</strong>
-                  <span>Melhores descontos da loja (até 5)</span>
-                </div>
-              </div>
+              <span><i class="fa-solid fa-robot"></i> Seleção Automática IA (até 5)</span>
             </label>
-            <label class="mode-option-card">
+            <label class="radio-pill">
               <input type="radio" name="modoEscolhaIg" value="manual" />
-              <div class="mode-option-inner">
-                <i class="fa-solid fa-hand-pointer"></i>
-                <div>
-                  <strong>Seleção Manual</strong>
-                  <span>Escolher produtos específicos</span>
-                </div>
-              </div>
+              <span><i class="fa-solid fa-hand-pointer"></i> Seleção Manual</span>
             </label>
           </div>
 
           <div style="margin-bottom:12px;">
-            <button id="btnAbrirModalProdutosIg" type="button" class="btn-primary-full ig-grad-btn" style="padding:10px 14px;font-size:0.88rem;">
+            <button id="btnAbrirModalProdutosIg" type="button" class="ig-btn-full ig-grad-btn">
               <i class="fa-solid fa-plus-circle"></i> + Adicionar / Escolher Produtos da Loja (Até 5)
             </button>
           </div>
 
-          <div class="selected-products-duo-grid" id="containerProdutosIg"></div>
+          <div class="ig-products-grid" id="containerProdutosIg"></div>
         </div>
 
         <div class="wpp-glass-card">
@@ -267,9 +371,9 @@
             </div>
           </div>
 
-          <div class="ia-config-group">
-            <label>Estilo da Postagem:</label>
-            <div class="ia-chip-group" id="groupTomIaIg">
+          <div style="margin-bottom:14px;">
+            <label style="display:block;font-weight:700;font-size:0.86rem;margin-bottom:8px;color:#cbd5e1;">Estilo da Postagem:</label>
+            <div class="btn-chips-group" id="groupTomIaIg">
               <button type="button" class="btn-chip active" data-tom="urgente">🔥 Imperdível</button>
               <button type="button" class="btn-chip" data-tom="elegante">✨ Vitrine VIP</button>
               <button type="button" class="btn-chip" data-tom="divertido">🚀 Viral / Reels</button>
@@ -277,36 +381,34 @@
             </div>
           </div>
 
-          <div class="ia-actions-bar">
-            <button id="btnGerarLegendaIaIg" type="button" class="btn-primary-full ig-grad-btn">
+          <div style="margin-bottom:14px;">
+            <button id="btnGerarLegendaIaIg" type="button" class="ig-btn-full ig-grad-btn">
               <i class="fa-solid fa-wand-magic-sparkles"></i> Gerar Legenda + Hashtags com IA
             </button>
           </div>
 
-          <div class="ia-preview-box">
-            <div class="ia-preview-header">
+          <div style="margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:0.84rem;color:#cbd5e1;">
               <span><i class="fab fa-instagram"></i> Legenda do Post:</span>
-              <span id="charCountIg" class="char-counter">0 caracteres</span>
+              <span id="charCountIg" style="color:#94a3b8;">0 caracteres</span>
             </div>
-            <textarea id="textoOfertaIaIg" rows="11" placeholder="Selecione um produto para gerar a legenda do Instagram..."></textarea>
+            <textarea id="textoOfertaIaIg" class="ig-textarea" rows="10" placeholder="Selecione um produto para gerar a legenda do Instagram..."></textarea>
           </div>
 
-          <div class="ia-bottom-cta">
-            <button id="btnIrMockupIg" type="button" class="btn-secondary-full">
-              <span>Visualizar no Mockup & Publicar</span>
-              <i class="fa-solid fa-arrow-right"></i>
-            </button>
-          </div>
+          <button id="btnIrMockupIg" type="button" class="ig-btn-full">
+            <span>Visualizar no Mockup & Publicar</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
         </div>
       </div>
     </section>
 
     <!-- ABA 2: MOCKUP INSTAGRAM AO VIVO & PUBLICAÇÃO -->
     <section id="tab-mockup" class="wpp-tab-content">
-      <div class="wpp-mockup-workspace">
+      <div class="ig-mockup-workspace">
         <!-- Coluna Esquerda: Mockup Celular Instagram -->
         <div class="phone-mockup-column">
-          <div class="smartphone-frame">
+          <div class="ig-smartphone-frame">
             <div class="phone-status-bar">
               <span class="status-time" id="phoneStatusTimeIg">10:00</span>
               <div class="phone-notch">
@@ -385,28 +487,28 @@
 
             <div id="mockupProdutoSelectorBar" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;"></div>
 
-            <div class="live-editor-wrap">
-              <textarea id="editorTextoMockupIg" rows="9" placeholder="Edite a legenda do Instagram..."></textarea>
+            <div class="live-editor-wrap" style="margin-bottom:14px;">
+              <textarea id="editorTextoMockupIg" class="ig-textarea" rows="9" placeholder="Edite a legenda do Instagram..."></textarea>
             </div>
 
             <div class="dispatch-actions-panel" style="display:flex;flex-direction:column;gap:10px;">
-              <button id="btnPublicarFeedIg" type="button" class="btn-primary-full ig-grad-btn" style="padding:14px;font-size:1rem;">
+              <button id="btnPublicarFeedIg" type="button" class="ig-btn-full ig-grad-btn" style="padding:14px;font-size:1rem;">
                 <i class="fab fa-instagram"></i> Publicar Post Automático no Feed (Foto + Legenda)
               </button>
 
-              <button id="btnPublicarStoriesIg" type="button" class="btn-secondary-full" style="border-color:rgba(244,63,94,0.5);">
+              <button id="btnPublicarStoriesIg" type="button" class="ig-btn-full" style="border-color:rgba(244,63,94,0.5);">
                 <i class="fa-solid fa-circle-plus"></i> Publicar nos Stories Automático
               </button>
 
-              <button id="btnPublicarTodosIg" type="button" class="btn-secondary-full" style="border-color:rgba(168,85,247,0.5);">
+              <button id="btnPublicarTodosIg" type="button" class="ig-btn-full" style="border-color:rgba(168,85,247,0.5);">
                 <i class="fa-solid fa-layer-group"></i> Publicar Todos os Selecionados (Até 5) Automaticamente
               </button>
 
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <button id="btnBaixarArteIg" type="button" class="btn-outline-sm" style="flex:1;justify-content:center;padding:10px;">
+                <button id="btnBaixarArteIg" type="button" class="ig-btn-full" style="flex:1;">
                   <i class="fa-solid fa-download"></i> Baixar Arte HD (1080x1080)
                 </button>
-                <button id="btnCopiarLegendaIg" type="button" class="btn-outline-sm" style="flex:1;justify-content:center;padding:10px;">
+                <button id="btnCopiarLegendaIg" type="button" class="ig-btn-full" style="flex:1;">
                   <i class="fa-regular fa-copy"></i> Copiar Legenda + Hashtags
                 </button>
               </div>

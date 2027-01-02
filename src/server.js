@@ -61,13 +61,27 @@ const uploadDisk = multer({
 });
 const express = require("express");
 const mysql = require("mysql2/promise");
-const bcrypt = require("bcrypt");
+let bcrypt;
+try {
+  bcrypt = require("bcrypt");
+} catch (_) {
+  bcrypt = require("bcryptjs");
+}
 const jwt = require("jsonwebtoken");
 const cors = require("cors");
 const axios = require("axios");
 // const nodemailer = require("nodemailer"); // Removido para evitar duplicidade
 
 const app = express();
+
+app.get("/api/versao", (req, res) => {
+  try {
+    const pkg = require(path.join(__dirname, "..", "package.json"));
+    return res.json({ sucesso: true, versao: `V${pkg.version || "1.0.88"}` });
+  } catch (_) {
+    return res.json({ sucesso: true, versao: "V1.0.88" });
+  }
+});
 
 // --- EVITA SPAM DO CHROME DEVTOOLS NO CONSOLE ---
 app.use((req, res, next) => {
@@ -4258,6 +4272,7 @@ app.put("/api/produtos/:id", autenticarAdminFlexivel, async (req, res) => {
           desconto || null,
           imagem || null,
           video || null,
+          
           descricao || null,
           JSON.stringify(Array.isArray(pagamento) ? pagamento : []),
           JSON.stringify(Array.isArray(imagensExtras) ? imagensExtras : []),
@@ -5220,19 +5235,54 @@ app.post("/login/social", async (req, res) => {
   }
 });
 
-// ✅ Buscar dados de cliente por query (ex: ?email=... ou ?id=...)
+// ✅ Buscar dados de cliente por query (ex: ?email=..., ?id=... ou ?cpf=...)
 app.get("/api/cliente", async (req, res) => {
   try {
     const email = req.query && req.query.email ? String(req.query.email).trim().toLowerCase() : null;
     const id = req.query && req.query.id ? Number(req.query.id) : null;
-    if (!email && !id) return res.status(400).json({ sucesso: false, mensagem: "Email ou ID obrigatório." });
+    const cpfDigitos = req.query && req.query.cpf ? String(req.query.cpf).replace(/\D/g, "") : null;
+    if (!email && !id && !cpfDigitos) {
+      return res.status(400).json({ sucesso: false, mensagem: "Email, ID ou CPF obrigatório." });
+    }
 
     const connection = await createDbConnection();
     let rows = [];
     if (id) {
       [rows] = await connection.execute("SELECT * FROM clientes WHERE id = ? LIMIT 1", [id]);
-    } else {
+    } else if (email) {
       [rows] = await connection.execute("SELECT * FROM clientes WHERE LOWER(TRIM(email)) = ? LIMIT 1", [email]);
+      if (!rows.length) {
+        try {
+          [rows] = await connection.execute("SELECT * FROM clientes_app WHERE LOWER(TRIM(email)) = ? LIMIT 1", [email]);
+        } catch (_) {}
+      }
+    } else if (cpfDigitos) {
+      const buscarPorCpfNaTabela = async (tabela) => {
+        try {
+          const [lista] = await connection.execute(`SELECT * FROM ${tabela} WHERE cpf IS NOT NULL`);
+          for (const row of lista || []) {
+            let cpfDec = "";
+            try { cpfDec = String(decryptCPF(row.cpf) || "").replace(/\D/g, ""); } catch (_) {}
+            const cpfRaw = String(row.cpf || "").replace(/\D/g, "");
+            if (cpfDec === cpfDigitos || cpfRaw === cpfDigitos) {
+              return [row];
+            }
+          }
+        } catch (_) {}
+        return [];
+      };
+      rows = await buscarPorCpfNaTabela("clientes");
+      if (!rows.length) {
+        rows = await buscarPorCpfNaTabela("clientes_app");
+      }
+    }
+
+    let totalPedidos = 0;
+    if (rows.length) {
+      try {
+        const [pedRows] = await connection.execute("SELECT COUNT(*) AS total FROM pedidos WHERE cliente_id = ?", [rows[0].id]);
+        totalPedidos = Number(pedRows?.[0]?.total || 0);
+      } catch (_) {}
     }
     await connection.end();
 
@@ -5262,6 +5312,9 @@ app.get("/api/cliente", async (req, res) => {
       console.warn('Erro lendo foto do cliente (query):', e && e.message);
     }
 
+    let cpfLimpo = null;
+    try { cpfLimpo = decryptCPF(cliente.cpf); } catch (_) { cpfLimpo = cliente.cpf || null; }
+
     res.json({
       sucesso: true,
       id: cliente.id,
@@ -5277,7 +5330,8 @@ app.get("/api/cliente", async (req, res) => {
       estado: cliente.estado,
       cidade: cliente.cidade,
       cep: cliente.cep,
-      cpf: decryptCPF(cliente.cpf),
+      cpf: cpfLimpo,
+      totalPedidos,
       fotoBase64,
       fotoMime
     });
@@ -5323,6 +5377,9 @@ app.get("/api/cliente/:id", async (req, res) => {
       console.warn('Erro lendo foto do cliente:', e && e.message);
     }
 
+    let cpfLimpo = null;
+    try { cpfLimpo = decryptCPF(cliente.cpf); } catch (_) { cpfLimpo = cliente.cpf || null; }
+
     res.json({
       sucesso: true,
       id: cliente.id,
@@ -5338,7 +5395,8 @@ app.get("/api/cliente/:id", async (req, res) => {
       estado: cliente.estado,
       cidade: cliente.cidade,
       cep: cliente.cep,
-      cpf: decryptCPF(cliente.cpf),
+      cpf: cpfLimpo,
+      totalPedidos,
       fotoBase64,
       fotoMime
     });
@@ -5398,6 +5456,9 @@ app.get("/api/cliente/me", autenticarToken, async (req, res) => {
       console.warn('Erro lendo foto do cliente (me):', e && e.message);
     }
 
+    let cpfLimpo = null;
+    try { cpfLimpo = decryptCPF(cliente.cpf); } catch (_) { cpfLimpo = cliente.cpf || null; }
+
     res.json({
       sucesso: true,
       id: cliente.id,
@@ -5413,7 +5474,8 @@ app.get("/api/cliente/me", autenticarToken, async (req, res) => {
       estado: cliente.estado,
       cidade: cliente.cidade,
       cep: cliente.cep,
-      cpf: decryptCPF(cliente.cpf),
+      cpf: cpfLimpo,
+      totalPedidos,
       fotoBase64,
       fotoMime
     });
@@ -6551,85 +6613,63 @@ function gerarHtmlEmailConfirmacaoPedido(pedido) {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pedido Confirmado - MIX PROMOÇÃO</title>
+  <title>Pedido Confirmado - MIX-PROMOÇÃO</title>
 </head>
-<body style="margin: 0; padding: 20px 10px; background-color: #f1f5f9; font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif; color: #1e293b;">
+<body style="margin:0;padding:18px 10px;background-color:#0b1120;font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1e293b;">
 
-  <table align="center" border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 620px; background-color: #ffffff; border-radius: 20px; overflow: hidden; box-shadow: 0 15px 35px rgba(0,0,0,0.06); border: 1px solid #e2e8f0; margin: 0 auto;">
-    
-    <!-- TOPO GRADIENTE COM LOGO -->
+  <table align="center" border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width:600px;background-color:#ffffff;border-radius:18px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,0.35);margin:0 auto;">
+
+    <!-- CABEÇALHO EXECUTIVO COMPACTO -->
     <tr>
-      <td style="background: linear-gradient(135deg, #0072ff 0%, #00d0ff 100%); padding: 36px 28px; text-align: center; color: #ffffff;">
-        <div style="display: inline-block; background: rgba(255,255,255,0.2); backdrop-filter: blur(8px); border-radius: 14px; padding: 10px 18px; margin-bottom: 12px;">
-          <span style="font-size: 24px; vertical-align: middle;">🛒</span>
-          <span style="font-size: 22px; font-weight: 900; letter-spacing: -0.5px; vertical-align: middle; margin-left: 6px; color: #ffffff;">
-            MIX<span style="color: #ffb703;">PROMOÇÃO</span>
+      <td style="background:linear-gradient(135deg,#0f172a 0%,#1e1b4b 55%,#0072ff 100%);padding:26px 24px;text-align:center;color:#ffffff;">
+        <div style="display:inline-block;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.22);border-radius:999px;padding:6px 16px;margin-bottom:10px;">
+          <span style="font-size:16px;vertical-align:middle;">🛒</span>
+          <span style="font-size:15px;font-weight:900;letter-spacing:0.4px;vertical-align:middle;margin-left:5px;color:#ffffff;">
+            MIX<span style="color:#fbbf24;">PROMOÇÃO</span>
           </span>
         </div>
-        <div style="font-size: 22px; font-weight: 800; text-shadow: 0 1px 2px rgba(0,0,0,0.15); margin-top: 4px;">
+        <h1 style="margin:4px 0 6px;font-size:22px;font-weight:900;color:#ffffff;line-height:1.25;">
           Pedido Confirmado com Sucesso! 🎉
-        </div>
-        <p style="margin: 6px 0 0; font-size: 14px; opacity: 0.95; color: #f0fdf4; font-weight: 600;">
-          Código do Pedido: <strong style="color: #ffffff; text-decoration: underline;">#${id}</strong>
+        </h1>
+        <p style="margin:0;font-size:13px;color:#cbd5e1;font-weight:600;">
+          Pedido <strong style="color:#38bdf8;">#${id}</strong> • ${dataFormatada}
         </p>
       </td>
     </tr>
 
-    <!-- BADGE DE STATUS -->
+    <!-- SAUDAÇÃO & BADGE -->
     <tr>
-      <td style="padding: 24px 28px 10px;">
-        <div style="background: #ecfdf5; border: 1.5px solid #86efac; border-radius: 12px; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between;">
-          <span style="color: #166534; font-size: 13px; font-weight: 800; display: inline-block;">
-            ✅ PAGAMENTO APROVADO • PREPARANDO ENVIO
-          </span>
-          <span style="color: #64748b; font-size: 11px; font-weight: 600; display: inline-block;">
-            ${dataFormatada}
-          </span>
-        </div>
-      </td>
-    </tr>
-
-    <!-- SAUDAÇÃO -->
-    <tr>
-      <td style="padding: 12px 28px 16px;">
-        <h2 style="font-size: 20px; font-weight: 800; color: #0f172a; margin: 0 0 8px;">
-          Olá, <span style="color: #0072ff;">${primeiroNome}</span>!
-        </h2>
-        <p style="font-size: 14px; line-height: 1.6; color: #475569; margin: 0;">
-          Agradecemos pela sua confiança! Seu pedido foi aprovado pelo nosso sistema e já está sendo separado e embalado cuidadosamente pelo nosso centro de distribuição.
-        </p>
-      </td>
-    </tr>
-
-    <!-- TIMELINE DO PEDIDO -->
-    <tr>
-      <td style="padding: 10px 28px 24px;">
-        <table width="100%" border="0" cellpadding="0" cellspacing="0" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px 12px; text-align: center; font-size: 11px; font-weight: 700;">
+      <td style="padding:22px 24px 12px;">
+        <table width="100%" border="0" cellpadding="0" cellspacing="0" style="background:#ecfdf5;border:1px solid #86efac;border-radius:10px;margin-bottom:16px;">
           <tr>
-            <td style="color: #10b981;">
-              <div style="background: #10b981; color: #fff; width: 28px; height: 28px; line-height: 28px; border-radius: 50%; margin: 0 auto 6px; font-size: 14px;">✓</div>
-              Recebido
+            <td style="padding:10px 14px;color:#166534;font-size:12px;font-weight:800;">
+              ✅ PAGAMENTO APROVADO • PREPARANDO ENVIO
             </td>
-            <td style="color: #0072ff;">➔</td>
-            <td style="color: #10b981;">
-              <div style="background: #10b981; color: #fff; width: 28px; height: 28px; line-height: 28px; border-radius: 50%; margin: 0 auto 6px; font-size: 14px;">✓</div>
-              Pago
-            </td>
-            <td style="color: #0072ff;">➔</td>
-            <td style="color: #0072ff;">
-              <div style="background: #0072ff; color: #fff; width: 28px; height: 28px; line-height: 28px; border-radius: 50%; margin: 0 auto 6px; font-size: 14px;">●</div>
-              Embalando
-            </td>
-            <td style="color: #cbd5e1;">➔</td>
-            <td style="color: #94a3b8;">
-              <div style="background: #e2e8f0; color: #94a3b8; width: 28px; height: 28px; line-height: 28px; border-radius: 50%; margin: 0 auto 6px; font-size: 14px;">4</div>
-              Enviado
-            </td>
-            <td style="color: #cbd5e1;">➔</td>
-            <td style="color: #94a3b8;">
-              <div style="background: #e2e8f0; color: #94a3b8; width: 28px; height: 28px; line-height: 28px; border-radius: 50%; margin: 0 auto 6px; font-size: 14px;">5</div>
-              Entregue
-            </td>
+          </tr>
+        </table>
+        <h2 style="font-size:18px;font-weight:800;color:#0f172a;margin:0 0 6px;">
+          Olá, <span style="color:#2563eb;">${primeiroNome}</span>! 👋
+        </h2>
+        <p style="font-size:13.5px;line-height:1.55;color:#475569;margin:0;">
+          Recebemos o seu pedido e nossa equipe já iniciou a separação e embalagem. Confira os detalhes abaixo:
+        </p>
+      </td>
+    </tr>
+
+    <!-- TIMELINE -->
+    <tr>
+      <td style="padding:6px 24px 18px;">
+        <table width="100%" border="0" cellpadding="0" cellspacing="0" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px 8px;text-align:center;font-size:11px;font-weight:700;">
+          <tr>
+            <td style="color:#10b981;">✓<br/>Recebido</td>
+            <td style="color:#cbd5e1;">➔</td>
+            <td style="color:#10b981;">✓<br/>Pago</td>
+            <td style="color:#cbd5e1;">➔</td>
+            <td style="color:#2563eb;">●<br/>Preparando</td>
+            <td style="color:#cbd5e1;">➔</td>
+            <td style="color:#94a3b8;">○<br/>Enviado</td>
+            <td style="color:#cbd5e1;">➔</td>
+            <td style="color:#94a3b8;">○<br/>Entregue</td>
           </tr>
         </table>
       </td>
@@ -6637,80 +6677,74 @@ function gerarHtmlEmailConfirmacaoPedido(pedido) {
 
     <!-- ITENS DO PEDIDO -->
     <tr>
-      <td style="padding: 0 28px;">
-        <div style="font-size: 15px; font-weight: 800; color: #0f172a; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
-          📦 Itens Comprados
+      <td style="padding:0 24px 12px;">
+        <div style="font-size:14px;font-weight:800;color:#0f172a;margin-bottom:8px;">
+          📦 Resumo dos Produtos
         </div>
-        <table width="100%" border="0" cellpadding="0" cellspacing="0" style="border-collapse: collapse; margin-bottom: 18px;">
+        <table width="100%" border="0" cellpadding="0" cellspacing="0" style="border-collapse:collapse;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;">
           ${itensHtml}
         </table>
       </td>
     </tr>
 
-    <!-- RESUMO FINANCEIRO -->
+    <!-- TOTAIS -->
     <tr>
-      <td style="padding: 10px 28px 24px;">
-        <table width="100%" border="0" cellpadding="0" cellspacing="0" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 18px; font-size: 13px;">
+      <td style="padding:6px 24px 18px;">
+        <table width="100%" border="0" cellpadding="0" cellspacing="0" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:14px 16px;font-size:13px;">
           <tr>
-            <td style="padding: 4px 0; color: #64748b; font-weight: 600;">Subtotal dos Produtos:</td>
-            <td style="padding: 4px 0; text-align: right; color: #0f172a; font-weight: 700;">${formatarMoedaEmail(subtotal)}</td>
+            <td style="padding:3px 0;color:#64748b;">Subtotal:</td>
+            <td style="padding:3px 0;text-align:right;color:#0f172a;font-weight:700;">${formatarMoedaEmail(subtotal)}</td>
           </tr>
           <tr>
-            <td style="padding: 4px 0; color: #64748b; font-weight: 600;">Frete (${tipoFrete}):</td>
-            <td style="padding: 4px 0; text-align: right; color: ${valorFrete === 0 ? '#10b981' : '#0f172a'}; font-weight: 700;">${freteTexto}</td>
+            <td style="padding:3px 0;color:#64748b;">Frete (${tipoFrete}):</td>
+            <td style="padding:3px 0;text-align:right;color:${valorFrete === 0 ? '#10b981' : '#0f172a'};font-weight:700;">${freteTexto}</td>
           </tr>
           <tr>
-            <td style="padding: 4px 0; color: #64748b; font-weight: 600;">Forma de Pagamento:</td>
-            <td style="padding: 4px 0; text-align: right; color: #0f172a; font-weight: 700;">${formaPagamento}</td>
+            <td style="padding:3px 0;color:#64748b;">Pagamento:</td>
+            <td style="padding:3px 0;text-align:right;color:#0f172a;font-weight:700;">${formaPagamento}</td>
           </tr>
-          <tr style="border-top: 1.5px dashed #cbd5e1;">
-            <td style="padding: 12px 0 4px; font-size: 16px; font-weight: 800; color: #0f172a;">Total Pago:</td>
-            <td style="padding: 12px 0 4px; font-size: 20px; font-weight: 900; color: #0072ff; text-align: right;">${formatarMoedaEmail(total)}</td>
+          <tr>
+            <td colspan="2" style="border-top:1px dashed #cbd5e1;padding-top:10px;margin-top:6px;"></td>
+          </tr>
+          <tr>
+            <td style="font-size:15px;font-weight:800;color:#0f172a;">Total Pago:</td>
+            <td style="font-size:18px;font-weight:900;color:#2563eb;text-align:right;">${formatarMoedaEmail(total)}</td>
           </tr>
         </table>
       </td>
     </tr>
 
-    <!-- ENDEREÇO DE ENTREGA -->
+    <!-- ENDEREÇO -->
     <tr>
-      <td style="padding: 0 28px 24px;">
-        <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 14px; padding: 16px 18px;">
-          <div style="font-size: 13px; font-weight: 800; color: #1e40af; margin-bottom: 6px;">
-            🚚 Endereço de Entrega & Rastreamento
-          </div>
-          <div style="font-size: 13px; color: #1e293b; font-weight: 600; line-height: 1.5;">
-            ${enderecoLinha1}<br>
-            <span style="color: #64748b; font-size: 12px;">${enderecoLinha2}</span>
-          </div>
-          <div style="margin-top: 10px; font-size: 11px; color: #3b82f6; font-weight: 700;">
-            • Prazo Estimado: 5 a 12 dias úteis • Código de Rastreio será atualizado em sua conta
-          </div>
-        </div>
+      <td style="padding:0 24px 18px;">
+        <table width="100%" border="0" cellpadding="0" cellspacing="0" style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;">
+          <tr>
+            <td style="padding:14px 16px;">
+              <div style="font-size:13px;font-weight:800;color:#1e40af;margin-bottom:4px;">🚚 Endereço de Entrega</div>
+              <div style="font-size:12.5px;color:#1e293b;font-weight:600;line-height:1.45;">
+                ${enderecoLinha1}<br/>
+                <span style="color:#64748b;font-weight:500;">${enderecoLinha2}</span>
+              </div>
+            </td>
+          </tr>
+        </table>
       </td>
     </tr>
 
-    <!-- BOTÃO DE AÇÃO -->
+    <!-- CTA -->
     <tr>
-      <td style="padding: 10px 28px 30px; text-align: center;">
-        <a href="${linkPedido}" target="_blank" style="display: inline-block; background: linear-gradient(135deg, #0072ff 0%, #00d0ff 100%); color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 800; padding: 16px 36px; border-radius: 50px; box-shadow: 0 8px 20px rgba(0,114,255,0.35); text-transform: uppercase; letter-spacing: 0.05em;">
+      <td style="padding:4px 24px 26px;text-align:center;">
+        <a href="${linkPedido}" target="_blank" style="display:inline-block;background:linear-gradient(135deg,#2563eb 0%,#0ea5e9 100%);color:#ffffff;text-decoration:none;font-size:14px;font-weight:800;padding:14px 32px;border-radius:999px;box-shadow:0 6px 18px rgba(37,99,235,0.35);">
           👤 Acompanhar Meu Pedido
         </a>
-        <p style="margin: 12px 0 0; font-size: 12px; color: #94a3b8;">
-          Você também pode conferir suas compras na aba <strong>Meus Pedidos</strong> no seu perfil.
-        </p>
       </td>
     </tr>
 
-    <!-- NOTA FISCAL & SEGURANÇA -->
+    <!-- RODAPÉ -->
     <tr>
-      <td style="background: #f8fafc; border-top: 1px solid #e2e8f0; padding: 20px 28px; text-align: center;">
-        <p style="margin: 0 0 6px; font-size: 12px; color: #64748b; font-weight: 600;">
-          🛡️ Compra 100% Protegida • Nota Fiscal Eletrônica (NF-e) emitida em seu nome
-        </p>
-        <p style="margin: 0; font-size: 11px; color: #94a3b8; line-height: 1.5;">
-          MIX-PROMOÇÃO E-COMMERCE LTDA • CNPJ: 00.000.000/0001-00<br>
-          Dúvidas? Entre em contato pelo e-mail <strong>suporte@mixpromocao.com.br</strong>
-        </p>
+      <td style="background:#0f172a;padding:18px 24px;text-align:center;color:#94a3b8;font-size:11.5px;line-height:1.5;">
+        <strong style="color:#ffffff;">MIX-PROMOÇÃO</strong> • Compra 100% Segura &amp; Garantida<br/>
+        Dúvidas? Responda este e-mail ou acesse <span style="color:#38bdf8;">suporte@mixpromocao.com.br</span>
       </td>
     </tr>
 

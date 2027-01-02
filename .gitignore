@@ -4,4 +4,5 @@ node_modules
 .wwebjs_cache/
 data/.wwebjs_auth/
 data/.wwebjs_cache/
+dist-admin/
 

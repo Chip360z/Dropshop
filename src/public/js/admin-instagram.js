@@ -231,18 +231,14 @@ ${urlLoja}
     const cont = document.getElementById("containerProdutosIg");
     if (cont) {
       cont.innerHTML = produtosSelecionados.map((p, i) => `
-        <div class="duo-product-card ${i === produtoFocoIndex ? "active-focus" : ""}" data-idx="${i}" style="cursor:pointer;">
+        <div class="ig-prod-card ${i === produtoFocoIndex ? "active-focus" : ""}" data-idx="${i}">
           <img src="${p.imagem || DEFAULT_IMG}" alt="${p.nome}" />
-          <div class="duo-product-info">
-            <span class="duo-badge">Produto ${i + 1}</span>
-            <h4>${p.nome}</h4>
-            <div class="duo-prices">
-              <strong style="color:#f43f5e;">${formatarMoeda(p.precoAtual || p.preco_atual)}</strong>
-            </div>
-          </div>
+          <span class="ig-prod-badge">Produto ${i + 1}</span>
+          <h4>${p.nome}</h4>
+          <strong style="color:#fb7185;font-size:0.95rem;">${formatarMoeda(p.precoAtual || p.preco_atual)}</strong>
         </div>
       `).join("");
-      cont.querySelectorAll(".duo-product-card").forEach(el => {
+      cont.querySelectorAll(".ig-prod-card").forEach(el => {
         el.addEventListener("click", () => focarProduto(Number(el.getAttribute("data-idx"))));
       });
     }
@@ -450,14 +446,20 @@ ${urlLoja}
 
   // Config Instagram
   async function carregarConfigIg() {
+    const u = document.getElementById("inputIgUsername");
+    const id = document.getElementById("inputIgUserId");
+    const url = document.getElementById("inputIgUrlLoja");
+    const sub = document.getElementById("kpiIgStatusSub");
+    if (u) u.value = localStorage.getItem("mixIgUsername") || "mixpromocao";
+    if (id) id.value = localStorage.getItem("mixIgUserId") || "";
+    if (url) url.value = localStorage.getItem("mixIgUrlLoja") || DEFAULT_URL_LOJA;
+    sincronizarMockup();
+
     try {
       const r = await fetch(`${apiBase}/api/instagram/config`);
+      if (!r.ok) return;
       const d = await r.json();
-      if (r.ok && d.sucesso) {
-        const u = document.getElementById("inputIgUsername");
-        const id = document.getElementById("inputIgUserId");
-        const url = document.getElementById("inputIgUrlLoja");
-        const sub = document.getElementById("kpiIgStatusSub");
+      if (d.sucesso) {
         if (u) u.value = d.username || "mixpromocao";
         if (id) id.value = d.igUserId || "";
         if (url) url.value = d.lojaUrl || DEFAULT_URL_LOJA;
@@ -474,7 +476,9 @@ ${urlLoja}
     const lojaUrl = document.getElementById("inputIgUrlLoja")?.value.trim() || DEFAULT_URL_LOJA;
 
     localStorage.setItem("mixIgUsername", username);
+    localStorage.setItem("mixIgUserId", igUserId);
     localStorage.setItem("mixIgUrlLoja", lojaUrl);
+    sincronizarMockup();
 
     try {
       const r = await fetch(`${apiBase}/api/instagram/config`, {
@@ -482,15 +486,19 @@ ${urlLoja}
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username, igUserId, accessToken, lojaUrl })
       });
+      if (r.status === 404) {
+        mostrarToast("info", "Salvo localmente! Reinicie o servidor Node.js (npm start) para ativar a rota /api/instagram.");
+        return;
+      }
       const d = await r.json();
       if (r.ok && d.sucesso) {
-        mostrarToast("success", "Configurações do Instagram salvas!");
+        mostrarToast("success", "Configurações do Instagram salvas no servidor!");
         carregarConfigIg();
       } else {
         mostrarToast("error", d.mensagem || "Erro ao salvar.");
       }
     } catch (_) {
-      mostrarToast("error", "Servidor offline.");
+      mostrarToast("info", "Salvo localmente (servidor offline).");
     }
   });
 
