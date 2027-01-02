@@ -315,8 +315,9 @@
     const cardContainer = document.getElementById('promoCardContainer');
     if (!cardContainer || !promo) return;
 
+    cardContainer.style.overflow = "hidden";
     cardContainer.innerHTML = `
-      <div class="promo-card anim-fade">
+      <div class="promo-card" id="promoSlideCardInner" style="transform:translateX(100%);transition:transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);">
         <!-- 1. Imagem do Produto Limpa -->
         <div class="promo-visual">
           <img src="${promo.img}" alt="${promo.titulo}" class="promo-img" loading="lazy" onerror="this.onerror=null; this.src='https://placehold.co/600x450?text=Mix-Promocao';" />
@@ -398,6 +399,15 @@
 
     atualizarDots();
     atualizarTextoContador();
+
+    requestAnimationFrame(() => {
+      const inner = document.getElementById("promoSlideCardInner");
+      if (inner) {
+        requestAnimationFrame(() => {
+          inner.style.transform = "translateX(0)";
+        });
+      }
+    });
   }
 
   /**
@@ -555,26 +565,24 @@
    * Monitora em tempo real quando o lojista cadastra ou edita produtos
    */
   function monitorarMudancasNaLoja() {
+    ultimoHashLoja = localStorage.getItem("loja") || localStorage.getItem("produtosLoja") || "";
+
     window.addEventListener('storage', (e) => {
-      if (e.key === 'loja') {
+      if (e.key === 'loja' && (e.newValue || "") !== ultimoHashLoja) {
+        ultimoHashLoja = e.newValue || "";
         carregarProdutosQualificados();
         renderizarCard(indiceAtual);
       }
     });
 
     window.addEventListener('lojaAtualizada', () => {
-      carregarProdutosQualificados();
-      renderizarCard(indiceAtual);
-    });
-
-    setInterval(() => {
-      const raw = localStorage.getItem("loja") || localStorage.getItem("produtosLoja") || "";
+      const raw = localStorage.getItem("loja") || "";
       if (raw !== ultimoHashLoja) {
         ultimoHashLoja = raw;
         carregarProdutosQualificados();
         renderizarCard(indiceAtual);
       }
-    }, 2500);
+    });
 
     try {
       const apiBase = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost') && window.location.port !== '3000'
