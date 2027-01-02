@@ -242,6 +242,24 @@
     else mostrarPopupSucesso("Aviso", "Cole um link de fornecedor primeiro.", true);
   });
 
+  // Auto-detecta a loja fornecedora pelo link colado
+  function detectarLojaPorUrl(url) {
+    const u = String(url || "").toLowerCase();
+    if (u.includes("shopee")) return "Shopee";
+    if (u.includes("mercadolivre") || u.includes("mercadolibre")) return "Mercado Livre";
+    if (u.includes("aliexpress")) return "AliExpress";
+    if (u.includes("amazon")) return "Amazon";
+    if (u.includes("shein")) return "Shein";
+    if (u.includes("temu")) return "Temu";
+    if (u.includes("magazineluiza") || u.includes("magalu")) return "Magalu";
+    return "";
+  }
+  document.getElementById("editLinkFornecedor")?.addEventListener("input", (e) => {
+    const loja = detectarLojaPorUrl(e.target.value);
+    const sel = document.getElementById("editLojaFornecedora");
+    if (loja && sel) sel.value = loja;
+  });
+
   // Gerar Descrição com IA
   document.getElementById("btnGerarDescricaoIA")?.addEventListener("click", async () => {
     const nome = document.getElementById("editNome")?.value.trim();
@@ -311,12 +329,14 @@
       const pAnt = parsePreco(p.precoAntigo || p.preco_antigo);
       const pAtu = parsePreco(p.precoAtual || p.preco_atual);
 
+      const lojaForn = p.lojaFornecedora || detectarLojaPorUrl(p.linkFornecedor || p.link_fornecedor) || "";
       return `
         <div class="ap-card">
           <div class="ap-card-img-wrap">
             <img src="${p.imagem || DEFAULT_IMG}" alt="${p.nome}" onerror="this.src='${DEFAULT_IMG}';" />
             <div class="ap-card-badges">
               <span class="ap-badge ${isInter ? "ap-badge-inter" : ""}">${isInter ? "✈️ Internacional" : "🇧🇷 Nacional"}</span>
+              ${lojaForn ? `<span class="ap-badge" style="background:rgba(245,158,11,0.22);border-color:rgba(245,158,11,0.5);color:#fbbf24;">🏪 ${lojaForn}</span>` : ""}
               ${isFrete ? `<span class="ap-badge ap-badge-frete">🚚 Frete Grátis</span>` : ""}
               ${isFlash ? `<span class="ap-badge ap-badge-flash">⚡ Relâmpago</span>` : ""}
             </div>
@@ -403,6 +423,9 @@
       document.getElementById("editPrecoAtual").value = p.precoAtual || p.preco_atual || "";
       document.getElementById("editDesconto").value = p.desconto || "";
       document.getElementById("editLinkFornecedor").value = p.linkFornecedor || p.link_fornecedor || "";
+      const lojaDetectada = p.lojaFornecedora || detectarLojaPorUrl(p.linkFornecedor || p.link_fornecedor) || "Shopee";
+      const selLoja = document.getElementById("editLojaFornecedora");
+      if (selLoja) selLoja.value = lojaDetectada;
       document.getElementById("editInternacional").checked = Boolean(p.internacional || p.origem === "internacional");
       document.getElementById("editFreteGratis").checked = Boolean(p.freteGratis || p.frete_gratis);
       document.getElementById("editOfertaRelampago").checked = Boolean(p.ofertaRelampago || p.oferta_relampago);
@@ -463,6 +486,7 @@
       precoAtual: document.getElementById("editPrecoAtual").value.trim(),
       desconto: document.getElementById("editDesconto").value.trim(),
       linkFornecedor: document.getElementById("editLinkFornecedor").value.trim(),
+      lojaFornecedora: document.getElementById("editLojaFornecedora")?.value || "Shopee",
       origem: isInter ? "internacional" : "nacional",
       internacional: isInter,
       freteGratis: document.getElementById("editFreteGratis").checked,

@@ -343,10 +343,24 @@
               <input type="text" id="editDesconto" placeholder="Deixe vazio para calcular automático ou digite ex: -25% OFF" />
             </div>
 
-            <div class="ap-field ap-full">
+            <div class="ap-field">
+              <label for="editLojaFornecedora"><i class="fa-solid fa-store"></i> Loja Fornecedora (Revenda / Dropshipping)</label>
+              <select id="editLojaFornecedora">
+                <option value="Shopee">🟠 Shopee</option>
+                <option value="Mercado Livre">🟡 Mercado Livre</option>
+                <option value="AliExpress">🔴 AliExpress</option>
+                <option value="Amazon">📦 Amazon</option>
+                <option value="Shein">🖤 Shein</option>
+                <option value="Temu">🧡 Temu</option>
+                <option value="Magalu">🔵 Magalu</option>
+                <option value="Outra Loja">🏪 Outra Loja / Fornecedor Próprio</option>
+              </select>
+            </div>
+
+            <div class="ap-field">
               <label for="editLinkFornecedor"><i class="fa-solid fa-link"></i> Link do Fornecedor (Monitoramento automático)</label>
               <div style="display:flex;gap:8px;">
-                <input type="url" id="editLinkFornecedor" placeholder="https://pt.aliexpress.com/item/..." />
+                <input type="url" id="editLinkFornecedor" placeholder="Cole o link da Shopee, Mercado Livre, AliExpress, Amazon..." />
                 <button type="button" id="btnTestarLinkFornecedor" class="btn-headline-action" style="white-space:nowrap;"><i class="fa-solid fa-arrow-up-right-from-square"></i> Testar</button>
               </div>
             </div>
