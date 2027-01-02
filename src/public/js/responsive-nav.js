@@ -244,6 +244,7 @@ document.addEventListener('DOMContentLoaded', function () {
             <li><a href="${rootPath}admin-financeiro.html" class="drawer-nav-card"><i class="fa-solid fa-sack-dollar"></i> <span>Lucros & Vendas Mensais</span></a></li>
             <li><a href="${rootPath}admin-pedidos.html" class="drawer-nav-card"><i class="fa-solid fa-clipboard-list"></i> <span>Pedidos dos Clientes</span></a></li>
             <li><a href="${rootPath}admin-etiquetas.html" class="drawer-nav-card"><i class="fa-solid fa-tags"></i> <span>Etiquetas p/ Fornecedor</span></a></li>
+            <li><a href="${rootPath}admin-notas-fiscais.html" class="drawer-nav-card"><i class="fa-solid fa-file-invoice-dollar"></i> <span>Notas Fiscais (NF-e)</span></a></li>
           </ul>
 
           <span class="drawer-menu-title"><i class="fa-solid fa-headset"></i> Atendimento & IA</span>

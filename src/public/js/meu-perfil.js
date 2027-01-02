@@ -2420,6 +2420,32 @@ document.addEventListener("DOMContentLoaded", () => {
     const resumoCompras = document.getElementById("resumoCompras");
     let pedidos = [];
 
+    const pedidosLocais = (() => {
+      try { return JSON.parse(localStorage.getItem("mixPedidosCliente")) || []; } catch (_) { return []; }
+    })();
+
+    const dadosClientePadrao = {
+      email: (document.getElementById("emailCliente")?.value || localStorage.getItem("email") || "").trim(),
+      telefone: (document.getElementById("telefoneCliente")?.value || localStorage.getItem("clienteTelefone") || localStorage.getItem("telefone") || "").trim(),
+      endereco: {
+        rua: (document.getElementById("ruaCliente")?.value || localStorage.getItem("clienteRua") || "").trim(),
+        numero: (document.getElementById("numeroCliente")?.value || localStorage.getItem("clienteNumero") || "").trim(),
+        bairro: (document.getElementById("bairroCliente")?.value || localStorage.getItem("clienteBairro") || "").trim(),
+        cidade: (document.getElementById("cidadeCliente")?.value || localStorage.getItem("clienteCidade") || "").trim(),
+        estado: (document.getElementById("estadoCliente")?.value || localStorage.getItem("clienteEstado") || "").trim(),
+        complemento: (document.getElementById("complementoCliente")?.value || "").trim()
+      }
+    };
+
+    function parseValorPedido(v) {
+      if (typeof v === "number") return isNaN(v) ? 0 : v;
+      const s = String(v || "").trim().replace(/R\$\s*/gi, "");
+      if (!s) return 0;
+      if (s.includes(",") && s.includes(".")) return parseFloat(s.replace(/\./g, "").replace(",", ".")) || 0;
+      if (s.includes(",")) return parseFloat(s.replace(",", ".")) || 0;
+      return parseFloat(s.replace(/[^\d.-]/g, "")) || 0;
+    }
+
     // Tentativa de obter do backend (se disponível)
     try {
       if (clienteId) {
@@ -2427,14 +2453,33 @@ document.addEventListener("DOMContentLoaded", () => {
         if (resp.ok) {
           const data = await resp.json();
           if (data.sucesso && Array.isArray(data.pedidos)) {
-            pedidos = data.pedidos.map(p => ({
-              id: p.id,
-              clienteId: p.clienteId || clienteId,
-              total: Number((p.total || '').toString().replace(/[^\d,.-]/g, '').replace(',', '.')) || 0,
-              criadoEm: p.dataPedido,
-              status: p.status || 'pendente',
-              itens: p.itens || []
-            }));
+            pedidos = data.pedidos.map(p => {
+              const localMatch = pedidosLocais.find(l => String(l.id) === String(p.id)) || {};
+              const cliSrv = p.cliente || localMatch.cliente || {};
+              const endSrv = cliSrv.endereco || localMatch.cliente?.endereco || {};
+              return {
+                id: p.id,
+                clienteId: p.clienteId || clienteId,
+                total: parseValorPedido(p.total) || parseValorPedido(localMatch.total),
+                criadoEm: p.dataPedido || p.criadoEm || localMatch.criadoEm,
+                status: p.status || localMatch.status || 'Confirmado',
+                formaPagamento: p.formaPagamento || p.forma_pagamento || localMatch.formaPagamento || 'Confirmado no checkout',
+                frete: p.frete || localMatch.frete || { tipo: 'GRATIS', valor: 0 },
+                cliente: {
+                  email: cliSrv.email || dadosClientePadrao.email,
+                  telefone: cliSrv.telefone || dadosClientePadrao.telefone,
+                  endereco: {
+                    rua: endSrv.rua || dadosClientePadrao.endereco.rua,
+                    numero: endSrv.numero || dadosClientePadrao.endereco.numero,
+                    bairro: endSrv.bairro || dadosClientePadrao.endereco.bairro,
+                    cidade: endSrv.cidade || dadosClientePadrao.endereco.cidade,
+                    estado: endSrv.estado || dadosClientePadrao.endereco.estado,
+                    complemento: endSrv.complemento || dadosClientePadrao.endereco.complemento
+                  }
+                },
+                itens: (Array.isArray(p.itens) && p.itens.length) ? p.itens : (localMatch.itens || [])
+              };
+            });
           }
         }
       }
@@ -2444,7 +2489,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // fallback localStorage
     if (!pedidos.length) {
-      pedidos = (JSON.parse(localStorage.getItem("mixPedidosCliente")) || [])
+      pedidos = pedidosLocais
         .filter(pedido => String(pedido.clienteId) === String(clienteId));
     }
 
@@ -2491,11 +2536,16 @@ document.addEventListener("DOMContentLoaded", () => {
         const statusClasse = normalizarClasseStatus(pedido.status);
         const endereco = pedido.cliente?.endereco || {};
 
+        const notasLiberadas = (() => {
+          try { return JSON.parse(localStorage.getItem("mixNotasFiscaisLiberadas") || "[]"); } catch (_) { return []; }
+        })();
+        const nfLiberada = Array.isArray(notasLiberadas) ? notasLiberadas.find(n => String(n.pedidoId) === String(pedido.id)) : null;
+
         const dataCriacao = pedido.criadoEm || pedido.dataISO || pedido.data || pedido.dataCriacao;
         const timestampPedido = typeof extrairTimestampMs === 'function' ? extrairTimestampMs(dataCriacao) : (dataCriacao ? new Date(dataCriacao).getTime() : Date.now());
         const msDecorridos = Math.max(0, Date.now() - timestampPedido);
         const vinteEQuatroHorasMs = 24 * 60 * 60 * 1000;
-        const disponivelNfe = msDecorridos >= vinteEQuatroHorasMs || pedido.teste;
+        const disponivelNfe = Boolean(nfLiberada) || msDecorridos >= vinteEQuatroHorasMs || pedido.teste;
 
         let btnNfeHtml = '';
         if (disponivelNfe) {
@@ -2530,6 +2580,10 @@ document.addEventListener("DOMContentLoaded", () => {
               </div>
               <div class="pedido-card-topo-lateral" style="display: flex; flex-direction: column; gap: 8px; align-items: flex-end;">
                 <span class="pedido-status ${statusClasse}">${pedido.status || "Confirmado"}</span>
+                <a href="./rastreio.html?codigo=${encodeURIComponent(pedido.codigoRastreio || pedido.rastreio || pedido.id)}" class="btn-rastrear-pedido" title="Acompanhar rastreamento do produto">
+                  <i class="fa-solid fa-location-dot"></i>
+                  <span>Rastrear Produto</span>
+                </a>
                 <button type="button" class="btn-cancelar-pedido" data-pedido-id="${pedido.id}" ${(pedido.status === "Cancelado" || pedido.status === "Cancelamento Solicitado") ? "disabled" : ""}>
                   ${pedido.status === "Cancelado" ? "Pedido cancelado" : (pedido.status === "Cancelamento Solicitado" ? "Cancelamento solicitado" : "Cancelar pedido")}
                 </button>
@@ -2739,14 +2793,30 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    const chaveAcesso = Array.from({length: 44}, () => Math.floor(Math.random() * 10)).join('');
-    const numeroNfe = String(Math.floor(100000 + Math.random() * 900000));
-    const serie = "1";
-    const dataEmissao = new Date(pedido.criadoEm || Date.now()).toLocaleString("pt-BR");
-    const cliente = pedido.cliente || {};
+    const notasLiberadas = (() => {
+      try { return JSON.parse(localStorage.getItem("mixNotasFiscaisLiberadas") || "[]"); } catch (_) { return []; }
+    })();
+    const nfAdmin = Array.isArray(notasLiberadas) ? notasLiberadas.find(n => String(n.pedidoId) === String(pedidoId)) : null;
+
+    if (nfAdmin && nfAdmin.arquivoPdfBase64 && nfAdmin.arquivoPdfBase64.startsWith("data:application/pdf")) {
+      const wPdf = window.open("", "_blank");
+      if (wPdf) {
+        wPdf.document.write(`<title>NF-e Nº ${nfAdmin.numeroNfe}</title><iframe src="${nfAdmin.arquivoPdfBase64}" style="width:100%;height:100vh;border:0;"></iframe>`);
+        wPdf.document.close();
+        return;
+      }
+    }
+
+    const chaveAcesso = (nfAdmin && nfAdmin.chaveAcesso) ? nfAdmin.chaveAcesso : Array.from({length: 44}, () => Math.floor(Math.random() * 10)).join('');
+    const numeroNfe = (nfAdmin && nfAdmin.numeroNfe) ? nfAdmin.numeroNfe : String(Math.floor(100000 + Math.random() * 900000));
+    const serie = (nfAdmin && nfAdmin.serie) ? nfAdmin.serie : "1";
+    const emitenteNome = (nfAdmin && nfAdmin.emitente) ? nfAdmin.emitente : "MIX-PROMOÇÃO COMÉRCIO ELETRÔNICO LTDA";
+    const emitenteCnpj = (nfAdmin && nfAdmin.cnpjEmitente) ? nfAdmin.cnpjEmitente : "00.000.000/0001-99";
+    const dataEmissao = new Date((nfAdmin && nfAdmin.dataEmissao) || pedido.criadoEm || Date.now()).toLocaleString("pt-BR");
+    const cliente = (nfAdmin && nfAdmin.cliente) || pedido.cliente || {};
     const endereco = cliente.endereco || {};
-    const itens = pedido.itens || [];
-    const total = Number(pedido.total || 0);
+    const itens = (nfAdmin && nfAdmin.itens && nfAdmin.itens.length) ? nfAdmin.itens : (pedido.itens || []);
+    const total = Number((nfAdmin && nfAdmin.valorTotal) || pedido.total || 0);
 
     const htmlNfe = `<!DOCTYPE html>
 <html lang="pt-BR">
@@ -2778,15 +2848,15 @@ document.addEventListener("DOMContentLoaded", () => {
     <button class="btn-imprimir" onclick="window.print()">Imprimir / Salvar PDF</button>
   </div>
 
-  <div class="danfe-header">
+  <div class="danfe-header" style="background:linear-gradient(135deg,#0f172a,#1e3a8a);color:#fff;border:none;border-radius:10px;padding:14px 18px;">
     <div>
-      <strong>DROPSHOP COMÉRCIO ELETRÔNICO LTDA</strong><br>
-      CNPJ: 00.000.000/0001-99 | IE: 123.456.789.110<br>
-      Av. Paulista, 1000 - São Paulo/SP
+      <strong style="font-size:15px;">🛒 ${emitenteNome}</strong><br>
+      CNPJ: ${emitenteCnpj} | Pedido #${pedido.id}<br>
+      Atendimento Oficial MIX-PROMOÇÃO
     </div>
-    <div class="danfe-title">
-      <h1>DANFE</h1>
-      <h2>Documento Auxiliar da Nota Fiscal Eletrônica</h2>
+    <div class="danfe-title" style="text-align:right;">
+      <h1 style="color:#38bdf8;">DANFE</h1>
+      <h2 style="color:#e2e8f0;">Documento Auxiliar da Nota Fiscal Eletrônica</h2>
       <small>0 - ENTRADA | 1 - SAÍDA: <strong>1</strong></small><br>
       <strong>Nº ${numeroNfe} - SÉRIE ${serie}</strong>
     </div>

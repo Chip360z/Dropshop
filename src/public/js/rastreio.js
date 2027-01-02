@@ -15,10 +15,14 @@ document.addEventListener("DOMContentLoaded", () => {
   const rastreioPrevisaoTexto = document.getElementById("rastreioPrevisaoTexto");
   const timelineConteudo = document.getElementById("timelineConteudo");
 
-  // Exibir chips de teste apenas em ambiente local (desenvolvimento / teste)
+  // Exibir chips de teste apenas neste computador (localhost / 127.0.0.1) e remover quando hospedado
   const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-  if (devChipsBox && isLocalhost) {
-    devChipsBox.style.display = 'block';
+  if (devChipsBox) {
+    if (isLocalhost) {
+      devChipsBox.style.display = 'block';
+    } else {
+      devChipsBox.remove();
+    }
   }
 
   // Instância do Mapa Leaflet
