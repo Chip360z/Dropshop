@@ -227,17 +227,44 @@ document.addEventListener('DOMContentLoaded', function () {
         `;
 
         navCardsHtml = `
-          <span class="drawer-menu-title"><i class="fa-solid fa-crown"></i> Módulos Administrativos</span>
+          <span class="drawer-menu-title"><i class="fa-solid fa-crown"></i> Painel Geral</span>
           <ul class="drawer-nav-list drawer-admin-cards">
-            <li><a href="${rootPath}admin-area.html" class="drawer-nav-card"><i class="fa-solid fa-gauge-high"></i> <span>Painel Administrativo</span></a></li>
-            <li><a href="${rootPath}admin-pedidos.html" class="drawer-nav-card"><i class="fa-solid fa-clipboard-list"></i> <span>Gestão de Pedidos</span></a></li>
+            <li><a href="${rootPath}admin-area.html" class="drawer-nav-card"><i class="fa-solid fa-gauge-high"></i> <span>Todos os Módulos</span></a></li>
+          </ul>
+
+          <span class="drawer-menu-title"><i class="fa-solid fa-boxes-stacked"></i> Gestão & Estoque</span>
+          <ul class="drawer-nav-list drawer-admin-cards">
+            <li><a href="${rootPath}admin-adicionar-produto.html" class="drawer-nav-card"><i class="fa-solid fa-plus-circle"></i> <span>Adicionar Produto</span></a></li>
+            <li><a href="${rootPath}admin-produtos.html" class="drawer-nav-card"><i class="fa-solid fa-pen-to-square"></i> <span>Editar & Excluir Produtos</span></a></li>
+            <li><a href="${rootPath}controle-estoque.html" class="drawer-nav-card"><i class="fa-solid fa-warehouse"></i> <span>Controle de Estoque</span></a></li>
+            <li><a href="${rootPath}admin-estatisticas.html" class="drawer-nav-card"><i class="fa-solid fa-chart-line"></i> <span>Estatísticas da Loja</span></a></li>
+          </ul>
+
+          <span class="drawer-menu-title"><i class="fa-solid fa-chart-line"></i> Vendas & Pedidos</span>
+          <ul class="drawer-nav-list drawer-admin-cards">
+            <li><a href="${rootPath}admin-pedidos.html" class="drawer-nav-card"><i class="fa-solid fa-clipboard-list"></i> <span>Pedidos dos Clientes</span></a></li>
+          </ul>
+
+          <span class="drawer-menu-title"><i class="fa-solid fa-headset"></i> Atendimento & IA</span>
+          <ul class="drawer-nav-list drawer-admin-cards">
             <li><a href="${rootPath}admin-reclamacoes.html" class="drawer-nav-card"><i class="fa-solid fa-headset"></i> <span>SAC & Reclamações</span></a></li>
             <li><a href="${rootPath}admin-chat-center.html" class="drawer-nav-card"><i class="fa-solid fa-comments"></i> <span>Central de Conversas</span></a></li>
             <li><a href="${rootPath}admin-chatbot.html" class="drawer-nav-card"><i class="fa-solid fa-robot"></i> <span>Chatbot com IA</span></a></li>
-            <li><a href="${rootPath}admin-emails.html" class="drawer-nav-card"><i class="fa-solid fa-envelope-open-text"></i> <span>E-mails Promocionais</span></a></li>
-            <li><a href="${rootPath}admin-whatsapp.html" class="drawer-nav-card"><i class="fab fa-whatsapp"></i> <span>WhatsApp Promocional</span></a></li>
-            <li><a href="${rootPath}admin-estatisticas.html" class="drawer-nav-card"><i class="fa-solid fa-chart-line"></i> <span>Estatísticas da Loja</span></a></li>
             <li><a href="${rootPath}admin-avaliacoes.html" class="drawer-nav-card"><i class="fa-solid fa-star"></i> <span>Moderação de Avaliações</span></a></li>
+          </ul>
+
+          <span class="drawer-menu-title"><i class="fa-solid fa-bullhorn"></i> Marketing</span>
+          <ul class="drawer-nav-list drawer-admin-cards">
+            <li><a href="${rootPath}admin-whatsapp.html" class="drawer-nav-card"><i class="fab fa-whatsapp"></i> <span>WhatsApp Promocional</span></a></li>
+            <li><a href="${rootPath}admin-instagram.html" class="drawer-nav-card"><i class="fab fa-instagram"></i> <span>Instagram Promocional</span></a></li>
+            <li><a href="${rootPath}admin-emails.html" class="drawer-nav-card"><i class="fa-solid fa-envelope-open-text"></i> <span>E-mails Promocionais</span></a></li>
+            <li><a href="${rootPath}admin-divulgacao.html" class="drawer-nav-card"><i class="fa-solid fa-bullhorn"></i> <span>Divulgação & Banners</span></a></li>
+            <li><a href="${rootPath}admin-marketing-ia.html" class="drawer-nav-card"><i class="fa-solid fa-wand-magic-sparkles"></i> <span>Campanhas com IA</span></a></li>
+          </ul>
+
+          <span class="drawer-menu-title"><i class="fa-solid fa-users-gear"></i> Equipe & Sistema</span>
+          <ul class="drawer-nav-list drawer-admin-cards">
+            <li><a href="${rootPath}cadastro-funcionario.html" class="drawer-nav-card"><i class="fa-solid fa-user-plus"></i> <span>Cadastrar Funcionário</span></a></li>
             <li><a href="${rootPath}admin-banco-dados.html" class="drawer-nav-card"><i class="fa-solid fa-database"></i> <span>Banco de Dados & Nuvem</span></a></li>
           </ul>
         `;
