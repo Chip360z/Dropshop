@@ -74,16 +74,35 @@ const axios = require("axios");
 
 const app = express();
 
-if (process.env.MIX_LIVE_PUBLIC_DIR && fs.existsSync(process.env.MIX_LIVE_PUBLIC_DIR)) {
-  app.use(express.static(process.env.MIX_LIVE_PUBLIC_DIR));
-}
+const livePublicCandidates = [
+  process.env.MIX_LIVE_PUBLIC_DIR,
+  process.env.APPDATA ? path.join(process.env.APPDATA, "dropshop", "live-update", "src", "public") : "",
+  process.env.APPDATA ? path.join(process.env.APPDATA, "MIX-PROMOCAO Admin", "live-update", "src", "public") : ""
+].filter(Boolean);
+
+app.use((req, res, next) => {
+  if (req.method !== "GET" && req.method !== "HEAD") return next();
+  for (const dirLive of livePublicCandidates) {
+    if (fs.existsSync(dirLive)) {
+      return express.static(dirLive)(req, res, next);
+    }
+  }
+  return next();
+});
 
 app.get("/api/versao", (req, res) => {
   try {
-    if (process.env.MIX_LIVE_VERSION_FILE && fs.existsSync(process.env.MIX_LIVE_VERSION_FILE)) {
-      const liveInfo = JSON.parse(fs.readFileSync(process.env.MIX_LIVE_VERSION_FILE, "utf8"));
-      if (liveInfo && liveInfo.versao) {
-        return res.json({ sucesso: true, versao: liveInfo.versao });
+    const liveVerCandidates = [
+      process.env.MIX_LIVE_VERSION_FILE,
+      process.env.APPDATA ? path.join(process.env.APPDATA, "dropshop", "mix-live-version.json") : "",
+      process.env.APPDATA ? path.join(process.env.APPDATA, "MIX-PROMOCAO Admin", "mix-live-version.json") : ""
+    ].filter(Boolean);
+    for (const vf of liveVerCandidates) {
+      if (fs.existsSync(vf)) {
+        const liveInfo = JSON.parse(fs.readFileSync(vf, "utf8"));
+        if (liveInfo && liveInfo.versao) {
+          return res.json({ sucesso: true, versao: liveInfo.versao });
+        }
       }
     }
     const raw = fs.readFileSync(path.join(__dirname, "..", "package.json"), "utf8");

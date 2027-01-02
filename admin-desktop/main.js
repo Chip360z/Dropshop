@@ -203,14 +203,26 @@ async function verificarAtualizacaoOnlineGitHub() {
     if (!fs.existsSync(LIVE_UPDATE_ROOT)) {
       fs.mkdirSync(LIVE_UPDATE_ROOT, { recursive: true });
     }
+    const tempExtractDir = path.join(USER_DATA_DIR, "live-extract-tmp");
+    try { fs.rmSync(tempExtractDir, { recursive: true, force: true }); } catch (_) {}
+    fs.mkdirSync(tempExtractDir, { recursive: true });
 
     await new Promise((resolve, reject) => {
-      execFile("tar", ["-xzf", tarFile, "--strip-components=1", "-C", LIVE_UPDATE_ROOT, "*/src/public"], { windowsHide: true }, (err) => {
+      execFile("tar", ["-xzf", tarFile, "-C", tempExtractDir], { windowsHide: true }, (err) => {
         if (err) return reject(err);
         resolve();
       });
     });
 
+    const pastas = fs.readdirSync(tempExtractDir);
+    const pastaRaiz = pastas.find((n) => fs.statSync(path.join(tempExtractDir, n)).isDirectory());
+    if (pastaRaiz) {
+      const origemPublic = path.join(tempExtractDir, pastaRaiz, "src", "public");
+      if (fs.existsSync(origemPublic)) {
+        fs.cpSync(origemPublic, LIVE_PUBLIC_DIR, { recursive: true, force: true });
+      }
+    }
+    try { fs.rmSync(tempExtractDir, { recursive: true, force: true }); } catch (_) {}
     try { fs.unlinkSync(tarFile); } catch (_) {}
 
     fs.writeFileSync(LIVE_VERSION_FILE, JSON.stringify({
@@ -239,19 +251,9 @@ async function verificarAtualizacaoOnlineGitHub() {
 }
 
 function configurarAutoUpdate() {
-  // 1. Atualização online instantânea das telas/scripts sem reiniciar nem reinstalar o .exe
-  setTimeout(verificarAtualizacaoOnlineGitHub, 3500);
-  setInterval(verificarAtualizacaoOnlineGitHub, 5 * 60 * 1000);
-
-  // 2. Se houver atualização nativa do binário Electron, baixa silenciosamente para aplicar apenas quando fechar o app
-  if (autoUpdater && app.isPackaged) {
-    autoUpdater.autoDownload = true;
-    autoUpdater.autoInstallOnAppQuit = true;
-    autoUpdater.on("error", () => {});
-    setTimeout(() => {
-      autoUpdater.checkForUpdates().catch(() => {});
-    }, 8000);
-  }
+  // Atualização online instantânea das telas/scripts enquanto usa o sistema (sem fechar/reiniciar o .exe)
+  setTimeout(verificarAtualizacaoOnlineGitHub, 3000);
+  setInterval(verificarAtualizacaoOnlineGitHub, 60 * 1000);
 }
 
 async function criarJanelaAdmin() {
