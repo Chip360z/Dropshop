@@ -136,7 +136,6 @@
   function recalcularLucro() {
     const venda = parsePreco(document.getElementById("editPrecoAtual")?.value);
     const custo = parsePreco(document.getElementById("editCustoBase")?.value);
-    const frete = parsePreco(document.getElementById("editFreteMedio")?.value);
     const extra = parsePreco(document.getElementById("editCustosExtra")?.value);
     const taxaPct = obterTaxaPagBankAtual();
     const elTaxaHidden = document.getElementById("editTaxaGateway");
@@ -144,7 +143,7 @@
 
     const margemAlvo = parseFloat(document.getElementById("editMargemLucro")?.value || "15") || 0;
 
-    const custoTotal = custo + frete + extra;
+    const custoTotal = custo + extra;
     const taxaValorVenda = venda * (taxaPct / 100);
     const recebePagBank = Math.max(0, venda - taxaValorVenda);
     const lucro = recebePagBank - custoTotal;
@@ -498,9 +497,10 @@
       document.getElementById("editSuperOferta").checked = isSuper;
       if (boxTempo) boxTempo.style.display = isSuper ? "block" : "none";
       document.getElementById("editSuperOfertaTempo").value = p.superOfertaTempo || p.super_oferta_tempo || 6;
-      document.getElementById("editCustoBase").value = p.custoBase || p.custo_base || "";
-      document.getElementById("editFreteMedio").value = p.freteMedio || p.frete_medio || "";
-      document.getElementById("editCustosExtra").value = p.custosExtra || p.custos_extra || "";
+      const elCusto = document.getElementById("editCustoBase");
+      const elExtra = document.getElementById("editCustosExtra");
+      if (elCusto) elCusto.value = p.custoBase || p.custo_base || "";
+      if (elExtra) elExtra.value = p.custosExtra || p.custos_extra || "";
       document.getElementById("editImagem").value = p.imagem || "";
       document.getElementById("editNomeDetalhes").value = p.nomeDetalhes || p.nome_detalhes || "";
       document.getElementById("editVideo").value = p.video || "";
@@ -558,9 +558,9 @@
       ofertaRelampago: document.getElementById("editOfertaRelampago").checked,
       superOferta: document.getElementById("editSuperOferta").checked,
       superOfertaTempo: Number(document.getElementById("editSuperOfertaTempo").value) || 6,
-      custoBase: document.getElementById("editCustoBase").value.trim(),
-      freteMedio: document.getElementById("editFreteMedio").value.trim(),
-      custosExtra: document.getElementById("editCustosExtra").value.trim(),
+      custoBase: document.getElementById("editCustoBase")?.value.trim() || "",
+      freteMedio: "",
+      custosExtra: document.getElementById("editCustosExtra")?.value.trim() || "",
       imagem: document.getElementById("editImagem").value.trim(),
       nomeDetalhes: document.getElementById("editNomeDetalhes").value.trim(),
       video: document.getElementById("editVideo").value.trim(),
