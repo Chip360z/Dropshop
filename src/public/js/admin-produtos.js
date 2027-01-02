@@ -1,4 +1,4 @@
-document.addEventListener("DOMContentLoaded", () => {
+ document.addEventListener("DOMContentLoaded", () => {
   const isLocal = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
   const apiBase = isLocal ? "http://localhost:3000" : window.location.origin;
   const DEFAULT_IMG = "https://placehold.co/400x400?text=Produto";
@@ -65,6 +65,93 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   ["editPrecoAtual", "editCustoBase", "editFreteMedio", "editCustosExtra"].forEach(id => {
     document.getElementById(id)?.addEventListener("input", recalcularLucro);
+  });
+
+  // Pré-visualização ao vivo do card da loja + miniaturas das fotos
+  function atualizarPreviewCardAoVivo() {
+    const nome = document.getElementById("editNome")?.value.trim() || "Nome do Produto";
+    const sku = document.getElementById("editSku")?.value.trim() || "SKU-0001";
+    const pAnt = parsePreco(document.getElementById("editPrecoAntigo")?.value);
+    const pAtu = parsePreco(document.getElementById("editPrecoAtual")?.value);
+    const descTxt = document.getElementById("editDesconto")?.value.trim();
+    const isInter = Boolean(document.getElementById("editInternacional")?.checked);
+    const isFrete = Boolean(document.getElementById("editFreteGratis")?.checked);
+    const isFlash = Boolean(document.getElementById("editOfertaRelampago")?.checked);
+
+    const imgMain = document.getElementById("editImagem")?.value.trim() || DEFAULT_IMG;
+    const elImg = document.getElementById("prevCardImg");
+    if (elImg) elImg.src = imgMain;
+
+    const elNome = document.getElementById("prevCardNome");
+    const elSku = document.getElementById("prevCardSku");
+    const elOrig = document.getElementById("prevCardOrigem");
+    if (elNome) elNome.textContent = nome;
+    if (elSku) elSku.textContent = `SKU: ${sku}`;
+    if (elOrig) {
+      elOrig.textContent = isInter ? "✈️ INTERNACIONAL" : "🇧🇷 NACIONAL";
+      elOrig.className = `ap-badge ${isInter ? "ap-badge-inter" : ""}`;
+    }
+
+    const elAnt = document.getElementById("prevCardPrecoAntigo");
+    const elAtu = document.getElementById("prevCardPrecoAtual");
+    const elDescPill = document.getElementById("prevCardDescPill");
+    if (elAtu) elAtu.textContent = formatarMoeda(pAtu);
+    if (elAnt) {
+      elAnt.textContent = formatarMoeda(pAnt);
+      elAnt.style.display = pAnt > pAtu && pAtu > 0 ? "inline" : "none";
+    }
+
+    let badgeDesc = descTxt;
+    if (!badgeDesc && pAnt > pAtu && pAtu > 0) {
+      badgeDesc = `-${Math.round((1 - pAtu / pAnt) * 100)}%`;
+    }
+    if (elDescPill) {
+      elDescPill.textContent = badgeDesc || "";
+      elDescPill.style.display = badgeDesc ? "inline-block" : "none";
+    }
+
+    const elParc = document.getElementById("prevCardParcela");
+    const elPix = document.getElementById("prevCardPix");
+    if (elParc) elParc.textContent = formatarMoeda(pAtu / 12);
+    if (elPix) elPix.textContent = formatarMoeda(pAtu * 0.9);
+
+    const badgesEl = document.getElementById("prevCardBadges");
+    if (badgesEl) {
+      badgesEl.innerHTML = [
+        isFrete ? `<span class="ap-badge ap-badge-frete">🚚 FRETE GRÁTIS</span>` : "",
+        isFlash ? `<span class="ap-badge ap-badge-flash">⚡ RELÂMPAGO</span>` : "",
+        badgeDesc ? `<span class="ap-badge ap-badge-flash">⚡ ${badgeDesc}</span>` : ""
+      ].filter(Boolean).join("");
+    }
+
+    const thumbsEl = document.getElementById("prevCardThumbs");
+    if (thumbsEl) {
+      const urls = [document.getElementById("editImagem")?.value.trim()];
+      for (let i = 1; i <= 5; i++) {
+        urls.push(document.getElementById(`editImagemExtra${i}`)?.value.trim());
+      }
+      const validas = urls.filter(Boolean);
+      thumbsEl.innerHTML = validas.length
+        ? validas.map((u, idx) => `<img src="${u}" class="ap-preview-thumb ${idx === 0 ? "active" : ""}" onerror="this.style.opacity='0.3';" />`).join("")
+        : `<span style="font-size:0.75rem;color:#64748b;">Cole as URLs das fotos para visualizar aqui.</span>`;
+      thumbsEl.querySelectorAll(".ap-preview-thumb").forEach(img => {
+        img.addEventListener("click", () => {
+          if (elImg) elImg.src = img.src;
+          thumbsEl.querySelectorAll(".ap-preview-thumb").forEach(t => t.classList.remove("active"));
+          img.classList.add("active");
+        });
+      });
+    }
+  }
+
+  [
+    "editNome", "editSku", "editPrecoAntigo", "editPrecoAtual", "editDesconto",
+    "editInternacional", "editFreteGratis", "editOfertaRelampago", "editImagem",
+    "editImagemExtra1", "editImagemExtra2", "editImagemExtra3", "editImagemExtra4", "editImagemExtra5"
+  ].forEach(id => {
+    const el = document.getElementById(id);
+    el?.addEventListener("input", atualizarPreviewCardAoVivo);
+    el?.addEventListener("change", atualizarPreviewCardAoVivo);
   });
 
   // Gerar SKU
@@ -269,6 +356,7 @@ document.addEventListener("DOMContentLoaded", () => {
       document.getElementById("btnGerarSku")?.click();
     }
     recalcularLucro();
+    atualizarPreviewCardAoVivo();
     if (overlay) overlay.style.display = "flex";
   }
 
