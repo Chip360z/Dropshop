@@ -287,6 +287,31 @@ document.addEventListener("DOMContentLoaded", () => {
     renderizarEtiquetas();
   });
 
+  const btnTeste = document.getElementById("btnPreencherEtiquetaTeste");
+  if (btnTeste && isLocal) {
+    btnTeste.style.display = "inline-flex";
+    btnTeste.addEventListener("click", () => {
+      if (!document.getElementById("etqPedidoId").value.trim()) {
+        document.getElementById("etqPedidoId").value = `PED-${Math.floor(10000 + Math.random() * 89999)}`;
+      }
+      if (!document.getElementById("etqClienteNome").value.trim()) {
+        document.getElementById("etqClienteNome").value = "Rodrigo Cezar (Teste)";
+      }
+      if (!document.getElementById("etqClienteTel").value.trim()) {
+        document.getElementById("etqClienteTel").value = "(11) 98765-4321";
+      }
+      if (!document.getElementById("etqProduto").value.trim()) {
+        document.getElementById("etqProduto").value = "1x Painel Nairóbi Tv 32 36 40 42 46 48";
+      }
+      document.getElementById("etqFornecedor").value = "Shopee";
+      document.getElementById("etqTransportadora").value = "Correios (Logística Reversa)";
+      document.getElementById("etqCodigo").value = `BR${Math.floor(100000000 + Math.random() * 899999999)}BR`;
+      document.getElementById("etqLinkFornecedor").value = "https://shopee.com.br/user/purchase/";
+      document.getElementById("etqUrl").value = "https://www.correios.com.br/logistica-reversa/etiqueta-teste.pdf";
+      document.getElementById("etqObs").value = "Embale o produto com a nota fiscal e apresente este código de postagem em qualquer agência dos Correios em até 5 dias úteis.";
+    });
+  }
+
   document.getElementById("etqBusca")?.addEventListener("input", renderizarEtiquetas);
   document.getElementById("etqFiltroStatus")?.addEventListener("change", renderizarEtiquetas);
 

@@ -270,12 +270,17 @@
     <div class="etq-grid">
       <!-- Formulário -->
       <section class="etq-card">
-        <div class="etq-card-title">
-          <i class="fa-solid fa-file-arrow-up"></i>
-          <div>
-            <h2>Nova Etiqueta de Reenvio</h2>
-            <p>Anexe a etiqueta ou código de postagem reversa para devolver o produto ao fornecedor.</p>
+        <div class="etq-card-title" style="justify-content:space-between;flex-wrap:wrap;gap:10px;">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <i class="fa-solid fa-file-arrow-up"></i>
+            <div>
+              <h2>Nova Etiqueta de Reenvio</h2>
+              <p>Anexe a etiqueta ou código de postagem reversa para devolver o produto ao fornecedor.</p>
+            </div>
           </div>
+          <button type="button" id="btnPreencherEtiquetaTeste" style="display:none;padding:8px 12px;border-radius:10px;border:1px dashed rgba(56,189,248,0.55);background:rgba(56,189,248,0.12);color:#7dd3fc;font-size:0.78rem;font-weight:700;cursor:pointer;align-items:center;gap:6px;">
+            <i class="fa-solid fa-flask"></i> Modo Teste
+          </button>
         </div>
 
         <form id="formEtiquetaFornecedor">
