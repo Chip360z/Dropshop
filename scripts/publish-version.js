@@ -20,8 +20,17 @@ function run(cmd) {
 function incrementPatchVersion(version) {
   const parts = String(version || "1.0.0").trim().split(".").map(n => parseInt(n, 10) || 0);
   while (parts.length < 3) parts.push(0);
-  parts[2] += 1;
-  return `${parts[0]}.${parts[1]}.${parts[2]}`;
+  let [maj, min, pat] = parts;
+  pat += 1;
+  if (pat >= 100) {
+    pat = 0;
+    min += 1;
+    if (min >= 10) {
+      min = 0;
+      maj += 1;
+    }
+  }
+  return `${maj}.${min}.${pat}`;
 }
 
 function toVersionCode(version) {
