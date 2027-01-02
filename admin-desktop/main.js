@@ -1,3 +1,4 @@
+
 const { app, BrowserWindow, shell } = require("electron");
 const path = require("path");
 const fs = require("fs");
@@ -175,8 +176,18 @@ function exibirNotificacaoPosAtualizacao() {
 async function verificarAtualizacaoOnlineGitHub() {
   if (atualizacaoEmAndamento) return;
   try {
-    const resp = await axios.get(`${GITHUB_PKG_URL}?t=${Date.now()}`, { timeout: 8000 });
-    const remoteVersion = resp.data && resp.data.version ? String(resp.data.version).replace(/^V/i, "") : "";
+    let remoteVersion = "";
+    try {
+      const apiResp = await axios.get(`https://api.github.com/repos/Chip360z/Dropshop/contents/package.json?ref=main&t=${Date.now()}`, {
+        headers: { "Accept": "application/vnd.github.raw", "User-Agent": "MixPromocaoAdmin" },
+        timeout: 8000
+      });
+      const parsed = typeof apiResp.data === "string" ? JSON.parse(apiResp.data) : apiResp.data;
+      if (parsed && parsed.version) remoteVersion = String(parsed.version).replace(/^V/i, "");
+    } catch (_) {
+      const resp = await axios.get(`${GITHUB_PKG_URL}?t=${Date.now()}`, { timeout: 8000 });
+      if (resp.data && resp.data.version) remoteVersion = String(resp.data.version).replace(/^V/i, "");
+    }
     const localVersion = obterVersaoAtualNoApp();
 
     if (!remoteVersion || compararVersoes(remoteVersion, localVersion) <= 0) {
@@ -239,9 +250,10 @@ async function verificarAtualizacaoOnlineGitHub() {
 
     mostrarBarraProgressoNoApp(localVersion, remoteVersion, 100, "✅ 100% Atualizado! Aplicando tela...");
 
-    setTimeout(() => {
+    setTimeout(async () => {
       atualizacaoEmAndamento = false;
       if (mainWindow && !mainWindow.isDestroyed()) {
+        try { await mainWindow.webContents.session.clearCache(); } catch (_) {}
         mainWindow.webContents.reloadIgnoringCache();
       }
     }, 800);
