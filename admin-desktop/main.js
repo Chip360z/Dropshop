@@ -257,7 +257,10 @@ async function verificarAtualizacaoOnlineGitHub() {
     setTimeout(async () => {
       atualizacaoEmAndamento = false;
       if (mainWindow && !mainWindow.isDestroyed()) {
-        try { await mainWindow.webContents.session.clearCache(); } catch (_) {}
+        try {
+          await mainWindow.webContents.session.clearCache();
+          await mainWindow.webContents.session.clearStorageData({ storages: ["serviceworkers", "cachestorage"] });
+        } catch (_) {}
         mainWindow.webContents.reloadIgnoringCache();
       }
     }, 800);
@@ -293,6 +296,11 @@ async function criarJanelaAdmin() {
 
   const uaAtual = mainWindow.webContents.userAgent || "";
   mainWindow.webContents.setUserAgent(`${uaAtual} MixPromocaoAdminDesktop`);
+
+  try {
+    await mainWindow.webContents.session.clearCache();
+    await mainWindow.webContents.session.clearStorageData({ storages: ["serviceworkers", "cachestorage"] });
+  } catch (_) {}
 
   mainWindow.loadURL(ADMIN_START_URL);
 
