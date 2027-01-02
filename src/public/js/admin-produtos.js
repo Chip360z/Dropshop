@@ -137,13 +137,15 @@
     const venda = parsePreco(document.getElementById("editPrecoAtual")?.value);
     const custo = parsePreco(document.getElementById("editCustoBase")?.value);
     const extra = parsePreco(document.getElementById("editCustosExtra")?.value);
+    const incluirFrete = Boolean(document.getElementById("editIncluirFreteNoPreco")?.checked);
+    const freteEmbutido = incluirFrete ? parsePreco(document.getElementById("editFreteEmbutido")?.value) : 0;
     const taxaPct = obterTaxaPagBankAtual();
     const elTaxaHidden = document.getElementById("editTaxaGateway");
     if (elTaxaHidden) elTaxaHidden.value = String(taxaPct);
 
     const margemAlvo = parseFloat(document.getElementById("editMargemLucro")?.value || "15") || 0;
 
-    const custoTotal = custo + extra;
+    const custoTotal = custo + extra + freteEmbutido;
     const taxaValorVenda = venda * (taxaPct / 100);
     const recebePagBank = Math.max(0, venda - taxaValorVenda);
     const lucro = recebePagBank - custoTotal;
@@ -172,11 +174,57 @@
     if (elM) elM.textContent = `${margem}%`;
     if (elPS) elPS.textContent = formatarMoeda(precoSugerido);
   }
-  ["editPrecoAtual", "editCustoBase", "editFreteMedio", "editCustosExtra", "editMargemLucro"].forEach(id => {
+  ["editPrecoAtual"].forEach(id => {
     document.getElementById(id)?.addEventListener("input", recalcularLucro);
   });
+  ["editCustoBase", "editCustosExtra", "editMargemLucro", "editFreteEmbutido"].forEach(id => {
+    document.getElementById(id)?.addEventListener("input", () => {
+      recalcularLucro();
+      if (ultimoPrecoSugerido > 0) {
+        const elVenda = document.getElementById("editPrecoAtual");
+        if (elVenda) elVenda.value = ultimoPrecoSugerido.toFixed(2).replace(".", ",");
+        recalcularLucro();
+        atualizarPreviewCardAoVivo();
+      }
+    });
+  });
+
+  const chkIncluirFrete = document.getElementById("editIncluirFreteNoPreco");
+  const inpFreteEmbutido = document.getElementById("editFreteEmbutido");
+  const chkFreteGratisVitrine = document.getElementById("editFreteGratis");
+
+  chkIncluirFrete?.addEventListener("change", () => {
+    if (inpFreteEmbutido) inpFreteEmbutido.style.display = chkIncluirFrete.checked ? "block" : "none";
+    if (chkFreteGratisVitrine && chkIncluirFrete.checked) {
+      chkFreteGratisVitrine.checked = true;
+    }
+    recalcularLucro();
+    if (ultimoPrecoSugerido > 0) {
+      const elVenda = document.getElementById("editPrecoAtual");
+      if (elVenda) elVenda.value = ultimoPrecoSugerido.toFixed(2).replace(".", ",");
+      recalcularLucro();
+      atualizarPreviewCardAoVivo();
+    }
+  });
+
+  chkFreteGratisVitrine?.addEventListener("change", () => {
+    if (chkIncluirFrete && chkFreteGratisVitrine.checked && !chkIncluirFrete.checked) {
+      chkIncluirFrete.checked = true;
+      if (inpFreteEmbutido) inpFreteEmbutido.style.display = "block";
+    }
+    recalcularLucro();
+  });
+
   ["editPagBankForma", "editPagBankPrazo"].forEach(id => {
-    document.getElementById(id)?.addEventListener("change", recalcularLucro);
+    document.getElementById(id)?.addEventListener("change", () => {
+      recalcularLucro();
+      if (ultimoPrecoSugerido > 0) {
+        const elVenda = document.getElementById("editPrecoAtual");
+        if (elVenda) elVenda.value = ultimoPrecoSugerido.toFixed(2).replace(".", ",");
+        recalcularLucro();
+        atualizarPreviewCardAoVivo();
+      }
+    });
   });
 
   document.querySelectorAll(".ap-margem-preset").forEach(btn => {
@@ -330,6 +378,65 @@
     const loja = detectarLojaPorUrl(e.target.value);
     const sel = document.getElementById("editLojaFornecedora");
     if (loja && sel) sel.value = loja;
+  });
+
+  // Converte automaticamente URLs de miniatura (Shopee, Mercado Livre, AliExpress, Amazon, Shein, Magalu) para Alta Definição (HD)
+  function melhorarUrlImagemHD(urlRaw) {
+    let url = String(urlRaw || "").trim();
+    if (!url || !/^https?:\/\//i.test(url)) return url;
+
+    const original = url;
+    try {
+      // 1. Shopee (remove _tn e @resize_w...)
+      if (/susercontent\.com|shopeemobile\.com/i.test(url)) {
+        url = url.replace(/_tn(\.[a-z0-9]+)?(\?.*)?$/i, "$1$2");
+        url = url.replace(/@resize_w\d+[^/?#]*/gi, "");
+      }
+      // 2. Mercado Livre (troca -I/-T/-S/-M/-N/-P/-V por -O original HD)
+      if (/mlstatic\.com/i.test(url)) {
+        url = url.replace(/-[ITSMNPV]\.(jpg|jpeg|png|webp)/gi, "-O.$1");
+      }
+      // 3. AliExpress (remove sufixo _50x50.jpg / _220x220.jpg_.webp)
+      if (/alicdn\.com/i.test(url)) {
+        url = url.replace(/\.(jpg|jpeg|png|webp)_\d+x\d+[^?#]*/gi, ".$1");
+        url = url.replace(/_\d+x\d+\.(jpg|jpeg|png|webp)[^?#]*/gi, ".$1");
+      }
+      // 4. Amazon (remove ._AC_US40_ / ._SX100_ / ._SL150_)
+      if (/media-amazon\.com|ssl-images-amazon\.com/i.test(url)) {
+        url = url.replace(/\._[A-Z0-9_,]+_\.(jpg|jpeg|png|webp)/gi, ".$1");
+      }
+      // 5. Shein & Magalu
+      if (/ltwebstatic\.com/i.test(url)) {
+        url = url.replace(/_thumbnail_\d+x\d+/gi, "");
+      }
+      if (/mlcdn\.com\.br/i.test(url)) {
+        url = url.replace(/\/\d{2,3}x\d{2,3}\//g, "/1200x1200/");
+      }
+      // 6. Parâmetros genéricos pequenos (?w=120, &width=150) -> 1000
+      url = url.replace(/([?&](?:w|width|h|height|size)=)(\d{1,3})(?=&|$)/gi, (m, p1, num) => {
+        return Number(num) > 0 && Number(num) < 600 ? `${p1}1000` : m;
+      });
+    } catch (_) {
+      return original;
+    }
+    return url;
+  }
+
+  ["editImagem", "editImagemExtra1", "editImagemExtra2", "editImagemExtra3", "editImagemExtra4", "editImagemExtra5"].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const aplicarHD = () => {
+      const atual = el.value.trim();
+      const melhorada = melhorarUrlImagemHD(atual);
+      if (melhorada && melhorada !== atual) {
+        el.value = melhorada;
+        atualizarPreviewCardAoVivo();
+        mostrarPopupSucesso("✨ Imagem Melhorada (HD)", "Miniatura convertida automaticamente para alta resolução!");
+      }
+    };
+    el.addEventListener("change", aplicarHD);
+    el.addEventListener("blur", aplicarHD);
+    el.addEventListener("paste", () => setTimeout(aplicarHD, 60));
   });
 
   // Gerar Descrição com IA
@@ -505,8 +612,17 @@
       document.getElementById("editSuperOfertaTempo").value = p.superOfertaTempo || p.super_oferta_tempo || 6;
       const elCusto = document.getElementById("editCustoBase");
       const elExtra = document.getElementById("editCustosExtra");
+      const elFreteEmb = document.getElementById("editFreteEmbutido");
+      const elChkFreteEmb = document.getElementById("editIncluirFreteNoPreco");
       if (elCusto) elCusto.value = p.custoBase || p.custo_base || "";
       if (elExtra) elExtra.value = p.custosExtra || p.custos_extra || "";
+      const freteVal = p.freteMedio || p.frete_medio || "";
+      if (elChkFreteEmb && elFreteEmb) {
+        const temFreteEmb = Boolean(freteVal && parsePreco(freteVal) > 0);
+        elChkFreteEmb.checked = temFreteEmb;
+        elFreteEmb.style.display = temFreteEmb ? "block" : "none";
+        elFreteEmb.value = freteVal;
+      }
       document.getElementById("editImagem").value = p.imagem || "";
       document.getElementById("editNomeDetalhes").value = p.nomeDetalhes || p.nome_detalhes || "";
       document.getElementById("editVideo").value = p.video || "";
@@ -543,7 +659,7 @@
     const isInter = document.getElementById("editInternacional").checked;
     const extras = [];
     for (let i = 1; i <= 5; i++) {
-      const v = document.getElementById(`editImagemExtra${i}`)?.value.trim();
+      const v = melhorarUrlImagemHD(document.getElementById(`editImagemExtra${i}`)?.value.trim());
       if (v) extras.push(v);
     }
 
@@ -565,9 +681,9 @@
       superOferta: document.getElementById("editSuperOferta").checked,
       superOfertaTempo: Number(document.getElementById("editSuperOfertaTempo").value) || 6,
       custoBase: document.getElementById("editCustoBase")?.value.trim() || "",
-      freteMedio: "",
+      freteMedio: document.getElementById("editIncluirFreteNoPreco")?.checked ? (document.getElementById("editFreteEmbutido")?.value.trim() || "") : "",
       custosExtra: document.getElementById("editCustosExtra")?.value.trim() || "",
-      imagem: document.getElementById("editImagem").value.trim(),
+      imagem: melhorarUrlImagemHD(document.getElementById("editImagem").value.trim()),
       nomeDetalhes: document.getElementById("editNomeDetalhes").value.trim(),
       video: document.getElementById("editVideo").value.trim(),
       descricao: document.getElementById("editDescricao").value.trim(),

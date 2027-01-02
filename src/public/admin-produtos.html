@@ -446,6 +446,15 @@
               <label for="editCustosExtra">Taxas / Impostos Extras (R$)</label>
               <input type="text" id="editCustosExtra" placeholder="Ex: 15,00" />
             </div>
+            <div class="ap-field ap-full">
+              <label class="ap-check-row" style="justify-content:space-between;flex-wrap:wrap;gap:10px;border-color:rgba(16,185,129,0.35);background:rgba(16,185,129,0.08);">
+                <span style="display:flex;align-items:center;gap:8px;">
+                  <input type="checkbox" id="editIncluirFreteNoPreco" />
+                  <span>🚚 Embutir Frete no Valor do Produto (para oferecer <strong>Frete Grátis</strong> sem prejuízo)</span>
+                </span>
+                <input type="text" id="editFreteEmbutido" placeholder="Valor do Frete (Ex: 25,00)" style="max-width:190px;display:none;" />
+              </label>
+            </div>
             <div class="ap-field">
               <label for="editPagBankForma">Simulador PagBank (Internet)</label>
               <select id="editPagBankForma">
