@@ -12,7 +12,7 @@ document.addEventListener('DOMContentLoaded', function () {
     return;
   }
 
-  const header = document.querySelector('header.site-header') || document.querySelector('header');
+  const header = document.querySelector('header.site-header') || document.querySelector('header.atendimento-header') || document.querySelector('header');
   if (!header || header.classList.contains('logo-topo')) return;
 
   const logo = header.querySelector('.logo');

@@ -269,8 +269,9 @@
       </div>
 
       <div class="ap-modal-tabs">
-        <button type="button" class="ap-modal-tab active" data-mtab="tab-vitrine"><i class="fa-solid fa-tag"></i> 1. Vitrine, Preços & Estoque</button>
-        <button type="button" class="ap-modal-tab" data-mtab="tab-detalhes"><i class="fa-solid fa-images"></i> 2. Mídia, Descrição IA & Variantes</button>
+        <button type="button" class="ap-modal-tab active" data-mtab="tab-vitrine"><i class="fa-solid fa-tag"></i> 1. Dados da Vitrine & Estoque</button>
+        <button type="button" class="ap-modal-tab" data-mtab="tab-detalhes"><i class="fa-solid fa-images"></i> 2. Detalhes, Mídia & Descrição IA</button>
+        <button type="button" class="ap-modal-tab" data-mtab="tab-automacao"><i class="fa-solid fa-calculator"></i> 3. Precificação & Lucro</button>
       </div>
 
       <form id="formProdutoAdmin">
@@ -355,19 +356,6 @@
               <label for="editSuperOfertaTempo">Duração do Cronômetro Super Oferta (horas)</label>
               <input type="number" id="editSuperOfertaTempo" min="1" max="48" value="6" style="max-width:140px;" />
             </div>
-
-            <div class="ap-field ap-full">
-              <label style="color:#34d399;"><i class="fa-solid fa-calculator"></i> Calculadora de Lucro Dropshipping (Opcional)</label>
-              <div class="ap-form-grid" style="grid-template-columns:repeat(3,1fr);">
-                <input type="text" id="editCustoBase" placeholder="Custo Base (R$)" />
-                <input type="text" id="editFreteMedio" placeholder="Frete Fornecedor (R$)" />
-                <input type="text" id="editCustosExtra" placeholder="Taxas Extras (R$)" />
-              </div>
-              <div class="ap-profit-box" style="margin-top:8px;">
-                <span style="font-size:0.84rem;">Lucro Líquido Estimado: <strong id="calcLucroTexto" style="color:#34d399;">R$ 0,00</strong></span>
-                <span style="font-size:0.84rem;">Margem: <strong id="calcMargemTexto" style="color:#38bdf8;">0%</strong></span>
-              </div>
-            </div>
           </div>
         </div>
 
@@ -426,6 +414,30 @@
             </div>
           </div>
         </div>
+
+        <!-- ABA 3: PRECIFICAÇÃO & LUCRO -->
+        <div id="tab-automacao" class="ap-mtab-pane" style="display:none;">
+          <div class="ap-form-grid">
+            <div class="ap-field">
+              <label for="editCustoBase">Custo Base do Produto (R$)</label>
+              <input type="text" id="editCustoBase" placeholder="Ex: 120,00" />
+            </div>
+            <div class="ap-field">
+              <label for="editFreteMedio">Frete do Fornecedor (R$)</label>
+              <input type="text" id="editFreteMedio" placeholder="Ex: 25,00" />
+            </div>
+            <div class="ap-field ap-full">
+              <label for="editCustosExtra">Taxas / Impostos Extras (R$)</label>
+              <input type="text" id="editCustosExtra" placeholder="Ex: 15,00" />
+            </div>
+            <div class="ap-field ap-full">
+              <div class="ap-profit-box">
+                <span style="font-size:0.92rem;">Lucro Líquido Estimado: <strong id="calcLucroTexto" style="color:#34d399;font-size:1.1rem;">R$ 0,00</strong></span>
+                <span style="font-size:0.92rem;">Margem: <strong id="calcMargemTexto" style="color:#38bdf8;font-size:1.1rem;">0%</strong></span>
+              </div>
+            </div>
+          </div>
+        </div>
         </div>
 
         <!-- COLUNA DIREITA: PRÉ-VISUALIZAÇÃO AO VIVO NA LOJA & APP -->
@@ -470,5 +482,6 @@
   </div>
 
   <script src="./js/admin-produtos.js"></script>
+  <script src="./js/responsive-nav.js"></script>
 </body>
 </html>
