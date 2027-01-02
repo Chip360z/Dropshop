@@ -241,6 +241,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
           <span class="drawer-menu-title"><i class="fa-solid fa-chart-line"></i> Vendas & Pedidos</span>
           <ul class="drawer-nav-list drawer-admin-cards">
+            <li><a href="${rootPath}admin-financeiro.html" class="drawer-nav-card"><i class="fa-solid fa-sack-dollar"></i> <span>Lucros & Vendas Mensais</span></a></li>
             <li><a href="${rootPath}admin-pedidos.html" class="drawer-nav-card"><i class="fa-solid fa-clipboard-list"></i> <span>Pedidos dos Clientes</span></a></li>
           </ul>
 
