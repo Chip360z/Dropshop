@@ -174,7 +174,7 @@ function configurarAutoUpdate() {
       cancelId: 1
     }).then((res) => {
       if (res.response === 0) {
-        autoUpdater.quitAndInstall();
+        autoUpdater.quitAndInstall(true, true);
       }
     }).catch(() => {});
   });
