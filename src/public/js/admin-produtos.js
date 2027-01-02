@@ -77,19 +77,43 @@
   document.getElementById("editCategoria")?.addEventListener("change", atualizarSubcategoriasDatalist);
   atualizarSubcategoriasDatalist();
 
-  // Calculadora de Lucro & Precificação Dropshipping
+  // Calculadora de Lucro & Simulador PagBank (Vendas pela Internet)
+  const TAXAS_PAGBANK_14D = {
+    "pix": 1.89,
+    "1x": 4.99,
+    "2x": 7.90,
+    "3x": 9.40,
+    "4x": 10.90,
+    "5x": 12.40,
+    "6x": 13.85,
+    "10x": 19.35,
+    "12x": 22.13
+  };
   let ultimoPrecoSugerido = 0;
+
+  function obterTaxaPagBankAtual() {
+    const forma = document.getElementById("editPagBankForma")?.value || "12x";
+    const prazo = document.getElementById("editPagBankPrazo")?.value || "14";
+    if (forma === "pix") return 1.89;
+    const base14 = TAXAS_PAGBANK_14D[forma] ?? 22.13;
+    return prazo === "30" ? Math.max(0, Number((base14 - 1.0).toFixed(2))) : base14;
+  }
+
   function recalcularLucro() {
     const venda = parsePreco(document.getElementById("editPrecoAtual")?.value);
     const custo = parsePreco(document.getElementById("editCustoBase")?.value);
     const frete = parsePreco(document.getElementById("editFreteMedio")?.value);
     const extra = parsePreco(document.getElementById("editCustosExtra")?.value);
-    const taxaPct = parseFloat(document.getElementById("editTaxaGateway")?.value || "4.99") || 0;
-    const margemAlvo = parseFloat(document.getElementById("editMargemLucro")?.value || "35") || 0;
+    const taxaPct = obterTaxaPagBankAtual();
+    const elTaxaHidden = document.getElementById("editTaxaGateway");
+    if (elTaxaHidden) elTaxaHidden.value = String(taxaPct);
+
+    const margemAlvo = parseFloat(document.getElementById("editMargemLucro")?.value || "15") || 0;
 
     const custoTotal = custo + frete + extra;
     const taxaValorVenda = venda * (taxaPct / 100);
-    const lucro = venda - custoTotal - taxaValorVenda;
+    const recebePagBank = Math.max(0, venda - taxaValorVenda);
+    const lucro = recebePagBank - custoTotal;
     const margem = venda > 0 ? Math.round((lucro / venda) * 100) : 0;
 
     const divisorGateway = Math.max(0.1, 1 - (taxaPct / 100));
@@ -97,13 +121,17 @@
     ultimoPrecoSugerido = precoSugerido;
 
     const elCT = document.getElementById("calcCustoTotalTexto");
+    const elPct = document.getElementById("calcPagBankPctTexto");
     const elTG = document.getElementById("calcTaxaGatewayTexto");
+    const elRec = document.getElementById("calcPagBankRecebeTexto");
     const elL = document.getElementById("calcLucroTexto");
     const elM = document.getElementById("calcMargemTexto");
     const elPS = document.getElementById("calcPrecoSugeridoTexto");
 
     if (elCT) elCT.textContent = formatarMoeda(custoTotal);
+    if (elPct) elPct.textContent = `${taxaPct.toFixed(2).replace(".", ",")}%`;
     if (elTG) elTG.textContent = formatarMoeda(taxaValorVenda);
+    if (elRec) elRec.textContent = formatarMoeda(recebePagBank);
     if (elL) {
       elL.textContent = formatarMoeda(lucro);
       elL.style.color = lucro >= 0 ? "#34d399" : "#f87171";
@@ -111,8 +139,11 @@
     if (elM) elM.textContent = `${margem}%`;
     if (elPS) elPS.textContent = formatarMoeda(precoSugerido);
   }
-  ["editPrecoAtual", "editCustoBase", "editFreteMedio", "editCustosExtra", "editTaxaGateway", "editMargemLucro"].forEach(id => {
+  ["editPrecoAtual", "editCustoBase", "editFreteMedio", "editCustosExtra", "editMargemLucro"].forEach(id => {
     document.getElementById(id)?.addEventListener("input", recalcularLucro);
+  });
+  ["editPagBankForma", "editPagBankPrazo"].forEach(id => {
+    document.getElementById(id)?.addEventListener("change", recalcularLucro);
   });
 
   document.querySelectorAll(".ap-margem-preset").forEach(btn => {

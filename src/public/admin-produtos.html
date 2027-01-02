@@ -451,19 +451,39 @@
               <input type="text" id="editCustosExtra" placeholder="Ex: 15,00" />
             </div>
             <div class="ap-field">
-              <label for="editTaxaGateway">Taxa Cartão / PIX / Gateway (%)</label>
-              <input type="number" id="editTaxaGateway" step="0.1" min="0" max="40" value="4.99" />
+              <label for="editPagBankForma">Simulador PagBank (Internet)</label>
+              <select id="editPagBankForma">
+                <option value="pix">PIX (1,89% • Na hora)</option>
+                <option value="1x">Cartão 1x à vista</option>
+                <option value="2x">Cartão 2 parcelas</option>
+                <option value="3x">Cartão 3 parcelas</option>
+                <option value="4x">Cartão 4 parcelas</option>
+                <option value="5x">Cartão 5 parcelas</option>
+                <option value="6x">Cartão 6 parcelas</option>
+                <option value="10x">Cartão 10 parcelas</option>
+                <option value="12x" selected>Cartão 12 parcelas (padrão loja)</option>
+              </select>
+            </div>
+            <div class="ap-field">
+              <label for="editPagBankPrazo">Prazo Recebimento PagBank</label>
+              <select id="editPagBankPrazo">
+                <option value="14" selected>Em 14 dias</option>
+                <option value="30">Em 30 dias (taxa menor)</option>
+              </select>
+            </div>
+            <div class="ap-field" style="display:none;">
+              <input type="number" id="editTaxaGateway" step="0.01" min="0" max="40" value="22.13" />
             </div>
 
             <div class="ap-field ap-full">
-              <label for="editMargemLucro">Margem de Lucro Desejada (%) — para calcular Preço de Venda Ideal:</label>
+              <label for="editMargemLucro">Margem de Lucro Desejada (%) — Preços mais em conta e competitivos:</label>
               <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-                <input type="number" id="editMargemLucro" min="0" max="500" value="35" style="max-width:120px;" />
+                <input type="number" id="editMargemLucro" min="0" max="500" value="15" style="max-width:120px;" />
+                <button type="button" class="btn-headline-action ap-margem-preset" data-m="5">+5%</button>
+                <button type="button" class="btn-headline-action ap-margem-preset" data-m="10">+10%</button>
+                <button type="button" class="btn-headline-action ap-margem-preset" data-m="15">+15%</button>
                 <button type="button" class="btn-headline-action ap-margem-preset" data-m="20">+20%</button>
-                <button type="button" class="btn-headline-action ap-margem-preset" data-m="35">+35%</button>
-                <button type="button" class="btn-headline-action ap-margem-preset" data-m="50">+50%</button>
-                <button type="button" class="btn-headline-action ap-margem-preset" data-m="80">+80%</button>
-                <button type="button" class="btn-headline-action ap-margem-preset" data-m="100">+100%</button>
+                <button type="button" class="btn-headline-action ap-margem-preset" data-m="30">+30%</button>
               </div>
             </div>
 
@@ -471,11 +491,11 @@
               <div class="ap-profit-box" style="flex-direction:column;align-items:stretch;gap:10px;">
                 <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:0.86rem;">
                   <span>Custo Total (Produto + Frete + Extras): <strong id="calcCustoTotalTexto">R$ 0,00</strong></span>
-                  <span>Taxa Gateway: <strong id="calcTaxaGatewayTexto" style="color:#fbbf24;">R$ 0,00</strong></span>
+                  <span>Taxa PagBank (<span id="calcPagBankPctTexto">22,13%</span>): <strong id="calcTaxaGatewayTexto" style="color:#fbbf24;">R$ 0,00</strong></span>
                 </div>
-                <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:0.94rem;">
-                  <span>Lucro Líquido Real: <strong id="calcLucroTexto" style="color:#34d399;font-size:1.12rem;">R$ 0,00</strong></span>
-                  <span>Margem Real: <strong id="calcMargemTexto" style="color:#38bdf8;font-size:1.12rem;">0%</strong></span>
+                <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:0.9rem;background:rgba(56,189,248,0.1);padding:8px 10px;border-radius:8px;">
+                  <span>🏦 Você recebe do PagBank: <strong id="calcPagBankRecebeTexto" style="color:#38bdf8;font-size:1.06rem;">R$ 0,00</strong></span>
+                  <span>Lucro Líquido Real: <strong id="calcLucroTexto" style="color:#34d399;font-size:1.12rem;">R$ 0,00</strong> (<span id="calcMargemTexto">0%</span>)</span>
                 </div>
                 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.12);">
                   <span style="font-size:0.9rem;">💡 Preço de Venda Sugerido: <strong id="calcPrecoSugeridoTexto" style="color:#34d399;font-size:1.15rem;">R$ 0,00</strong></span>
