@@ -96,13 +96,17 @@ async function garantirServidorBackend() {
 
 function ehRotaAdmin(url) {
   const u = String(url || "").toLowerCase();
-  return (
-    u.includes("admin-") ||
-    u.includes("controle-estoque") ||
-    u.includes("cadastro-funcionario") ||
-    u.includes("login-funcionario") ||
-    u.includes("funcionario-area")
-  );
+  const ehLojaPublica =
+    u.includes("/index.html") ||
+    u.includes("/loja.html") ||
+    u.includes("/quemsomos.html") ||
+    u.includes("/termos-de-servico.html") ||
+    u.includes("/ajuda.html") ||
+    u.includes("/carrinho.html") ||
+    u.includes("/meu-perfil.html") ||
+    u.includes("/login-cliente.html") ||
+    u.includes("/cadastro-cliente");
+  return !ehLojaPublica;
 }
 
 function mostrarBarraProgressoNoApp(versaoAntiga, versaoNova, pct, detalhe) {
