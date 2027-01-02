@@ -30,7 +30,7 @@
     "whatsapp-web.js": "^1.34.8"
   },
   "name": "dropshop",
-  "version": "1.0.99",
+  "version": "1.0.100",
   "description": "MIX-PROMOÇÃO - Painel Administrativo Desktop",
   "main": "admin-desktop/main.js",
   "scripts": {
