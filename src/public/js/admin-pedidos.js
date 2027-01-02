@@ -27,8 +27,13 @@ document.addEventListener("DOMContentLoaded", () => {
       const keys = ['tipoUsuario','token','nome','sobrenome','isAdmin','foto','fotoMime','clienteCPF','email','clienteTelefone','clienteId','activeClienteSession'];
       keys.forEach(k => { try { localStorage.removeItem(k); } catch(err){} });
       try { sessionStorage.clear(); } catch(err){}
+      const isDesktopExe = (navigator.userAgent && navigator.userAgent.indexOf("MixPromocaoAdminDesktop") !== -1) || window.mixDesktopApp === true;
       const isHtmlDir = window.location.pathname.includes("/html/");
-      window.location.href = isHtmlDir ? "index.html" : "./index.html";
+      if (isDesktopExe) {
+        window.location.href = isHtmlDir ? "../admin-login.html?deslogar=1" : "./admin-login.html?deslogar=1";
+      } else {
+        window.location.href = isHtmlDir ? "index.html" : "./index.html";
+      }
     });
   }
 
@@ -48,6 +53,41 @@ document.addEventListener("DOMContentLoaded", () => {
   const metricaProdutosVendidos = document.getElementById("metricaProdutosVendidos");
 
   const chavePedidos = "mixPedidosCliente";
+  let catalogoProdutos = [];
+  try { catalogoProdutos = JSON.parse(localStorage.getItem("loja") || "[]"); } catch (_) {}
+  (async () => {
+    try {
+      const isLocal = location.hostname === "localhost" || location.hostname === "127.0.0.1";
+      const base = isLocal ? "http://localhost:3000" : location.origin;
+      const r = await fetch(`${base}/api/produtos`);
+      if (r.ok) {
+        const d = await r.json();
+        catalogoProdutos = Array.isArray(d) ? d : (d.produtos || catalogoProdutos);
+        renderizarPedidos();
+      }
+    } catch (_) {}
+  })();
+
+  function encontrarProdutoCatalogo(item) {
+    if (!item || !Array.isArray(catalogoProdutos)) return null;
+    return catalogoProdutos.find(p =>
+      (item.id && String(p.id) === String(item.id)) ||
+      (item.sku && p.sku && String(p.sku).toUpperCase() === String(item.sku).toUpperCase()) ||
+      (item.nome && p.nome && String(p.nome).trim().toLowerCase() === String(item.nome).trim().toLowerCase())
+    ) || null;
+  }
+
+  function detectarLojaFornecedor(url) {
+    const u = String(url || "").toLowerCase();
+    if (u.includes("shopee")) return "Shopee";
+    if (u.includes("mercadolivre") || u.includes("mercadolibre")) return "Mercado Livre";
+    if (u.includes("aliexpress")) return "AliExpress";
+    if (u.includes("amazon")) return "Amazon";
+    if (u.includes("shein")) return "Shein";
+    if (u.includes("temu")) return "Temu";
+    if (u.includes("magazineluiza") || u.includes("magalu")) return "Magalu";
+    return "Fornecedor";
+  }
 
   // SVG inline padrão para avatar sem imagem
   const defaultAvatarSvg = `<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 24 24' fill='none' stroke='%233b82f6' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='8' r='3.5' fill='%23dbeafe'/><path d='M4 20c0-3.3137 2.6863-6 6-6h4c3.3137 0 6 2.6863 6 6' fill='%23dbeafe'/></svg>`;
@@ -420,6 +460,9 @@ document.addEventListener("DOMContentLoaded", () => {
         const skuItem = item.sku || `SKU-${String(item.id || "0001").padStart(4, "0")}`;
         const imagem = item.imagem || item.img || "https://placehold.co/100x100?text=Produto";
         const prodLink = item.id ? `${baseProdUrl}?id=${encodeURIComponent(item.id)}` : "#";
+        const prodCat = encontrarProdutoCatalogo(item);
+        const linkForn = item.linkFornecedor || (prodCat && (prodCat.linkFornecedor || prodCat.link_fornecedor)) || "";
+        const nomeLojaForn = (prodCat && prodCat.lojaFornecedora) || detectarLojaFornecedor(linkForn);
 
         return `
           <div class="adm-prod-card">
@@ -438,6 +481,12 @@ document.addEventListener("DOMContentLoaded", () => {
                 <span style="color:#64748b;font-size:0.8rem;">Unit: ${formatarMoeda(precoUnit)}</span>
                 <strong class="adm-prod-subtotal">${formatarMoeda(subtotalItem)}</strong>
               </div>
+              ${linkForn ? `
+                <button type="button" class="btn-comprar-fornecedor" data-link="${linkForn.replace(/"/g, '&quot;')}" data-pedido="${pedido.id}"
+                  style="margin-top:6px;padding:6px 10px;border:none;border-radius:8px;background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff;font-size:0.76rem;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:5px;">
+                  <i class="fa-solid fa-cart-shopping"></i> Comprar no ${nomeLojaForn} (Copiar Endereço)
+                </button>
+              ` : ""}
             </div>
           </div>
         `;
@@ -534,6 +583,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 <strong>Destinatário:</strong> ${cliente.nome || "Cliente"}<br>
                 <span>${enderecoTexto}</span>
               </div>
+              <button type="button" class="btn-copiar-end-drop" data-pedido="${pedido.id}"
+                style="margin-top:8px;padding:6px 12px;border-radius:8px;border:1px solid rgba(56,189,248,0.45);background:rgba(56,189,248,0.12);color:#38bdf8;font-size:0.78rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;">
+                <i class="fa-regular fa-copy"></i> Copiar Dados p/ Comprar no Fornecedor
+              </button>
             </div>
           </div>
 
@@ -592,6 +645,40 @@ document.addEventListener("DOMContentLoaded", () => {
       btn.addEventListener("click", e => {
         const id = btn.getAttribute("data-id");
         excluirPedido(id);
+      });
+    });
+
+    function copiarDadosEntregaPedido(pedidoId) {
+      const ped = pedidosGlobais.find(p => String(p.id) === String(pedidoId));
+      if (!ped) return;
+      const c = ped.cliente || {};
+      const e = c.endereco || {};
+      const texto = [
+        `Destinatário: ${c.nome || ""}`,
+        `CPF: ${c.cpf || ""}`,
+        `Telefone: ${c.telefone || ""}`,
+        `CEP: ${e.cep || ""}`,
+        `Endereço: ${e.rua || ""}, Nº ${e.numero || "S/N"} ${e.complemento ? "- " + e.complemento : ""}`,
+        `Bairro: ${e.bairro || ""}`,
+        `Cidade/UF: ${e.cidade || ""} - ${e.estado || ""}`
+      ].join("\n");
+      navigator.clipboard.writeText(texto).then(() => {
+        mostrarToast("📋 Dados de entrega do cliente copiados! Cole no checkout do fornecedor.");
+      }).catch(() => {});
+    }
+
+    document.querySelectorAll(".btn-copiar-end-drop").forEach(btn => {
+      btn.addEventListener("click", () => {
+        copiarDadosEntregaPedido(btn.getAttribute("data-pedido"));
+      });
+    });
+
+    document.querySelectorAll(".btn-comprar-fornecedor").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const link = btn.getAttribute("data-link");
+        const pedId = btn.getAttribute("data-pedido");
+        copiarDadosEntregaPedido(pedId);
+        if (link) window.open(link, "_blank");
       });
     });
   }

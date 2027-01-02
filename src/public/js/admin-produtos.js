@@ -196,12 +196,20 @@
       return;
     }
     const elVenda = document.getElementById("editPrecoAtual");
+    const elAntigo = document.getElementById("editPrecoAntigo");
     if (elVenda) {
       elVenda.value = ultimoPrecoSugerido.toFixed(2).replace(".", ",");
-      recalcularLucro();
-      atualizarPreviewCardAoVivo();
-      mostrarPopupSucesso("✅ Preço Aplicado!", `Preço de venda atualizado para ${formatarMoeda(ultimoPrecoSugerido)}.`);
     }
+    if (elAntigo) {
+      const antigoAtual = parsePreco(elAntigo.value);
+      if (antigoAtual <= ultimoPrecoSugerido) {
+        const precoAncora = ultimoPrecoSugerido * 1.25;
+        elAntigo.value = precoAncora.toFixed(2).replace(".", ",");
+      }
+    }
+    recalcularLucro();
+    atualizarPreviewCardAoVivo();
+    mostrarPopupSucesso("✅ Preços Atualizados!", `Preço de venda atualizado para ${formatarMoeda(ultimoPrecoSugerido)} (você pode ajustar ou baixar na Aba 1 quando quiser).`);
   });
 
   // Pré-visualização ao vivo do card da loja + miniaturas das fotos
@@ -393,14 +401,12 @@
       const pAnt = parsePreco(p.precoAntigo || p.preco_antigo);
       const pAtu = parsePreco(p.precoAtual || p.preco_atual);
 
-      const lojaForn = p.lojaFornecedora || detectarLojaPorUrl(p.linkFornecedor || p.link_fornecedor) || "";
       return `
         <div class="ap-card">
           <div class="ap-card-img-wrap">
             <img src="${p.imagem || DEFAULT_IMG}" alt="${p.nome}" onerror="this.src='${DEFAULT_IMG}';" />
             <div class="ap-card-badges">
               <span class="ap-badge ${isInter ? "ap-badge-inter" : ""}">${isInter ? "✈️ Internacional" : "🇧🇷 Nacional"}</span>
-              ${lojaForn ? `<span class="ap-badge" style="background:rgba(245,158,11,0.22);border-color:rgba(245,158,11,0.5);color:#fbbf24;">🏪 ${lojaForn}</span>` : ""}
               ${isFrete ? `<span class="ap-badge ap-badge-frete">🚚 Frete Grátis</span>` : ""}
               ${isFlash ? `<span class="ap-badge ap-badge-flash">⚡ Relâmpago</span>` : ""}
             </div>
