@@ -93,7 +93,8 @@ document.addEventListener("DOMContentLoaded", () => {
           setTimeout(() => {
             if (localStorage.getItem('checkoutPendente') === '1') {
               localStorage.removeItem('checkoutPendente');
-              window.location.href = "/html/checkout.html";
+              const isHtml = window.location.pathname.includes('/html/');
+              window.location.href = isHtml ? "../checkout.html" : "./checkout.html";
               return;
             }
             // verifica se a URL de login tinha parâmetro returnTo

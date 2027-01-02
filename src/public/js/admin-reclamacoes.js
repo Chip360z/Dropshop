@@ -68,7 +68,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     btnAtualizarReclamacoes.addEventListener("click", async () => {
       const ic = btnAtualizarReclamacoes.querySelector("i");
       if (ic) ic.classList.add("fa-spin");
-      await carregarReclamacoes();
+      await loadReclamacoes();
+      renderizar();
       setTimeout(() => {
         if (ic) ic.classList.remove("fa-spin");
       }, 500);
@@ -125,18 +126,24 @@ document.addEventListener("DOMContentLoaded", async () => {
           lista = arr.length ? arr : null;
         }
         if (lista) {
-          try { localStorage.setItem('mixReclamacoes', JSON.stringify(lista)); } catch (e) { /* ignore */ }
-          // limpar lista de deletados que já desapareceram no servidor
+          let locais = [];
+          try { locais = JSON.parse(localStorage.getItem('mixReclamacoes') || '[]') || []; } catch (_) {}
+          const deletedSet = new Set();
           try {
-            const deletedRaw = localStorage.getItem('mixReclamacoesDeleted') || '[]';
-            const deleted = JSON.parse(deletedRaw || '[]');
-            if (Array.isArray(deleted) && deleted.length) {
-              const idsServer = new Set((lista || []).map(x => Number(x.id)));
-              const remaining = deleted.filter(d => !idsServer.has(Number(d)));
-              localStorage.setItem('mixReclamacoesDeleted', JSON.stringify(remaining));
-            }
-          } catch (e) { /* ignore */ }
-          return lista;
+            const del = JSON.parse(localStorage.getItem('mixReclamacoesDeleted') || '[]');
+            if (Array.isArray(del)) del.forEach(d => deletedSet.add(String(d)));
+          } catch (_) {}
+
+          const mapa = new Map();
+          [...lista, ...locais].forEach(item => {
+            if (!item || !item.id) return;
+            if (deletedSet.has(String(item.id))) return;
+            const chave = item.protocolo ? String(item.protocolo) : String(item.id);
+            if (!mapa.has(chave)) mapa.set(chave, item);
+          });
+          const mesclada = Array.from(mapa.values());
+          try { localStorage.setItem('mixReclamacoes', JSON.stringify(mesclada)); } catch (e) { /* ignore */ }
+          return mesclada;
         }
         // se json for um objeto simples com dados, tentar normalizar
         if (json && Object.keys(json).length && !json.sucesso) {

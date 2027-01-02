@@ -243,6 +243,7 @@ document.addEventListener('DOMContentLoaded', function () {
           <ul class="drawer-nav-list drawer-admin-cards">
             <li><a href="${rootPath}admin-financeiro.html" class="drawer-nav-card"><i class="fa-solid fa-sack-dollar"></i> <span>Lucros & Vendas Mensais</span></a></li>
             <li><a href="${rootPath}admin-pedidos.html" class="drawer-nav-card"><i class="fa-solid fa-clipboard-list"></i> <span>Pedidos dos Clientes</span></a></li>
+            <li><a href="${rootPath}admin-etiquetas.html" class="drawer-nav-card"><i class="fa-solid fa-tags"></i> <span>Etiquetas p/ Fornecedor</span></a></li>
           </ul>
 
           <span class="drawer-menu-title"><i class="fa-solid fa-headset"></i> Atendimento & IA</span>
@@ -298,6 +299,7 @@ document.addEventListener('DOMContentLoaded', function () {
             <li><a href="${rootPath}loja.html"><i class="fa-solid fa-store"></i> Nossa Loja</a></li>
             <li><a href="${rootPath}QuemSomos.html"><i class="fa-solid fa-circle-info"></i> Sobre Nós</a></li>
             <li><a href="${rootPath}termos-de-servico.html"><i class="fa-solid fa-file-contract"></i> Termos de Serviço</a></li>
+            <li><a href="${rootPath}politica-reembolso.html"><i class="fa-solid fa-rotate-left"></i> Política de Reembolso</a></li>
             <li><a href="${rootPath}ajuda.html"><i class="fa-solid fa-circle-question"></i> Ajuda & Suporte</a></li>
           </ul>
         `;
@@ -339,6 +341,7 @@ document.addEventListener('DOMContentLoaded', function () {
           <li><a href="${rootPath}loja.html"><i class="fa-solid fa-store"></i> Nossa Loja</a></li>
           <li><a href="${rootPath}QuemSomos.html"><i class="fa-solid fa-circle-info"></i> Sobre Nós</a></li>
           <li><a href="${rootPath}termos-de-servico.html"><i class="fa-solid fa-file-contract"></i> Termos de Serviço</a></li>
+          <li><a href="${rootPath}politica-reembolso.html"><i class="fa-solid fa-rotate-left"></i> Política de Reembolso</a></li>
           <li><a href="${rootPath}ajuda.html"><i class="fa-solid fa-circle-question"></i> Ajuda & Suporte</a></li>
         </ul>
       `;

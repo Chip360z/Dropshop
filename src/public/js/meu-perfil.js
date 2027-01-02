@@ -338,9 +338,13 @@ document.addEventListener("DOMContentLoaded", () => {
         <p style="margin:0 0 14px; font-size:0.92rem; color:#334155; line-height:1.5;">
           O suporte funciona de <strong>Segunda a Sexta-feira, das 08:00 às 22:00</strong>.
         </p>
-        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px 16px; margin-bottom:14px; font-size:0.9rem; color:#475569; text-align:left; display:flex; align-items:flex-start; gap:10px;">
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px 16px; margin-bottom:10px; font-size:0.88rem; color:#475569; text-align:left; display:flex; align-items:flex-start; gap:10px;">
           <i class="fa-solid fa-circle-info" style="color:#0284c7; font-size:1.15rem; margin-top:2px; flex-shrink:0;"></i>
           <span>Nosso suporte online estará disponível novamente de <strong>Segunda a Sexta-feira, a partir das 08:00</strong>.</span>
+        </div>
+        <div style="background:#ecfdf5; border:1px solid #a7f3d0; border-radius:10px; padding:12px 16px; margin-bottom:14px; font-size:0.88rem; color:#065f46; text-align:left; display:flex; align-items:flex-start; gap:10px;">
+          <i class="fa-solid fa-envelope-open-text" style="color:#059669; font-size:1.15rem; margin-top:2px; flex-shrink:0;"></i>
+          <span>Você pode abrir uma reclamação agora e receberá um retorno do atendimento em até <strong>5 dias úteis</strong>.</span>
         </div>
       </div>
     `;
@@ -351,6 +355,14 @@ document.addEventListener("DOMContentLoaded", () => {
         message: htmlMensagem,
         small: true,
         buttons: [
+          {
+            label: 'Abrir Reclamação',
+            className: 'mix-popup-btn',
+            onClick: () => {
+              if (typeof ativarAba === 'function') ativarAba('reclamacoes');
+              if (typeof abrirModalNovaReclamacao === 'function') abrirModalNovaReclamacao();
+            }
+          },
           { label: 'Entendi', className: 'mix-popup-btn' }
         ]
       });
@@ -360,14 +372,20 @@ document.addEventListener("DOMContentLoaded", () => {
       overlay.style.cssText = 'position:fixed; inset:0; background:rgba(10,12,15,0.65); display:flex; align-items:center; justify-content:center; z-index:99999; backdrop-filter:blur(4px);';
       const box = document.createElement('div');
       box.className = 'mix-popup-box small';
-      box.style.cssText = 'background:#fff; border-radius:14px; padding:22px; max-width:440px; width:92%; box-shadow:0 12px 36px rgba(0,0,0,0.3);';
+      box.style.cssText = 'background:#fff; border-radius:14px; padding:22px; max-width:520px; width:92%; box-shadow:0 12px 36px rgba(0,0,0,0.3);';
       box.innerHTML = `
         ${htmlMensagem}
-        <div style="display:flex; justify-content:center; margin-top:14px;">
-          <button type="button" style="background:linear-gradient(135deg,#0072ff,#00c6ff); color:#fff; border:0; padding:10px 24px; border-radius:8px; font-weight:700; cursor:pointer; font-size:0.95rem;">Entendi</button>
+        <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:14px;">
+          <button type="button" id="btnAbrirRecHorario" style="background:linear-gradient(135deg,#0284c7,#0ea5e9); color:#fff; border:0; padding:10px 20px; border-radius:8px; font-weight:700; cursor:pointer; font-size:0.92rem;">Abrir Reclamação</button>
+          <button type="button" id="btnEntendiHorario" style="background:linear-gradient(135deg,#0072ff,#00c6ff); color:#fff; border:0; padding:10px 24px; border-radius:8px; font-weight:700; cursor:pointer; font-size:0.95rem;">Entendi</button>
         </div>
       `;
-      box.querySelector('button').addEventListener('click', () => overlay.remove());
+      box.querySelector('#btnAbrirRecHorario').addEventListener('click', () => {
+        overlay.remove();
+        if (typeof ativarAba === 'function') ativarAba('reclamacoes');
+        if (typeof abrirModalNovaReclamacao === 'function') abrirModalNovaReclamacao();
+      });
+      box.querySelector('#btnEntendiHorario').addEventListener('click', () => overlay.remove());
       overlay.appendChild(box);
       document.body.appendChild(overlay);
     }
@@ -1313,6 +1331,25 @@ document.addEventListener("DOMContentLoaded", () => {
           });
           if (resp && resp.ok) {
             dataResp = await resp.json().catch(() => null);
+            break;
+          }
+          // Fallback para JSON caso o servidor espere JSON ou /api/reclamacoes
+          const jsonBody = JSON.stringify({
+            protocolo,
+            nome: nomeVal,
+            email: emailVal,
+            telefone: telVal,
+            assunto: assuntoVal,
+            reclamacao: descVal
+          });
+          const respAlt = await fetch((b ? b : '') + '/api/reclamacoes', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: jsonBody
+          });
+          if (respAlt && respAlt.ok) {
+            resp = respAlt;
+            dataResp = await respAlt.json().catch(() => null);
             break;
           }
         } catch (err) {
@@ -2392,6 +2429,7 @@ document.addEventListener("DOMContentLoaded", () => {
           if (data.sucesso && Array.isArray(data.pedidos)) {
             pedidos = data.pedidos.map(p => ({
               id: p.id,
+              clienteId: p.clienteId || clienteId,
               total: Number((p.total || '').toString().replace(/[^\d,.-]/g, '').replace(',', '.')) || 0,
               criadoEm: p.dataPedido,
               status: p.status || 'pendente',
@@ -2492,8 +2530,8 @@ document.addEventListener("DOMContentLoaded", () => {
               </div>
               <div class="pedido-card-topo-lateral" style="display: flex; flex-direction: column; gap: 8px; align-items: flex-end;">
                 <span class="pedido-status ${statusClasse}">${pedido.status || "Confirmado"}</span>
-                <button type="button" class="btn-cancelar-pedido" data-pedido-id="${pedido.id}" ${pedido.status === "Cancelado" ? "disabled" : ""}>
-                  ${pedido.status === "Cancelado" ? "Pedido cancelado" : "Cancelar pedido"}
+                <button type="button" class="btn-cancelar-pedido" data-pedido-id="${pedido.id}" ${(pedido.status === "Cancelado" || pedido.status === "Cancelamento Solicitado") ? "disabled" : ""}>
+                  ${pedido.status === "Cancelado" ? "Pedido cancelado" : (pedido.status === "Cancelamento Solicitado" ? "Cancelamento solicitado" : "Cancelar pedido")}
                 </button>
                 ${btnNfeHtml}
               </div>
@@ -2611,13 +2649,32 @@ document.addEventListener("DOMContentLoaded", () => {
       overlay.id = "modalConfirmarCancelamentoPedido";
       overlay.className = "cancel-order-overlay";
       overlay.innerHTML = `
-        <div class="cancel-order-card" role="dialog" aria-modal="true">
-          <div class="cancel-order-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
-          <h3>Cancelar Pedido</h3>
-          <p>Tem certeza que deseja cancelar este pedido?<br><small style="color:#94a3b8;">Pedido: ${pedidoId}</small></p>
+        <div class="cancel-order-card" role="dialog" aria-modal="true" style="max-width:460px;text-align:left;">
+          <div style="text-align:center;">
+            <div class="cancel-order-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+            <h3>Deseja realmente cancelar este pedido?</h3>
+            <p style="margin-bottom:14px;">Pedido: <strong style="color:#fff;">${pedidoId}</strong><br>Ao confirmar, sua solicitação de cancelamento será enviada para nossa equipe.</p>
+          </div>
+
+          <div style="background:rgba(15,23,42,0.85);border:1px solid rgba(56,189,248,0.3);border-radius:14px;padding:14px 16px;margin-bottom:18px;font-size:0.84rem;line-height:1.5;color:#cbd5e1;">
+            <div style="display:flex;align-items:center;gap:8px;font-weight:800;color:#38bdf8;margin-bottom:8px;">
+              <i class="fa-solid fa-clock-rotate-left"></i> Prazos para Reembolso por Forma de Pagamento
+            </div>
+            <ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px;">
+              <li><strong style="color:#34d399;">PIX:</strong> estorno em até <strong>1 a 2 dias úteis</strong> na conta de origem.</li>
+              <li><strong style="color:#60a5fa;">Cartão de Crédito:</strong> estorno na fatura em até <strong>1 a 2 faturas</strong> (conforme operadora).</li>
+              <li><strong style="color:#fbbf24;">Débito / Boleto:</strong> reembolso em até <strong>3 a 5 dias úteis</strong>.</li>
+            </ul>
+            <div style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.08);">
+              <a href="./politica-reembolso.html" target="_blank" style="color:#7dd3fc;font-weight:700;text-decoration:none;font-size:0.8rem;">
+                <i class="fa-solid fa-book-open"></i> Ver Política de Reembolso e Tutorial (recebi / não recebi) →
+              </a>
+            </div>
+          </div>
+
           <div class="cancel-order-actions">
-            <button type="button" class="cancel-order-btn-nao" id="btnCancelOrderNao">Não, voltar</button>
-            <button type="button" class="cancel-order-btn-sim" id="btnCancelOrderSim">Sim, cancelar</button>
+            <button type="button" class="cancel-order-btn-nao" id="btnCancelOrderNao">Não, manter pedido</button>
+            <button type="button" class="cancel-order-btn-sim" id="btnCancelOrderSim">Sim, cancelar pedido</button>
           </div>
         </div>
       `;
@@ -2643,18 +2700,32 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!confirmado) {
       return;
     }
-    const pedidos = JSON.parse(localStorage.getItem("mixPedidosCliente")) || [];
-    const pedidoIndex = pedidos.findIndex(pedido => pedido.id === pedidoId && String(pedido.clienteId) === String(clienteId));
 
-    if (pedidoIndex === -1) {
+    let atualizadoNoServidor = false;
+    try {
+      const resp = await fetch(`${apiBase}/api/pedidos/${encodeURIComponent(pedidoId)}/status`, {
+        method: "PUT",
+        headers: Object.assign({ "Content-Type": "application/json" }, token ? { "Authorization": `Bearer ${token}` } : {}),
+        body: JSON.stringify({ status: "Cancelamento Solicitado" })
+      });
+      if (resp && resp.ok) {
+        atualizadoNoServidor = true;
+      }
+    } catch (_) {}
+
+    const pedidos = JSON.parse(localStorage.getItem("mixPedidosCliente")) || [];
+    const pedidoIndex = pedidos.findIndex(pedido => String(pedido.id) === String(pedidoId));
+
+    if (pedidoIndex !== -1) {
+      pedidos[pedidoIndex].status = "Cancelamento Solicitado";
+      localStorage.setItem("mixPedidosCliente", JSON.stringify(pedidos));
+    } else if (!atualizadoNoServidor) {
       mostrarPopup("Pedido não encontrado para cancelamento.", "erro");
       return;
     }
 
-    pedidos[pedidoIndex].status = "Cancelado";
-    localStorage.setItem("mixPedidosCliente", JSON.stringify(pedidos));
-    renderizarCompras();
-    mostrarPopup("Pedido cancelado com sucesso.", "sucesso");
+    await renderizarCompras();
+    mostrarPopup("Solicitação de cancelamento enviada! O reembolso seguirá o prazo da forma de pagamento.", "sucesso", 4500);
   }
 
   function gerarENVisualizarNFe(pedidoId) {

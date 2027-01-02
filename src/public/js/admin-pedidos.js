@@ -535,6 +535,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 <option value="Confirmado" ${statusFormatado === "Confirmado" ? "selected" : ""}>Confirmado</option>
                 <option value="Enviado" ${statusFormatado === "Enviado" ? "selected" : ""}>Enviado</option>
                 <option value="Concluído" ${statusFormatado === "Concluído" ? "selected" : ""}>Concluído</option>
+                <option value="Cancelamento Solicitado" ${statusFormatado === "Cancelamento Solicitado" ? "selected" : ""}>Cancelamento Solicitado</option>
                 <option value="Cancelado" ${statusFormatado === "Cancelado" ? "selected" : ""}>Cancelado</option>
                 <option value="Pedido de teste" ${statusFormatado === "Pedido de teste" ? "selected" : ""}>Pedido de teste</option>
               </select>
@@ -544,6 +545,15 @@ document.addEventListener("DOMContentLoaded", () => {
               </button>
             </div>
           </div>
+
+          ${statusFormatado === "Cancelamento Solicitado" ? `
+            <div style="margin:10px 18px 0;padding:12px 16px;border-radius:12px;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.45);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#fecaca;">
+              <div style="display:flex;align-items:center;gap:10px;font-size:0.88rem;font-weight:700;">
+                <i class="fa-solid fa-triangle-exclamation" style="color:#ef4444;font-size:1.15rem;"></i>
+                <span>O cliente solicitou o cancelamento deste pedido! Verifique o reembolso conforme a forma de pagamento (${pedido.formaPagamento || "informada"}) e altere o status para Cancelado.</span>
+              </div>
+            </div>
+          ` : ""}
 
           <!-- Informações do Cliente e Entrega -->
           <div class="adm-pedido-cliente-area">

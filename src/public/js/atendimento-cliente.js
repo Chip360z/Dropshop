@@ -1675,12 +1675,121 @@
       });
     }
 
+    function abrirModalConfirmacaoChat({ titulo, subtitulo, protocoloTexto, textoBotaoSim, corIcone, icone }) {
+      return new Promise((resolve) => {
+        const antigo = document.getElementById('modalConfirmacaoAtendimento');
+        if (antigo) antigo.remove();
+
+        if (!document.getElementById('estiloModalAtendimento')) {
+          const style = document.createElement('style');
+          style.id = 'estiloModalAtendimento';
+          style.textContent = `
+            @keyframes modalChatPop {
+              0% { opacity: 0; transform: scale(0.92) translateY(12px); }
+              100% { opacity: 1; transform: scale(1) translateY(0); }
+            }
+            .chat-modal-overlay {
+              position: fixed; inset: 0; z-index: 10090;
+              background: rgba(2, 6, 23, 0.78);
+              backdrop-filter: blur(8px);
+              display: flex; align-items: center; justify-content: center;
+              padding: 18px;
+            }
+            .chat-modal-box {
+              width: 100%; max-width: 440px;
+              background: linear-gradient(155deg, #0b162c 0%, #13223f 100%);
+              border: 1px solid rgba(56, 189, 248, 0.35);
+              border-radius: 22px;
+              padding: 28px 24px 22px;
+              text-align: center;
+              color: #f8fafc;
+              box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6), 0 0 40px rgba(14, 165, 233, 0.16);
+              animation: modalChatPop 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+            }
+            .chat-modal-icon {
+              width: 62px; height: 62px; margin: 0 auto 14px;
+              border-radius: 18px;
+              display: flex; align-items: center; justify-content: center;
+              font-size: 26px; color: #fff;
+            }
+            .chat-modal-proto {
+              display: inline-flex; align-items: center; gap: 6px;
+              padding: 5px 12px; border-radius: 999px;
+              background: rgba(56, 189, 248, 0.14);
+              border: 1px solid rgba(56, 189, 248, 0.35);
+              color: #7dd3fc; font-size: 0.8rem; font-weight: 800;
+              margin-bottom: 12px;
+            }
+            .chat-modal-box h3 { margin: 0 0 8px; font-size: 1.22rem; font-weight: 800; color: #fff; }
+            .chat-modal-box p { margin: 0 0 20px; font-size: 0.92rem; line-height: 1.5; color: #cbd5e1; }
+            .chat-modal-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+            .chat-modal-btn-nao {
+              flex: 1; min-width: 130px; padding: 12px 16px; border-radius: 12px;
+              border: 1px solid rgba(148, 163, 184, 0.35);
+              background: rgba(30, 41, 59, 0.85); color: #e2e8f0;
+              font-weight: 700; font-size: 0.9rem; cursor: pointer;
+              transition: all 0.18s ease;
+            }
+            .chat-modal-btn-nao:hover { background: rgba(51, 65, 85, 0.95); }
+            .chat-modal-btn-sim {
+              flex: 1; min-width: 150px; padding: 12px 16px; border-radius: 12px;
+              border: none; color: #fff; font-weight: 800; font-size: 0.9rem;
+              cursor: pointer; transition: filter 0.18s ease, transform 0.15s ease;
+            }
+            .chat-modal-btn-sim:hover { filter: brightness(1.08); transform: translateY(-1px); }
+          `;
+          document.head.appendChild(style);
+        }
+
+        const overlay = document.createElement('div');
+        overlay.id = 'modalConfirmacaoAtendimento';
+        overlay.className = 'chat-modal-overlay';
+        overlay.innerHTML = `
+          <div class="chat-modal-box" role="dialog" aria-modal="true">
+            <div class="chat-modal-icon" style="background:${corIcone};box-shadow:0 10px 24px rgba(0,0,0,0.35);">
+              <i class="${icone}"></i>
+            </div>
+            ${protocoloTexto ? `<div class="chat-modal-proto"><i class="fa-solid fa-hashtag"></i> Protocolo ${protocoloTexto}</div>` : ''}
+            <h3>${titulo}</h3>
+            <p>${subtitulo}</p>
+            <div class="chat-modal-actions">
+              <button type="button" class="chat-modal-btn-nao" id="btnChatModalNao">Continuar no Chat</button>
+              <button type="button" class="chat-modal-btn-sim" id="btnChatModalSim" style="background:${corIcone};">${textoBotaoSim}</button>
+            </div>
+          </div>
+        `;
+
+        document.body.appendChild(overlay);
+
+        const fechar = (confirmado) => {
+          window.removeEventListener('keydown', onEsc);
+          overlay.remove();
+          resolve(confirmado);
+        };
+        const onEsc = (e) => { if (e.key === 'Escape') fechar(false); };
+
+        window.addEventListener('keydown', onEsc);
+        overlay.querySelector('#btnChatModalNao').addEventListener('click', () => fechar(false));
+        overlay.querySelector('#btnChatModalSim').addEventListener('click', () => fechar(true));
+        overlay.addEventListener('click', (e) => { if (e.target === overlay) fechar(false); });
+      });
+    }
+
     // =========================================================================
     // NOVO ATENDIMENTO
     // =========================================================================
     if (btnNovo) {
-      btnNovo.addEventListener('click', () => {
-        if (confirm('Deseja iniciar um novo atendimento sob um novo protocolo?')) {
+      btnNovo.addEventListener('click', async () => {
+        const confirmado = await abrirModalConfirmacaoChat({
+          titulo: 'Iniciar Novo Atendimento?',
+          subtitulo: 'Um novo protocolo será gerado e a conversa atual será reiniciada.',
+          protocoloTexto: protocolo.replace(/^#/, ''),
+          textoBotaoSim: 'Sim, Novo Atendimento',
+          corIcone: 'linear-gradient(135deg, #0284c7, #0ea5e9)',
+          icone: 'fa-solid fa-plus-circle'
+        });
+
+        if (confirmado) {
           clearInterval(pollingInterval);
           sessionStorage.removeItem('mix_cliente_protocolo');
           sessionStorage.removeItem('mix_active_conv_id');
@@ -1706,7 +1815,20 @@
         reiniciarTimerInatividade();
         const protoFormatado = protocolo.startsWith('#') ? protocolo : '#' + protocolo;
 
-        if (confirm(`Deseja encerrar o atendimento do protocolo ${protoFormatado} agora?`)) {
+        const confirmado = await abrirModalConfirmacaoChat({
+          titulo: 'Encerrar Atendimento?',
+          subtitulo: 'Tem certeza que deseja finalizar este atendimento agora? Você poderá abrir um novo protocolo a qualquer momento.',
+          protocoloTexto: protoFormatado.replace(/^#/, ''),
+          textoBotaoSim: 'Sim, Encerrar',
+          corIcone: 'linear-gradient(135deg, #ef4444, #dc2626)',
+          icone: 'fa-solid fa-power-off'
+        });
+
+        if (confirmado) {
+          clearInterval(pollingInterval);
+          clearInterval(timerInatividadeInterval);
+          atendimentoEncerrado = true;
+
           if (activeConversationId) {
             try {
               await fetch(`${apiBase}/api/conversations/${activeConversationId}/status`, {
@@ -1717,18 +1839,14 @@
             } catch (e) {}
           }
 
-          messages.push({
-            type: 'system',
-            text: `🔒 Atendimento ${protoFormatado} encerrado pelo cliente em ${new Date().toLocaleTimeString('pt-BR')}.`,
-            time: Date.now()
-          });
-          messages.push({
-            type: modoHumano ? 'attendant' : 'bot',
-            author: modoHumano ? `${atendenteAtual.nome} (${atendenteAtual.cargo})` : 'MixIA (Assistente Virtual)',
-            text: `Obrigado(a) pelo contato, ${clienteFullName}! O atendimento ${protoFormatado} foi finalizado com sucesso. Estaremos sempre à disposição! 🌟`,
-            time: Date.now()
-          });
-          renderMessages();
+          try {
+            sessionStorage.removeItem('mix_cliente_protocolo');
+            sessionStorage.removeItem('mix_active_conv_id');
+            sessionStorage.removeItem('mix_atendente_atual');
+            sessionStorage.setItem('mix_forcar_novo_atendimento', '1');
+          } catch (e) {}
+
+          window.location.href = './meu-perfil.html';
         }
       });
     }

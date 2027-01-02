@@ -1,569 +1,387 @@
 <!doctype html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
   <script src="./js/device-mode.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>MIX-PROMOÇÃO - Checkout</title>
+  <title>Finalizar Compra & Pagamento - MIX-PROMOÇÃO</title>
 
-  <!-- CSS reaproveitado -->
   <link rel="stylesheet" href="./css/style-index.css" />
-  <link rel="stylesheet" href="./css/checkout.css" />
-  <link rel="stylesheet" href="./css/bannerpromo.css" />
   <link rel="stylesheet" href="./css/menu.css" />
-  <link rel="stylesheet" href="./css/carrinho.css" />
   <link rel="stylesheet" href="./css/logo.css" />
-  <link rel="stylesheet" href="./css/minhaConta.css" />
-  <link rel="stylesheet" href="./css/statusLogin.css" />
-  <link rel="stylesheet" href="./css/popup-bloqueio.css" />
-  <link rel="stylesheet" href="./css/btn-topo.css" />
   <link rel="stylesheet" href="./css/footer.css" />
-
-  <!-- Ícones Font Awesome -->
-  <link rel="stylesheet"
-        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
-  <link rel="stylesheet" href="./css/chatbot-widget.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   <link rel="stylesheet" href="./css/responsive.css" />
-
-  <!-- PagBank SDK para encriptar cartão -->
-  <script src="https://assets.pagseguro.com.br/checkout-sdk-js/rc/dist/browser/pagseguro.min.js"></script>
   <link rel="stylesheet" href="./css/responsive-universal.css" />
-  <link rel="stylesheet" href="./css/tema-mobile.css" />
+  <link rel="stylesheet" href="./css/dark-theme.css" />
+  <script src="./js/theme-toggle.js"></script>
+  <script src="https://assets.pagseguro.com.br/checkout-sdk-js/rc/dist/browser/pagseguro.min.js"></script>
+
+  <style>
+    .ck-page { max-width: 1180px; margin: 24px auto 60px; padding: 0 18px; }
+    .ck-breadcrumb {
+      display: flex; align-items: center; gap: 8px; font-size: 0.86rem; color: #94a3b8; margin-bottom: 18px;
+    }
+    .ck-breadcrumb a { color: #38bdf8; text-decoration: none; font-weight: 700; }
+    .ck-stepper {
+      display: flex; align-items: center; justify-content: center; gap: 16px;
+      margin-bottom: 24px; padding: 14px 20px; border-radius: 16px;
+      background: rgba(15,23,42,0.72); border: 1px solid rgba(56,189,248,0.22);
+    }
+    .ck-step { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 0.9rem; color: #64748b; }
+    .ck-step.active { color: #38bdf8; }
+    .ck-step.done { color: #34d399; }
+    .ck-step-num {
+      width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      background: rgba(255,255,255,0.08); font-size: 0.82rem; font-weight: 800;
+    }
+    .ck-step.active .ck-step-num { background: #0284c7; color: #fff; }
+    .ck-step.done .ck-step-num { background: #10b981; color: #fff; }
+    .ck-step-line { width: 42px; height: 2px; background: rgba(255,255,255,0.12); }
+
+    .ck-layout { display: grid; grid-template-columns: 1fr; gap: 24px; align-items: start; max-width: 780px; margin: 0 auto; }
+
+    .ck-card {
+      background: rgba(15,23,42,0.82); border: 1px solid rgba(56,189,248,0.22);
+      border-radius: 20px; padding: 24px; box-shadow: 0 18px 40px rgba(0,0,0,0.35); color: #f8fafc;
+    }
+    .ck-card-title {
+      display: flex; align-items: center; gap: 12px; margin-bottom: 18px;
+      padding-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .ck-card-icon {
+      width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, #0284c7, #00d0ff); color: #fff; font-size: 1.15rem;
+    }
+    .ck-card-title h2 { margin: 0; font-size: 1.2rem; }
+    .ck-card-title p { margin: 2px 0 0; font-size: 0.84rem; color: #94a3b8; }
+
+    .ck-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    @media (max-width: 600px) { .ck-grid-2 { grid-template-columns: 1fr; } }
+    .ck-full { grid-column: 1 / -1; }
+    .ck-field label { display: block; font-size: 0.82rem; font-weight: 700; color: #cbd5e1; margin-bottom: 5px; }
+    .ck-field input, .ck-field select {
+      width: 100%; padding: 11px 13px; border-radius: 10px; border: 1px solid rgba(56,189,248,0.26);
+      background: #081326; color: #fff; font-size: 0.92rem; box-sizing: border-box; outline: none;
+    }
+    .ck-field input:focus, .ck-field select:focus { border-color: #38bdf8; }
+
+    .ck-pay-methods { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 18px; }
+    @media (max-width: 540px) { .ck-pay-methods { grid-template-columns: 1fr; } }
+    .ck-pay-option {
+      cursor: pointer; border-radius: 14px; padding: 14px; border: 1.5px solid rgba(255,255,255,0.14);
+      background: rgba(8,19,38,0.75); display: flex; align-items: center; gap: 12px; transition: all 0.15s;
+    }
+    .ck-pay-option.active {
+      border-color: #38bdf8; background: rgba(56,189,248,0.14); box-shadow: 0 0 0 2px rgba(56,189,248,0.22);
+    }
+    .ck-pay-option i { font-size: 1.5rem; color: #38bdf8; }
+    .ck-pay-option strong { display: block; font-size: 0.94rem; }
+    .ck-pay-option span { font-size: 0.76rem; color: #94a3b8; }
+
+    .ck-btn-primary {
+      width: 100%; padding: 14px 20px; border: none; border-radius: 12px;
+      background: linear-gradient(135deg, #10b981, #059669); color: #fff;
+      font-weight: 800; font-size: 1rem; cursor: pointer; display: inline-flex;
+      align-items: center; justify-content: center; gap: 8px;
+      box-shadow: 0 8px 24px rgba(16,185,129,0.32);
+    }
+    .ck-btn-blue {
+      background: linear-gradient(135deg, #0284c7, #00d0ff);
+      box-shadow: 0 8px 24px rgba(0,208,255,0.28);
+    }
+    .ck-btn-sec {
+      padding: 13px 18px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.06); color: #e2e8f0; font-weight: 700; cursor: pointer;
+    }
+
+    .ck-summary-sticky { position: sticky; top: 20px; }
+    .ck-item-row {
+      display: flex; align-items: center; gap: 10px; padding: 10px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .ck-item-row img { width: 52px; height: 52px; border-radius: 10px; object-fit: cover; background: #fff; }
+    .ck-sum-line { display: flex; justify-content: space-between; padding: 6px 0; font-size: 0.9rem; color: #cbd5e1; }
+    .ck-sum-total {
+      display: flex; justify-content: space-between; padding-top: 12px; margin-top: 8px;
+      border-top: 1px dashed rgba(255,255,255,0.18); font-size: 1.2rem; font-weight: 900; color: #34d399;
+    }
+  </style>
 </head>
 <body>
-  <!-- Cabeçalho -->
   <header class="site-header">
-    <div class="logo">
-      <span class="logo-icon">🛒</span>
-      <span class="logo-text">
-        <span class="mix">MIX</span><span class="promocao">PROMOÇÃO</span>
-      </span>
-    </div> 
-
-    <!-- Menu -->
+    <div style="display:flex; align-items:center; gap:10px;">
+      <button id="menuToggle" class="menu-toggle" aria-label="Abrir menu"><i class="fa-solid fa-bars"></i></button>
+      <div class="logo">
+        <span class="logo-icon">🛒</span>
+        <span class="logo-text"><span class="mix">MIX</span><span class="promocao">PROMOÇÃO</span></span>
+      </div>
+    </div>
     <nav class="menu" aria-label="Menu principal">
       <ul>
-        <li><a href="./index.html" class="active"><i class="fa-solid fa-house menu-link-icon" aria-hidden="true"></i><span>Início</span></a></li>
-        <li><a href="./loja.html"><i class="fa-solid fa-store menu-link-icon" aria-hidden="true"></i><span>Nossa Loja</span></a></li>
-        <li><a href="./QuemSomos.html"><i class="fa-solid fa-circle-info menu-link-icon" aria-hidden="true"></i><span>Sobre</span></a></li>
-        
-        <li><a href="./termos-de-servico.html"><i class="fa-solid fa-file-contract menu-link-icon" aria-hidden="true"></i><span>Termos de Serviço</span></a></li>
-        <li><a href="./ajuda.html"><i class="fa-solid fa-circle-question menu-link-icon" aria-hidden="true"></i><span>Ajuda</span></a></li>
+        <li><a href="./index.html"><i class="fa-solid fa-house menu-link-icon"></i><span>Início</span></a></li>
+        <li><a href="./loja.html"><i class="fa-solid fa-store menu-link-icon"></i><span>Nossa Loja</span></a></li>
+        <li><a href="./carrinho.html"><i class="fa-solid fa-cart-shopping menu-link-icon"></i><span>Carrinho</span></a></li>
       </ul>
     </nav>
-
-    <!-- Ícone do carrinho -->
     <a href="./carrinho.html" class="cart-icon" aria-label="Carrinho de Compras">
       <i class="fas fa-shopping-cart"></i>
       <span id="cart-count">0</span>
     </a>
   </header>
 
-  <!-- Banner frete -->
-  <div class="banner-frete">
-    <span class="icon">🚚🛒</span>
-    <span class="texto">Frete Grátis em compras acima de R$ 100,00!</span>
-  </div>
-
-  <!-- Breadcrumb -->
-  <div class="checkout-breadcrumb">
-    <a href="./carrinho.html"><i class="fa-solid fa-arrow-left"></i> Voltar ao carrinho</a>
-    <span>Início / Carrinho / <strong>Checkout</strong></span>
-  </div>
-
-  <!-- Steps -->
-  <div class="checkout-steps">
-    <div class="checkout-step active" data-step="1">
-      <div class="step-circle"><i class="fa-solid fa-location-dot"></i></div>
-      <span>Endereço</span>
-    </div>
-    <div class="step-line active"></div>
-    <div class="checkout-step" data-step="2">
-      <div class="step-circle"><i class="fa-solid fa-credit-card"></i></div>
-      <span>Pagamento</span>
-    </div>
-    <div class="step-line"></div>
-    <div class="checkout-step" data-step="3">
-      <div class="step-circle"><i class="fa-solid fa-check"></i></div>
-      <span>Confirmação</span>
-    </div>
-  </div>
-
-  <!-- Layout Principal -->
-  <div class="checkout-layout">
-
-    <!-- Coluna Esquerda: Formulário -->
-    <div class="checkout-form-area">
-
-      <!-- Alerta de teste -->
-      <div class="checkout-alerta-teste" id="checkoutAreaTeste">
-        <div class="alerta-teste-icon"><i class="fa-solid fa-flask"></i></div>
-        <div class="alerta-teste-content">
-          <strong>Modo de teste</strong>
-          <p>Ambiente local — use os botões para preencher dados de demonstração.</p>
-        </div>
-        <div class="checkout-alerta-acoes">
-          <button type="button" class="btn-teste" id="btnPreencherTeste"><i class="fa-solid fa-wand-magic-sparkles"></i> Preencher teste</button>
-          <button type="button" class="btn-teste btn-teste-secundario" id="btnGerarPedidoTeste"><i class="fa-solid fa-bolt"></i> Gerar pedido</button>
-        </div>
+  <main class="ck-page">
+    <div class="ck-breadcrumb" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+      <div>
+        <a href="./carrinho.html"><i class="fa-solid fa-arrow-left"></i> Voltar ao Carrinho</a>
+        <span>/</span>
+        <span>Pagamento Seguro</span>
       </div>
+      <a href="./politica-reembolso.html" target="_blank" style="color:#94a3b8;text-decoration:none;font-size:0.82rem;font-weight:600;">
+        <i class="fa-solid fa-shield-halved" style="color:#34d399;"></i> Política de Reembolso e Devoluções
+      </a>
+    </div>
 
-      <form id="checkoutForm">
+    <!-- Stepper -->
+    <div class="ck-stepper">
+      <div class="ck-step active" id="stepInd1"><span class="ck-step-num">1</span> <span>Endereço de Entrega</span></div>
+      <div class="ck-step-line"></div>
+      <div class="ck-step" id="stepInd2"><span class="ck-step-num">2</span> <span>Forma de Pagamento</span></div>
+      <div class="ck-step-line"></div>
+      <div class="ck-step" id="stepInd3"><span class="ck-step-num">3</span> <span>Confirmação</span></div>
+    </div>
 
-        <!-- Seção 1: Endereço de Entrega -->
-        <div class="checkout-section" id="secaoEndereco">
-          <div class="section-header">
-            <div class="section-icon"><i class="fa-solid fa-truck-fast"></i></div>
-            <div>
-              <h3>Endereço de Entrega</h3>
-              <p>Para onde devemos enviar seu pedido?</p>
-            </div>
-          </div>
-
-          <!-- Módulo de Simulação de Endereço de Teste (Exclusivo para este computador / Dev Local) -->
-          <div id="simuladorEnderecoDev" class="simulador-endereco-box" style="display:none; margin:16px 0 24px 0; padding:16px 20px; background:linear-gradient(135deg, #eff6ff, #f0fdf4); border:2px dashed #3b82f6; border-radius:12px;">
-            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
-              <span style="font-weight:700; font-size:0.95rem; color:#1d4ed8; display:flex; align-items:center; gap:8px;">
-                <i class="fa-solid fa-flask" style="color:#2563eb; font-size:1.1rem;"></i> 🛠️ Simular Endereço de Teste (Visível apenas neste PC)
-              </span>
-              <span style="font-size:0.75rem; background:#dbeafe; color:#1e40af; font-weight:700; padding:3px 10px; border-radius:20px;">Ambiente de Teste</span>
-            </div>
-            <div style="display:flex; flex-wrap:wrap; gap:10px;">
-              <button type="button" class="btn-simular-addr" data-preset="sp" style="background:#2563eb; color:#ffffff; border:none; padding:8px 16px; border-radius:8px; font-weight:700; font-size:0.85rem; cursor:pointer; display:inline-flex; align-items:center; gap:6px; box-shadow:0 2px 6px rgba(37,99,235,0.25);">
-                📍 Simular SP (São Paulo)
-              </button>
-              <button type="button" class="btn-simular-addr" data-preset="rj" style="background:#059669; color:#ffffff; border:none; padding:8px 16px; border-radius:8px; font-weight:700; font-size:0.85rem; cursor:pointer; display:inline-flex; align-items:center; gap:6px; box-shadow:0 2px 6px rgba(5,150,105,0.25);">
-                📍 Simular RJ (Rio de Janeiro)
-              </button>
-              <button type="button" class="btn-simular-addr" data-preset="mg" style="background:#7c3aed; color:#ffffff; border:none; padding:8px 16px; border-radius:8px; font-weight:700; font-size:0.85rem; cursor:pointer; display:inline-flex; align-items:center; gap:6px; box-shadow:0 2px 6px rgba(124,58,237,0.25);">
-                📍 Simular MG (Belo Horizonte)
-              </button>
-              <button type="button" id="btnLimparSimulacaoAddr" style="background:#ef4444; color:#ffffff; border:none; padding:8px 16px; border-radius:8px; font-weight:700; font-size:0.85rem; cursor:pointer; display:inline-flex; align-items:center; gap:6px; box-shadow:0 2px 6px rgba(239,68,68,0.25);">
-                🗑️ Limpar Campos
-              </button>
-            </div>
-            <div id="msgSimulacaoAddr" style="display:none; margin-top:10px; font-size:0.85rem; font-weight:700; color:#16a34a;"></div>
-          </div>
-
-          <div class="form-row">
-            <div class="form-group form-group-large">
-              <label for="rua"><i class="fa-solid fa-road"></i> Rua / Avenida</label>
-              <input type="text" id="rua" placeholder="Ex: Rua das Flores" required>
-            </div>
-            <div class="form-group form-group-small">
-              <label for="numero"><i class="fa-solid fa-hashtag"></i> Número</label>
-              <input type="text" id="numero" placeholder="123" required>
-            </div>
-          </div>
-
-          <div class="form-row">
-            <div class="form-group">
-              <label for="bairro"><i class="fa-solid fa-map-pin"></i> Bairro</label>
-              <input type="text" id="bairro" placeholder="Ex: Centro" required>
-            </div>
-            <div class="form-group">
-              <label for="complemento"><i class="fa-solid fa-building"></i> Complemento</label>
-              <input type="text" id="complemento" placeholder="Apto, Bloco, etc.">
-            </div>
-          </div>
-
-          <div class="form-row">
-            <div class="form-group">
-              <label for="estado"><i class="fa-solid fa-flag"></i> Estado</label>
-              <input type="text" id="estado" placeholder="Ex: RJ" required>
-            </div>
-            <div class="form-group">
-              <label for="cep"><i class="fa-solid fa-location-dot"></i> CEP</label>
-              <input type="text" id="cep" placeholder="00000-000" maxlength="9" required>
-            </div>
-            <div class="form-group">
-              <label for="telefone"><i class="fa-solid fa-phone"></i> Telefone</label>
-              <input type="tel" id="telefone" placeholder="(21) 99999-9999" required>
-            </div>
-          </div>
-
-          <div class="form-row">
-            <div class="form-group">
-              <label for="email"><i class="fa-solid fa-envelope"></i> E-mail</label>
-              <input type="email" id="email" placeholder="seuemail@exemplo.com" required>
-            </div>
-            <div class="form-group">
-              <label for="cpf"><i class="fa-solid fa-id-card"></i> CPF</label>
-              <input type="text" id="cpf" placeholder="000.000.000-00" maxlength="14" required>
-            </div>
-          </div>
-
-          <button type="button" class="btn-avancar" id="btnAvancarPagamento">
-            Continuar para Pagamento <i class="fa-solid fa-arrow-right"></i>
-          </button>
-        </div>
-
-        <!-- Seção 2: Pagamento -->
-        <div class="checkout-section checkout-section-hidden" id="secaoPagamento">
-          <div class="section-header">
-            <div class="section-icon section-icon-pagamento"><i class="fa-solid fa-shield-halved"></i></div>
-            <div>
-              <h3>Forma de Pagamento</h3>
-              <p>Escolha como deseja pagar — seus dados estão seguros.</p>
-            </div>
-          </div>
-
-          <div class="pagamento-opcoes">
-            <label class="pagamento-card" data-valor="pix">
-              <input type="radio" name="pagamentoTipo" value="pix" checked>
-              <div class="pagamento-card-inner">
-                <i class="fa-brands fa-pix"></i>
-                <span>PIX</span>
+    <div class="ck-layout">
+      <!-- COLUNA ESQUERDA -->
+      <div>
+        <form id="formCheckoutNovo">
+          <!-- PASSO 1: ENDEREÇO -->
+          <div class="ck-card" id="secaoEndereco">
+            <div class="ck-card-title">
+              <div class="ck-card-icon"><i class="fa-solid fa-location-dot"></i></div>
+              <div>
+                <h2>1. Onde devemos entregar seu pedido?</h2>
+                <p>Confira ou complete seus dados de entrega e contato.</p>
               </div>
-            </label>
-            <label class="pagamento-card" data-valor="boleto">
-              <input type="radio" name="pagamentoTipo" value="boleto">
-              <div class="pagamento-card-inner">
-                <i class="fa-solid fa-barcode"></i>
-                <span>Boleto</span>
+              <button type="button" id="btnPreencherTeste" style="display:none;margin-left:auto;padding:8px 12px;border-radius:10px;border:1px dashed rgba(56,189,248,0.55);background:rgba(56,189,248,0.12);color:#7dd3fc;font-size:0.78rem;font-weight:700;cursor:pointer;">
+                <i class="fa-solid fa-flask"></i> Modo Teste
+              </button>
+            </div>
+
+            <div class="ck-grid-2">
+              <div class="ck-field">
+                <label for="cep">CEP *</label>
+                <input type="text" id="cep" maxlength="9" placeholder="00000-000" required />
               </div>
-            </label>
-            <label class="pagamento-card" data-valor="credito">
-              <input type="radio" name="pagamentoTipo" value="credito">
-              <div class="pagamento-card-inner">
+              <div class="ck-field">
+                <label for="estado">Estado (UF) *</label>
+                <input type="text" id="estado" maxlength="2" placeholder="SP" required />
+              </div>
+              <div class="ck-field ck-full">
+                <label for="rua">Rua / Avenida *</label>
+                <input type="text" id="rua" placeholder="Nome da rua" required />
+              </div>
+              <div class="ck-field">
+                <label for="numero">Número *</label>
+                <input type="text" id="numero" placeholder="123" required />
+              </div>
+              <div class="ck-field">
+                <label for="complemento">Complemento</label>
+                <input type="text" id="complemento" placeholder="Apto, bloco..." />
+              </div>
+              <div class="ck-field">
+                <label for="bairro">Bairro *</label>
+                <input type="text" id="bairro" placeholder="Seu bairro" required />
+              </div>
+              <div class="ck-field">
+                <label for="cidade">Cidade *</label>
+                <input type="text" id="cidade" placeholder="Sua cidade" required />
+              </div>
+              <div class="ck-field">
+                <label for="telefone">WhatsApp / Telefone *</label>
+                <input type="tel" id="telefone" placeholder="(00) 00000-0000" required />
+              </div>
+              <div class="ck-field">
+                <label for="cpf">CPF *</label>
+                <input type="text" id="cpf" maxlength="14" placeholder="000.000.000-00" required />
+              </div>
+              <div class="ck-field ck-full">
+                <label for="email">E-mail para Nota & Rastreamento *</label>
+                <input type="email" id="email" placeholder="seuemail@exemplo.com" required />
+              </div>
+            </div>
+
+            <div style="margin-top:18px;">
+              <button type="button" id="btnAvancarPagamento" class="ck-btn-primary ck-btn-blue">
+                Continuar para Forma de Pagamento <i class="fa-solid fa-arrow-right"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- PASSO 2: FORMA DE PAGAMENTO -->
+          <div class="ck-card" id="secaoPagamento" style="display:none;">
+            <div class="ck-card-title">
+              <div class="ck-card-icon"><i class="fa-solid fa-credit-card"></i></div>
+              <div>
+                <h2>2. Escolha a Forma de Pagamento</h2>
+                <p>Pagamento processado com segurança via PagBank.</p>
+              </div>
+              <button type="button" id="btnPreencherCartaoTeste" style="display:none;margin-left:auto;padding:8px 12px;border-radius:10px;border:1px dashed rgba(56,189,248,0.55);background:rgba(56,189,248,0.12);color:#7dd3fc;font-size:0.78rem;font-weight:700;cursor:pointer;">
+                <i class="fa-solid fa-flask"></i> Modo Teste
+              </button>
+            </div>
+
+            <div class="ck-pay-methods" id="payMethodsGrid">
+              <div class="ck-pay-option active" data-metodo="pix">
+                <i class="fa-brands fa-pix" style="color:#10b981;"></i>
+                <div>
+                  <strong>PIX</strong>
+                  <span>10% OFF • Aprovação na hora</span>
+                </div>
+              </div>
+              <div class="ck-pay-option" data-metodo="credito">
                 <i class="fa-solid fa-credit-card"></i>
-                <span>Crédito</span>
+                <div>
+                  <strong>Cartão de Crédito</strong>
+                  <span>1x sem juros ou até 12x</span>
+                </div>
               </div>
-            </label>
-            <label class="pagamento-card" data-valor="debito">
-              <input type="radio" name="pagamentoTipo" value="debito">
-              <div class="pagamento-card-inner">
-                <i class="fa-solid fa-credit-card"></i>
-                <span>Débito</span>
+              <div class="ck-pay-option" data-metodo="debito">
+                <i class="fa-regular fa-credit-card" style="color:#a78bfa;"></i>
+                <div>
+                  <strong>Cartão de Débito</strong>
+                  <span>Pagamento à vista</span>
+                </div>
               </div>
-            </label>
-            
-          </div>
-
-          <!-- Select hidden para compatibilidade com JS existente -->
-          <select id="pagamento" required style="display:none;">
-            <option value="">Selecione...</option>
-            <option value="credito">Cartão de Crédito</option>
-            <option value="debito">Cartão de Débito</option>
-            <option value="pix">PIX</option>
-            <option value="boleto">Boleto Bancário</option>
-          </select>
-
-          <!-- Módulo de Simulação de Venda/Pagamento de Teste (Exclusivo para este computador / Dev Local) -->
-          <div id="simuladorPagamentoDev" class="simulador-pagamento-box" style="display:none; margin:16px 0 20px 0; padding:16px 20px; background:linear-gradient(135deg, #f0fdf4, #eff6ff); border:2px dashed #10b981; border-radius:12px;">
-            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
-              <span style="font-weight:700; font-size:0.95rem; color:#047857; display:flex; align-items:center; gap:8px;">
-                <i class="fa-solid fa-cart-shopping" style="color:#10b981; font-size:1.1rem;"></i> ⚡ Simular Venda de Teste (Visível apenas neste PC)
-              </span>
-              <span style="font-size:0.75rem; background:#d1fae5; color:#065f46; font-weight:700; padding:3px 10px; border-radius:20px;">Teste de Venda Rápida</span>
+              <div class="ck-pay-option" data-metodo="boleto">
+                <i class="fa-solid fa-barcode" style="color:#fbbf24;"></i>
+                <div>
+                  <strong>Boleto Bancário</strong>
+                  <span>Vencimento em 3 dias</span>
+                </div>
+              </div>
             </div>
-            <p style="font-size:0.85rem; color:#475569; margin:0 0 12px 0;">Clique em um dos botões para simular uma venda concluída e testar o fluxo de pedido, notificação e estoque:</p>
-            <div style="display:flex; flex-wrap:wrap; gap:10px;">
-              <button type="button" class="btn-simular-venda" data-metodo="pix" style="background:#10b981; color:#ffffff; border:none; padding:9px 16px; border-radius:8px; font-weight:700; font-size:0.85rem; cursor:pointer; display:inline-flex; align-items:center; gap:6px; box-shadow:0 2px 6px rgba(16,185,129,0.25);">
-                <i class="fa-brands fa-pix"></i> Simular Venda PIX
+
+            <!-- INFO PIX -->
+            <div id="painelPix" style="padding:16px;border-radius:14px;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.35);margin-bottom:16px;">
+              <strong style="color:#34d399;display:block;margin-bottom:4px;"><i class="fa-brands fa-pix"></i> Pagamento via PIX (Aprovação Imediata)</strong>
+              <span style="font-size:0.86rem;color:#cbd5e1;">Ao confirmar o pedido, seu código PIX Copia e Cola e QR Code serão gerados na hora.</span>
+            </div>
+
+            <!-- INFO BOLETO -->
+            <div id="painelBoleto" style="display:none;padding:16px;border-radius:14px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.35);margin-bottom:16px;">
+              <strong style="color:#fbbf24;display:block;margin-bottom:4px;"><i class="fa-solid fa-barcode"></i> Boleto Bancário</strong>
+              <span style="font-size:0.86rem;color:#cbd5e1;">O boleto com código de barras será gerado ao confirmar. Compensação em 1 a 2 dias úteis.</span>
+            </div>
+
+            <!-- CAMPOS CARTÃO (CRÉDITO / DÉBITO) -->
+            <div id="painelCartao" style="display:none;margin-bottom:16px;">
+              <div class="ck-grid-2">
+                <div class="ck-field ck-full">
+                  <label for="nomeTitular">Nome Impresso no Cartão *</label>
+                  <input type="text" id="nomeTitular" placeholder="NOME COMPLETO" />
+                </div>
+                <div class="ck-field ck-full">
+                  <label for="numeroCartao">Número do Cartão *</label>
+                  <input type="text" id="numeroCartao" maxlength="19" placeholder="0000 0000 0000 0000" />
+                </div>
+                <div class="ck-field">
+                  <label for="validade">Validade (MM/AA) *</label>
+                  <input type="text" id="validade" maxlength="5" placeholder="12/29" />
+                </div>
+                <div class="ck-field">
+                  <label for="cvv">CVV *</label>
+                  <input type="text" id="cvv" maxlength="4" placeholder="123" />
+                </div>
+              </div>
+
+              <!-- PARCELAMENTO COM JUROS TRANSPARENTES -->
+              <div id="boxParcelasCredito" style="margin-top:14px;padding:14px;border-radius:12px;background:rgba(8,19,38,0.85);border:1px solid rgba(56,189,248,0.3);">
+                <label for="parcelasCartao" style="display:block;font-size:0.84rem;font-weight:700;color:#e2e8f0;margin-bottom:6px;">
+                  <i class="fa-solid fa-percent" style="color:#38bdf8;"></i> Parcelamento no Cartão de Crédito
+                </label>
+                <select id="parcelasCartao" style="width:100%;padding:11px 12px;border-radius:10px;border:1px solid rgba(56,189,248,0.35);background:#0f172a;color:#fff;font-size:0.88rem;"></select>
+                <div id="infoJurosCartao" style="margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);font-size:0.83rem;color:#fde68a;line-height:1.45;"></div>
+              </div>
+            </div>
+
+            <p id="ckErroMsg" style="color:#f87171;font-size:0.86rem;font-weight:700;min-height:18px;margin:0 0 10px;"></p>
+
+            <div style="display:flex;gap:12px;flex-wrap:wrap;">
+              <button type="button" id="btnVoltarEndereco" class="ck-btn-sec"><i class="fa-solid fa-arrow-left"></i> Voltar</button>
+              <button type="button" id="btnAvancarConfirmacao" class="ck-btn-primary ck-btn-blue" style="flex:1;">
+                Revisar e Confirmar Pedido <i class="fa-solid fa-arrow-right"></i>
               </button>
-              <button type="button" class="btn-simular-venda" data-metodo="credito" style="background:#3b82f6; color:#ffffff; border:none; padding:9px 16px; border-radius:8px; font-weight:700; font-size:0.85rem; cursor:pointer; display:inline-flex; align-items:center; gap:6px; box-shadow:0 2px 6px rgba(59,130,246,0.25);">
-                <i class="fa-solid fa-credit-card"></i> Simular Venda Cartão
+            </div>
+          </div>
+
+          <!-- PASSO 3: CONFIRMAÇÃO DO PEDIDO -->
+          <div class="ck-card" id="secaoConfirmacao" style="display:none;">
+            <div class="ck-card-title">
+              <div class="ck-card-icon" style="background:linear-gradient(135deg,#10b981,#059669);"><i class="fa-solid fa-clipboard-check"></i></div>
+              <div>
+                <h2>3. Revisão e Confirmação do Pedido</h2>
+                <p>Confira todos os dados, a forma de pagamento escolhida e o resumo antes de finalizar.</p>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:14px;margin-bottom:18px;">
+              <!-- Entrega -->
+              <div style="padding:14px 16px;border-radius:14px;background:rgba(8,19,38,0.8);border:1px solid rgba(56,189,248,0.22);">
+                <div style="display:flex;align-items:center;gap:8px;font-size:0.86rem;font-weight:800;color:#38bdf8;margin-bottom:8px;">
+                  <i class="fa-solid fa-location-dot"></i> Endereço de Entrega &amp; Contato
+                </div>
+                <div id="ckConfirmaEntrega" style="font-size:0.86rem;color:#e2e8f0;line-height:1.55;"></div>
+              </div>
+
+              <!-- Forma de Pagamento -->
+              <div style="padding:14px 16px;border-radius:14px;background:rgba(8,19,38,0.8);border:1px solid rgba(56,189,248,0.22);">
+                <div style="display:flex;align-items:center;gap:8px;font-size:0.86rem;font-weight:800;color:#38bdf8;margin-bottom:8px;">
+                  <i class="fa-solid fa-credit-card"></i> Forma de Pagamento Selecionada
+                </div>
+                <div id="ckConfirmaPagamento" style="font-size:0.86rem;color:#e2e8f0;line-height:1.55;"></div>
+              </div>
+
+              <!-- Resumo Completo -->
+              <div style="padding:14px 16px;border-radius:14px;background:rgba(8,19,38,0.8);border:1px solid rgba(16,185,129,0.3);">
+                <div style="display:flex;align-items:center;gap:8px;font-size:0.86rem;font-weight:800;color:#34d399;margin-bottom:10px;">
+                  <i class="fa-solid fa-receipt"></i> Resumo Geral do Pedido
+                </div>
+                <div id="ckConfirmaResumo" style="font-size:0.86rem;color:#e2e8f0;"></div>
+              </div>
+            </div>
+
+            <p id="ckErroFinalMsg" style="color:#f87171;font-size:0.86rem;font-weight:700;min-height:18px;margin:0 0 10px;"></p>
+
+            <div style="display:flex;gap:12px;flex-wrap:wrap;">
+              <button type="button" id="btnVoltarPagamento" class="ck-btn-sec"><i class="fa-solid fa-arrow-left"></i> Alterar Pagamento</button>
+              <button type="submit" id="btnConfirmarPedido" class="ck-btn-primary" style="flex:1;">
+                <i class="fa-solid fa-lock"></i> Finalizar e Confirmar Pedido
               </button>
-              <button type="button" class="btn-simular-venda" data-metodo="boleto" style="background:#8b5cf6; color:#ffffff; border:none; padding:9px 16px; border-radius:8px; font-weight:700; font-size:0.85rem; cursor:pointer; display:inline-flex; align-items:center; gap:6px; box-shadow:0 2px 6px rgba(139,92,246,0.25);">
-                <i class="fa-solid fa-barcode"></i> Simular Venda Boleto
-              </button>
-            </div>
-            <div id="msgSimulacaoPagamento" style="display:none; margin-top:10px; font-size:0.85rem; font-weight:700; color:#047857;"></div>
-          </div>
-
-          <!-- Campos extras para cartão -->
-          <div id="cartaoCampos" class="cartao-campos-pro" style="display:none;">
-            <div class="cartao-visual">
-              <div class="cartao-preview" id="cartaoPreview">
-                <!-- Decoração visual do banco (SVG patterns) -->
-                <div class="cartao-deco" id="cartaoDeco"></div>
-
-                <div class="cartao-topo">
-                  <div class="cartao-chip">
-                    <div class="chip-linha"></div>
-                    <div class="chip-linha"></div>
-                    <div class="chip-linha"></div>
-                  </div>
-                  <div class="cartao-topo-direita">
-                    <span class="cartao-banco-nome" id="cartaoBancoNome"></span>
-                    <div class="cartao-bandeira" id="cartaoBandeira">
-                      <i class="fa-solid fa-credit-card"></i>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="cartao-contactless">
-                  <i class="fa-solid fa-wifi"></i>
-                </div>
-
-                <div class="cartao-numero-preview">•••• •••• •••• ••••</div>
-
-                <div class="cartao-info-preview">
-                  <div class="cartao-info-bloco">
-                    <span class="cartao-label-mini">TITULAR</span>
-                    <span class="cartao-nome-preview">SEU NOME</span>
-                  </div>
-                  <div class="cartao-info-bloco cartao-info-bloco-right">
-                    <span class="cartao-label-mini">VALIDADE</span>
-                    <span class="cartao-val-preview">MM/AA</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="form-row">
-              <div class="form-group form-group-full">
-                <label for="nomeTitular"><i class="fa-solid fa-user"></i> Nome no Cartão</label>
-                <div style="display:flex;gap:8px;align-items:center;">
-                  <input type="text" id="nomeTitular" placeholder="Nome como está no cartão" autocomplete="cc-name" style="flex:1;">
-                  <button type="button" id="btnPreencherCartaoTeste" class="btn-teste btn-teste-secundario" title="Preencher dados de cartão de teste">Preencher</button>
-                </div>
-              </div>
-            </div>
-            <div class="form-row">
-              <div class="form-group form-group-full">
-                <label for="numeroCartao"><i class="fa-solid fa-lock"></i> Número do Cartão</label>
-                <input type="text" id="numeroCartao" placeholder="0000 0000 0000 0000" maxlength="19" autocomplete="cc-number">
-              </div>
-            </div>
-            <div class="form-row">
-              <div class="form-group">
-                <label for="validade"><i class="fa-regular fa-calendar"></i> Validade</label>
-                <input type="text" id="validade" placeholder="MM/AA" maxlength="5" autocomplete="cc-exp">
-              </div>
-              <div class="form-group">
-                <label for="cvv"><i class="fa-solid fa-shield"></i> CVV</label>
-                <input type="text" id="cvv" placeholder="123" maxlength="4" autocomplete="cc-csc">
-              </div>
             </div>
           </div>
-
-          <div class="btns-navegacao">
-            <button type="button" class="btn-voltar-step" id="btnVoltarEndereco">
-              <i class="fa-solid fa-arrow-left"></i> Voltar
-            </button>
-            <button type="submit" class="btn-confirmar-pedido" id="btnConfirmarPedido">
-              <i class="fa-solid fa-lock"></i> Confirmar Pedido
-            </button>
-          </div>
-
-          <!-- Selos de segurança -->
-          <div class="checkout-seguranca">
-            <div class="selo"><i class="fa-solid fa-lock"></i> Pagamento Seguro</div>
-            <div class="selo"><i class="fa-solid fa-shield-halved"></i> Dados Protegidos</div>
-            <div class="selo"><i class="fa-solid fa-rotate-left"></i> Devolução Garantida</div>
-          </div>
-        </div>
-
-      </form>
-
-      <div id="checkoutMensagem" class="checkout-mensagem" aria-live="polite"></div>
-      <span id="checkoutAmbiente" style="display:none;"></span>
-    </div>
-
-    <!-- Coluna Direita: Resumo do Pedido (Sidebar) -->
-    <aside class="checkout-sidebar">
-      <div class="sidebar-card sidebar-resumo">
-        <div class="sidebar-header">
-          <h4><i class="fa-solid fa-bag-shopping"></i> Resumo do Pedido</h4>
-          <span class="sidebar-badge" id="sidebarQtd">0 itens</span>
-        </div>
-        <ul id="checkoutListaItens" class="sidebar-itens-lista"></ul>
-
-        <div class="sidebar-divider"></div>
-
-        <div class="sidebar-totais">
-          <div class="sidebar-linha">
-            <span>Subtotal</span>
-            <span id="sidebarSubtotal">R$ 0,00</span>
-          </div>
-          <div class="sidebar-linha">
-            <span>Frete</span>
-            <span id="resumoFreteCheckout" class="sidebar-frete">-</span>
-          </div>
-          <div class="sidebar-linha sidebar-desconto" id="sidebarDescontoLinha" style="display:none;">
-            <span>Desconto</span>
-            <span class="valor-desconto">- R$ 0,00</span>
-          </div>
-          <div class="sidebar-linha">
-            <span>Imposto de importação</span>
-            <span id="sidebarImpostoImportacao">R$ 0,00</span>
-          </div>
-          <div class="sidebar-linha">
-            <span>ICMS (17%)</span>
-            <span id="sidebarICMS">R$ 0,00</span>
-          </div>
-          <div class="sidebar-divider"></div>
-          <div class="sidebar-linha sidebar-total">
-            <span>Total</span>
-            <strong>R$ <span id="totalResumo">0,00</span></strong>
-          </div>
-        </div>
-      </div>
-
-      <!-- Card frete grátis -->
-      <div class="sidebar-card sidebar-frete-msg" id="sidebarFreteMsgCard">
-        <i class="fa-solid fa-truck-fast"></i>
-        <span>Frete grátis em compras acima de <strong>R$ 100,00</strong></span>
-      </div>
-
-      <!-- Card segurança -->
-      <div class="sidebar-card sidebar-trust">
-        <div class="trust-item"><i class="fa-solid fa-shield-halved"></i> Compra 100% segura</div>
-        <div class="trust-item"><i class="fa-solid fa-truck-fast"></i> Entrega garantida</div>
-        <div class="trust-item"><i class="fa-solid fa-headset"></i> Suporte dedicado</div>
-      </div>
-
-      <!-- Pagamentos aceitos -->
-      <div class="sidebar-card sidebar-pagamentos">
-        <span class="sidebar-pagamentos-label">Pagamentos aceitos</span>
-        <div class="sidebar-pagamentos-icons">
-          <i class="fab fa-cc-visa"></i>
-          <i class="fab fa-cc-mastercard"></i>
-          <i class="fab fa-pix"></i>
-          <i class="fa-solid fa-barcode"></i>
-        </div>
-      </div>
-    </aside>
-
-  </div>
-
-  <!-- Rodapé -->
-  <footer class="site-footer">
-    <div class="footer-top-bar"></div>
-    <div class="footer-main">
-      <div class="footer-brand">
-        <div class="footer-logo">
-          <span class="footer-logo-icon">🛒</span>
-          <span class="footer-logo-text"><span class="mix">MIX</span><span class="promo">PROMOÇÃO</span></span>
-        </div>
-        <p class="footer-desc">Oferecemos os melhores produtos com qualidade e preço justo. Promoções exclusivas e ofertas imperdíveis todos os dias!</p>
-        <div class="footer-social">
-          <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
-          <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
-          <a href="#" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
-          <a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
-        </div>
-      </div>
-      <div class="footer-links">
-        <h4>Navegação</h4>
-        <ul>
-          <li><a href="./index.html"><i class="fa-solid fa-chevron-right"></i> Início</a></li>
-          <li><a href="./loja.html"><i class="fa-solid fa-chevron-right"></i> Nossa Loja</a></li>
-          <li><a href="./QuemSomos.html"><i class="fa-solid fa-chevron-right"></i> Sobre Nós</a></li>
-        </ul>
-      </div>
-      <div class="footer-links suporte">
-        <h4>Suporte</h4>
-        <ul>
-          <li><a href="./termos-de-servico.html"><i class="fa-solid fa-chevron-right"></i> Termos de Serviço</a></li>
-          <li><a href="./carrinho.html"><i class="fa-solid fa-chevron-right"></i> Meu Carrinho</a></li>
-        </ul>
-      </div>
-      <!-- Contato removido conforme solicitado -->
-    </div>
-    <div class="footer-bottom">
-      <div class="footer-bottom-inner">
-        <p>&copy; 2026 MIX-PROMOÇÃO. Todos os direitos reservados.</p>
-        <div class="footer-pagamentos">
-          <span>Pagamentos:</span>
-          <i class="fab fa-cc-visa"></i>
-          <i class="fab fa-cc-mastercard"></i>
-          <i class="fab fa-pix"></i>
-          <i class="fa-solid fa-barcode"></i>
-        </div>
+        </form>
       </div>
     </div>
-  </footer>
+  </main>
 
-  <!-- Scripts -->
-  <script src="./js/carrinho.js"></script>
-  <script src="./js/frete.js"></script>
-  <script src="./js/carrossel.js"></script>
-  <script src="./js/upload-foto.js"></script>
-  <script src="./js/login-Admin.js"></script>
-  <script src="./js/statusLogin.js"></script>
-  <script src="./js/logo.js"></script>
-  <script src="./js/bloqueio-checkout.js"></script>
-  <script src="./js/checkout-resumo-frete.js"></script>
-  <script src="./js/checkout-total.js"></script>
-  <script src="./js/pagamento-personalizado.js"></script>
-  <script src="./js/pagbank.js"></script>
-  <script src="./js/notificacao-pedidos.js"></script>
-  <script src="./js/checkout-pedidos.js"></script>
-  <script src="./js/checkout-steps.js"></script>
-  <script src="./js/btn-topo.js"></script>
-  <script src="./js/bloquear-copia.js"></script>
-  <script src="./js/chatbot-widget.js"></script>
-  <!-- Modal Popup de Compra Finalizada com Sucesso -->
-  <div id="modalCompraSucesso" class="modal-compra-sucesso-overlay" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(15,23,42,0.75); backdrop-filter:blur(6px); z-index:99999; align-items:center; justify-content:center; padding:20px; box-sizing:border-box;">
-    <div class="modal-compra-card" style="background:#ffffff; max-width:540px; width:100%; border-radius:24px; box-shadow:0 25px 50px -12px rgba(0,0,0,0.35); overflow:hidden; animation:modalPopIn 0.4s cubic-bezier(0.16,1,0.3,1); font-family:'Segoe UI', system-ui, sans-serif; text-align:center;">
-      
-      <!-- Cabeçalho verde -->
-      <div style="background:linear-gradient(135deg, #10b981, #059669); padding:32px 24px; color:#ffffff; position:relative;">
-        <div style="width:72px; height:72px; background:#ffffff; color:#10b981; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:2.4rem; box-shadow:0 8px 20px rgba(0,0,0,0.2); margin-bottom:12px;">
-          <i class="fa-solid fa-circle-check"></i>
-        </div>
-        <h2 style="margin:0 0 6px 0; font-size:1.6rem; font-weight:800; text-shadow:0 1px 2px rgba(0,0,0,0.1);">Compra Finalizada com Sucesso! 🎉</h2>
-        <p style="margin:0; font-size:0.95rem; opacity:0.95; font-weight:600;">Seu pedido foi recebido e já está sendo processado!</p>
+  <!-- MODAL DE CONFIRMAÇÃO DO PEDIDO -->
+  <div id="modalSucessoOverlay" style="display:none;position:fixed;inset:0;z-index:10050;background:rgba(5,10,20,0.82);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:16px;">
+    <div style="width:100%;max-width:480px;background:#0f172a;border:1px solid #10b981;border-radius:22px;padding:28px;color:#fff;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,0.6);">
+      <div style="width:62px;height:62px;margin:0 auto 14px;border-radius:50%;background:rgba(16,185,129,0.2);border:2px solid #10b981;display:flex;align-items:center;justify-content:center;font-size:1.7rem;color:#34d399;">
+        <i class="fa-solid fa-check"></i>
       </div>
-
-      <!-- Corpo da modal -->
-      <div style="padding:28px 24px;">
-        <!-- ID do Pedido -->
-        <div style="display:inline-block; background:#f1f5f9; border:1px solid #cbd5e1; padding:6px 16px; border-radius:20px; font-size:0.85rem; font-weight:700; color:#334155; margin-bottom:18px;">
-          📦 Pedido <span id="modalPedidoId" style="color:#2563eb;">#PED-000000</span>
-        </div>
-
-        <!-- Alerta especial de e-mail, rastreamento e nota fiscal -->
-        <div style="background:linear-gradient(135deg, #f0fdf4, #e0ffe6); border:1.5px solid #86efac; border-radius:14px; padding:18px; text-align:left; margin-bottom:20px;">
-          <div style="display:flex; align-items:flex-start; gap:12px;">
-            <i class="fa-solid fa-envelope-circle-check" style="font-size:1.6rem; color:#16a34a; margin-top:2px; flex-shrink:0;"></i>
-            <div>
-              <h4 style="margin:0 0 6px 0; color:#15803d; font-size:0.98rem; font-weight:800;">Confirmação & Rastreamento por E-mail</h4>
-              <p style="margin:0; font-size:0.9rem; color:#334155; line-height:1.5;">
-                Em breve você receberá um e-mail com todas as informações do seu produto, o <strong>código de rastreamento</strong> para acompanhar a entrega e a <strong>Nota Fiscal Eletrônica (NF-e)</strong> do seu pedido!
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <!-- Resumo rápido -->
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:24px; text-align:left; background:#f8fafc; padding:14px; border-radius:12px; border:1px solid #e2e8f0; font-size:0.85rem;">
-          <div>
-            <span style="color:#64748b; font-size:0.75rem; font-weight:700; display:block; text-transform:uppercase;">Forma de Pagamento</span>
-            <strong id="modalFormaPagamento" style="color:#1e293b; font-size:0.9rem;">PIX / Cartão</strong>
-          </div>
-          <div>
-            <span style="color:#64748b; font-size:0.75rem; font-weight:700; display:block; text-transform:uppercase;">Valor Total Pago</span>
-            <strong id="modalValorTotal" style="color:#15803d; font-size:1rem;">R$ 0,00</strong>
-          </div>
-        </div>
-
-        <!-- Botões de ação -->
-        <div style="display:flex; gap:12px; flex-wrap:wrap;">
-          <a href="./meu-perfil.html#pedidos" style="flex:1; min-width:180px; background:#10b981; color:#ffffff; text-decoration:none; padding:12px 18px; border-radius:10px; font-weight:700; font-size:0.9rem; display:inline-flex; align-items:center; justify-content:center; gap:8px; box-shadow:0 4px 12px rgba(16,185,129,0.3); transition:all 0.2s;">
-            <i class="fa-solid fa-box-archive"></i> Ver Meus Pedidos
-          </a>
-          <a href="./loja.html" style="flex:1; min-width:180px; background:#f1f5f9; color:#334155; border:1px solid #cbd5e1; text-decoration:none; padding:12px 18px; border-radius:10px; font-weight:700; font-size:0.9rem; display:inline-flex; align-items:center; justify-content:center; gap:8px; transition:all 0.2s;">
-            <i class="fa-solid fa-store"></i> Continuar Comprando
-          </a>
-        </div>
+      <h2 style="margin:0 0 8px;">Pedido Confirmado!</h2>
+      <p style="margin:0 0 16px;color:#cbd5e1;font-size:0.9rem;">Pedido <strong id="modalPedidoNumero" style="color:#38bdf8;">#PED-0000</strong> registrado com sucesso!</p>
+      <div id="modalPagamentoExtra" style="display:none;margin-bottom:16px;padding:12px;border-radius:12px;background:rgba(255,255,255,0.06);font-size:0.84rem;word-break:break-all;"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a href="./meu-perfil.html#pedidos" style="flex:1;padding:12px;border-radius:12px;background:#10b981;color:#fff;text-decoration:none;font-weight:800;">Ver Meus Pedidos</a>
+        <a href="./loja.html" style="flex:1;padding:12px;border-radius:12px;background:rgba(255,255,255,0.1);color:#fff;text-decoration:none;font-weight:700;">Voltar à Loja</a>
       </div>
-
     </div>
   </div>
 
-  <style>
-    @keyframes modalPopIn {
-      0% { opacity: 0; transform: scale(0.85) translateY(20px); }
-      100% { opacity: 1; transform: scale(1) translateY(0); }
-    }
-  </style>
-
+  <script src="./js/checkout-novo.js"></script>
   <script src="./js/responsive-nav.js"></script>
 </body>
-
 </html>
-
-
