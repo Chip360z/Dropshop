@@ -367,7 +367,7 @@
   document.getElementById("btnNovoProduto")?.addEventListener("click", () => abrirModalProduto(null));
   document.getElementById("btnFecharModalProduto")?.addEventListener("click", fecharModal);
   document.getElementById("btnCancelarModalProduto")?.addEventListener("click", fecharModal);
-  overlay?.addEventListener("click", (e) => { if (e.target === overlay) fecharModal(); });
+  // Bloqueia o fechamento acidental ao clicar fora da janela do produto (fecha apenas no X ou Cancelar)
 
   document.getElementById("formProdutoAdmin")?.addEventListener("submit", async (e) => {
     e.preventDefault();
