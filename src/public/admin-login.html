@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <script src="./js/device-mode.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Login Administrativo - MIX-PROMOÇÃO</title>
+  <!-- CSS externo -->
+  <link rel="stylesheet" href="./css/login-admin.css">
+  <link rel="stylesheet" href="./css/btn-topo.css" />
+  <!-- Ícones Font Awesome -->
+  <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="./css/responsive.css" />
+  <link rel="stylesheet" href="./css/responsive-universal.css" />
+  <link rel="stylesheet" href="./css/tema-mobile.css" />
+  <link rel="stylesheet" href="./css/dark-theme.css" />
+  <script src="./js/theme-toggle.js"></script>
+</head>
+<body class="login-bg">
+  <!-- Logo da empresa no topo -->
+  <header class="logo-topo">
+    <a href="./index.html" title="Voltar à Loja" style="text-decoration:none;">
+      <div class="logo-box">
+        <i class="fas fa-shopping-cart carrinho-icon"></i>
+        <span class="logo-text">MIX-PROMOÇÃO</span>
+      </div>
+    </a>
+  </header>
+
+  <main class="login-container">
+    <h2>Login Administrador</h2>
+    <p class="login-subtitle">Acesse o painel administrativo para gerenciar produtos, pedidos, atendimento e campanhas da loja.</p>
+    <div id="adminLoginVersionBadge" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;margin:0 auto 14px;padding:4px 12px;border-radius:999px;background:rgba(0,208,255,0.12);border:1px solid rgba(0,208,255,0.35);color:#38bdf8;font-size:0.78rem;font-weight:800;letter-spacing:0.04em;">
+      <i class="fa-solid fa-code-branch"></i> Versão Atualizada: <span id="adminVersaoTexto">V1.1.20</span>
+    </div>
+    <!-- 🔹 Formulário com id correto -->
+    <form id="formLogin">
+      <label for="usuario">Usuário:</label>
+      <input type="text" id="usuario" name="usuario" placeholder="Digite seu usuário" required>
+
+      <label for="senha">Senha:</label>
+
+      <div class="senha-wrapper">
+        <input type="password" id="senha" name="senha" placeholder="Digite sua senha" required autocomplete="current-password">
+        <button type="button" id="toggleSenha" class="toggle-senha" tabindex="-1" aria-label="Mostrar ou ocultar senha">
+          <i class="fa-solid fa-eye" id="iconeOlho"></i>
+        </button>
+      </div>
+
+      <button type="submit" id="btnLoginAdmin" class="btn-login-admin estiloso">Entrar</button>
+
+      <p id="mensagemErro" class="erro"></p>
+    </form>
+  </main>
+
+  <style>
+    * { box-sizing: border-box; }
+    body.login-bg {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 16px;
+      font-family: "Inter", "Poppins", "Segoe UI", sans-serif;
+      background: radial-gradient(circle at 50% 0%, #0d2240 0%, #060f1e 55%, #040914 100%) !important;
+      color: #f1f5f9;
+    }
+    html.theme-light body.login-bg {
+      background: linear-gradient(135deg, #e0f2fe 0%, #f8fafc 50%, #fef3c7 100%) !important;
+      color: #0f172a;
+    }
+    .logo-topo { margin-bottom: 18px; }
+    .logo-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 20px;
+      border-radius: 999px;
+      background: rgba(12, 26, 48, 0.9);
+      border: 1px solid rgba(0, 208, 255, 0.35);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    .logo-box .carrinho-icon { font-size: 1.35rem; color: #00d0ff; }
+    .logo-box .logo-text { font-size: 1.25rem; font-weight: 900; color: #ffffff; letter-spacing: 0.03em; }
+    html.theme-light .logo-box { background: #ffffff; border-color: #cbd5e1; }
+    html.theme-light .logo-box .logo-text { color: #0f172a; }
+    .login-container {
+      width: 100%;
+      max-width: 440px;
+      background: linear-gradient(180deg, #10203a 0%, #0b172c 100%) !important;
+      border: 1px solid rgba(0, 208, 255, 0.25);
+      border-radius: 22px;
+      padding: 30px 26px 26px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      color: #f1f5f9;
+      position: relative;
+    }
+    html.theme-light .login-container {
+      background: #ffffff !important;
+      border-color: #e2e8f0;
+      color: #0f172a;
+      box-shadow: 0 18px 45px rgba(15, 23, 42, 0.12);
+    }
+    .login-container::before {
+      content: "Área Administrativa" !important;
+      display: block !important;
+      width: fit-content !important;
+      margin: 0 auto 12px !important;
+      padding: 6px 18px !important;
+      border-radius: 999px !important;
+      background: rgba(0, 208, 255, 0.14) !important;
+      border: 1px solid rgba(0, 208, 255, 0.45) !important;
+      text-align: center !important;
+      font-size: 0.78rem !important;
+      font-weight: 800 !important;
+      text-transform: uppercase !important;
+      letter-spacing: 0.1em !important;
+      color: #7dd3fc !important;
+    }
+    html.theme-light .login-container::before {
+      background: #e0f2fe !important;
+      border-color: #7dd3fc !important;
+      color: #0369a1 !important;
+    }
+    .login-container h2 { margin: 0 0 8px; text-align: center; font-size: 1.55rem; font-weight: 800; color: #ffffff; }
+    .login-subtitle { margin: 0 0 18px; text-align: center; font-size: 0.84rem; color: #94a3b8; line-height: 1.45; }
+    html.theme-light .login-container h2 { color: #0f172a; }
+    html.theme-light .login-subtitle { color: #475569; }
+    #formLogin { display: flex; flex-direction: column; gap: 10px; }
+    #formLogin label { font-size: 0.84rem; font-weight: 700; color: #cbd5e1; margin-top: 4px; }
+    html.theme-light #formLogin label { color: #334155; }
+    #formLogin input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(0, 208, 255, 0.25);
+      background: #081326;
+      color: #ffffff;
+      font-size: 0.94rem;
+      outline: none;
+    }
+    #formLogin input:focus { border-color: #00d0ff; box-shadow: 0 0 0 3px rgba(0, 208, 255, 0.18); }
+    html.theme-light #formLogin input { background: #f8fafc; color: #0f172a; border-color: #cbd5e1; }
+    .senha-wrapper { position: relative; display: flex; align-items: center; }
+    .senha-wrapper input { padding-right: 44px; }
+    .toggle-senha { position: absolute; right: 12px; background: transparent; border: none; color: #94a3b8; font-size: 1rem; cursor: pointer; padding: 4px; }
+    .btn-login-admin.estiloso {
+      margin-top: 10px;
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0284c7, #00d0ff);
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(0, 208, 255, 0.28);
+    }
+    .erro { min-height: 18px; margin: 4px 0 0; font-size: 0.84rem; color: #f87171; text-align: center; }
+  </style>
+
+  <script src="./js/login-Admin.js" defer></script>
+  <script src="./js/auth-links.js" defer></script>
+  <script src="./js/btn-topo.js" defer></script>
+  <script src="./js/bloquear-copia.js" defer></script>
+  <script src="./js/admin-login.js" defer></script>
+  <script>
+    (function () {
+      var isLocal = location.hostname === "localhost" || location.hostname === "127.0.0.1";
+      var base = isLocal ? "http://localhost:3000" : location.origin;
+      fetch(base + "/api/versao")
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          var el = document.getElementById("adminVersaoTexto");
+          if (el && d && d.versao) el.textContent = d.versao;
+        })
+        .catch(function () {});
+    })();
+  </script>
+</body>
+</html>

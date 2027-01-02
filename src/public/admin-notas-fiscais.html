@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Emissão &amp; Liberação de Notas Fiscais (NF-e) | Admin MIX-PROMOÇÃO</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="./css/tema-global.css" />
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #0c1f3d 0%, #060d1b 75%);
+      color: #e2e8f0;
+      min-height: 100vh;
+    }
+    .nf-header {
+      background: rgba(8, 19, 38, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.22);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .nf-brand { display: flex; align-items: center; gap: 10px; font-size: 1.15rem; font-weight: 800; color: #fff; }
+    .nf-brand i { color: #34d399; font-size: 1.3rem; }
+    .nf-nav { display: flex; gap: 10px; flex-wrap: wrap; }
+    .nf-nav a {
+      text-decoration: none; color: #cbd5e1; font-size: 0.85rem; font-weight: 700;
+      padding: 8px 14px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.05); display: inline-flex; align-items: center; gap: 6px;
+    }
+    .nf-nav a:hover { border-color: #38bdf8; color: #fff; background: rgba(56, 189, 248, 0.14); }
+
+    .nf-wrap { max-width: 1260px; margin: 0 auto; padding: 26px 18px 60px; }
+    .nf-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 22px; align-items: start; }
+    @media (max-width: 980px) { .nf-grid { grid-template-columns: 1fr; } }
+
+    .nf-card {
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+    }
+    .nf-card-title {
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 18px; padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .nf-card-title i {
+      width: 40px; height: 40px; border-radius: 11px;
+      display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff; font-size: 1.1rem;
+    }
+    .nf-card-title h2 { margin: 0; font-size: 1.15rem; color: #fff; }
+    .nf-card-title p { margin: 2px 0 0; font-size: 0.82rem; color: #94a3b8; }
+
+    .nf-form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    @media (max-width: 540px) { .nf-form-grid { grid-template-columns: 1fr; } }
+    .nf-full { grid-column: 1 / -1; }
+    .nf-field label { display: block; font-size: 0.8rem; font-weight: 700; color: #cbd5e1; margin-bottom: 5px; }
+    .nf-field input, .nf-field select, .nf-field textarea {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid rgba(56, 189, 248, 0.28); background: #081326;
+      color: #fff; font-size: 0.88rem; box-sizing: border-box; outline: none; font-family: inherit;
+    }
+    .nf-field input:focus, .nf-field select:focus, .nf-field textarea:focus { border-color: #38bdf8; }
+
+    .nf-btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+    .nf-btn-primary {
+      flex: 1; min-width: 180px; padding: 13px 18px; border: none; border-radius: 12px;
+      background: linear-gradient(135deg, #10b981, #059669); color: #fff;
+      font-weight: 800; font-size: 0.92rem; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      box-shadow: 0 8px 22px rgba(16, 185, 129, 0.3);
+    }
+    .nf-btn-sec {
+      padding: 13px 16px; border-radius: 12px;
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      background: rgba(56, 189, 248, 0.12); color: #7dd3fc;
+      font-weight: 700; font-size: 0.88rem; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    }
+
+    /* Pré-visualização estilosa da DANFE */
+    .danfe-preview-paper {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.4);
+      font-size: 0.8rem;
+      line-height: 1.45;
+    }
+    .danfe-pv-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid #0f172a;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .danfe-pv-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      background: #f8fafc;
+    }
+    .danfe-pv-label {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #64748b;
+      margin-bottom: 2px;
+    }
+    .danfe-pv-chave {
+      font-family: 'Courier New', monospace;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      font-size: 0.82rem;
+      color: #0f172a;
+      background: #e2e8f0;
+      padding: 6px 10px;
+      border-radius: 6px;
+      text-align: center;
+      word-break: break-all;
+    }
+    .danfe-pv-table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+    .danfe-pv-table th, .danfe-pv-table td {
+      border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; font-size: 0.76rem;
+    }
+    .danfe-pv-table th { background: #e2e8f0; color: #1e293b; text-transform: uppercase; font-size: 0.68rem; }
+
+    .nf-lista-item {
+      background: rgba(8, 19, 38, 0.84);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .nf-btn-sm {
+      padding: 7px 12px; border-radius: 9px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(56, 189, 248, 0.12); color: #7dd3fc;
+      font-size: 0.78rem; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+    }
+    .nf-btn-sm.green { border-color: rgba(16, 185, 129, 0.45); background: rgba(16, 185, 129, 0.15); color: #34d399; }
+    .nf-btn-sm.red { border-color: rgba(239, 68, 68, 0.45); background: rgba(239, 68, 68, 0.14); color: #fca5a5; }
+  </style>
+</head>
+<body>
+  <header class="nf-header">
+    <div class="nf-brand">
+      <i class="fa-solid fa-file-invoice-dollar"></i>
+      <span>Emissão &amp; Liberação de Notas Fiscais (NF-e)</span>
+    </div>
+    <nav class="nf-nav">
+      <a href="./admin-area.html"><i class="fa-solid fa-crown"></i> Painel Admin</a>
+      <a href="./admin-pedidos.html"><i class="fa-solid fa-clipboard-list"></i> Pedidos dos Clientes</a>
+    </nav>
+  </header>
+
+  <main class="nf-wrap">
+    <div class="nf-grid">
+      <!-- COLUNA ESQUERDA: DADOS DA NOTA RECEBIDA NO E-MAIL -->
+      <section class="nf-card">
+        <div class="nf-card-title">
+          <i class="fa-solid fa-envelope-open-text"></i>
+          <div>
+            <h2>Dados da Nota Fiscal (Fornecedor / E-mail)</h2>
+            <p>Insira os dados da nota recebida na compra do fornecedor para liberar ao cliente.</p>
+          </div>
+        </div>
+
+        <form id="formNotaFiscalAdmin">
+          <div class="nf-form-grid">
+            <div class="nf-field nf-full">
+              <label for="nfPedidoSelect">Selecionar Pedido do Cliente *</label>
+              <select id="nfPedidoSelect" required>
+                <option value="">-- Selecione o pedido --</option>
+              </select>
+            </div>
+
+            <div class="nf-field">
+              <label for="nfNumero">Número da NF-e *</label>
+              <input type="text" id="nfNumero" placeholder="Ex: 000482910" required />
+            </div>
+
+            <div class="nf-field">
+              <label for="nfSerie">Série</label>
+              <input type="text" id="nfSerie" value="1" placeholder="1" />
+            </div>
+
+            <div class="nf-field nf-full">
+              <label for="nfChave">Chave de Acesso (44 dígitos recebida no e-mail) *</label>
+              <input type="text" id="nfChave" maxlength="54" placeholder="0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000" required />
+            </div>
+
+            <div class="nf-field">
+              <label for="nfEmitente">Emitente / Loja Fornecedora *</label>
+              <input type="text" id="nfEmitente" value="MIX-PROMOÇÃO COMÉRCIO ELETRÔNICO" required />
+            </div>
+
+            <div class="nf-field">
+              <label for="nfCnpj">CNPJ do Emitente</label>
+              <input type="text" id="nfCnpj" value="00.000.000/0001-99" />
+            </div>
+
+            <div class="nf-field">
+              <label for="nfDataEmissao">Data de Emissão</label>
+              <input type="datetime-local" id="nfDataEmissao" />
+            </div>
+
+            <div class="nf-field">
+              <label for="nfValorTotal">Valor Total da Nota (R$)</label>
+              <input type="text" id="nfValorTotal" placeholder="0,00" />
+            </div>
+
+            <div class="nf-field nf-full">
+              <label for="nfArquivoPdf">Anexar PDF da NF-e recebida por e-mail (Opcional)</label>
+              <input type="file" id="nfArquivoPdf" accept=".pdf,image/*" />
+              <small id="nfArquivoInfo" style="display:block;color:#94a3b8;font-size:0.75rem;margin-top:4px;"></small>
+            </div>
+
+            <div class="nf-field nf-full">
+              <label for="nfObs">Observações Fiscais / Informações Complementares</label>
+              <textarea id="nfObs" rows="2" placeholder="Documento emitido nos termos da legislação vigente. Garantia de compra MIX-PROMOÇÃO."></textarea>
+            </div>
+          </div>
+
+          <div class="nf-btn-row">
+            <button type="button" id="btnGerarPdfPreview" class="nf-btn-sec">
+              <i class="fa-solid fa-file-pdf"></i> Ver / Baixar PDF
+            </button>
+            <button type="submit" class="nf-btn-primary">
+              <i class="fa-solid fa-paper-plane"></i> Liberar NF-e no Pedido do Cliente
+            </button>
+          </div>
+        </form>
+
+        <!-- Lista de Notas Liberadas -->
+        <div style="margin-top:26px;padding-top:18px;border-top:1px solid rgba(255,255,255,0.1);">
+          <h3 style="margin:0 0 6px;font-size:1rem;color:#fff;"><i class="fa-solid fa-check-double" style="color:#34d399;"></i> Notas Fiscais Liberadas</h3>
+          <p style="margin:0;font-size:0.8rem;color:#94a3b8;">Notas já disponíveis para o cliente baixar na aba Pedidos.</p>
+          <div id="listaNotasLiberadas"></div>
+        </div>
+      </section>
+
+      <!-- COLUNA DIREITA: PRÉ-VISUALIZAÇÃO ESTILOSA DA DANFE -->
+      <section class="nf-card">
+        <div class="nf-card-title">
+          <i class="fa-solid fa-eye" style="background:linear-gradient(135deg,#0284c7,#0ea5e9);"></i>
+          <div>
+            <h2>Pré-visualização da Nota Fiscal (DANFE)</h2>
+            <p>Confira exatamente como o PDF estilizado será exibido para o cliente antes de liberar.</p>
+          </div>
+        </div>
+
+        <div id="danfePreviewContainer" class="danfe-preview-paper">
+          <!-- Renderizado em tempo real via JS -->
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="./js/admin-notas-fiscais.js"></script>
+</body>
+</html>

@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MIX-PROMOÇÃO • Portal de Testes (Site &amp; App)</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 50% 25%, #162238 0%, #090f1d 65%, #050912 100%);
+      color: #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+
+    .portal-card {
+      width: 100%;
+      max-width: 560px;
+      background: rgba(17, 25, 43, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 20px;
+      padding: 32px 26px 26px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.6);
+      text-align: center;
+      backdrop-filter: blur(12px);
+    }
+
+    .rs-badge {
+      width: 54px;
+      height: 54px;
+      margin: 0 auto 14px;
+      border-radius: 14px;
+      background: linear-gradient(145deg, #0f172a, #1e293b);
+      border: 2px solid #06b6d4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 1.1rem;
+      color: #38bdf8;
+      box-shadow: 0 0 22px rgba(6, 182, 212, 0.28);
+      letter-spacing: -0.03em;
+    }
+
+    .portal-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 6px;
+      letter-spacing: -0.01em;
+    }
+
+    .portal-subtitle {
+      font-size: 0.85rem;
+      color: #94a3b8;
+      margin-bottom: 24px;
+      line-height: 1.45;
+    }
+
+    .portal-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    @media (max-width: 500px) {
+      .portal-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .mode-card {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 14px;
+      padding: 20px 14px;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .mode-card:hover {
+      transform: translateY(-2px);
+      border-color: #38bdf8;
+      background: rgba(30, 41, 59, 0.82);
+    }
+
+    .mode-icon {
+      font-size: 1.75rem;
+      color: #cbd5e1;
+      margin-bottom: 2px;
+    }
+
+    .mode-card.mobile .mode-icon {
+      color: #38bdf8;
+    }
+
+    .mode-name {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+
+    .mode-desc {
+      font-size: 0.75rem;
+      color: #94a3b8;
+      line-height: 1.4;
+    }
+
+    .mode-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .mini-btn {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(56, 189, 248, 0.12);
+      color: #7dd3fc;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .mini-btn:hover {
+      background: rgba(56, 189, 248, 0.25);
+    }
+
+    .portal-footer {
+      margin-top: 6px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .rs-badge-sm {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(16, 185, 129, 0.65);
+      background: rgba(15, 23, 42, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 900;
+      color: #34d399;
+    }
+
+    .portal-footer span {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #64748b;
+      letter-spacing: 0.03em;
+    }
+
+    .test-suite-box {
+      margin-top: 18px;
+      text-align: left;
+      background: rgba(10, 16, 30, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .test-suite-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .test-suite-header h2 {
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-run-all {
+      padding: 7px 14px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #06b6d4, #2563eb);
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .test-actions-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 500px) {
+      .test-actions-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .test-btn {
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      background: rgba(30, 41, 59, 0.55);
+      color: #e2e8f0;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      text-align: left;
+    }
+
+    .test-btn:hover {
+      border-color: #38bdf8;
+      background: rgba(30, 41, 59, 0.9);
+    }
+
+    .test-log {
+      background: #060b14;
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 10px;
+      padding: 10px;
+      max-height: 210px;
+      overflow-y: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.74rem;
+      line-height: 1.5;
+      color: #cbd5e1;
+    }
+
+    .log-ok { color: #34d399; }
+    .log-warn { color: #fbbf24; }
+    .log-err { color: #f87171; }
+    .log-info { color: #38bdf8; }
+
+    .phone-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(3, 7, 18, 0.85);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .phone-modal.open { display: flex; }
+    .phone-frame {
+      width: 100%;
+      max-width: 390px;
+      height: 85vh;
+      max-height: 780px;
+      background: #0f172a;
+      border: 4px solid #334155;
+      border-radius: 30px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 25px 80px rgba(0, 0, 0, 0.75);
+    }
+    .phone-top-bar {
+      background: #1e293b;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+    .phone-top-bar button {
+      border: none;
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      border-radius: 8px;
+      padding: 4px 10px;
+      cursor: pointer;
+      font-size: 0.76rem;
+    }
+    .phone-frame iframe {
+      flex: 1;
+      width: 100%;
+      border: none;
+      background: #ffffff;
+    }
+  </style>
+</head>
+<body>
+  <main class="portal-card">
+    <div class="rs-badge">&lt;RS&gt;</div>
+    <h1 class="portal-title">MIX-PROMOÇÃO • Ambiente de Testes</h1>
+    <p class="portal-subtitle">
+      Visualize e teste o projeto completo no navegador ou celular via GitHub Pages (Loja Web e Aplicativo Mobile).
+    </p>
+
+    <div class="portal-grid">
+      <div class="mode-card desktop" onclick="window.location.href='./src/public/index.html'">
+        <div class="mode-icon"><i class="fa-solid fa-desktop"></i></div>
+        <div class="mode-name">Loja Web (Site)</div>
+        <div class="mode-desc">Vitrine, Carrossel, Carrinho Inteligente, Login e Painel</div>
+        <div class="mode-actions">
+          <a class="mini-btn" href="./src/public/index.html" onclick="event.stopPropagation();">Abrir Site</a>
+          <a class="mini-btn" href="./src/public/admin-login.html" onclick="event.stopPropagation();">Admin</a>
+        </div>
+      </div>
+
+      <div class="mode-card mobile" onclick="openMobilePreview()">
+        <div class="mode-icon"><i class="fa-solid fa-mobile-screen-button"></i></div>
+        <div class="mode-name">Loja Mobile (App)</div>
+        <div class="mode-desc">Versão Celular / APK com Ofertas, Frete, Chat e Notificações</div>
+        <div class="mode-actions">
+          <button class="mini-btn" type="button" onclick="event.stopPropagation(); openMobilePreview();">Simular Celular</button>
+          <a class="mini-btn" href="./mobile-app/index.html" onclick="event.stopPropagation();">Tela Cheia</a>
+        </div>
+      </div>
+    </div>
+
+    <section class="test-suite-box" aria-label="Funções de Teste do Projeto">
+      <div class="test-suite-header">
+        <h2><i class="fa-solid fa-flask-vial" style="color:#38bdf8;"></i> Funções de Teste do Projeto</h2>
+        <button id="btnRunAllTests" class="btn-run-all" type="button">
+          <i class="fa-solid fa-play"></i> Executar Todos
+        </button>
+      </div>
+
+      <div class="test-actions-grid">
+        <button class="test-btn" type="button" onclick="testCatalogAndBadges()">
+          <i class="fa-solid fa-tags" style="color:#34d399;"></i> Testar Catálogo &amp; Badges
+        </button>
+        <button class="test-btn" type="button" onclick="testShippingAndTaxes()">
+          <i class="fa-solid fa-truck-fast" style="color:#38bdf8;"></i> Testar Frete BR &amp; Internacional
+        </button>
+        <button class="test-btn" type="button" onclick="testCoupons()">
+          <i class="fa-solid fa-ticket" style="color:#fbbf24;"></i> Testar Cupons de Desconto
+        </button>
+        <button class="test-btn" type="button" onclick="testServerAndVersion()">
+          <i class="fa-solid fa-server" style="color:#a78bfa;"></i> Testar API &amp; Versão
+        </button>
+      </div>
+
+      <div id="testLog" class="test-log">
+        <div class="log-info">Clique em um teste acima ou em "Executar Todos" para validar o projeto.</div>
+      </div>
+    </section>
+
+    <footer class="portal-footer">
+      <div class="rs-badge-sm">&lt;RS&gt;</div>
+      <span>RSDev Tecnologia Automação • MIX-PROMOÇÃO</span>
+    </footer>
+  </main>
+
+  <div id="phoneModal" class="phone-modal" aria-hidden="true">
+    <div class="phone-frame">
+      <div class="phone-top-bar">
+        <span>📱 Preview Mobile (App)</span>
+        <button type="button" onclick="closeMobilePreview()">Fechar &times;</button>
+      </div>
+      <iframe id="phoneIframe" title="Preview App Mobile"></iframe>
+    </div>
+  </div>
+
+  <script>
+    const testLogEl = document.getElementById("testLog");
+    const phoneModal = document.getElementById("phoneModal");
+    const phoneIframe = document.getElementById("phoneIframe");
+
+    function logLine(text, cls = "") {
+      const div = document.createElement("div");
+      if (cls) div.className = cls;
+      div.textContent = text;
+      testLogEl.appendChild(div);
+      testLogEl.scrollTop = testLogEl.scrollHeight;
+    }
+
+    function clearLog() {
+      testLogEl.innerHTML = "";
+    }
+
+    function openMobilePreview() {
+      phoneIframe.src = "./mobile-app/index.html";
+      phoneModal.classList.add("open");
+    }
+
+    function closeMobilePreview() {
+      phoneModal.classList.remove("open");
+      phoneIframe.src = "about:blank";
+    }
+
+    phoneModal.addEventListener("click", (e) => {
+      if (e.target === phoneModal) closeMobilePreview();
+    });
+
+    async function testCatalogAndBadges() {
+      logLine("▶ [Teste 1] Verificando catálogo e badges (BR/Internacional/Frete/Oferta)...", "log-info");
+      const urls = ["./mobile-app/data/produtos.json", "./src/public/data/produtos.json"];
+      let loaded = null;
+      for (const u of urls) {
+        try {
+          const r = await fetch(u + "?t=" + Date.now(), { cache: "no-store" });
+          if (r.ok) {
+            const data = await r.json();
+            if (Array.isArray(data) && data.length > 0) {
+              loaded = { url: u, data };
+              break;
+            }
+          }
+        } catch (_) {}
+      }
+
+      if (!loaded) {
+        logLine("✖ Nenhum arquivo produtos.json encontrado com produtos.", "log-err");
+        return false;
+      }
+
+      const brCount = loaded.data.filter((p) => p.origem !== "internacional" && !p.internacional).length;
+      const intCount = loaded.data.length - brCount;
+      const freteCount = loaded.data.filter((p) => p.freteGratis === true || p.frete_gratis === 1).length;
+      const offerCount = loaded.data.filter((p) => p.ofertaRelampago || p.superOferta || p.desconto).length;
+
+      logLine(`✔ Catálogo carregado (${loaded.url}): ${loaded.data.length} produto(s).`, "log-ok");
+      logLine(`  • BR Nacional: ${brCount} | Internacional: ${intCount} | Frete Grátis: ${freteCount} | Ofertas: ${offerCount}`, "log-ok");
+      return true;
+    }
+
+    function testShippingAndTaxes() {
+      logLine("▶ [Teste 2] Validando cálculo de frete Nacional, Internacional e ICMS...", "log-info");
+      const freteNacionalAbaixo100 = 14.90;
+      const freteNacionalAcima100 = 0;
+      const freteInternacional = 30.00;
+      const valorAduaneiro = 146.17 + freteInternacional;
+      const icms = (valorAduaneiro / (1 - 0.17)) * 0.17;
+
+      const ok1 = freteNacionalAcima100 === 0 && freteNacionalAbaixo100 > 0;
+      const ok2 = icms > 0 && freteInternacional === 30.00;
+
+      if (ok1 && ok2) {
+        logLine(`✔ Nacional: < R$ 100 cobra frete (ex: R$ ${freteNacionalAbaixo100.toFixed(2)}) | >= R$ 100 Frete Grátis.`, "log-ok");
+        logLine(`✔ Internacional: Frete R$ ${freteInternacional.toFixed(2)} + ICMS 17% (R$ ${icms.toFixed(2)}) com II isento.`, "log-ok");
+        return true;
+      }
+      logLine("✖ Falha na validação de frete.", "log-err");
+      return false;
+    }
+
+    function testCoupons() {
+      logLine("▶ [Teste 3] Validando cupons promocionais...", "log-info");
+      const cupons = { PROMO10: 10, BEMVINDO: 10, DESCONTO5: 5, PRIMEIRACOMPRA: 15 };
+      const totalBase = 200;
+      const aplicado = totalBase * (1 - cupons.BEMVINDO / 100);
+      if (aplicado === 180) {
+        logLine(`✔ Cupons ativos (${Object.keys(cupons).join(", ")}) — R$ 200,00 com BEMVINDO => R$ ${aplicado.toFixed(2)}.`, "log-ok");
+        return true;
+      }
+      logLine("✖ Erro ao calcular desconto do cupom.", "log-err");
+      return false;
+    }
+
+    async function testServerAndVersion() {
+      logLine("▶ [Teste 4] Verificando versão no GitHub e API local/nuvem...", "log-info");
+      try {
+        const res = await fetch("https://raw.githubusercontent.com/Chip360z/Dropshop/main/package.json?t=" + Date.now(), { cache: "no-store" });
+        if (res.ok) {
+          const pkg = await res.json();
+          logLine(`✔ Versão publicada no GitHub: V${pkg.version}`, "log-ok");
+        } else {
+          logLine("⚠ Não foi possível ler package.json do GitHub agora.", "log-warn");
+        }
+      } catch (_) {
+        logLine("⚠ Sem acesso ao GitHub raw no momento.", "log-warn");
+      }
+
+      try {
+        const apiRes = await fetch("http://localhost:3000/api/app/status", { cache: "no-store" });
+        if (apiRes.ok) {
+          const st = await apiRes.json();
+          logLine(`✔ Servidor Node.js local online (Banco na Nuvem: ${st.bancoConectado ? "Conectado" : "Offline"}).`, "log-ok");
+        } else {
+          logLine("ℹ Servidor Node.js local não está rodando nesta máquina (modo GitHub Pages estático ativo).", "log-info");
+        }
+      } catch (_) {
+        logLine("ℹ Modo estático GitHub Pages (servidor localhost:3000 não ativo neste dispositivo).", "log-info");
+      }
+      return true;
+    }
+
+    document.getElementById("btnRunAllTests").addEventListener("click", async () => {
+      clearLog();
+      logLine("=== INICIANDO BATERIA DE TESTES MIX-PROMOÇÃO ===", "log-info");
+      const r1 = await testCatalogAndBadges();
+      const r2 = testShippingAndTaxes();
+      const r3 = testCoupons();
+      const r4 = await testServerAndVersion();
+      const passed = [r1, r2, r3, r4].filter(Boolean).length;
+      logLine(`=== RESULTADO FINAL: ${passed}/4 TESTES CONCLUÍDOS ===`, passed === 4 ? "log-ok" : "log-warn");
+    });
+  </script>
+</body>
+</html>

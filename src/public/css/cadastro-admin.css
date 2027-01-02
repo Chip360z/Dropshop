@@ -1,0 +1,267 @@
+/* ==========================================================================
+   MIX-PROMOÇÃO — CADASTRO DE FUNCIONÁRIO / ADMINISTRADOR (TEMA DARK)
+   ========================================================================== */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 16px;
+  font-family: "Inter", "Poppins", "Segoe UI", sans-serif;
+  background: radial-gradient(circle at 50% 0%, #0d2240 0%, #060f1e 55%, #040914 100%);
+  color: #f1f5f9;
+}
+
+html.theme-light body {
+  background: linear-gradient(135deg, #e0f2fe 0%, #f8fafc 50%, #fef3c7 100%);
+  color: #0f172a;
+}
+
+.cadastro-logo-topo {
+  margin-bottom: 18px;
+}
+
+.cadastro-logo-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: rgba(12, 26, 48, 0.9);
+  border: 1px solid rgba(0, 208, 255, 0.35);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  text-decoration: none;
+}
+
+.cadastro-logo-pill i {
+  font-size: 1.3rem;
+  color: #00d0ff;
+}
+
+.cadastro-logo-pill span {
+  font-size: 1.2rem;
+  font-weight: 900;
+  color: #ffffff;
+  letter-spacing: 0.03em;
+}
+
+html.theme-light .cadastro-logo-pill {
+  background: #ffffff;
+  border-color: #cbd5e1;
+}
+
+html.theme-light .cadastro-logo-pill span {
+  color: #0f172a;
+}
+
+.container {
+  width: 100% !important;
+  max-width: 480px !important;
+  margin: 0 auto !important;
+  background: linear-gradient(180deg, #10203a 0%, #0b172c 100%);
+  border: 1px solid rgba(0, 208, 255, 0.25);
+  border-radius: 22px;
+  padding: 30px 28px 26px !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  color: #f1f5f9;
+}
+
+html.theme-light .container {
+  background: #ffffff;
+  border-color: #e2e8f0;
+  color: #0f172a;
+  box-shadow: 0 18px 45px rgba(15, 23, 42, 0.12);
+}
+
+.cadastro-area-badge {
+  display: block;
+  width: fit-content;
+  margin: 0 auto 12px;
+  padding: 6px 18px;
+  border-radius: 999px;
+  background: rgba(0, 208, 255, 0.14);
+  border: 1px solid rgba(0, 208, 255, 0.45);
+  font-size: 0.76rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #7dd3fc;
+}
+
+html.theme-light .cadastro-area-badge {
+  background: #e0f2fe;
+  border-color: #7dd3fc;
+  color: #0369a1;
+}
+
+.container h2 {
+  margin: 0 0 20px;
+  text-align: center;
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+html.theme-light .container h2 {
+  color: #0f172a;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.campo label {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+
+html.theme-light .campo label {
+  color: #334155;
+}
+
+.campo input {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(0, 208, 255, 0.25);
+  background: #081326;
+  color: #ffffff;
+  font-size: 0.94rem;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.campo input:-webkit-autofill,
+.campo input:-webkit-autofill:hover,
+.campo input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #081326 inset !important;
+  -webkit-text-fill-color: #ffffff !important;
+  caret-color: #ffffff;
+}
+
+.form-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+@media (max-width: 520px) {
+  .form-row-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.cadastro-subtitle {
+  margin: -10px 0 18px;
+  text-align: center;
+  font-size: 0.84rem;
+  color: #94a3b8;
+  line-height: 1.45;
+}
+
+.cadastro-footer-links {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(148, 163, 184, 0.16);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.82rem;
+}
+
+.cadastro-footer-links a {
+  color: #38bdf8;
+  text-decoration: none;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cadastro-footer-links a:hover {
+  text-decoration: underline;
+}
+
+.campo input:focus {
+  border-color: #00d0ff;
+  box-shadow: 0 0 0 3px rgba(0, 208, 255, 0.18);
+}
+
+html.theme-light .campo input {
+  background: #f8fafc;
+  color: #0f172a;
+  border-color: #cbd5e1;
+}
+
+.senha-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.senha-wrapper input {
+  padding-right: 44px;
+}
+
+.toggle-btn {
+  position: absolute;
+  right: 12px;
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  font-size: 1rem;
+  cursor: pointer;
+  padding: 4px;
+}
+
+.btn-submit {
+  margin-top: 8px;
+  width: 100%;
+  padding: 13px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #0284c7, #00d0ff);
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(0, 208, 255, 0.28);
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.btn-submit:hover {
+  transform: translateY(-1px);
+  opacity: 0.95;
+}
+
+#password-strength,
+#password-strength-confirm,
+#mensagemSenha,
+#mensagemCadastro {
+  font-size: 0.82rem;
+  margin: 2px 0 0;
+}
+
+#mensagemCadastro {
+  text-align: center;
+  margin-top: 14px;
+  font-weight: 700;
+}

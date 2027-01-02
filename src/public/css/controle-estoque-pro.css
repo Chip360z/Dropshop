@@ -1,0 +1,460 @@
+/* =========================================================
+   CONTROLE DE ESTOQUE PROFISSIONAL - ESTILOS PRINCIPAIS
+   ========================================================= */
+
+/* Remove eventual barra de rolagem horizontal apenas nesta página */
+html, body {
+  overflow-x: hidden;
+  background: #f4f6fb;
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
+}
+
+/* Container Principal */
+.estoque-pro-container {
+  max-width: 1560px;
+  width: 98%;
+  margin: 24px auto 48px auto;
+  background: #ffffff;
+  border-radius: 20px;
+  box-shadow: 0 8px 32px rgba(15, 23, 42, 0.08);
+  padding: 24px 20px;
+  box-sizing: border-box;
+}
+
+/* Topo / Header da Página */
+.estoque-pro-header-area {
+  background: linear-gradient(90deg, #2563eb 0%, #6366f1 100%);
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(37, 99, 235, 0.2);
+  padding: 28px 28px 24px 28px;
+  margin-bottom: 22px;
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.estoque-pro-header-icon {
+  font-size: 2.4rem;
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(8px);
+  border-radius: 14px;
+  padding: 16px 20px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.estoque-pro-title {
+  margin: 0 0 8px 0;
+  color: #ffffff;
+  font-size: 2.2rem;
+  font-weight: 800;
+  letter-spacing: -0.8px;
+  line-height: 1.15;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.estoque-pro-desc {
+  color: #e0e7ef;
+  font-size: 1rem;
+  margin: 0 0 14px 0;
+  font-weight: 500;
+  line-height: 1.5;
+  max-width: 820px;
+}
+
+/* Link de voltar para admin */
+.estoque-pro-back-admin {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.95rem;
+  color: #1e3a8a;
+  background: #ffffff;
+  border-radius: 8px;
+  padding: 8px 16px;
+  text-decoration: none;
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  transition: all 0.2s ease;
+}
+
+.estoque-pro-back-admin:hover {
+  background: #1e40af;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(30, 64, 175, 0.3);
+  transform: translateY(-1px);
+}
+
+/* Toolbar da Tabela */
+.estoque-pro-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 14px 20px;
+  margin-bottom: 20px;
+  gap: 12px;
+}
+
+.estoque-pro-toolbar-info {
+  color: #1e293b;
+  font-weight: 700;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.estoque-pro-toolbar-info i {
+  color: #2563eb;
+  font-size: 1.15rem;
+}
+
+#estoque-pro-contador {
+  background: #2563eb;
+  color: #ffffff;
+  padding: 2px 9px;
+  border-radius: 20px;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.estoque-pro-toolbar-btn {
+  background: linear-gradient(90deg, #2563eb 0%, #4f46e5 100%);
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 9px 20px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.estoque-pro-toolbar-btn:hover {
+  background: linear-gradient(90deg, #1d4ed8 0%, #4338ca 100%);
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.38);
+  transform: translateY(-1px);
+}
+
+/* Responsividade da Tabela */
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 6px;
+}
+
+.table-responsive::-webkit-scrollbar {
+  height: 6px;
+}
+.table-responsive::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 4px;
+}
+.table-responsive::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+.table-responsive::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Estrutura da Tabela */
+.estoque-pro-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 10px;
+  table-layout: auto;
+}
+
+/* Cabeçalho da Tabela */
+.estoque-pro-table thead th {
+  color: #64748b;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 8px 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  border: none;
+  background: transparent;
+}
+
+.estoque-pro-table thead th.col-th-imagem {
+  text-align: center;
+  width: 68px;
+  padding-left: 10px;
+}
+.estoque-pro-table thead th.col-th-nome {
+  text-align: left;
+  min-width: 155px;
+}
+.estoque-pro-table thead th.col-th-preco {
+  text-align: center;
+  width: 90px;
+}
+.estoque-pro-table thead th.col-th-qtd {
+  text-align: center;
+  width: 78px;
+}
+.estoque-pro-table thead th.col-th-fornecedor {
+  text-align: center;
+  min-width: 120px;
+}
+.estoque-pro-table thead th.col-th-monitor {
+  text-align: center;
+  width: 125px;
+}
+.estoque-pro-table thead th.col-th-data {
+  text-align: center;
+  width: 120px;
+}
+.estoque-pro-table thead th.col-th-acoes {
+  text-align: right;
+  width: 235px;
+  padding-right: 12px;
+}
+
+/* Linhas / Cards do Estoque */
+.estoque-pro-row {
+  transition: all 0.15s ease;
+}
+
+.estoque-pro-table tbody tr td {
+  background: #f8fafc;
+  padding: 10px 8px;
+  vertical-align: middle;
+  border-top: 1px solid #e2e8f0;
+  border-bottom: 1px solid #e2e8f0;
+  transition: background 0.15s ease, border-color 0.15s ease;
+  height: 74px;
+  box-sizing: border-box;
+}
+
+/* Cantos arredondados contínuos nas pontas do card (sem recortes internos) */
+.estoque-pro-table tbody tr td:first-child {
+  border-top-left-radius: 12px;
+  border-bottom-left-radius: 12px;
+  border-left: 1px solid #e2e8f0;
+  padding-left: 16px;
+}
+
+.estoque-pro-table tbody tr td:last-child {
+  border-top-right-radius: 12px;
+  border-bottom-right-radius: 12px;
+  border-right: 1px solid #e2e8f0;
+  padding-right: 20px;
+}
+
+.estoque-pro-table tbody tr td:not(:first-child):not(:last-child) {
+  border-radius: 0;
+}
+
+/* Efeito Hover nas linhas */
+.estoque-pro-table tbody tr:hover td {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
+/* Colunas individuais e elementos */
+.col-td-imagem {
+  text-align: center;
+  width: 80px;
+}
+.estoque-pro-img {
+  width: 60px;
+  height: 60px;
+  object-fit: contain;
+  border-radius: 10px;
+  border: 1.5px solid #e2e8f0;
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+  display: block;
+  margin: 0 auto;
+  transition: transform 0.2s ease;
+}
+.estoque-pro-row:hover .estoque-pro-img {
+  transform: scale(1.06);
+}
+
+.col-td-nome {
+  text-align: left;
+  min-width: 170px;
+}
+.estoque-prod-titulo {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #1e293b;
+  line-height: 1.35;
+  margin-bottom: 5px;
+  word-break: break-word;
+}
+.estoque-prod-sku {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.73rem;
+  color: #475569;
+  background: #ffffff;
+  padding: 2px 7px;
+  border-radius: 5px;
+  border: 1px solid #cbd5e1;
+  font-family: "Courier New", Courier, monospace;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+.estoque-prod-sku i {
+  color: #6366f1;
+}
+
+.col-td-preco {
+  text-align: center;
+  width: 110px;
+  white-space: nowrap;
+}
+.estoque-prod-preco {
+  color: #2563eb;
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.col-td-qtd {
+  text-align: center;
+  width: 78px;
+  white-space: nowrap;
+}
+.estoque-pro-qtd {
+  width: 64px;
+  min-width: 64px;
+  padding: 5px 6px;
+  border-radius: 8px;
+  border: 1.5px solid #cbd5e1;
+  font-size: 0.95rem;
+  font-weight: 700;
+  background: #ffffff;
+  color: #1e293b;
+  text-align: center;
+  box-sizing: border-box;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.estoque-pro-qtd::-webkit-outer-spin-button,
+.estoque-pro-qtd::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.col-td-data {
+  text-align: center;
+  width: 165px;
+  white-space: nowrap;
+}
+.estoque-prod-data {
+  background: #eef2ff;
+  color: #4338ca;
+  font-weight: 600;
+  font-size: 0.82rem;
+  padding: 5px 12px;
+  border-radius: 8px;
+  border: 1px solid #e0e7ff;
+  display: inline-block;
+  white-space: nowrap;
+}
+
+/* Coluna de Ações */
+.col-td-acoes {
+  text-align: right;
+  width: 330px;
+  white-space: nowrap;
+}
+.estoque-acoes-btns {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+
+.estoque-pro-btn {
+  border: none;
+  border-radius: 8px;
+  padding: 7px 13px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  line-height: 1.2;
+  box-sizing: border-box;
+}
+
+.btn-ver-produto {
+  background: linear-gradient(90deg, #2563eb 0%, #4f46e5 100%);
+  color: #ffffff;
+  box-shadow: 0 2px 7px rgba(37, 99, 235, 0.22);
+}
+.btn-ver-produto:hover {
+  background: linear-gradient(90deg, #1d4ed8 0%, #4338ca 100%);
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+  transform: translateY(-1px);
+}
+
+.btn-avaliacoes {
+  background: linear-gradient(90deg, #f59e0b 0%, #d97706 100%);
+  color: #ffffff;
+  box-shadow: 0 2px 7px rgba(245, 158, 11, 0.22);
+}
+.btn-avaliacoes:hover {
+  background: linear-gradient(90deg, #d97706 0%, #b45309 100%);
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+  transform: translateY(-1px);
+}
+
+.btn-remover {
+  background: linear-gradient(90deg, #ef4444 0%, #dc2626 100%);
+  color: #ffffff;
+  box-shadow: 0 2px 7px rgba(239, 68, 68, 0.22);
+}
+.btn-remover:hover {
+  background: linear-gradient(90deg, #dc2626 0%, #b91c1c 100%);
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.35);
+  transform: translateY(-1px);
+}
+
+/* Responsividade Mobile e Telas Menores */
+@media (max-width: 900px) {
+  .estoque-pro-container {
+    padding: 20px 16px;
+    width: 98%;
+    margin-top: 16px;
+  }
+  .estoque-pro-header-area {
+    padding: 20px 16px;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .estoque-pro-title {
+    font-size: 1.8rem;
+  }
+}

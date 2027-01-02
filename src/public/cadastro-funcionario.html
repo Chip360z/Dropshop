@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+  <script src="./js/device-mode.js"></script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Cadastro de Funcionário</title>
+    <!-- CSS externo -->
+    <link rel="stylesheet" href="./css/cadastro-admin.css" />
+    <link rel="stylesheet" href="./css/btn-topo.css" />
+    <link rel="stylesheet" href="./css/footer.css" />
+    <!-- Ícones Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+    <link rel="stylesheet" href="./css/responsive.css" />
+    <link rel="stylesheet" href="./css/responsive-universal.css" />
+  <link rel="stylesheet" href="./css/tema-mobile.css" />
+  <link rel="stylesheet" href="./css/dark-theme.css" />
+  <script src="./js/theme-toggle.js"></script>
+</head>
+  <body>
+    <header class="cadastro-logo-topo">
+      <a href="./admin-area.html" class="cadastro-logo-pill" title="Voltar ao Painel">
+        <i class="fas fa-shopping-cart"></i>
+        <span>MIX-PROMOÇÃO</span>
+      </a>
+    </header>
+
+    <div class="container">
+      <span class="cadastro-area-badge"><i class="fa-solid fa-id-badge"></i> Área do Funcionário</span>
+      <h2>Cadastrar Novo Funcionário</h2>
+      <p class="cadastro-subtitle">Crie o acesso exclusivo para o colaborador utilizar o painel de atendimento, pedidos e estoque.</p>
+      
+      <form id="cadastroForm" class="form" autocomplete="off">
+        <input type="hidden" id="role" name="role" value="funcionario" />
+
+        <!-- Usuário -->
+        <div class="campo">
+          <label for="usuario"><i class="fa-solid fa-user-tag"></i> Usuário de Acesso</label>
+          <input type="text" id="usuario" name="usuario" placeholder="Ex: joao.atendimento" autocomplete="off" required />
+        </div>
+
+        <!-- Nome e Sobrenome lado a lado -->
+        <div class="form-row-2">
+          <div class="campo">
+            <label for="nome"><i class="fa-solid fa-user"></i> Nome</label>
+            <input type="text" id="nome" name="nome" placeholder="Primeiro nome" required />
+          </div>
+          <div class="campo">
+            <label for="sobrenome">Sobrenome</label>
+            <input type="text" id="sobrenome" name="sobrenome" placeholder="Sobrenome" required />
+          </div>
+        </div>
+
+        <!-- Senha -->
+        <div class="campo">
+          <label for="senha"><i class="fa-solid fa-lock"></i> Senha</label>
+          <div class="senha-wrapper">
+            <input type="password" id="senha" name="senha" placeholder="Mínimo 6 caracteres" autocomplete="new-password" required />
+            <button type="button" id="toggleSenha" class="toggle-btn" aria-label="Mostrar/ocultar senha">👁️</button>
+          </div>
+          <div id="passwordStrength"></div>
+        </div>
+
+        <!-- Confirmar Senha -->
+        <div class="campo">
+          <label for="confirmarSenha"><i class="fa-solid fa-shield-halved"></i> Confirmar Senha</label>
+          <div class="senha-wrapper">
+            <input type="password" id="confirmarSenha" name="confirmarSenha" placeholder="Repita a senha" autocomplete="new-password" required />
+            <button type="button" id="toggleConfirm" class="toggle-btn" aria-label="Mostrar/ocultar confirmação">👁️</button>
+          </div>
+          <p id="senhaMsg"></p>
+        </div>
+
+        <!-- Foto opcional -->
+        <div class="campo">
+          <label for="inputAvatar"><i class="fa-solid fa-camera"></i> Foto do Funcionário (Opcional)</label>
+          <input type="file" id="inputAvatar" name="foto" accept="image/*" style="padding:9px 12px;font-size:0.84rem;" />
+        </div>
+
+        <!-- Botão -->
+        <button type="submit" class="btn-submit"><i class="fa-solid fa-user-plus"></i> Cadastrar Funcionário</button>
+      </form>
+
+      <!-- Mensagem de feedback -->
+      <p id="mensagemCadastro" role="alert"></p>
+
+      <div class="cadastro-footer-links">
+        <a href="./login-funcionario.html"><i class="fa-solid fa-right-to-bracket"></i> Ir para Login do Funcionário</a>
+        <a href="./admin-area.html"><i class="fa-solid fa-arrow-left"></i> Voltar ao Admin</a>
+      </div>
+    </div>
+
+    <!-- Script JS -->
+    <script src="./js/cadastro-admin.js"></script>
+    <script src="./js/btn-topo.js"></script>
+    <script src="./js/bloquear-copia.js"></script>
+
+    <script src="./js/responsive-nav.js"></script>
+
+  </body>
+</html>

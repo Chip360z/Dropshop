@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <script src="./js/device-mode.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Controle de Estoque - Admin</title>
+ 
+  <link rel="stylesheet" href="./css/controle-estoque-pro.css">
+  <link rel="stylesheet" href="./css/style-vitrine.css">
+  <link rel="stylesheet" href="./css/responsive.css" />
+  <link rel="stylesheet" href="./css/responsive-universal.css" />
+  <link rel="stylesheet" href="./css/tema-mobile.css" />
+</head>
+<body>
+  <div class="estoque-pro-container">
+    <div class="estoque-pro-header-area">
+      <div class="estoque-pro-header-icon"><i class="fa-solid fa-boxes-stacked"></i></div>
+      <div>
+        <h1 class="estoque-pro-title">Controle de Estoque & Fornecedores</h1>
+        <p class="estoque-pro-desc">Gerencie o estoque dos produtos cadastrados na loja. Monitore links de origem (AliExpress/Shopee) e exclua automaticamente da loja produtos descontinuados pelo fornecedor.</p>
+        <a href="./admin-area.html" class="estoque-pro-back-admin"><i class="fa-solid fa-arrow-left"></i> Voltar para Área Admin</a>
+      </div>
+    </div>
+    <div class="estoque-pro-toolbar" style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between;">
+      <span class="estoque-pro-toolbar-info"><i class="fa-solid fa-warehouse"></i> Produtos em estoque: <span id="estoque-pro-contador">0</span></span>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+        <button type="button" id="btnNotificacoesEstoque" class="estoque-pro-toolbar-btn" style="background: linear-gradient(135deg, #1e293b, #334155); border: 1px solid rgba(148,163,184,0.28); cursor: pointer; color: #f8fafc; display: inline-flex; align-items: center; gap: 8px; position: relative;">
+          <i class="fa-solid fa-bell"></i> Notificações
+          <span id="badgeNotificacoesEstoque" style="display:none; background: #ef4444; color: #fff; font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 999px; line-height: 1.2; box-shadow: 0 0 10px rgba(239,68,68,0.6);">0</span>
+        </button>
+        <button type="button" id="btnVerificarFornecedores" class="estoque-pro-toolbar-btn" style="background: linear-gradient(135deg, #0284c7, #2563eb); border: none; cursor: pointer; color: white; display: inline-flex; align-items: center; gap: 8px;">
+          <i class="fa-solid fa-satellite-dish"></i> Verificar Links dos Fornecedores
+        </button>
+        <a href="./loja.html" class="estoque-pro-toolbar-btn"><i class="fa-solid fa-plus"></i> Novo Produto</a>
+      </div>
+    </div>
+    <div class="table-responsive">
+    <table class="estoque-pro-table">
+      <thead>
+        <tr>
+          <th class="col-th-imagem">Imagem</th>
+          <th class="col-th-nome">Nome</th>
+          <th class="col-th-preco">Preço</th>
+          <th class="col-th-qtd">Quantidade</th>
+          <th class="col-th-fornecedor">Link Fornecedor (Origem)</th>
+          <th class="col-th-monitor">Monitoramento</th>
+          <th class="col-th-data">Data de Postagem</th>
+          <th class="col-th-acoes">Ações</th>
+        </tr>
+      </thead>
+      <tbody id="estoque-pro-tbody">
+        <!-- Produtos renderizados por JS -->
+      </tbody>
+    </table>
+    </div>
+  </div>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  
+  <script src="./js/controle-estoque.js"></script>
+  <script src="./js/responsive-nav.js"></script>
+</body>
+</html>

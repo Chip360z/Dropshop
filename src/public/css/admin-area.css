@@ -1,0 +1,1058 @@
+/* ==========================================================================
+   PAINEL ADMINISTRATIVO MASTER - MIX-PROMOÇÃO
+   Tema Escuro Cyber-Executive & Overlays Glassmorphism com Luz Dinâmica
+   ========================================================================== */
+
+:root {
+  /* Paleta Dark Theme Profissional */
+  --admin-bg: #090d16;
+  --admin-bg-secondary: #0f172a;
+  --admin-hero-start: #040914;
+  --admin-hero-mid: #0b192e;
+  --admin-hero-end: #071524;
+  
+  /* Cores de Destaque Neon & Glow */
+  --admin-cyan: #00e5ff;
+  --admin-cyan-glow: rgba(0, 229, 255, 0.35);
+  --admin-blue-glow: rgba(37, 99, 235, 0.4);
+  --admin-purple-glow: rgba(168, 85, 247, 0.4);
+  --admin-emerald: #10b981;
+  --admin-purple: #a855f7;
+  --admin-amber: #f59e0b;
+  --admin-rose: #f43f5e;
+  
+  /* Superfícies & Glassmorphism */
+  --admin-card-bg: rgba(15, 23, 42, 0.75);
+  --admin-card-border: rgba(255, 255, 255, 0.08);
+  --admin-card-hover-border: rgba(0, 229, 255, 0.5);
+  --admin-text-main: #f8fafc;
+  --admin-text-muted: #94a3b8;
+  --admin-text-sub: #64748b;
+  
+  /* Sombras Profundas & Iluminação */
+  --admin-shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.4);
+  --admin-shadow-md: 0 10px 30px -5px rgba(0, 0, 0, 0.6), 0 0 20px rgba(0, 229, 255, 0.08);
+  --admin-shadow-lg: 0 20px 40px -10px rgba(0, 0, 0, 0.75), 0 0 30px rgba(0, 229, 255, 0.2);
+}
+
+html {
+  width: 100% !important;
+  max-width: 100vw !important;
+  overflow-x: hidden !important;
+  box-sizing: border-box !important;
+  background-color: var(--admin-bg) !important;
+}
+
+*, *::before, *::after {
+  box-sizing: inherit;
+}
+
+body {
+  background-color: var(--admin-bg) !important;
+  background-image: 
+    radial-gradient(circle at 15% 15%, rgba(0, 229, 255, 0.07) 0%, transparent 40%),
+    radial-gradient(circle at 85% 60%, rgba(139, 92, 246, 0.07) 0%, transparent 45%),
+    radial-gradient(circle at 50% 90%, rgba(14, 165, 233, 0.06) 0%, transparent 50%) !important;
+  background-attachment: fixed !important;
+  color: var(--admin-text-main) !important;
+  font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+  margin: 0 !important;
+  padding: 0 !important;
+  min-height: 100vh !important;
+  width: 100% !important;
+  max-width: 100vw !important;
+  overflow-x: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+}
+
+/* ==========================================================================
+   CABEÇALHO EXECUTIVO (SITE-HEADER) DARK
+   ========================================================================== */
+header.site-header {
+  background: rgba(4, 9, 20, 0.88) !important;
+  border-bottom: 1px solid rgba(0, 229, 255, 0.2) !important;
+  box-shadow: 0 6px 30px rgba(0, 0, 0, 0.6), inset 0 -1px 0 rgba(255, 255, 255, 0.04) !important;
+  padding: 14px 32px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 1000 !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.site-header .logo {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  font-size: 1.35rem !important;
+  font-weight: 800 !important;
+  color: #fff !important;
+  text-decoration: none !important;
+  letter-spacing: -0.3px !important;
+}
+
+.site-header .logo-icon {
+  font-size: 1.5rem !important;
+  filter: drop-shadow(0 0 12px var(--admin-cyan-glow)) !important;
+  animation: logoPulse 3s infinite ease-in-out;
+}
+
+@keyframes logoPulse {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 10px rgba(0, 229, 255, 0.4)); }
+  50% { transform: scale(1.06); filter: drop-shadow(0 0 18px rgba(0, 229, 255, 0.8)); }
+}
+
+.site-header .logo-text,
+.status-admin #nomeUsuario {
+  background: linear-gradient(90deg, #00f0c6 0%, #00e5ff 50%, #c084fc 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+  font-weight: 900 !important;
+  text-shadow: 0 0 20px rgba(0, 229, 255, 0.3) !important;
+}
+
+/* Botão oficial de saída no header */
+#adminBadgeExit,
+.admin-badge-exit,
+#btnExitHeader,
+.btn-header-exit {
+  position: absolute !important;
+  right: 28px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  padding: 8px 18px !important;
+  border-radius: 12px !important;
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.15) 0%, rgba(220, 38, 38, 0.3) 100%) !important;
+  color: #fca5a5 !important;
+  border: 1px solid rgba(239, 68, 68, 0.4) !important;
+  font-size: 0.9rem !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+  text-decoration: none !important;
+  transition: all 0.25s ease !important;
+  backdrop-filter: blur(8px) !important;
+}
+
+#adminBadgeExit:hover,
+.admin-badge-exit:hover {
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important;
+  color: #ffffff !important;
+  border-color: #ef4444 !important;
+  transform: translateY(calc(-50% - 2px)) scale(1.02) !important;
+  box-shadow: 0 4px 20px rgba(239, 68, 68, 0.5) !important;
+}
+
+/* ==========================================================================
+   CONTAINER PRINCIPAL
+   ========================================================================== */
+.admin-area-main {
+  width: 100% !important;
+  max-width: 1280px !important;
+  margin: 0 auto !important;
+  padding: 36px 24px 64px !important;
+  box-sizing: border-box !important;
+  flex: 1 0 auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+/* ==========================================================================
+   HERO BANNER EXECUTIVO COM OVERLAY CINEMATOGRÁFICO
+   ========================================================================== */
+.admin-area-hero {
+  width: 100% !important;
+  box-sizing: border-box !important;
+  background: linear-gradient(135deg, rgba(7, 18, 36, 0.95) 0%, rgba(11, 25, 46, 0.92) 50%, rgba(8, 20, 38, 0.95) 100%) !important;
+  border-radius: 26px !important;
+  padding: 38px 40px 34px !important;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(0, 229, 255, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+  margin-bottom: 32px !important;
+  position: relative !important;
+  overflow: hidden !important;
+  border: 1px solid rgba(0, 229, 255, 0.3) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+}
+
+/* Efeitos de luz no fundo do Hero */
+.admin-area-hero::before {
+  content: '';
+  position: absolute;
+  top: -90px;
+  right: -90px;
+  width: 320px;
+  height: 320px;
+  background: radial-gradient(circle, rgba(0, 229, 255, 0.22) 0%, transparent 70%);
+  pointer-events: none;
+  animation: ambientFloat 8s infinite alternate ease-in-out;
+}
+
+.admin-area-hero::after {
+  content: '';
+  position: absolute;
+  bottom: -80px;
+  left: -80px;
+  width: 280px;
+  height: 280px;
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.2) 0%, transparent 70%);
+  pointer-events: none;
+  animation: ambientFloat 10s infinite alternate-reverse ease-in-out;
+}
+
+@keyframes ambientFloat {
+  0% { transform: translateY(0) scale(1); opacity: 0.7; }
+  100% { transform: translateY(20px) scale(1.15); opacity: 1; }
+}
+
+.admin-area-hero > * {
+  position: relative;
+  z-index: 2;
+}
+
+/* Top bar dentro do Hero */
+.admin-hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding-bottom: 18px;
+}
+
+.admin-area-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #38bdf8;
+  background: rgba(14, 165, 233, 0.15);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  padding: 6px 14px;
+  border-radius: 999px;
+  box-shadow: 0 0 14px rgba(14, 165, 233, 0.25);
+}
+
+.admin-area-eyebrow .pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #00e5ff;
+  box-shadow: 0 0 10px #00e5ff;
+  animation: pulseNeon 2s infinite ease-in-out;
+}
+
+@keyframes pulseNeon {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.8); }
+}
+
+.admin-hero-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #94a3b8;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 6px 14px;
+  border-radius: 999px;
+}
+
+.admin-hero-date i {
+  color: #00e5ff;
+}
+
+.admin-area-hero-layout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  margin-bottom: 28px;
+}
+
+.admin-area-hero-copy h1 {
+  font-size: 2.1rem;
+  font-weight: 800;
+  color: #f8fafc;
+  margin: 0 0 10px;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.admin-area-hero-copy h1 .hero-name-highlight {
+  background: linear-gradient(90deg, #00e5ff 0%, #38bdf8 50%, #c084fc 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  display: inline-block;
+  font-weight: 900;
+  text-shadow: 0 0 24px rgba(0, 229, 255, 0.4);
+}
+
+.admin-area-hero-copy p {
+  margin: 0;
+  max-width: 680px;
+  font-size: 1rem;
+  line-height: 1.65;
+  color: #94a3b8;
+}
+
+/* Card de perfil do Administrador no Hero */
+.admin-area-hero-profile {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  background: rgba(4, 11, 24, 0.75) !important;
+  border: 1.5px solid rgba(0, 229, 255, 0.35) !important;
+  border-radius: 22px !important;
+  padding: 18px 24px !important;
+  box-shadow: 0 14px 35px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 0 24px rgba(0, 229, 255, 0.15) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+  flex-shrink: 0;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.admin-area-hero-profile:hover {
+  border-color: rgba(0, 229, 255, 0.7) !important;
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6), 0 0 35px rgba(0, 229, 255, 0.3) !important;
+  transform: translateY(-3px) !important;
+}
+
+.admin-area-hero-photo-control {
+  position: relative;
+  width: 86px;
+  height: 86px;
+  border-radius: 50%;
+  cursor: pointer;
+  flex-shrink: 0;
+  display: block;
+}
+
+.admin-area-hero-photo {
+  width: 86px !important;
+  height: 86px !important;
+  border-radius: 50% !important;
+  object-fit: cover !important;
+  border: 2.5px solid #00e5ff !important;
+  box-shadow: 0 0 20px rgba(0, 229, 255, 0.5) !important;
+  background: #0f172a;
+}
+
+.admin-area-hero-photo-icon {
+  width: 86px;
+  height: 86px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #0b1a30, #040d1a);
+  color: #38bdf8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2.5px solid rgba(0, 229, 255, 0.4);
+  box-shadow: 0 0 18px rgba(0, 229, 255, 0.25);
+  font-size: 2.2rem;
+  transition: all 0.3s ease;
+}
+
+.admin-area-hero-photo-camera {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #00e5ff 0%, #0284c7 100%);
+  color: #031726;
+  font-size: 0.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2.5px solid #081324;
+  box-shadow: 0 0 12px rgba(0, 229, 255, 0.6);
+  transition: transform 0.2s ease;
+}
+
+.admin-area-hero-photo-control:hover .admin-area-hero-photo-camera {
+  transform: scale(1.15);
+}
+
+.admin-area-hero-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+}
+
+.admin-area-hero-role {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #38bdf8;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.admin-area-hero-role::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 10px #10b981;
+}
+
+.admin-area-hero-meta strong {
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: #f8fafc;
+  letter-spacing: -0.3px;
+  line-height: 1.25;
+}
+
+.admin-area-hero-upload-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 16px;
+  margin-top: 5px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  background: linear-gradient(135deg, rgba(0, 229, 255, 0.15) 0%, rgba(14, 165, 233, 0.3) 100%);
+  border: 1px solid rgba(0, 229, 255, 0.45);
+  color: #e0f2fe;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  box-shadow: 0 0 14px rgba(0, 229, 255, 0.2);
+}
+
+.admin-area-hero-upload-btn:hover {
+  background: linear-gradient(135deg, #00e5ff 0%, #0284c7 100%);
+  color: #031726;
+  border-color: #00e5ff;
+  transform: translateY(-2px);
+  box-shadow: 0 0 22px rgba(0, 229, 255, 0.5);
+}
+
+.admin-area-hero-upload-btn:hover i {
+  color: #031726;
+}
+
+.admin-area-hero-file {
+  display: none !important;
+}
+
+/* KPIs / Métricas Rápidas */
+.admin-hero-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  padding-top: 22px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.kpi-chip {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 14px 20px;
+  border-radius: 18px;
+  backdrop-filter: blur(10px);
+  transition: all 0.25s ease;
+}
+
+.kpi-chip:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(0, 229, 255, 0.3);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+.kpi-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.kpi-icon.kpi-blue { background: linear-gradient(135deg, #0284c7, #2563eb); box-shadow: 0 0 16px rgba(37, 99, 235, 0.4); }
+.kpi-icon.kpi-emerald { background: linear-gradient(135deg, #059669, #10b981); box-shadow: 0 0 16px rgba(16, 185, 129, 0.4); }
+.kpi-icon.kpi-purple { background: linear-gradient(135deg, #7c3aed, #a855f7); box-shadow: 0 0 16px rgba(168, 85, 247, 0.4); }
+.kpi-icon.kpi-amber { background: linear-gradient(135deg, #d97706, #f59e0b); box-shadow: 0 0 16px rgba(245, 158, 11, 0.4); }
+
+.kpi-value {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #f8fafc;
+  line-height: 1.2;
+}
+
+.kpi-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-top: 2px;
+}
+
+/* ==========================================================================
+   BARRA DE FILTROS DARK & PILLS TRANSLÚCIDAS
+   ========================================================================== */
+.admin-filters-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 28px;
+  padding: 8px 12px;
+  background: rgba(15, 23, 42, 0.75) !important;
+  border-radius: 20px !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45) !important;
+  backdrop-filter: blur(14px) !important;
+}
+
+.filter-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: 14px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  font-family: inherit;
+}
+
+.filter-tab i {
+  font-size: 0.95rem;
+  transition: transform 0.2s ease;
+}
+
+.filter-tab:hover {
+  color: #00e5ff;
+  background: rgba(0, 229, 255, 0.08);
+  border-color: rgba(0, 229, 255, 0.2);
+}
+
+.filter-tab.active {
+  background: linear-gradient(135deg, #0072ff 0%, #00e5ff 100%) !important;
+  color: #031726 !important;
+  font-weight: 800 !important;
+  box-shadow: 0 0 20px rgba(0, 229, 255, 0.4) !important;
+  border-color: transparent !important;
+}
+
+.filter-tab.active i {
+  color: #031726;
+  transform: scale(1.1);
+}
+
+.filter-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  background: rgba(255, 255, 255, 0.08);
+  color: #cbd5e1;
+  transition: all 0.2s ease;
+}
+
+.filter-tab.active .filter-count {
+  background: #031726;
+  color: #00e5ff;
+}
+
+/* ==========================================================================
+   GRID DE CARDS EXECUTIVOS - DESIGN ESCURO COM OVERLAYS NEON
+   ========================================================================== */
+.admin-area-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 26px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+@media (max-width: 1024px) {
+  .admin-area-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .admin-area-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* Card Individual com Glassmorphism & Overlay */
+.admin-card {
+  background: var(--admin-card-bg) !important;
+  border: 1px solid var(--admin-card-border) !important;
+  border-radius: 22px !important;
+  padding: 28px 26px !important;
+  box-shadow: var(--admin-shadow-sm) !important;
+  display: flex;
+  flex-direction: column !important;
+  position: relative !important;
+  overflow: hidden !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.3s ease,
+              background 0.3s ease !important;
+}
+
+/* Overlay sutil de iluminação superior no Card */
+.admin-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(0, 229, 255, 0.6), transparent);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+/* Overlay de iluminação radial dinâmica */
+.admin-card::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle at center, rgba(0, 229, 255, 0.08) 0%, transparent 60%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+.admin-card:hover {
+  transform: translateY(-8px) !important;
+  box-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.75), 0 0 25px rgba(0, 229, 255, 0.22) !important;
+  border-color: rgba(0, 229, 255, 0.45) !important;
+  background: rgba(18, 28, 52, 0.85) !important;
+}
+
+.admin-card:hover::before {
+  opacity: 1;
+}
+
+.admin-card:hover::after {
+  opacity: 1;
+}
+
+/* Cabeçalho do Card */
+.admin-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  position: relative;
+  z-index: 2;
+}
+
+/* Ícone com Brilho Neon */
+.admin-card-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.45rem;
+  color: #fff;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
+  flex-shrink: 0;
+}
+
+.admin-card:hover .admin-card-icon {
+  transform: scale(1.1) rotate(4deg);
+}
+
+/* Badges de Categoria Dark Neon */
+.card-category-badge {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 6px 14px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  backdrop-filter: blur(8px);
+}
+
+/* Temas de Cores com Iluminação */
+/* 1. Mix Ads & Nuvem (Ciano) */
+.card-theme-cyan .admin-card-icon {
+  background: linear-gradient(135deg, #00d0ff, #0072ff) !important;
+  box-shadow: 0 0 20px rgba(0, 208, 255, 0.4) !important;
+}
+.card-theme-cyan .card-category-badge {
+  background: rgba(0, 229, 255, 0.12) !important;
+  color: #38bdf8 !important;
+  border: 1px solid rgba(0, 229, 255, 0.3) !important;
+}
+
+/* 2. Marketing IA (Purple/Pink Neon) */
+.card-theme-purple .admin-card-icon {
+  background: linear-gradient(135deg, #7c3aed, #db2777) !important;
+  box-shadow: 0 0 20px rgba(219, 39, 119, 0.4) !important;
+}
+.card-theme-purple .card-category-badge {
+  background: rgba(168, 85, 247, 0.15) !important;
+  color: #c084fc !important;
+  border: 1px solid rgba(168, 85, 247, 0.35) !important;
+}
+.card-theme-purple:hover { border-color: rgba(168, 85, 247, 0.6) !important; box-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.75), 0 0 25px rgba(168, 85, 247, 0.3) !important; }
+
+/* 3. Estoque (Azul Royal) */
+.card-theme-blue .admin-card-icon {
+  background: linear-gradient(135deg, #2563eb, #1d4ed8) !important;
+  box-shadow: 0 0 20px rgba(37, 99, 235, 0.4) !important;
+}
+.card-theme-blue .card-category-badge {
+  background: rgba(37, 99, 235, 0.15) !important;
+  color: #60a5fa !important;
+  border: 1px solid rgba(37, 99, 235, 0.35) !important;
+}
+.card-theme-blue:hover { border-color: rgba(96, 165, 250, 0.6) !important; }
+
+/* 4. Gerenciar Produtos (Esmeralda) */
+.card-theme-emerald .admin-card-icon {
+  background: linear-gradient(135deg, #059669, #10b981) !important;
+  box-shadow: 0 0 20px rgba(16, 185, 129, 0.4) !important;
+}
+.card-theme-emerald .card-category-badge {
+  background: rgba(16, 185, 129, 0.15) !important;
+  color: #34d399 !important;
+  border: 1px solid rgba(16, 185, 129, 0.35) !important;
+}
+.card-theme-emerald:hover { border-color: rgba(52, 211, 153, 0.6) !important; }
+
+/* 5. Pedidos (Âmbar / Gold) */
+.card-theme-amber .admin-card-icon {
+  background: linear-gradient(135deg, #d97706, #f59e0b) !important;
+  box-shadow: 0 0 20px rgba(245, 158, 11, 0.4) !important;
+}
+.card-theme-amber .card-category-badge {
+  background: rgba(245, 158, 11, 0.15) !important;
+  color: #fbbf24 !important;
+  border: 1px solid rgba(245, 158, 11, 0.35) !important;
+}
+.card-theme-amber:hover { border-color: rgba(251, 191, 36, 0.6) !important; }
+
+/* 6. Reclamações SAC (Rose) */
+.card-theme-rose .admin-card-icon {
+  background: linear-gradient(135deg, #e11d48, #f43f5e) !important;
+  box-shadow: 0 0 20px rgba(244, 63, 94, 0.4) !important;
+}
+.card-theme-rose .card-category-badge {
+  background: rgba(244, 63, 94, 0.15) !important;
+  color: #fb7185 !important;
+  border: 1px solid rgba(244, 63, 94, 0.35) !important;
+}
+.card-theme-rose:hover { border-color: rgba(251, 113, 133, 0.6) !important; }
+
+/* 7. Chat Center & Teal */
+.card-theme-teal .admin-card-icon {
+  background: linear-gradient(135deg, #0f766e, #14b8a6) !important;
+  box-shadow: 0 0 20px rgba(20, 184, 166, 0.4) !important;
+}
+.card-theme-teal .card-category-badge {
+  background: rgba(20, 184, 166, 0.15) !important;
+  color: #2dd4bf !important;
+  border: 1px solid rgba(20, 184, 166, 0.35) !important;
+}
+.card-theme-teal:hover { border-color: rgba(45, 212, 191, 0.6) !important; }
+
+/* 8. Chatbot IA */
+.card-theme-ai .admin-card-icon {
+  background: linear-gradient(135deg, #9333ea, #ec4899) !important;
+  box-shadow: 0 0 20px rgba(236, 72, 153, 0.4) !important;
+}
+.card-theme-ai .card-category-badge {
+  background: rgba(236, 72, 153, 0.15) !important;
+  color: #f472b6 !important;
+  border: 1px solid rgba(236, 72, 153, 0.35) !important;
+}
+.card-theme-ai:hover { border-color: rgba(244, 114, 182, 0.6) !important; }
+
+/* 9. Sky / E-mails & Webmail */
+.card-theme-sky .admin-card-icon {
+  background: linear-gradient(135deg, #0284c7, #38bdf8) !important;
+  box-shadow: 0 0 20px rgba(14, 165, 233, 0.4) !important;
+}
+.card-theme-sky .card-category-badge {
+  background: rgba(14, 165, 233, 0.15) !important;
+  color: #38bdf8 !important;
+  border: 1px solid rgba(14, 165, 233, 0.35) !important;
+}
+.card-theme-sky:hover { border-color: rgba(56, 189, 248, 0.6) !important; }
+
+/* 10. E-mails IA (Laranja) */
+.card-theme-orange .admin-card-icon {
+  background: linear-gradient(135deg, #ea580c, #f97316) !important;
+  box-shadow: 0 0 20px rgba(249, 115, 22, 0.4) !important;
+}
+.card-theme-orange .card-category-badge {
+  background: rgba(249, 115, 22, 0.15) !important;
+  color: #fb923c !important;
+  border: 1px solid rgba(249, 115, 22, 0.35) !important;
+}
+.card-theme-orange:hover { border-color: rgba(251, 146, 60, 0.6) !important; }
+
+/* 11. Slate / Novo Admin */
+.card-theme-slate .admin-card-icon {
+  background: linear-gradient(135deg, #334155, #64748b) !important;
+  box-shadow: 0 0 20px rgba(100, 116, 139, 0.4) !important;
+}
+.card-theme-slate .card-category-badge {
+  background: rgba(100, 116, 139, 0.15) !important;
+  color: #cbd5e1 !important;
+  border: 1px solid rgba(100, 116, 139, 0.35) !important;
+}
+
+/* 12. Indigo / Área Funcionários */
+.card-theme-indigo .admin-card-icon {
+  background: linear-gradient(135deg, #4338ca, #6366f1) !important;
+  box-shadow: 0 0 20px rgba(99, 102, 241, 0.4) !important;
+}
+.card-theme-indigo .card-category-badge {
+  background: rgba(99, 102, 241, 0.15) !important;
+  color: #a5b4fc !important;
+  border: 1px solid rgba(99, 102, 241, 0.35) !important;
+}
+
+/* 13. Dark / Voltar para Vitrine */
+.card-theme-dark .admin-card-icon {
+  background: linear-gradient(135deg, #1e293b, #334155) !important;
+  box-shadow: 0 0 20px rgba(255, 255, 255, 0.15) !important;
+}
+.card-theme-dark .card-category-badge {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #f8fafc !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+}
+
+/* Tipografia dos Cards */
+.admin-card h2 {
+  margin: 0 0 10px !important;
+  font-size: 1.24rem !important;
+  font-weight: 800 !important;
+  color: #f8fafc !important;
+  letter-spacing: -0.02em !important;
+  line-height: 1.3 !important;
+  position: relative;
+  z-index: 2;
+  transition: color 0.25s ease;
+}
+
+.admin-card:hover h2 {
+  color: #ffffff !important;
+}
+
+.admin-card p {
+  margin: 0 0 22px !important;
+  color: #94a3b8 !important;
+  line-height: 1.65 !important;
+  font-size: 0.94rem !important;
+  font-weight: 400 !important;
+  flex-grow: 1 !important;
+  position: relative;
+  z-index: 2;
+}
+
+/* Botão / Link de Ação do Card */
+.admin-card-link {
+  margin-top: auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  text-decoration: none !important;
+  font-weight: 700 !important;
+  font-size: 0.94rem !important;
+  padding: 12px 18px !important;
+  border-radius: 14px !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  color: #f1f5f9 !important;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  position: relative;
+  z-index: 2;
+  overflow: hidden;
+}
+
+.admin-card-link i {
+  font-size: 0.92rem !important;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.admin-card:hover .admin-card-link {
+  background: linear-gradient(135deg, rgba(0, 229, 255, 0.18) 0%, rgba(37, 99, 235, 0.28) 100%) !important;
+  border-color: rgba(0, 229, 255, 0.6) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 16px rgba(0, 229, 255, 0.25) !important;
+  transform: translateY(-2px);
+}
+
+.admin-card:hover .admin-card-link i {
+  transform: translateX(6px) !important;
+  color: #00e5ff !important;
+}
+
+/* ==========================================================================
+   PAINEL DE SEGURANÇA DARK (RODAPÉ INFORMATIVO)
+   ========================================================================== */
+.admin-area-security-banner {
+  margin-top: 40px !important;
+  background: rgba(15, 23, 42, 0.8) !important;
+  border-radius: 22px !important;
+  padding: 30px 36px !important;
+  border: 1px solid rgba(0, 229, 255, 0.25) !important;
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  backdrop-filter: blur(16px) !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 24px !important;
+}
+
+.security-banner-icon {
+  width: 64px !important;
+  height: 64px !important;
+  border-radius: 20px !important;
+  background: linear-gradient(135deg, #0284c7 0%, #00e5ff 100%) !important;
+  color: #031726 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 1.85rem !important;
+  flex-shrink: 0 !important;
+  box-shadow: 0 0 24px rgba(0, 229, 255, 0.5) !important;
+}
+
+.security-banner-content h3 {
+  margin: 0 0 6px !important;
+  font-size: 1.2rem !important;
+  font-weight: 800 !important;
+  color: #f8fafc !important;
+}
+
+.security-banner-content p {
+  margin: 0 0 16px !important;
+  color: #94a3b8 !important;
+  font-size: 0.94rem !important;
+  line-height: 1.6 !important;
+}
+
+.security-tags {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.sec-tag {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 7px 16px !important;
+  border-radius: 999px !important;
+  font-size: 0.82rem !important;
+  font-weight: 700 !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  color: #cbd5e1 !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+.sec-tag i {
+  color: #00e5ff !important;
+}
+
+/* ==========================================================================
+   RODAPÉ (SITE-FOOTER) DARK
+   ========================================================================== */
+footer.site-footer {
+  width: 100% !important;
+  background: #040813 !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+  margin-top: 60px !important;
+}
+
+/* Responsividade Mobile & Tablet */
+@media (max-width: 860px) {
+  .admin-area-main {
+    padding: 20px 16px 48px !important;
+  }
+
+  .admin-area-hero {
+    padding: 26px 20px 24px !important;
+  }
+
+  .admin-hero-top {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .admin-area-hero-layout {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 24px;
+  }
+
+  .admin-area-hero-profile {
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .admin-area-security-banner {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 22px !important;
+  }
+}

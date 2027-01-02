@@ -1,0 +1,821 @@
+/* ===== ESTILOS DA VITRINE PRINCIPAL (MIX-PROMOÇÃO) ===== */
+
+.vitrine-home {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 24px 20px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* Container das ações da vitrine */
+.acoes-vitrine {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+/* Botão de adicionar nova vitrine */
+.btn-nova-vitrine,
+#btnNovaVitrine {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  color: #fff;
+  font-weight: 700;
+  padding: 12px 24px;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(99, 102, 241, 0.35);
+}
+
+.btn-nova-vitrine:hover,
+#btnNovaVitrine:hover {
+  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(99, 102, 241, 0.5);
+}
+
+/* Grid Container da vitrine: Moderno, Espaçoso e Proporcional */
+.vitrine,
+#vitrine-container {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(285px, 1fr)) !important;
+  gap: 26px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+@media (max-width: 640px) {
+  .vitrine,
+  #vitrine-container {
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)) !important;
+    gap: 16px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .vitrine,
+  #vitrine-container {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+  }
+}
+
+/* ===== Card de produto ===== */
+.card-produto {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 20px;
+  padding: 0;
+  text-align: left;
+  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.card-produto::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #6366f1, #a855f7, #ec4899);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  z-index: 4;
+}
+
+.card-produto:hover {
+  transform: translateY(-6px);
+  border-color: #cbd5e1;
+  box-shadow: 0 20px 40px -10px rgba(99, 102, 241, 0.18), 0 6px 16px rgba(0, 0, 0, 0.04);
+}
+
+.card-produto:hover::before {
+  opacity: 1;
+}
+
+/* ===== BADGES NO TOPO DO CARD (DESCONTO E FRETE GRÁTIS) ===== */
+.card-badges-topo,
+.card-produto .card-badges-topo {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* Badge de Desconto Moderno */
+.desconto-tag,
+.card-produto .desconto-tag {
+  background: linear-gradient(135deg, #ff2a5f 0%, #ef4444 50%, #dc2626 100%);
+  color: #ffffff !important;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 4px 11px;
+  border-radius: 999px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.35);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  backdrop-filter: blur(4px);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.desconto-tag i,
+.card-produto .desconto-tag i {
+  color: #fbbf24;
+  font-size: 0.78rem;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3));
+}
+
+.desconto-tag::before,
+.card-produto .desconto-tag::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+  animation: shineBadge 7s ease-in-out infinite;
+}
+
+@keyframes shineBadge {
+  0% { left: -100%; }
+  20% { left: 140%; }
+  100% { left: 140%; }
+}
+
+/* Badge de Frete Grátis Moderno */
+.frete-gratis-tag,
+.card-produto .frete-gratis-tag {
+  background: linear-gradient(135deg, #059669 0%, #10b981 50%, #047857 100%);
+  color: #ffffff !important;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 4px 11px;
+  border-radius: 999px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  backdrop-filter: blur(4px);
+  line-height: 1.2;
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.frete-gratis-tag .frete-truck-anim,
+.card-produto .frete-gratis-tag .frete-truck-anim {
+  display: inline-block;
+  font-size: 0.82rem;
+  animation: truckDrive 6s ease-in-out infinite;
+}
+
+@keyframes truckDrive {
+  0%, 100% { transform: translateX(0); }
+  10% { transform: translateX(2px); }
+  20% { transform: translateX(-1px); }
+  30% { transform: translateX(2px); }
+  40% { transform: translateX(0); }
+  100% { transform: translateX(0); }
+}
+
+/* Imagem principal e container com marca d'água */
+.card-imagem-container {
+  position: relative;
+  width: 100%;
+  height: 235px;
+  overflow: hidden;
+  background: #ffffff;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.card-imagem-container .imagem-principal,
+.imagem-principal {
+  width: 100%;
+  height: 100%;
+  max-height: 220px;
+  border-radius: 0;
+  margin: 0;
+  object-fit: contain;
+  padding: 16px 16px 20px;
+  box-sizing: border-box;
+  display: block;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.card-produto:hover .card-imagem-container .imagem-principal,
+.card-produto:hover .imagem-principal {
+  transform: scale(1.05);
+}
+
+.marca-dagua-card {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  background: rgba(15, 23, 42, 0.65);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  border-radius: 6px;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  pointer-events: none;
+  user-select: none;
+  z-index: 5;
+}
+
+/* Info do card */
+.card-produto-info {
+  padding: 16px 18px 10px;
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  flex: 1;
+}
+
+/* Container de meta tags (Origem e SKU centralizados juntos sem cortar nas bordas) */
+.card-meta-tags {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  margin: 0 auto 10px auto !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  flex-wrap: nowrap !important;
+}
+
+/* Selos de Origem (Nacional / Internacional) */
+.badge-origem {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  font-size: 0.62rem !important;
+  font-weight: 800 !important;
+  padding: 3px 7px !important;
+  border-radius: 7px !important;
+  letter-spacing: 0.02em !important;
+  text-transform: uppercase !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
+  overflow-wrap: normal !important;
+  word-break: keep-all !important;
+  word-wrap: normal !important;
+  flex-shrink: 0 !important;
+  box-sizing: border-box !important;
+}
+
+.badge-origem,
+.badge-origem * {
+  white-space: nowrap !important;
+  overflow-wrap: normal !important;
+  word-break: keep-all !important;
+  word-wrap: normal !important;
+}
+
+.badge-nacional {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  color: #166534 !important;
+  background: #f0fdf4 !important;
+  border: 1px solid #bbf7d0 !important;
+}
+.badge-nacional .origem-flag {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+  width: 18px !important;
+  height: 12px !important;
+  font-size: 0.95rem;
+  line-height: 1;
+}
+.badge-nacional .origem-flag svg {
+  display: block !important;
+  width: 18px !important;
+  height: 12px !important;
+  flex-shrink: 0 !important;
+}
+
+.badge-internacional {
+  color: #1e40af !important;
+  background: #eff6ff !important;
+  border: 1px solid #bfdbfe !important;
+}
+.badge-internacional i {
+  font-size: 0.74rem;
+  color: #2563eb;
+}
+
+/* Selo de SKU no card (Centralizado ao lado da Origem) */
+.card-sku-tag {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  font-size: 0.62rem !important;
+  font-weight: 600 !important;
+  color: #475569 !important;
+  background: #f8fafc !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 7px !important;
+  padding: 3px 7px !important;
+  letter-spacing: 0.01em !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.card-sku-tag,
+.card-sku-tag * {
+  white-space: nowrap !important;
+  overflow-wrap: normal !important;
+  word-break: keep-all !important;
+  word-wrap: normal !important;
+}
+
+.card-sku-tag i {
+  font-size: 0.74rem !important;
+  color: #8b5cf6 !important;
+}
+
+.card-sku-tag strong {
+  font-weight: 700 !important;
+  color: #334155 !important;
+  letter-spacing: 0.03em !important;
+}
+
+/* Título do produto em linha única sem quebra de linha */
+.card-produto h3 {
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  display: block !important;
+  width: 100% !important;
+  margin: 6px 0 10px !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
+  font-size: 1.02rem !important;
+  line-height: 1.3 !important;
+  font-weight: 700 !important;
+  color: #0f172a !important;
+  min-height: auto !important;
+  text-align: center !important;
+  transition: color 0.2s ease !important;
+}
+
+.card-produto:hover h3 {
+  color: #4f46e5 !important;
+}
+
+/* ===== Preços ===== */
+.card-precos {
+  margin: 4px 0 10px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+}
+
+.preco-antigo,
+#detalhePrecoAntigo {
+  font-size: 0.82rem;
+  color: #ef4444;
+  text-decoration: line-through;
+  text-decoration-color: #ef4444;
+  font-weight: 600;
+  display: block;
+  text-align: left;
+  line-height: 1.2;
+}
+
+.preco-valor-linha {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.preco {
+  font-size: 1.65rem;
+  font-weight: 900;
+  color: #059669;
+  display: inline-block;
+  text-align: left;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.desconto-pill-mini {
+  background: #fef2f2;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 6px;
+  line-height: 1.2;
+}
+
+/* ===== Micro-condições de Pagamento Estilosas ===== */
+.card-condicoes-pro {
+  margin-top: auto;
+  width: 100%;
+  background: #f8fafc;
+  border: 1px solid #edf2f7;
+  border-radius: 12px;
+  padding: 10px 12px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.condicao-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.78rem;
+  color: #475569;
+  font-weight: 500;
+}
+.condicao-item i {
+  color: #6366f1;
+  font-size: 0.84rem;
+  width: 16px;
+  text-align: center;
+}
+.condicao-item.pix i {
+  color: #059669;
+}
+.condicao-item strong {
+  color: #0f172a;
+  font-weight: 700;
+}
+.condicao-item .pix-tag {
+  background: #dcfce7;
+  color: #15803d;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.68rem;
+  margin-left: auto;
+}
+
+/* ===== Botões do Produto ===== */
+.botoes-produto {
+  margin-top: 12px;
+  padding: 0 18px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.btn-detalhes {
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 700;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  letter-spacing: 0.02em;
+  box-sizing: border-box;
+  text-decoration: none;
+  outline: none;
+  background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px rgba(99, 102, 241, 0.28);
+}
+
+.btn-detalhes:hover {
+  background: linear-gradient(135deg, #4338ca 0%, #4f46e5 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(99, 102, 241, 0.42);
+}
+
+.btn-detalhes:active {
+  transform: scale(0.98);
+}
+
+/* Toolbar de Ações do Administrador (Lado a Lado Compacto) */
+.admin-acoes-toolbar {
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 4px;
+}
+
+.btn-editar,
+.btn-remover {
+  font-family: inherit;
+  font-size: 0.8rem !important;
+  font-weight: 700 !important;
+  height: 38px !important;
+  padding: 0 10px !important;
+  border-radius: 10px !important;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.btn-editar {
+  background: #eff6ff !important;
+  color: #1d4ed8 !important;
+  border: 1.5px solid #bfdbfe !important;
+  box-shadow: none !important;
+}
+.btn-editar:hover {
+  background: #2563eb !important;
+  color: #ffffff !important;
+  border-color: #2563eb !important;
+  transform: translateY(-1.5px);
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25) !important;
+}
+
+.btn-remover {
+  background: #fef2f2 !important;
+  color: #dc2626 !important;
+  border: 1.5px solid #fecaca !important;
+  box-shadow: none !important;
+}
+.btn-remover:hover {
+  background: #dc2626 !important;
+  color: #ffffff !important;
+  border-color: #dc2626 !important;
+  transform: translateY(-1.5px);
+  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.25) !important;
+}
+
+.botoes-produto button:active {
+  transform: scale(0.97);
+}
+
+/* ===== Paginação ===== */
+#paginacao {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 40px;
+  padding-bottom: 10px;
+}
+
+#paginacao button {
+  background: #ffffff;
+  border: 2px solid #e2e8f0;
+  padding: 10px 16px;
+  border-radius: 12px;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: #475569;
+  transition: all 0.3s ease;
+  min-width: 44px;
+}
+
+#paginacao button:hover {
+  background: #f5f3ff;
+  border-color: #6366f1;
+  color: #6366f1;
+  transform: translateY(-2px);
+}
+
+#paginacao .ativo,
+#paginacao .pagina-ativa {
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+}
+
+/* ===== Popup ===== */
+.popup-conteudo {
+  background: #ffffff;
+  padding: 25px;
+  border-radius: 10px;
+  width: 95%;
+  max-width: 1200px;
+  margin: 40px auto;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.formularios {
+  display: flex;
+  gap: 30px;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+
+.formulario {
+  flex: 1;
+  min-width: 350px;
+  background: #f8fafc;
+  padding: 20px;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+}
+
+.formulario h3 {
+  margin-bottom: 15px;
+  color: #1d3557;
+  font-size: 18px;
+  border-bottom: 2px solid #eee;
+  padding-bottom: 5px;
+}
+
+.formulario label {
+  margin-top: 10px;
+  font-weight: bold;
+  font-size: 14px;
+  color: #333;
+}
+
+.formulario input,
+.formulario textarea {
+  margin-top: 5px;
+  margin-bottom: 12px;
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.formulario textarea {
+  min-height: 80px;
+  resize: vertical;
+}
+
+.form-botao {
+  text-align: center;
+  margin-top: 20px;
+}
+
+.btn-salvar {
+  background: #28a745;
+  color: #ffffff;
+  padding: 12px 25px;
+  border: none;
+  border-radius: 6px;
+  font-size: 16px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.btn-salvar:hover {
+  background: #218838;
+}
+
+/* Suporte ao tema escuro */
+body.theme-dark .card-produto {
+  background: #0f172a;
+  border-color: #1e293b;
+  color: #f8fafc;
+}
+
+body.theme-dark .card-produto h3 {
+  color: #f1f5f9;
+}
+
+body.theme-dark .card-imagem-container {
+  background: #1e293b;
+}
+
+body.theme-dark .card-pagamentos-box,
+body.theme-dark .pagamento-info {
+  background: #1e293b;
+  border-color: #334155;
+  color: #cbd5e1;
+}
+
+body.theme-dark .card-pagamentos-box li,
+body.theme-dark .pagamento-info li {
+  color: #cbd5e1;
+}
+
+
+.super-oferta-timer {
+  background: #ffe3e3;
+  color: #1f2937;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 4px 10px rgba(255, 99, 132, 0.2);
+  border: 1px solid rgba(255, 99, 132, 0.1);
+  z-index: 5;
+  margin-bottom: 5px;
+}
+.super-oferta-timer i.fa-clock {
+  background: #f43f5e;
+  color: #fff;
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-size: 10px;
+}
+.super-oferta-timer i.fa-chevron-right {
+  font-size: 10px;
+  margin-left: 2px;
+  color: #1f2937;
+}
+
+.super-oferta-badge {
+  background: linear-gradient(135deg, #f43f5e, #e11d48);
+  color: #fff;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  box-shadow: 0 4px 10px rgba(225, 29, 72, 0.4);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 5px;
+}
+.super-oferta-badge i {
+  font-size: 12px;
+  color: #fbbf24;
+}

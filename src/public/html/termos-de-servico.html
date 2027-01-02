@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <script src="./js/device-mode.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="Termos de Serviço e Política de Privacidade da MIX-PROMOÇÃO. Transparência total, compras seguras, proteção de dados e garantia do consumidor." />
+  <title>Termos de Serviço & Política de Privacidade - MIX-PROMOÇÃO</title>
+
+  <!-- CSS Base do Projeto -->
+  <link rel="stylesheet" href="./css/style-index.css" />
+  <link rel="stylesheet" href="./css/menu.css" />
+  <link rel="stylesheet" href="./css/logo.css" />
+  <link rel="stylesheet" href="./css/statusLogin.css" />
+  <link rel="stylesheet" href="./css/minhaConta.css" />
+  <link rel="stylesheet" href="./css/btn-topo.css" />
+  <link rel="stylesheet" href="./css/footer.css" />
+  <link rel="stylesheet" href="./css/carrinho.css" />
+
+  <!-- CSS Exclusivo da Página -->
+  <link rel="stylesheet" href="./css/termos-servico.css" />
+
+  <!-- Ícones e Responsividade -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="./css/responsive.css" />
+  <link rel="stylesheet" href="./css/chatbot-widget.css" />
+  <link rel="stylesheet" href="./css/responsive-universal.css" />
+  <link rel="stylesheet" href="./css/tema-mobile.css" />
+</head>
+<body class="termos-body">
+
+  <!-- CABEÇALHO PADRONIZADO -->
+  <header class="site-header">
+    <div style="display:flex; align-items:center; gap:10px;">
+      <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-label="Abrir Menu">
+        <span class="hamburger-box">
+          <span class="hamburger-inner"></span>
+        </span>
+        <span class="menu-toggle-label">MENU</span>
+      </button>
+
+      <div class="logo">
+        <span class="logo-icon">🛒</span>
+        <span class="logo-text">
+          <span class="mix">MIX</span><span class="promocao">PROMOÇÃO</span>
+        </span>
+      </div>
+    </div>
+
+    <!-- Menu Principal -->
+    <nav class="menu" aria-label="Menu principal">
+      <ul>
+        <li><a href="./index.html"><i class="fa-solid fa-house menu-link-icon" aria-hidden="true"></i><span>Início</span></a></li>
+        <li><a href="./loja.html"><i class="fa-solid fa-store menu-link-icon" aria-hidden="true"></i><span>Nossa Loja</span></a></li>
+        <li><a href="./QuemSomos.html"><i class="fa-solid fa-circle-info menu-link-icon" aria-hidden="true"></i><span>Sobre Nós</span></a></li>
+        <li><a href="./termos-de-servico.html" class="active"><i class="fa-solid fa-file-contract menu-link-icon" aria-hidden="true"></i><span>Termos de Serviço</span></a></li>
+        <li><a href="./ajuda.html"><i class="fa-solid fa-circle-question menu-link-icon" aria-hidden="true"></i><span>Ajuda</span></a></li>
+      </ul>
+    </nav>
+
+    <!-- Carrinho -->
+    <a href="./carrinho.html" class="cart-icon" aria-label="Carrinho de Compras">
+      <i class="fas fa-shopping-cart"></i>
+      <span id="cart-count">0</span>
+    </a>
+  </header>
+
+  <!-- HERO SECTION COM ABAS -->
+  <section class="termos-hero">
+    <div class="termos-hero-content">
+      <div class="termos-badge-top">
+        <i class="fa-solid fa-shield-halved"></i> Transparência & Segurança Jurídica
+      </div>
+      <h1>Termos de Uso & <span class="destaque-cyan">Privacidade</span></h1>
+      <p class="subtitulo">
+        Aqui você encontra todas as diretrizes de funcionamento da <strong>MIX-PROMOÇÃO</strong>, seus direitos como consumidor (CDC) e como protegemos seus dados pessoais de acordo com a <strong>LGPD</strong>.
+      </p>
+
+      <!-- Seletor de Abas -->
+      <div class="termos-tabs-nav" role="tablist">
+        <button class="tab-btn active" id="btnTabTermos" onclick="mudarAba('termos')" role="tab" aria-selected="true">
+          <i class="fa-solid fa-file-contract"></i> Termos de Serviço
+        </button>
+        <button class="tab-btn" id="btnTabPrivacidade" onclick="mudarAba('privacidade')" role="tab" aria-selected="false">
+          <i class="fa-solid fa-user-shield"></i> Política de Privacidade (LGPD)
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CORPO PRINCIPAL -->
+  <main class="termos-main-wrapper">
+
+    <!-- ====================================================================
+         ABA 1: TERMOS DE SERVIÇO
+         ==================================================================== -->
+    <div class="tab-content-panel active" id="painelTermos" role="tabpanel">
+      
+      <!-- Aviso de Destaque -->
+      <div class="aviso-legal-box">
+        <i class="fa-solid fa-circle-info"></i>
+        <p>
+          <strong>Bem-vindo(a) à MIX-PROMOÇÃO!</strong> Ao acessar, cadastrar-se ou realizar compras em nossa plataforma, você concorda expressamente com os termos e condições descritos abaixo. Estes termos foram elaborados com total clareza, em estrito respeito ao <strong>Código de Defesa do Consumidor (Lei 8.078/1990)</strong> e ao <strong>Marco Civil da Internet (Lei 12.965/2014)</strong>.
+        </p>
+      </div>
+
+      <!-- Sumário Rápido -->
+      <div class="termos-sumario">
+        <h3><i class="fa-solid fa-list-ul"></i> Sumário dos Termos de Serviço</h3>
+        <div class="termos-sumario-grid">
+          <a href="#termo-1" class="sumario-link"><i class="fa-solid fa-chevron-right"></i> 1. Modelo de Negócio e Operação</a>
+          <a href="#termo-2" class="sumario-link"><i class="fa-solid fa-chevron-right"></i> 2. Cadastro e Segurança da Conta</a>
+          <a href="#termo-3" class="sumario-link"><i class="fa-solid fa-chevron-right"></i> 3. Produtos, Preços e Super Ofertas</a>
+          <a href="#termo-4" class="sumario-link"><i class="fa-solid fa-chevron-right"></i> 4. Envio Nacional e Internacional</a>
+          <a href="#termo-5" class="sumario-link"><i class="fa-solid fa-chevron-right"></i> 5. Formas de Pagamento e Segurança</a>
+          <a href="#termo-6" class="sumario-link"><i class="fa-solid fa-chevron-right"></i> 6. Devolução em 7 Dias (Arrependimento)</a>
+          <a href="#termo-7" class="sumario-link"><i class="fa-solid fa-chevron-right"></i> 7. Garantia Contra Defeitos (90 Dias)</a>
+          <a href="#termo-8" class="sumario-link"><i class="fa-solid fa-chevron-right"></i> 8. Suporte e Canais Oficiais</a>
+        </div>
+      </div>
+
+      <!-- Card 1 -->
+      <article class="termos-secao-card" id="termo-1">
+        <div class="secao-header">
+          <div class="secao-numero">01</div>
+          <h2>Identificação da Loja e Modelo de Operação</h2>
+        </div>
+        <div class="secao-conteudo">
+          <p>
+            A <strong>MIX-PROMOÇÃO</strong> é uma plataforma de comércio eletrônico especializada em curadoria, intermediação e venda de produtos inovadores, eletrônicos, moda, utilidades domésticas e presentes selecionados com rigor de qualidade.
+          </p>
+          <p>
+            Operamos com logística híbrida (produtos com estoque nacional e produtos sob demanda internacional de grandes fabricantes certificados da Ásia, Europa e América do Norte). Em todas as modalidades, a <strong>MIX-PROMOÇÃO assume responsabilidade direta e integral</strong> perante o cliente pela entrega, integridade do pacote, emissão de rastreamento e atendimento pós-venda em território brasileiro.
+          </p>
+          <div class="sub-destaques-grid">
+            <div class="sub-destaque-item">
+              <h4><i class="fa-solid fa-truck-fast"></i> Logística Transparente</h4>
+              <p>Você é informado na página de cada produto se o item é de remessa nacional ou internacional antes de fechar a compra.</p>
+            </div>
+            <div class="sub-destaque-item">
+              <h4><i class="fa-solid fa-handshake-angle"></i> Responsabilidade Total</h4>
+              <p>Nenhum cliente fica desamparado. Cuidamos de todo o processo alfandegário, despacho postal e suporte em português.</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Card 2 -->
+      <article class="termos-secao-card" id="termo-2">
+        <div class="secao-header">
+          <div class="secao-numero">02</div>
+          <h2>Cadastro de Usuário, Elegibilidade e Segurança da Conta</h2>
+        </div>
+        <div class="secao-conteudo">
+          <p>
+            Para realizar compras e acompanhar pedidos na <strong>MIX-PROMOÇÃO</strong>, o usuário deve:
+          </p>
+          <ul>
+            <li>Ter idade igual ou superior a 18 anos ou ser emancipado nos termos da legislação brasileira;</li>
+            <li>Fornecer dados cadastrais autênticos, atuais e corretos (Nome, CPF válido, Endereço de entrega completo e Telefone com WhatsApp para contato);</li>
+            <li>Manter o sigilo estrito de sua senha de acesso. A conta é pessoal e intransferível;</li>
+            <li>Informar imediatamente nossa equipe caso suspeite de acesso não autorizado à sua conta.</li>
+          </ul>
+          <p>
+            A MIX-PROMOÇÃO reserva-se o direito de suspender ou cancelar contas que apresentem dados manifestamente falsos, tentativas de fraude eletrônica ou duplicidade maliciosa.
+          </p>
+        </div>
+      </article>
+
+      <!-- Card 3 -->
+      <article class="termos-secao-card" id="termo-3">
+        <div class="secao-header">
+          <div class="secao-numero">03</div>
+          <h2>Catálogo, Preços, Estoque e Super Ofertas</h2>
+        </div>
+        <div class="secao-conteudo">
+          <p>
+            Trabalhamos para garantir que todas as fotos, vídeos, descrições técnicas e especificações dos produtos representem fielmente o item entregue. Pequenas variações de tonalidade podem ocorrer devido à calibragem de monitores e telas.
+          </p>
+          <ul>
+            <li><strong>Moeda Oficial:</strong> Todos os preços em nossa loja são exibidos e cobrados em Reais (BRL - R$), sem cobranças ocultas no checkout.</li>
+            <li><strong>Super Ofertas & Contagem Regressiva:</strong> Produtos sinalizados com o selo de "Super Oferta" ou com relógio de contagem regressiva possuem condições de preço exclusivas e válidas estritamente enquanto durar o cronômetro ou o lote promocional anunciado.</li>
+            <li><strong>Erros Evidentes:</strong> Em casos raros de erro crasso de digitação no sistema (exemplo: produto de R$ 500 anunciado por R$ 0,50 por falha sistêmica), a compra poderá ser cancelada com reembolso imediato de 100% dos valores pagos, em consonância com o princípio da boa-fé objetiva do CDC.</li>
+          </ul>
+        </div>
+      </article>
+
+      <!-- Card 4 -->
+      <article class="termos-secao-card" id="termo-4">
+        <div class="secao-header">
+          <div class="secao-numero">04</div>
+          <h2>Prazos de Envio, Rastreamento e Garantia de Entrega</h2>
+        </div>
+        <div class="secao-conteudo">
+          <p>
+            Assim que seu pagamento é confirmado, seu pedido entra imediatamente na fila de separação, conferência e empacotamento:
+          </p>
+          <div class="sub-destaques-grid">
+            <div class="sub-destaque-item">
+              <h4><i class="fa-solid fa-flag"></i> Produtos Nacionais</h4>
+              <p><strong>Prazo estimado:</strong> 3 a 10 dias úteis após a postagem. Envio via Correios (Sedex / PAC) ou transportadoras parceiras nacionais.</p>
+            </div>
+            <div class="sub-destaque-item">
+              <h4><i class="fa-solid fa-earth-americas"></i> Produtos Internacionais</h4>
+              <p><strong>Prazo estimado:</strong> 10 a 25 dias úteis. Itens enviados diretamente dos centros globais com rastreio postal 100% monitorado no Brasil.</p>
+            </div>
+          </div>
+          <p style="margin-top: 15px;">
+            <strong>Código de Rastreamento Oficial:</strong> Você receberá o código de rastreamento por e-mail e WhatsApp em até 3 a 5 dias úteis após a aprovação do pedido, podendo acompanhar todas as movimentações pelo painel <em>Minha Conta</em> ou pelo site dos Correios.
+          </p>
+          <p>
+            <strong>Garantia de Entrega ou Reembolso:</strong> Caso ocorra extravio comprovado pelos Correios ou o pacote não seja entregue em até 60 dias úteis, o cliente tem direito garantido ao reenvio imediato sem custo ou ao estorno integral de 100% do valor pago.
+          </p>
+        </div>
+      </article>
+
+      <!-- Card 5 -->
+      <article class="termos-secao-card" id="termo-5">
+        <div class="secao-header">
+          <div class="secao-numero">05</div>
+          <h2>Meios de Pagamento e Segurança nas Transações</h2>
+        </div>
+        <div class="secao-conteudo">
+          <p>
+            Para sua total proteção, todas as transações financeiras na MIX-PROMOÇÃO são intermediadas por processadores autorizados pelo Banco Central do Brasil (<strong>PagBank / PagSeguro</strong>):
+          </p>
+          <ul>
+            <li><strong>PIX:</strong> Confirmação instantânea com desconto exclusivo e liberação imediata do pedido para expedição;</li>
+            <li><strong>Cartão de Crédito:</strong> Parcelamento em até 12x com análise antifraude automatizada em tempo real;</li>
+            <li><strong>Boleto Bancário:</strong> Vencimento em até 3 dias úteis, com compensação bancária em 24 a 48 horas.</li>
+          </ul>
+          <p>
+            <strong>Blindagem de Dados:</strong> Nossa loja <strong>não armazena nem tem acesso aos dados completos do seu cartão de crédito</strong>. A comunicação é realizada via tokenização criptografada com certificação de segurança internacional PCI-DSS Nível 1.
+          </p>
+        </div>
+      </article>
+
+      <!-- Card 6 -->
+      <article class="termos-secao-card" id="termo-6">
+        <div class="secao-header">
+          <div class="secao-numero">06</div>
+          <h2>Direito de Arrependimento e Devolução (7 Dias - Art. 49 CDC)</h2>
+        </div>
+        <div class="secao-conteudo">
+          <p>
+            Garantimos o direito incondicional de arrependimento em conformidade com o <strong>Artigo 49 do Código de Defesa do Consumidor</strong>:
+          </p>
+          <ul>
+            <li>Você pode desistir da compra em até <strong>7 (sete) dias corridos</strong> após a data de recebimento do pacote em sua residência;</li>
+            <li>O produto deve estar na embalagem original, sem sinais de mau uso ou danos físicos, acompanhado de todos os seus cabos, manuais e acessórios;</li>
+            <li><strong>Frete de Devolução por Nossa Conta:</strong> Geramos uma etiqueta de logística reversa dos Correios para que você não gaste nada com o envio de volta;</li>
+            <li><strong>Reembolso Rápido e 100% Integral:</strong> Após a chegada e rápida conferência em nosso centro de distribuição, o estorno é processado em até 2 a 5 dias úteis (via PIX na sua conta ou estorno na fatura do cartão).</li>
+          </ul>
+        </div>
+      </article>
+
+      <!-- Card 7 -->
+      <article class="termos-secao-card" id="termo-7">
+        <div class="secao-header">
+          <div class="secao-numero">07</div>
+          <h2>Garantia Contra Defeitos de Fabricação (90 Dias)</h2>
+        </div>
+        <div class="secao-conteudo">
+          <p>
+            Todos os produtos eletrônicos e bens duráveis comercializados na MIX-PROMOÇÃO contam com a <strong>garantia legal de 90 dias</strong> contra vícios ocultos ou defeitos de fabricação:
+          </p>
+          <ul>
+            <li>Constatado o defeito de fábrica, entre em contato com nosso suporte enviando fotos ou um vídeo curto demonstrando o ocorrido;</li>
+            <li>A MIX-PROMOÇÃO providenciará, à sua escolha: o envio de uma nova unidade sem custos, o conserto técnico ou o reembolso completo do valor pago;</li>
+            <li>A garantia não cobre: quedas, imersão em água em produtos não resistentes, descargas elétricas na rede do usuário ou violação de lacres.</li>
+          </ul>
+        </div>
+      </article>
+
+      <!-- Card 8 -->
+      <article class="termos-secao-card" id="termo-8">
+        <div class="secao-header">
+          <div class="secao-numero">08</div>
+          <h2>Canais Oficiais de Suporte e Atendimento</h2>
+        </div>
+        <div class="secao-conteudo">
+          <p>
+            Nossa equipe está sempre disponível para esclarecer dúvidas, auxiliar no rastreamento de pacotes ou resolver qualquer solicitação:
+          </p>
+          <ul>
+            <li><strong>Área do Cliente:</strong> Menu <em>Minha Conta</em> após fazer login;</li>
+            <li><strong>E-mail de Suporte:</strong> <a href="mailto:suporte@mixpromocao.com.br" style="color:var(--termos-cyan);">suporte@mixpromocao.com.br</a>;</li>
+            <li><strong>Central de Ajuda:</strong> Página de <a href="./ajuda.html" style="color:var(--termos-cyan);">Ajuda & FAQ</a>;</li>
+            <li><strong>Horário de Atendimento:</strong> Segunda a Sexta-feira, das 09h às 18h (Horário de Brasília).</li>
+          </ul>
+        </div>
+      </article>
+
+    </div>
+
+    <!-- ====================================================================
+         ABA 2: POLÍTICA DE PRIVACIDADE (LGPD)
+         ==================================================================== -->
+    <div class="tab-content-panel" id="painelPrivacidade" role="tabpanel">
+
+      <!-- Aviso de Destaque -->
+      <div class="aviso-legal-box verde">
+        <i class="fa-solid fa-lock"></i>
+        <p>
+          <strong>Sua Privacidade é Prioridade Absoluta!</strong> Esta Política explica de forma clara e transparente como a <strong>MIX-PROMOÇÃO</strong> coleta, utiliza, armazena e protege seus dados pessoais, em estrita conformidade com a <strong>Lei Geral de Proteção de Dados Pessoais (Lei nº 13.709/2018 - LGPD)</strong>.
+        </p>
+      </div>
+
+      <!-- Sumário Rápido LGPD -->
+      <div class="termos-sumario">
+        <h3><i class="fa-solid fa-shield-heart"></i> Sumário da Política de Privacidade</h3>
+        <div class="termos-sumario-grid">
+          <a href="#priv-1" class="sumario-link"><i class="fa-solid fa-chevron-right"></i> 1. Dados Pessoais Coletados</a>
+          <a href="#priv-2" class="sumario-link"><i class="fa-solid fa-chevron-right"></i> 2. Finalidade do Tratamento</a>
+          <a href="#priv-3" class="sumario-link"><i class="fa-solid fa-chevron-right"></i> 3. Criptografia e Segurança</a>
+          <a href="#priv-4" class="sumario-link"><i class="fa-solid fa-chevron-right"></i> 4. Dados Financeiros (PagBank)</a>
+          <a href="#priv-5" class="sumario-link"><i class="fa-solid fa-chevron-right"></i> 5. Compartilhamento Seguro</a>
+          <a href="#priv-6" class="sumario-link"><i class="fa-solid fa-chevron-right"></i> 6. Seus Direitos (Art. 18 LGPD)</a>
+          <a href="#priv-7" class="sumario-link"><i class="fa-solid fa-chevron-right"></i> 7. Cookies e Sessão</a>
+          <a href="#priv-8" class="sumario-link"><i class="fa-solid fa-chevron-right"></i> 8. Encarregado de Dados (DPO)</a>
+        </div>
+      </div>
+
+      <!-- Card Priv 1 -->
+      <article class="termos-secao-card" id="priv-1">
+        <div class="secao-header">
+          <div class="secao-numero"><i class="fa-solid fa-id-card"></i></div>
+          <h2>Quais Dados Pessoais Coletamos</h2>
+        </div>
+        <div class="secao-conteudo">
+          <p>
+            Coletamos apenas as informações estritamente necessárias para processar seus pedidos, emitir notas fiscais e garantir a entrega dos produtos adquiridos:
+          </p>
+          <ul>
+            <li><strong>Dados de Identificação:</strong> Nome completo, CPF e Data de Nascimento (exigidos pela Receita Federal e Correios para envio de encomendas fiscais);</li>
+            <li><strong>Dados de Contato:</strong> Endereço de e-mail e número de celular/WhatsApp (usados para avisar sobre status do pedido, envio do código de rastreio e autenticação de segurança);</li>
+            <li><strong>Dados de Entrega:</strong> CEP, logradouro, número, complemento, bairro, cidade e estado;</li>
+            <li><strong>Dados de Conexão:</strong> Endereço IP, data/hora de acesso e tipo de navegador (em cumprimento ao Art. 15 do Marco Civil da Internet).</li>
+          </ul>
+        </div>
+      </article>
+
+      <!-- Card Priv 2 -->
+      <article class="termos-secao-card" id="priv-2">
+        <div class="secao-header">
+          <div class="secao-numero"><i class="fa-solid fa-bullseye"></i></div>
+          <h2>Finalidade e Base Legal para o Tratamento de Dados</h2>
+        </div>
+        <div class="secao-conteudo">
+          <p>
+            Seus dados são tratados com base nas seguintes hipóteses legais previstas no Artigo 7º da LGPD:
+          </p>
+          <ul>
+            <li><strong>Execução de Contrato (Art. 7º, V):</strong> Necessário para processar seu pagamento, empacotar e despachar os produtos comprados até a sua residência;</li>
+            <li><strong>Cumprimento de Obrigação Legal (Art. 7º, II):</strong> Emissão de documentos fiscais e atendimento às exigências tributárias e postais alfandegárias;</li>
+            <li><strong>Proteção ao Crédito e Antifraude (Art. 7º, X):</strong> Verificação automatizada de transações contra tentativas de clonagem de cartões e fraudes eletrônicas;</li>
+            <li><strong>Consentimento / Legítimo Interesse (Art. 7º, I e IX):</strong> Envio de promoções exclusivas por e-mail ou WhatsApp, com opção de cancelamento imediato a qualquer momento.</li>
+          </ul>
+        </div>
+      </article>
+
+      <!-- Card Priv 3 -->
+      <article class="termos-secao-card" id="priv-3">
+        <div class="secao-header">
+          <div class="secao-numero"><i class="fa-solid fa-shield-virus"></i></div>
+          <h2>Medidas Técnicas de Criptografia e Segurança</h2>
+        </div>
+        <div class="secao-conteudo">
+          <p>
+            Adotamos as mais rigorosas práticas de segurança da informação para proteger seus dados contra acessos não autorizados, perdas ou vazamentos:
+          </p>
+          <div class="sub-destaques-grid">
+            <div class="sub-destaque-item">
+              <h4><i class="fa-solid fa-lock"></i> Criptografia SSL/TLS 256 bits</h4>
+              <p>Toda a comunicação entre o seu navegador e nossos servidores é criptografada de ponta a ponta.</p>
+            </div>
+            <div class="sub-destaque-item">
+              <h4><i class="fa-solid fa-key"></i> Senhas com Hash Bcrypt</h4>
+              <p>Sua senha nunca é salva em texto puro. Ela passa por hash criptográfico irreversível no banco de dados.</p>
+            </div>
+            <div class="sub-destaque-item">
+              <h4><i class="fa-solid fa-fingerprint"></i> CPF Criptografado</h4>
+              <p>O número de CPF dos clientes é criptografado antes de ser gravado no banco de dados da loja.</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Card Priv 4 -->
+      <article class="termos-secao-card" id="priv-4">
+        <div class="secao-header">
+          <div class="secao-numero"><i class="fa-solid fa-credit-card"></i></div>
+          <h2>Proteção dos Dados Financeiros e de Cartão de Crédito</h2>
+        </div>
+        <div class="secao-conteudo">
+          <p>
+            A <strong>MIX-PROMOÇÃO NÃO armazena, NÃO visualiza e NÃO tem acesso</strong> ao número completo do seu cartão de crédito, data de validade ou código de segurança (CVV).
+          </p>
+          <p>
+            No momento do checkout, essas informações são transmitidas de forma direta e tokenizada para o ambiente seguro do <strong>PagBank</strong>, que opera com a certificação máxima internacional <strong>PCI-DSS Nível 1</strong>. Dessa forma, seus dados financeiros ficam totalmente protegidos contra qualquer interceptação.
+          </p>
+        </div>
+      </article>
+
+      <!-- Card Priv 5 -->
+      <article class="termos-secao-card" id="priv-5">
+        <div class="secao-header">
+          <div class="secao-numero"><i class="fa-solid fa-share-nodes"></i></div>
+          <h2>Compartilhamento de Dados com Terceiros</h2>
+        </div>
+        <div class="secao-conteudo">
+          <p>
+            <strong>Nós NUNCA vendemos, NUNCA alugamos e NUNCA transferimos seus dados pessoais para terceiros para fins de marketing ou spam.</strong>
+          </p>
+          <p>
+            O compartilhamento de dados ocorre exclusivamente com operadores essenciais para a entrega do seu pedido:
+          </p>
+          <ul>
+            <li><strong>Transportadoras e Correios:</strong> Compartilhamos apenas seu Nome, Endereço de Entrega e Telefone para que o carteiro ou motorista consiga localizar sua residência;</li>
+            <li><strong>Gateway PagBank:</strong> Para validação e aprovação do pagamento;</li>
+            <li><strong>Órgãos Governamentais e Aduaneiros:</strong> Quando estritamente exigido por lei para desembaraço postal e fiscal.</li>
+          </ul>
+        </div>
+      </article>
+
+      <!-- Card Priv 6 -->
+      <article class="termos-secao-card" id="priv-6">
+        <div class="secao-header">
+          <div class="secao-numero"><i class="fa-solid fa-user-check"></i></div>
+          <h2>Seus Direitos como Titular dos Dados (Art. 18 da LGPD)</h2>
+        </div>
+        <div class="secao-conteudo">
+          <p>
+            Você tem total controle sobre seus dados pessoais cadastrados na MIX-PROMOÇÃO. A qualquer momento, você pode:
+          </p>
+          <ul>
+            <li><strong>Confirmar a existência</strong> de tratamento dos seus dados em nossa plataforma;</li>
+            <li><strong>Acessar e consultar</strong> todos os dados que temos sobre você pelo painel <em>Minha Conta</em>;</li>
+            <li><strong>Corrigir e atualizar</strong> dados incompletos, inexatos ou desatualizados;</li>
+            <li><strong>Revogar o consentimento</strong> para envio de e-mails promocionais clicando no link de descadastro ao final de qualquer mensagem;</li>
+            <li><strong>Solicitar a anonimização ou exclusão</strong> definitiva dos seus dados cadastrais (exceto as informações que a loja é obrigada a reter por lei fiscal por até 5 anos).</li>
+          </ul>
+        </div>
+      </article>
+
+      <!-- Card Priv 7 -->
+      <article class="termos-secao-card" id="priv-7">
+        <div class="secao-header">
+          <div class="secao-numero"><i class="fa-solid fa-cookie-bite"></i></div>
+          <h2>Cookies e Tecnologias de Navegação</h2>
+        </div>
+        <div class="secao-conteudo">
+          <p>
+            Utilizamos cookies estritamente necessários para permitir que você navegue, adicione produtos ao carrinho e mantenha sua sessão logada com segurança.
+          </p>
+          <p>
+            Você pode desativar ou limpar os cookies através das configurações do seu navegador a qualquer momento. No entanto, desativar cookies essenciais pode impedir o funcionamento correto do carrinho de compras e do login de cliente.
+          </p>
+        </div>
+      </article>
+
+      <!-- Card Priv 8 -->
+      <article class="termos-secao-card" id="priv-8">
+        <div class="secao-header">
+          <div class="secao-numero"><i class="fa-solid fa-envelope-shield"></i></div>
+          <h2>Contato do Encarregado de Dados (DPO)</h2>
+        </div>
+        <div class="secao-conteudo">
+          <p>
+            Para exercer qualquer um dos seus direitos de titular previstos na LGPD ou esclarecer qualquer dúvida sobre como seus dados são cuidados, entre em contato diretamente com o nosso Encarregado de Proteção de Dados:
+          </p>
+          <ul>
+            <li><strong>E-mail do Encarregado (DPO):</strong> <a href="mailto:privacidade@mixpromocao.com.br" style="color:var(--termos-cyan);">privacidade@mixpromocao.com.br</a></li>
+            <li><strong>Central de Atendimento:</strong> <a href="./ajuda.html" style="color:var(--termos-cyan);">Canal de Ajuda & Suporte</a></li>
+            <li><strong>Prazo de Resposta:</strong> Respondemos solicitações de dados pessoais em até 48 horas úteis.</li>
+          </ul>
+        </div>
+      </article>
+
+    </div>
+
+    <!-- Ações e Navegação Final -->
+    <div class="termos-rodape-actions">
+      <a href="./index.html" class="btn-termos-voltar">
+        <i class="fa-solid fa-arrow-left"></i> Voltar para a Loja
+      </a>
+      <a href="./cadastro-cliente-novo.html" class="btn-termos-suporte">
+        <i class="fa-solid fa-user-plus"></i> Criar Minha Conta
+      </a>
+      <a href="./ajuda.html" class="btn-termos-suporte">
+        <i class="fa-solid fa-headset"></i> Falar com Suporte
+      </a>
+    </div>
+
+  </main>
+
+  <!-- RODAPÉ COMPLETO DA LOJA -->
+  <footer class="site-footer">
+    <div class="footer-container">
+      <div class="footer-about">
+        <div class="logo footer-logo">
+          <span class="logo-icon">🛒</span>
+          <span class="logo-text">
+            <span class="mix">MIX</span><span class="promocao">PROMOÇÃO</span>
+          </span>
+        </div>
+        <p class="footer-desc">
+          Sua loja de ofertas inteligentes. Os melhores produtos nacionais e internacionais com entrega garantida e suporte humanizado.
+        </p>
+        <div class="social-links">
+          <a href="#" aria-label="Instagram" title="Instagram"><i class="fab fa-instagram"></i></a>
+          <a href="#" aria-label="Facebook" title="Facebook"><i class="fab fa-facebook-f"></i></a>
+          <a href="#" aria-label="YouTube" title="YouTube"><i class="fab fa-youtube"></i></a>
+        </div>
+      </div>
+
+      <div class="footer-links">
+        <h4><i class="fa-solid fa-compass"></i> Navegação</h4>
+        <ul>
+          <li><a href="./index.html"><i class="fa-solid fa-chevron-right"></i> Início</a></li>
+          <li><a href="./loja.html"><i class="fa-solid fa-chevron-right"></i> Nossa Loja</a></li>
+          <li><a href="./QuemSomos.html"><i class="fa-solid fa-chevron-right"></i> Sobre Nós</a></li>
+          <li><a href="./termos-de-servico.html"><i class="fa-solid fa-chevron-right"></i> Termos de Serviço</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-links">
+        <h4><i class="fa-solid fa-headset"></i> Atendimento</h4>
+        <ul>
+          <li><a href="./ajuda.html"><i class="fa-solid fa-chevron-right"></i> Central de Ajuda</a></li>
+          <li><a href="./termos-de-servico.html"><i class="fa-solid fa-chevron-right"></i> Termos de Serviço</a></li>
+          <li><a href="./termos-de-servico.html#privacidade"><i class="fa-solid fa-chevron-right"></i> Privacidade (LGPD)</a></li>
+          <li><a href="./meu-perfil.html"><i class="fa-solid fa-chevron-right"></i> Minha Conta</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-links footer-seguranca">
+        <h4><i class="fa-solid fa-lock"></i> Segurança & Selos</h4>
+        <div class="seguranca-item"><i class="fa-solid fa-shield-check"></i> <span>Site 100% Criptografado</span></div>
+        <div class="seguranca-item"><i class="fa-solid fa-circle-check"></i> <span>Google Safe Browsing</span></div>
+        <div class="seguranca-item"><i class="fa-solid fa-award"></i> <span>Qualidade Garantida</span></div>
+        <div class="seguranca-badges">
+          <span class="badge-seguro"><i class="fa-solid fa-lock"></i> SSL 256-BIT</span>
+          <span class="badge-seguro"><i class="fa-solid fa-shield"></i> COMPRA SEGURA</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="footer-bottom-inner">
+        <div class="footer-bottom-left">
+          <p>&copy; 2026 MIX-PROMOÇÃO. Todos os direitos reservados.</p>
+          <span class="footer-legal">CNPJ: 00.000.000/0001-00 • Mix Promoção E-commerce Ltda.</span>
+        </div>
+        <div class="footer-pagamentos">
+          <span>Formas de Pagamento:</span>
+          <div class="pagamento-icones">
+            <span class="badge-pagamento pix" title="PIX"><i class="fab fa-pix"></i> PIX</span>
+            <i class="fab fa-cc-visa" title="Visa"></i>
+            <i class="fab fa-cc-mastercard" title="Mastercard"></i>
+            <i class="fab fa-cc-amex" title="American Express"></i>
+            <i class="fa-solid fa-barcode" title="Boleto Bancário"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- SCRIPT DE CONTROLE DAS ABAS -->
+  <script>
+    function mudarAba(aba) {
+      const btnTermos = document.getElementById('btnTabTermos');
+      const btnPrivacidade = document.getElementById('btnTabPrivacidade');
+      const painelTermos = document.getElementById('painelTermos');
+      const painelPrivacidade = document.getElementById('painelPrivacidade');
+
+      if (aba === 'privacidade') {
+        btnTermos.classList.remove('active');
+        btnTermos.setAttribute('aria-selected', 'false');
+        btnPrivacidade.classList.add('active');
+        btnPrivacidade.setAttribute('aria-selected', 'true');
+
+        painelTermos.classList.remove('active');
+        painelPrivacidade.classList.add('active');
+        window.location.hash = 'privacidade';
+      } else {
+        btnPrivacidade.classList.remove('active');
+        btnPrivacidade.setAttribute('aria-selected', 'false');
+        btnTermos.classList.add('active');
+        btnTermos.setAttribute('aria-selected', 'true');
+
+        painelPrivacidade.classList.remove('active');
+        painelTermos.classList.add('active');
+        window.location.hash = 'termos';
+      }
+    }
+
+    // Identifica se o usuário acessou diretamente via link #privacidade
+    window.addEventListener('DOMContentLoaded', () => {
+      const hash = window.location.hash.toLowerCase();
+      if (hash.includes('privacid') || hash.includes('lgpd')) {
+        mudarAba('privacidade');
+      } else {
+        mudarAba('termos');
+      }
+    });
+
+    window.addEventListener('hashchange', () => {
+      const hash = window.location.hash.toLowerCase();
+      if (hash.includes('privacid') || hash.includes('lgpd')) {
+        mudarAba('privacidade');
+      } else if (hash.includes('termo')) {
+        mudarAba('termos');
+      }
+    });
+  </script>
+
+  <!-- Scripts Globais -->
+  <script src="./js/carrinho.js"></script>
+  <script src="./js/statusLogin.js"></script>
+  <script src="./js/meu-perfil.js"></script>
+  <script src="./js/btn-topo.js"></script>
+  <script src="./js/responsive-nav.js"></script>
+  <script src="./js/chatbot-widget.js"></script>
+</body>
+</html>

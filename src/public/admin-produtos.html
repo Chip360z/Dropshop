@@ -1,0 +1,572 @@
+ o<!doctype html>
+<html lang="pt-BR">
+<head>
+  <script src="./js/device-mode.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Gerenciar Produtos (Site & App) - MIX-PROMOÇÃO</title>
+
+  <link rel="stylesheet" href="./css/style-index.css" />
+  <link rel="stylesheet" href="./css/menu.css" />
+  <link rel="stylesheet" href="./css/logo.css" />
+  <link rel="stylesheet" href="./css/statusLogin.css" />
+  <link rel="stylesheet" href="./css/admin-whatsapp.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="./css/responsive.css" />
+  <link rel="stylesheet" href="./css/responsive-universal.css" />
+
+  <style>
+    .ap-toolbar {
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+      margin-bottom: 18px;
+    }
+    .ap-search-wrap {
+      flex: 1; min-width: 240px; position: relative;
+    }
+    .ap-search-wrap i {
+      position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #64748b;
+    }
+    .ap-search-input {
+      width: 100%; padding: 11px 14px 11px 40px; border-radius: 12px;
+      border: 1px solid rgba(56,189,248,0.28); background: rgba(15,23,42,0.85);
+      color: #fff; font-size: 0.9rem; outline: none; box-sizing: border-box;
+    }
+    .ap-select {
+      padding: 11px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(15,23,42,0.88); color: #fff; font-size: 0.88rem; outline: none;
+    }
+    .ap-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 16px;
+    }
+    .ap-card {
+      background: rgba(15,23,42,0.78); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 16px; overflow: hidden; display: flex; flex-direction: column;
+      transition: transform 0.16s, border-color 0.16s;
+    }
+    .ap-card:hover { transform: translateY(-2px); border-color: rgba(56,189,248,0.45); }
+    .ap-card-img-wrap {
+      position: relative; width: 100%; height: 170px; background: #0b1120;
+    }
+    .ap-card-img-wrap img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+    .ap-card-badges {
+      position: absolute; top: 8px; left: 8px; right: 8px; display: flex; flex-wrap: wrap; gap: 5px;
+    }
+    .ap-badge {
+      font-size: 0.68rem; font-weight: 800; padding: 3px 8px; border-radius: 999px;
+      color: #fff; background: rgba(15,23,42,0.86); border: 1px solid rgba(255,255,255,0.18);
+    }
+    .ap-badge-flash { background: #e11d48; border-color: transparent; }
+    .ap-badge-frete { background: #059669; border-color: transparent; }
+    .ap-badge-inter { background: #2563eb; border-color: transparent; }
+    .ap-card-body {
+      padding: 14px; display: flex; flex-direction: column; gap: 8px; flex: 1;
+    }
+    .ap-card-sku { font-size: 0.72rem; color: #94a3b8; font-family: monospace; }
+    .ap-card-title {
+      margin: 0; font-size: 0.95rem; font-weight: 700; color: #f8fafc; line-height: 1.3;
+      display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .ap-card-prices { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+    .ap-price-old { font-size: 0.8rem; color: #f87171; text-decoration: line-through; }
+    .ap-price-new { font-size: 1.15rem; font-weight: 900; color: #34d399; }
+    .ap-card-actions {
+      display: flex; gap: 8px; margin-top: auto; padding-top: 8px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    .ap-btn {
+      flex: 1; padding: 9px 10px; border-radius: 10px; font-weight: 800; font-size: 0.82rem;
+      border: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .ap-btn-edit { background: linear-gradient(135deg, #2563eb, #0ea5e9); color: #fff; }
+    .ap-btn-del { background: rgba(239,68,68,0.16); color: #fca5a5; border: 1px solid rgba(239,68,68,0.35); flex: 0 0 auto; padding: 9px 12px; }
+
+    /* Modal de Produto Dark Executivo */
+    .ap-modal-overlay {
+      display: none; position: fixed; inset: 0; z-index: 10050;
+      background: rgba(5,10,20,0.82); backdrop-filter: blur(8px);
+      align-items: center; justify-content: center; padding: 16px;
+    }
+    .ap-modal-box {
+      width: 100%; max-width: 1140px; max-height: 92vh; overflow-y: auto;
+      background: linear-gradient(145deg, #0f172a, #1e293b); color: #f8fafc;
+      border: 1px solid rgba(56,189,248,0.35); border-radius: 20px;
+      padding: 22px; box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+    }
+    .ap-studio-split {
+      display: grid; grid-template-columns: 1.45fr 355px; gap: 22px; align-items: start;
+    }
+    @media (max-width: 960px) {
+      .ap-studio-split { grid-template-columns: 1fr; }
+    }
+    .ap-live-preview-panel {
+      position: sticky; top: 0; background: rgba(9, 14, 26, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.28); border-radius: 18px; padding: 14px;
+    }
+    .ap-preview-label {
+      font-size: 0.69rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em;
+      color: #38bdf8; margin-bottom: 10px; display: flex; align-items: center; gap: 6px;
+      white-space: nowrap;
+    }
+    .ap-preview-card {
+      background: #0d1526; border: 1px solid rgba(255,255,255,0.12); border-radius: 16px;
+      overflow: hidden; box-shadow: 0 12px 28px rgba(0,0,0,0.45);
+    }
+    .ap-preview-img-box {
+      position: relative; width: 100%; height: 210px; background: #ffffff;
+    }
+    .ap-preview-img-box img {
+      width: 100%; height: 100%; object-fit: contain; display: block;
+    }
+    .ap-preview-wm {
+      position: absolute; bottom: 8px; right: 8px; background: rgba(15,23,42,0.82);
+      color: #fff; font-size: 0.7rem; font-weight: 700; padding: 3px 8px; border-radius: 6px;
+    }
+    .ap-preview-thumbs {
+      display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px;
+    }
+    .ap-preview-thumb {
+      width: 44px; height: 44px; border-radius: 8px; object-fit: cover; cursor: pointer;
+      border: 2px solid rgba(255,255,255,0.15); background: #0f172a;
+    }
+    .ap-preview-thumb.active { border-color: #38bdf8; }
+    .ap-modal-header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 14px; margin-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .ap-modal-tabs {
+      display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap;
+    }
+    .ap-modal-tab {
+      padding: 9px 16px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.15);
+      background: rgba(255,255,255,0.05); color: #cbd5e1; font-weight: 700; cursor: pointer;
+    }
+    .ap-modal-tab.active {
+      background: linear-gradient(135deg, #0284c7, #00d0ff); color: #fff; border-color: transparent;
+    }
+    .ap-form-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;
+    }
+    @media (max-width: 680px) { .ap-form-grid { grid-template-columns: 1fr; } }
+    .ap-full { grid-column: 1 / -1; }
+    .ap-field label {
+      display: block; font-size: 0.82rem; font-weight: 700; color: #cbd5e1; margin-bottom: 5px;
+    }
+    .ap-field input[type="text"], .ap-field input[type="number"], .ap-field input[type="url"],
+    .ap-field select, .ap-field textarea {
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.15);
+      background: #091020; color: #fff; font-size: 0.88rem; box-sizing: border-box; font-family: inherit;
+    }
+    .ap-check-row {
+      display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px;
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12);
+      cursor: pointer; font-weight: 700; font-size: 0.86rem;
+    }
+    .ap-check-row input { width: 18px; height: 18px; accent-color: #00d0ff; }
+    .ap-profit-box {
+      background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.35);
+      border-radius: 12px; padding: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    }
+    .ap-modal-footer {
+      display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px;
+      padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.1);
+    }
+  </style>
+</head>
+<body class="wpp-admin-body">
+  <header class="site-header">
+    <div class="logo">
+      <span class="logo-icon">🛒</span>
+      <span class="logo-text"><span class="mix">MIX</span><span class="promocao">PROMOÇÃO</span></span>
+    </div>
+    <nav class="menu" aria-label="Menu Administrativo">
+      <ul>
+        <li><a href="./admin-area.html"><i class="fa-solid fa-gauge-high menu-link-icon"></i><span>Painel Admin</span></a></li>
+        <li><a href="./controle-estoque.html"><i class="fa-solid fa-warehouse menu-link-icon"></i><span>Estoque</span></a></li>
+        <li><a href="./admin-whatsapp.html"><i class="fab fa-whatsapp menu-link-icon"></i><span>WhatsApp IA</span></a></li>
+        <li><a href="./admin-instagram.html"><i class="fab fa-instagram menu-link-icon"></i><span>Instagram IA</span></a></li>
+      </ul>
+    </nav>
+    <div class="header-right-controls">
+      <a href="./admin-area.html" class="btn-header-back"><i class="fa-solid fa-arrow-left"></i> <span>Painel</span></a>
+      <button id="btnExitHeader" class="btn-header-exit" type="button"><i class="fa-solid fa-right-from-bracket"></i> <span>Sair</span></button>
+    </div>
+  </header>
+
+  <main class="wpp-main-container">
+    <section class="wpp-executive-hero">
+      <div class="wpp-hero-topline">
+        <div class="wpp-hero-eyebrow" style="border-color:rgba(16,185,129,0.45);background:rgba(16,185,129,0.14);color:#34d399;">
+          <span class="pulse-dot-green"></span>
+          <i class="fa-solid fa-boxes-packing"></i>
+          <span>Catálogo Unificado • Sincronizado com Site e App</span>
+        </div>
+        <button id="btnNovoProduto" type="button" class="btn-headline-action highlight-green" style="padding:10px 18px;font-size:0.92rem;">
+          <i class="fa-solid fa-plus"></i> Novo Produto
+        </button>
+      </div>
+
+      <div class="wpp-hero-content">
+        <h1>Gerenciar Produtos & <span class="highlight-green">Catálogo (Site e App)</span></h1>
+        <p>Cadastre, edite e organize todos os produtos da loja em um só lugar. Tudo o que você salvar aqui vai direto para o <strong>banco de dados na nuvem</strong> e aparece automaticamente no <strong>site</strong> e no <strong>aplicativo</strong>.</p>
+      </div>
+
+      <div class="wpp-hero-kpis">
+        <div class="wpp-kpi-card">
+          <div class="kpi-icon-wrap kpi-icon-emerald"><i class="fa-solid fa-boxes-stacked"></i></div>
+          <div class="kpi-data"><span class="kpi-number" id="kpiTotalProd">0</span><span class="kpi-title">Total de Produtos</span></div>
+        </div>
+        <div class="wpp-kpi-card">
+          <div class="kpi-icon-wrap kpi-icon-amber"><i class="fa-solid fa-bolt"></i></div>
+          <div class="kpi-data"><span class="kpi-number" id="kpiFlashProd">0</span><span class="kpi-title">Ofertas Relâmpago</span></div>
+        </div>
+        <div class="wpp-kpi-card">
+          <div class="kpi-icon-wrap kpi-icon-cyan"><i class="fa-solid fa-truck-fast"></i></div>
+          <div class="kpi-data"><span class="kpi-number" id="kpiFreteProd">0</span><span class="kpi-title">Com Frete Grátis</span></div>
+        </div>
+        <div class="wpp-kpi-card">
+          <div class="kpi-icon-wrap kpi-icon-whatsapp"><i class="fa-solid fa-plane-departure"></i></div>
+          <div class="kpi-data"><span class="kpi-number" id="kpiInterProd">0</span><span class="kpi-title">Internacionais</span></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="wpp-glass-card">
+      <div class="ap-toolbar">
+        <div class="ap-search-wrap">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input id="buscaProdutoAdmin" class="ap-search-input" type="search" placeholder="Buscar produto por nome ou SKU..." />
+        </div>
+        <select id="filtroCategoriaAdmin" class="ap-select">
+          <option value="">Todas as Categorias</option>
+          <option value="eletronicos">Eletrônicos</option>
+          <option value="informatica">Informática</option>
+          <option value="eletrica">Elétrica</option>
+          <option value="moda">Moda</option>
+          <option value="moda-feminina">Moda Feminina</option>
+          <option value="moda-masculina">Moda Masculina</option>
+          <option value="moda-infantil">Moda Infantil</option>
+          <option value="acessorios">Acessórios</option>
+          <option value="casa">Casa & Decoração</option>
+          <option value="esportes">Esportes</option>
+          <option value="beleza">Beleza</option>
+          <option value="brinquedos">Brinquedos</option>
+          <option value="outros">Outros</option>
+        </select>
+        <button id="btnRecarregarProdutos" type="button" class="btn-headline-action">
+          <i class="fa-solid fa-rotate"></i> Atualizar Lista
+        </button>
+      </div>
+
+      <div id="gridProdutosAdmin" class="ap-grid"></div>
+    </div>
+  </main>
+
+  <!-- POPUP MODAL COMPLETO DE CADASTRO / EDIÇÃO DE PRODUTO -->
+  <div id="modalProdutoOverlay" class="ap-modal-overlay" role="dialog" aria-modal="true">
+    <div class="ap-modal-box">
+      <div class="ap-modal-header">
+        <h2 id="modalProdutoTitulo" style="margin:0;font-size:1.25rem;"><i class="fa-solid fa-box-open"></i> Novo Produto</h2>
+        <button id="btnFecharModalProduto" type="button" style="background:rgba(255,255,255,0.1);border:none;color:#fff;width:34px;height:34px;border-radius:50%;font-size:1.2rem;cursor:pointer;">&times;</button>
+      </div>
+
+      <div class="ap-modal-tabs">
+        <button type="button" class="ap-modal-tab active" data-mtab="tab-vitrine"><i class="fa-solid fa-tag"></i> 1. Dados da Vitrine & Estoque</button>
+        <button type="button" class="ap-modal-tab" data-mtab="tab-detalhes"><i class="fa-solid fa-images"></i> 2. Detalhes, Mídia & Descrição IA</button>
+        <button type="button" class="ap-modal-tab" data-mtab="tab-automacao"><i class="fa-solid fa-calculator"></i> 3. Precificação & Lucro</button>
+      </div>
+
+      <form id="formProdutoAdmin">
+        <input type="hidden" id="editProdutoId" />
+
+        <div class="ap-studio-split">
+        <div class="ap-studio-form-col">
+        <!-- ABA 1: VITRINE, PREÇOS & ESTOQUE -->
+        <div id="tab-vitrine" class="ap-mtab-pane">
+          <div class="ap-form-grid">
+            <div class="ap-field ap-full">
+              <label for="editNome">Nome do Produto *</label>
+              <input type="text" id="editNome" required placeholder="Ex: Controle GameSir Kaleid com Fio" />
+            </div>
+
+            <div class="ap-field">
+              <label for="editSku">Código SKU</label>
+              <div style="display:flex;gap:8px;">
+                <input type="text" id="editSku" placeholder="SKU-0001" />
+                <button type="button" id="btnGerarSku" class="btn-headline-action" style="white-space:nowrap;"><i class="fa-solid fa-arrows-rotate"></i> Gerar</button>
+              </div>
+            </div>
+
+            <div class="ap-field">
+              <label for="editQuantidade">Quantidade em Estoque *</label>
+              <input type="number" id="editQuantidade" min="1" value="1" required />
+            </div>
+
+            <div class="ap-field">
+              <label for="editCategoria">Categoria Principal *</label>
+              <select id="editCategoria">
+                <option value="eletronicos">Eletrônicos</option>
+                <option value="informatica">Informática</option>
+                <option value="eletrica">Elétrica</option>
+                <option value="moda">Moda</option>
+                <option value="moda-feminina">Moda Feminina</option>
+                <option value="moda-masculina">Moda Masculina</option>
+                <option value="moda-infantil">Moda Infantil</option>
+                <option value="acessorios">Acessórios</option>
+                <option value="casa">Casa & Decoração</option>
+                <option value="esportes">Esportes</option>
+                <option value="beleza">Beleza</option>
+                <option value="brinquedos">Brinquedos</option>
+                <option value="outros">Outros</option>
+              </select>
+            </div>
+
+            <div class="ap-field">
+              <label for="editSubcategoria">Subcategoria (selecione ou digite)</label>
+              <input type="text" id="editSubcategoria" list="listaSubcategorias" placeholder="Escolha ou digite a subcategoria..." autocomplete="off" />
+              <datalist id="listaSubcategorias"></datalist>
+            </div>
+
+            <div class="ap-field">
+              <label for="editPrecoAntigo">Preço Original ("De: R$")</label>
+              <input type="text" id="editPrecoAntigo" placeholder="Ex: R$ 299,90" />
+            </div>
+
+            <div class="ap-field">
+              <label for="editPrecoAtual">Preço de Venda ("Por: R$") *</label>
+              <input type="text" id="editPrecoAtual" required placeholder="Ex: R$ 199,90" />
+            </div>
+
+            <div class="ap-field ap-full">
+              <label for="editDesconto">Selo de Desconto (ex: -20% OFF)</label>
+              <input type="text" id="editDesconto" placeholder="Deixe vazio para calcular automático ou digite ex: -25% OFF" />
+            </div>
+
+            <div class="ap-field">
+              <label for="editLojaFornecedora"><i class="fa-solid fa-store"></i> Loja Fornecedora (Revenda / Dropshipping)</label>
+              <select id="editLojaFornecedora">
+                <option value="Shopee">🟠 Shopee</option>
+                <option value="Mercado Livre">🟡 Mercado Livre</option>
+                <option value="AliExpress">🔴 AliExpress</option>
+                <option value="Amazon">📦 Amazon</option>
+                <option value="Shein">🖤 Shein</option>
+                <option value="Temu">🧡 Temu</option>
+                <option value="Magalu">🔵 Magalu</option>
+                <option value="Outra Loja">🏪 Outra Loja / Fornecedor Próprio</option>
+              </select>
+            </div>
+
+            <div class="ap-field">
+              <label for="editLinkFornecedor"><i class="fa-solid fa-link"></i> Link do Fornecedor (Monitoramento automático)</label>
+              <div style="display:flex;gap:8px;">
+                <input type="url" id="editLinkFornecedor" placeholder="Cole o link da Shopee, Mercado Livre, AliExpress, Amazon..." />
+                <button type="button" id="btnTestarLinkFornecedor" class="btn-headline-action" style="white-space:nowrap;"><i class="fa-solid fa-arrow-up-right-from-square"></i> Testar</button>
+              </div>
+            </div>
+
+            <div class="ap-field ap-full" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;">
+              <label class="ap-check-row"><input type="checkbox" id="editInternacional" /> <span>✈️ Compra Internacional</span></label>
+              <label class="ap-check-row"><input type="checkbox" id="editFreteGratis" /> <span>🚚 Frete Grátis</span></label>
+              <label class="ap-check-row"><input type="checkbox" id="editOfertaRelampago" /> <span>⚡ Oferta Relâmpago</span></label>
+              <label class="ap-check-row"><input type="checkbox" id="editSuperOferta" /> <span>🔥 Super Oferta (Relógio)</span></label>
+            </div>
+
+            <div class="ap-field ap-full" id="boxSuperOfertaTempo" style="display:none;">
+              <label for="editSuperOfertaTempo">Duração do Cronômetro Super Oferta (horas)</label>
+              <input type="number" id="editSuperOfertaTempo" min="1" max="48" value="6" style="max-width:140px;" />
+            </div>
+          </div>
+        </div>
+
+        <!-- ABA 2: MÍDIA, DESCRIÇÃO IA & VARIANTES -->
+        <div id="tab-detalhes" class="ap-mtab-pane" style="display:none;">
+          <div class="ap-form-grid">
+            <div class="ap-field ap-full">
+              <label for="editImagem">URL da Imagem Principal *</label>
+              <input type="text" id="editImagem" placeholder="https://exemplo.com/foto.jpg" />
+            </div>
+
+            <div class="ap-field">
+              <label for="editNomeDetalhes">Subtítulo / Modelo</label>
+              <input type="text" id="editNomeDetalhes" placeholder="Ex: Edição Oficial 2027" />
+            </div>
+
+            <div class="ap-field">
+              <label for="editVideo">URL do Vídeo (YouTube/MP4)</label>
+              <input type="text" id="editVideo" placeholder="https://youtube.com/watch?v=..." />
+            </div>
+
+            <div class="ap-field ap-full">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                <label for="editDescricao" style="margin:0;">Descrição Completa do Produto</label>
+                <button type="button" id="btnGerarDescricaoIA" class="btn-headline-action highlight-green" style="padding:6px 12px;font-size:0.8rem;">
+                  <i class="fa-solid fa-wand-magic-sparkles"></i> Gerar com IA
+                </button>
+              </div>
+              <textarea id="editDescricao" rows="6" placeholder="Descreva os diferenciais, garantia e especificações..."></textarea>
+            </div>
+
+            <div class="ap-field ap-full">
+              <label for="editPagamento">Condições de Pagamento (uma por linha)</label>
+              <textarea id="editPagamento" rows="3" placeholder="💳 Cartão de crédito (até 12x)&#10;📱 PIX com 10% OFF"></textarea>
+            </div>
+
+            <div class="ap-field ap-full">
+              <label>Fotos Extras / Cores em Miniatura (até 5 URLs)</label>
+              <div class="ap-form-grid">
+                <input type="text" id="editImagemExtra1" placeholder="URL Foto Extra 1" />
+                <input type="text" id="editImagemExtra2" placeholder="URL Foto Extra 2" />
+                <input type="text" id="editImagemExtra3" placeholder="URL Foto Extra 3" />
+                <input type="text" id="editImagemExtra4" placeholder="URL Foto Extra 4" />
+                <input type="text" id="editImagemExtra5" placeholder="URL Foto Extra 5" />
+              </div>
+            </div>
+
+            <div class="ap-field">
+              <label for="editCores">Nomes das Cores (separados por vírgula)</label>
+              <input type="text" id="editCores" placeholder="Preto, Branco, Azul" />
+            </div>
+
+            <div class="ap-field">
+              <label for="editTamanhos">Tamanhos Disponíveis (roupas/calçados)</label>
+              <input type="text" id="editTamanhos" placeholder="P, M, G, GG" />
+            </div>
+          </div>
+        </div>
+
+        <!-- ABA 3: PRECIFICAÇÃO & LUCRO DROPSHIPPING -->
+        <div id="tab-automacao" class="ap-mtab-pane" style="display:none;">
+          <div class="ap-form-grid">
+            <div class="ap-field">
+              <label for="editCustoBase">Custo Base do Produto (R$)</label>
+              <input type="text" id="editCustoBase" placeholder="Ex: 120,00" />
+            </div>
+            <div class="ap-field">
+              <label for="editCustosExtra">Taxas / Impostos Extras (R$)</label>
+              <input type="text" id="editCustosExtra" placeholder="Ex: 15,00" />
+            </div>
+            <div class="ap-field ap-full">
+              <div class="ap-check-row" style="justify-content:space-between;flex-wrap:wrap;gap:10px;border-color:rgba(16,185,129,0.35);background:rgba(16,185,129,0.08);">
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin:0;">
+                  <input type="checkbox" id="editIncluirFreteNoPreco" />
+                  <span>🚚 Embutir Frete no Valor do Produto (para oferecer <strong>Frete Grátis</strong> sem prejuízo)</span>
+                </label>
+                <div id="boxFreteEmbutidoOpcoes" style="display:none;gap:8px;flex-wrap:wrap;align-items:center;width:100%;margin-top:6px;">
+                  <input type="text" id="editFreteEmbutido" placeholder="Valor do Frete (Ex: 24,00)" style="flex:1;min-width:160px;padding:9px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.18);background:#091020;color:#fff;" />
+                  <select id="editTipoFreteGratis" style="flex:1.2;min-width:210px;padding:9px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.18);background:#091020;color:#fff;">
+                    <option value="nacional">🇧🇷 Frete Grátis Nacional (3 a 7 dias úteis)</option>
+                    <option value="internacional">✈️ Frete Grátis Internacional (10 a 18 dias úteis)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div class="ap-field">
+              <label for="editPagBankForma">Simulador PagBank (Internet)</label>
+              <select id="editPagBankForma">
+                <option value="pix">PIX (1,89% • Na hora)</option>
+                <option value="debito">Débito (1,99% • Na hora)</option>
+                <option value="1x">Cartão 1x à vista</option>
+                <option value="2x">Cartão 2 parcelas</option>
+                <option value="3x">Cartão 3 parcelas</option>
+                <option value="4x">Cartão 4 parcelas</option>
+                <option value="5x">Cartão 5 parcelas</option>
+                <option value="6x">Cartão 6 parcelas</option>
+                <option value="10x">Cartão 10 parcelas</option>
+                <option value="12x" selected>Cartão 12 parcelas (padrão loja)</option>
+              </select>
+            </div>
+            <div class="ap-field">
+              <label for="editPagBankPrazo">Prazo Recebimento PagBank</label>
+              <select id="editPagBankPrazo">
+                <option value="14" selected>Em 14 dias</option>
+                <option value="30">Em 30 dias (taxa menor)</option>
+              </select>
+            </div>
+            <div class="ap-field" style="display:none;">
+              <input type="number" id="editTaxaGateway" step="0.01" min="0" max="40" value="22.13" />
+            </div>
+
+            <div class="ap-field ap-full">
+              <label for="editMargemLucro">Margem de Lucro Desejada (%) — Preços mais em conta e competitivos:</label>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <input type="number" id="editMargemLucro" min="0" max="500" value="15" style="max-width:120px;" />
+                <button type="button" class="btn-headline-action ap-margem-preset" data-m="5">+5%</button>
+                <button type="button" class="btn-headline-action ap-margem-preset" data-m="10">+10%</button>
+                <button type="button" class="btn-headline-action ap-margem-preset" data-m="15">+15%</button>
+                <button type="button" class="btn-headline-action ap-margem-preset" data-m="20">+20%</button>
+                <button type="button" class="btn-headline-action ap-margem-preset" data-m="30">+30%</button>
+              </div>
+            </div>
+
+            <div class="ap-field ap-full">
+              <div class="ap-profit-box" style="flex-direction:column;align-items:stretch;gap:10px;">
+                <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:0.86rem;">
+                  <span>Custo Total (Produto + Extras): <strong id="calcCustoTotalTexto">R$ 0,00</strong></span>
+                  <span>Taxa PagBank (<span id="calcPagBankPctTexto">22,13%</span>): <strong id="calcTaxaGatewayTexto" style="color:#fbbf24;">R$ 0,00</strong></span>
+                </div>
+                <div style="font-size:0.75rem;color:#94a3b8;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+                  <span id="statusTaxasPagBankAoVivo">🔄 Sincronizando taxas PagBank em tempo real...</span>
+                  <a href="https://pagbank.com.br/para-seu-negocio/maquininhas/taxas-e-tarifas" target="_blank" style="color:#38bdf8;text-decoration:underline;">Abrir Simulador Oficial PagBank</a>
+                </div>
+                <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:0.9rem;background:rgba(56,189,248,0.1);padding:8px 10px;border-radius:8px;">
+                  <span>🏦 Você recebe do PagBank: <strong id="calcPagBankRecebeTexto" style="color:#38bdf8;font-size:1.06rem;">R$ 0,00</strong></span>
+                  <span>Lucro Líquido Real: <strong id="calcLucroTexto" style="color:#34d399;font-size:1.12rem;">R$ 0,00</strong> (<span id="calcMargemTexto">0%</span>)</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.12);">
+                  <span style="font-size:0.9rem;">💡 Preço de Venda Sugerido: <strong id="calcPrecoSugeridoTexto" style="color:#34d399;font-size:1.15rem;">R$ 0,00</strong></span>
+                  <button type="button" id="btnAplicarPrecoSugerido" class="btn-headline-action highlight-green" style="padding:8px 14px;font-size:0.84rem;">
+                    <i class="fa-solid fa-check"></i> Aplicar Preço Sugerido na Vitrine
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        </div>
+
+        <!-- COLUNA DIREITA: PRÉ-VISUALIZAÇÃO AO VIVO NA LOJA & APP -->
+        <aside class="ap-live-preview-panel">
+          <div class="ap-preview-label"><i class="fa-solid fa-eye"></i> Pré-visualização Ao Vivo (Site & App)</div>
+          <div class="ap-preview-card">
+            <div class="ap-preview-img-box">
+              <img id="prevCardImg" src="https://placehold.co/400x400?text=Foto+do+Produto" alt="Prévia" />
+              <div class="ap-card-badges" id="prevCardBadges"></div>
+              <span class="ap-preview-wm">🛒 Mix-Promoção</span>
+            </div>
+            <div style="padding:12px;">
+              <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px;">
+                <span id="prevCardOrigem" class="ap-badge">🇧🇷 NACIONAL</span>
+                <span id="prevCardSku" class="ap-badge" style="font-family:monospace;">SKU: SKU-0001</span>
+              </div>
+              <h4 id="prevCardNome" style="margin:0 0 6px;font-size:0.94rem;color:#fff;line-height:1.3;">Nome do Produto</h4>
+              <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+                <span id="prevCardPrecoAntigo" style="font-size:0.8rem;color:#f87171;text-decoration:line-through;display:none;">R$ 0,00</span>
+                <strong id="prevCardPrecoAtual" style="font-size:1.25rem;color:#34d399;">R$ 0,00</strong>
+                <span id="prevCardDescPill" style="display:none;background:#e11d48;color:#fff;font-size:0.7rem;font-weight:800;padding:2px 7px;border-radius:6px;">-0%</span>
+              </div>
+              <div style="background:rgba(15,23,42,0.85);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:8px 10px;font-size:0.76rem;color:#cbd5e1;line-height:1.45;">
+                <div>💳 12x de <strong id="prevCardParcela">R$ 0,00</strong> s/ juros</div>
+                <div>💠 <strong id="prevCardPix" style="color:#34d399;">R$ 0,00</strong> no PIX <span style="background:#059669;color:#fff;padding:1px 5px;border-radius:4px;font-size:0.68rem;">10% OFF</span></div>
+              </div>
+            </div>
+          </div>
+          <div style="margin-top:10px;font-size:0.74rem;color:#94a3b8;font-weight:700;">Miniaturas (Foto Principal + Extras):</div>
+          <div id="prevCardThumbs" class="ap-preview-thumbs"></div>
+        </aside>
+        </div>
+
+        <div class="ap-modal-footer">
+          <button type="button" id="btnCancelarModalProduto" class="btn-headline-action">Cancelar</button>
+          <button type="submit" id="btnSalvarProdutoAdmin" class="btn-headline-action highlight-green" style="padding:11px 22px;font-size:0.95rem;">
+            <i class="fa-solid fa-floppy-disk"></i> Salvar no Site e App
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="./js/admin-produtos.js"></script>
+  <script src="./js/responsive-nav.js"></script>
+</body>
+</html>

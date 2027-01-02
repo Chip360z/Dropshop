@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <script src="./js/device-mode.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="Ajuda - Como entrar em contato com o suporte pelo Minha Conta" />
+  <title>MIX-PROMOÇÃO - Ajuda</title>
+
+  <!-- Reaproveita o mesmo tema dark de Termos de Serviço -->
+  <link rel="stylesheet" href="./css/style-index.css" />
+  <link rel="stylesheet" href="./css/carrinho.css" />
+  <link rel="stylesheet" href="./css/termos-servico.css" />
+  <link rel="stylesheet" href="./css/menu.css" />
+  <link rel="stylesheet" href="./css/logo.css" />
+  <link rel="stylesheet" href="./css/statusLogin.css" />
+  <link rel="stylesheet" href="./css/minhaConta.css" />
+  <link rel="stylesheet" href="./css/btn-topo.css" />
+  <link rel="stylesheet" href="./css/footer.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="./css/chatbot-widget.css" />
+  <link rel="stylesheet" href="./css/responsive.css" />
+  <link rel="stylesheet" href="./css/responsive-universal.css" />
+  <link rel="stylesheet" href="./css/tema-mobile.css" />
+</head>
+<body class="termos-body">
+  <!-- Cabeçalho -->
+  <header class="site-header">
+    <div style="display:flex; align-items:center; gap:10px;">
+      <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-label="Abrir Menu">
+        <span class="hamburger-box">
+          <span class="hamburger-inner"></span>
+        </span>
+        <span class="menu-toggle-label">MENU</span>
+      </button>
+
+      <div class="logo">
+        <span class="logo-icon">🛒</span>
+        <span class="logo-text">
+          <span class="mix">MIX</span><span class="promocao">PROMOÇÃO</span>
+        </span>
+      </div>
+    </div>
+
+    <nav class="menu" aria-label="Menu principal">
+      <ul>
+        <li><a href="./index.html"><i class="fa-solid fa-house menu-link-icon" aria-hidden="true"></i><span>Início</span></a></li>
+        <li><a href="./loja.html"><i class="fa-solid fa-store menu-link-icon" aria-hidden="true"></i><span>Nossa Loja</span></a></li>
+        <li><a href="./QuemSomos.html"><i class="fa-solid fa-circle-info menu-link-icon" aria-hidden="true"></i><span>Sobre</span></a></li>
+        <li><a href="./termos-de-servico.html"><i class="fa-solid fa-file-contract menu-link-icon" aria-hidden="true"></i><span>Termos de Serviço</span></a></li>
+        <li><a href="./ajuda.html" class="active"><i class="fa-solid fa-circle-question menu-link-icon" aria-hidden="true"></i><span>Ajuda</span></a></li>
+      </ul>
+    </nav>
+
+    <a href="./carrinho.html" class="cart-icon" aria-label="Carrinho de Compras">
+      <i class="fas fa-shopping-cart"></i>
+      <span id="cart-count">0</span>
+    </a>
+  </header>
+
+  <!-- Hero com mesmo tema dark de Termos de Serviço -->
+  <section class="termos-hero">
+    <div class="termos-hero-content">
+      <div class="termos-badge-top">
+        <i class="fa-solid fa-headset"></i> Ajuda & Suporte
+      </div>
+      <h1>Central de Ajuda & <span class="destaque-cyan">Suporte</span></h1>
+      <p class="subtitulo">
+        Você pode abrir um chamado pelo painel <strong>Minha Conta</strong>, conversar ao vivo pelo nosso chat ou entrar em contato por qualquer um dos canais oficiais da <strong>MIX-PROMOÇÃO</strong>.
+      </p>
+
+      <div class="termos-tabs-nav">
+        <a class="tab-btn active" href="#ajuda-etapas" style="text-decoration:none;">
+          <i class="fa-solid fa-list-check"></i> Passo a passo
+        </a>
+        <a class="tab-btn" href="#ajuda-canais" style="text-decoration:none;">
+          <i class="fa-solid fa-headset"></i> Canais de Atendimento
+        </a>
+        <a class="tab-btn" href="#ajuda-faq" style="text-decoration:none;">
+          <i class="fa-solid fa-circle-question"></i> Perguntas Frequentes
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Corpo Principal -->
+  <main class="termos-main-wrapper">
+    <div class="aviso-legal-box">
+      <i class="fa-solid fa-shield-halved"></i>
+      <p>
+        <strong>Atendimento Seguro MIX-PROMOÇÃO:</strong> Seus dados e histórico de pedidos são protegidos. Para agilizar o suporte, tenha em mãos o número do pedido e o e-mail cadastrado na loja.
+      </p>
+    </div>
+
+    <!-- Sumário Rápido -->
+    <div class="termos-sumario">
+      <h3><i class="fa-solid fa-list-ul"></i> Sumário da Central de Ajuda</h3>
+      <div class="termos-sumario-grid">
+        <a href="#ajuda-etapas" class="sumario-link"><i class="fa-solid fa-chevron-right"></i> 1. Como contatar pelo Minha Conta</a>
+        <a href="#ajuda-canais" class="sumario-link"><i class="fa-solid fa-chevron-right"></i> 2. Todos os Canais de Atendimento</a>
+        <a href="#ajuda-faq" class="sumario-link"><i class="fa-solid fa-chevron-right"></i> 3. Perguntas Frequentes (FAQ)</a>
+      </div>
+    </div>
+
+    <!-- Card 1: Passo a Passo -->
+    <article class="termos-secao-card" id="ajuda-etapas">
+      <div class="secao-header">
+        <div class="secao-numero">01</div>
+        <h2>Como contatar pelo Minha Conta</h2>
+      </div>
+      <div class="secao-conteudo">
+        <div class="sub-destaques-grid">
+          <div class="sub-destaque-item">
+            <h4><i class="fa-solid fa-right-to-bracket"></i> 1. Faça Login na Loja</h4>
+            <p>Entre na sua conta em <a href="./login-cliente.html" style="color:#38bdf8;">Login do Cliente</a> com seu e-mail e senha.</p>
+          </div>
+          <div class="sub-destaque-item">
+            <h4><i class="fa-solid fa-user-check"></i> 2. Acesse Minha Conta</h4>
+            <p>Abra <a href="./meu-perfil.html" style="color:#38bdf8;">Minha Conta</a> para ver seus pedidos recentes e histórico.</p>
+          </div>
+          <div class="sub-destaque-item">
+            <h4><i class="fa-solid fa-paper-plane"></i> 3. Envie sua Solicitação</h4>
+            <p>Informe o número do pedido, o e-mail cadastrado e descreva sua dúvida ou anexe fotos.</p>
+          </div>
+          <div class="sub-destaque-item">
+            <h4><i class="fa-solid fa-clock"></i> 4. Acompanhe em Tempo Real</h4>
+            <p>Nossa equipe responde diretamente pelo chat de atendimento ou pelo seu e-mail.</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Card 2: Todos os Canais de Atendimento -->
+    <article class="termos-secao-card" id="ajuda-canais">
+      <div class="secao-header">
+        <div class="secao-numero">02</div>
+        <h2>Todos os Canais de Atendimento</h2>
+      </div>
+      <div class="secao-conteudo">
+        <div class="sub-destaques-grid">
+          <div class="sub-destaque-item">
+            <h4><i class="fa-solid fa-headset"></i> Chat de Atendimento</h4>
+            <p>Converse ao vivo com nossa equipe em <a href="./atendimento.html" style="color:#38bdf8;">Abrir Chat</a>.</p>
+          </div>
+          <div class="sub-destaque-item">
+            <h4><i class="fa-solid fa-file-pen"></i> Formulário / Reclamação</h4>
+            <p>Envie sua mensagem com anexos e fotos em <a href="./contato.html" style="color:#38bdf8;">Página de Contato</a>.</p>
+          </div>
+          <div class="sub-destaque-item">
+            <h4><i class="fa-brands fa-whatsapp"></i> WhatsApp Oficial</h4>
+            <p>Atendimento rápido pelo <a href="https://wa.me/5521999999999" target="_blank" rel="noopener" style="color:#34d399;">WhatsApp da Loja</a>.</p>
+          </div>
+          <div class="sub-destaque-item">
+            <h4><i class="fa-solid fa-envelope"></i> E-mail & Telefone</h4>
+            <p><a href="mailto:suporte@mixpromocao.com.br" style="color:#38bdf8;">suporte@mixpromocao.com.br</a> • <a href="tel:+5521999999999" style="color:#38bdf8;">Ligar para Central</a></p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Card 3: FAQ -->
+    <article class="termos-secao-card" id="ajuda-faq">
+      <div class="secao-header">
+        <div class="secao-numero">03</div>
+        <h2>Perguntas Frequentes (FAQ)</h2>
+      </div>
+      <div class="secao-conteudo">
+        <ul>
+          <li><strong>Posso anexar fotos no chamado?</strong> Sim — anexe fotos da embalagem ou do produto para agilizar a análise.</li>
+          <li><strong>E se eu não lembrar o número do pedido?</strong> Informe a data da compra, itens e o e-mail cadastrado que nossa equipe localiza seu pedido.</li>
+          <li><strong>Quanto tempo para resposta?</strong> Em até <strong>2 dias úteis</strong> para análise inicial (atendimentos via chat costumam responder bem mais rápido).</li>
+        </ul>
+      </div>
+    </article>
+  </main>
+
+  
+
+  <!-- Rodapé -->
+  <footer class="site-footer">
+    <div class="footer-top-bar"></div>
+
+    <!-- Barra de Vantagens e Confiança -->
+    <div class="footer-features">
+      <div class="footer-features-inner">
+        <div class="feature-item">
+          <div class="feature-icon"><i class="fa-solid fa-truck-fast"></i></div>
+          <div class="feature-text">
+            <h4>Frete Grátis</h4>
+            <p>Em compras acima de R$ 100</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon"><i class="fa-solid fa-shield-halved"></i></div>
+          <div class="feature-text">
+            <h4>Compra 100% Segura</h4>
+            <p>Seus dados protegidos por SSL</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon"><i class="fa-solid fa-credit-card"></i></div>
+          <div class="feature-text">
+            <h4>Até 12x no Cartão</h4>
+            <p>Ou com desconto no PIX</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon"><i class="fa-solid fa-rotate-left"></i></div>
+          <div class="feature-text">
+            <h4>Troca Sem Complicação</h4>
+            <p>7 dias para trocas fáceis</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-main">
+      <div class="footer-brand">
+        <div class="footer-logo">
+          <span class="footer-logo-icon">🛒</span>
+          <span class="footer-logo-text"><span class="mix">MIX</span><span class="promo">PROMOÇÃO</span></span>
+        </div>
+        <p class="footer-desc">Os melhores produtos, tecnologia e tendências com preços imbatíveis e entrega garantida para todo o Brasil.</p>
+        <div class="footer-social">
+          <a href="#" aria-label="Instagram" title="Instagram"><i class="fab fa-instagram"></i></a>
+          <a href="#" aria-label="WhatsApp" title="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+          <a href="#" aria-label="Facebook" title="Facebook"><i class="fab fa-facebook-f"></i></a>
+          <a href="#" aria-label="Twitter" title="Twitter"><i class="fab fa-twitter"></i></a>
+        </div>
+      </div>
+
+      <div class="footer-links">
+        <h4><i class="fa-solid fa-compass"></i> Navegação</h4>
+        <ul>
+          <li><a href="./index.html"><i class="fa-solid fa-chevron-right"></i> Início</a></li>
+          <li><a href="./loja.html"><i class="fa-solid fa-chevron-right"></i> Nossa Loja</a></li>
+          <li><a href="./QuemSomos.html"><i class="fa-solid fa-chevron-right"></i> Sobre Nós</a></li>
+          <li><a href="./termos-de-servico.html"><i class="fa-solid fa-chevron-right"></i> Termos de Serviço</a></li>
+          <li><a href="./termos-de-servico.html#privacidade"><i class="fa-solid fa-chevron-right"></i> Política de Privacidade</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-links">
+        <h4><i class="fa-solid fa-headset"></i> Atendimento</h4>
+        <ul>
+          <li><a href="./ajuda.html"><i class="fa-solid fa-chevron-right"></i> Central de Ajuda</a></li>
+          <li><a href="./termos-de-servico.html"><i class="fa-solid fa-chevron-right"></i> Termos de Serviço</a></li>
+          <li><a href="./carrinho.html"><i class="fa-solid fa-chevron-right"></i> Meu Carrinho</a></li>
+          <li><a href="./meu-perfil.html"><i class="fa-solid fa-chevron-right"></i> Minha Conta</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-links footer-seguranca">
+        <h4><i class="fa-solid fa-lock"></i> Segurança & Selos</h4>
+        <div class="seguranca-item"><i class="fa-solid fa-shield-check"></i> <span>Site 100% Criptografado</span></div>
+        <div class="seguranca-item"><i class="fa-solid fa-circle-check"></i> <span>Google Safe Browsing</span></div>
+        <div class="seguranca-item"><i class="fa-solid fa-award"></i> <span>Qualidade Garantida</span></div>
+        <div class="seguranca-badges">
+          <span class="badge-seguro"><i class="fa-solid fa-lock"></i> SSL 256-BIT</span>
+          <span class="badge-seguro"><i class="fa-solid fa-shield"></i> COMPRA SEGURA</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="footer-bottom-inner">
+        <div class="footer-bottom-left">
+          <p>&copy; 2026 MIX-PROMOÇÃO. Todos os direitos reservados.</p>
+          <span class="footer-legal">CNPJ: 00.000.000/0001-00 • Mix Promoção E-commerce Ltda.</span>
+        </div>
+        <div class="footer-pagamentos">
+          <span>Formas de Pagamento:</span>
+          <div class="pagamento-icones">
+            <span class="badge-pagamento pix" title="PIX"><i class="fab fa-pix"></i> PIX</span>
+            <i class="fab fa-cc-visa" title="Visa"></i>
+            <i class="fab fa-cc-mastercard" title="Mastercard"></i>
+            <i class="fab fa-cc-amex" title="American Express"></i>
+            <i class="fa-solid fa-barcode" title="Boleto Bancário"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts (mesmos que Trocas/Devoluções para manter comportamento) -->
+  <script src="./js/carrinho.js"></script>
+  <script src="./js/VoltaraoTopo.js"></script>
+  <script src="./js/statusLogin.js"></script>
+  <script src="./js/responsive-nav.js"></script>
+  <script src="./js/meu-perfil.js"></script>
+  <script src="./js/logo.js"></script>
+  <script src="./js/btn-topo.js"></script>
+  <script src="./js/bloquear-copia.js"></script>
+  <script src="./js/chatbot-widget.js"></script>
+  <script src="./js/trocas-devolucoes.js"></script>
+  <script src="./js/faq-acordeao.js"></script>
+  <script src="./js/ajuda.js"></script>
+  <!-- ajuda.js contém o controle do modal e comportamento dos botões -->
+</body>
+</html>

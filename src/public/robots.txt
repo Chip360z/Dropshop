@@ -1,0 +1,24 @@
+# Robots.txt - MIX-PROMOÇÃO
+# Permite indexação de todas as páginas públicas pelo Google e outros buscadores
+
+User-agent: *
+Allow: /
+Allow: /index.html
+Allow: /loja.html
+Allow: /QuemSomos.html
+Allow: /termos-de-servico.html
+Allow: /ajuda.html
+Allow: /css/
+Allow: /js/
+Allow: /img/
+
+# Bloquear painéis administrativos confidenciais da busca orgânica
+Disallow: /admin-area.html
+Disallow: /admin-divulgacao.html
+Disallow: /admin-banco-dados.html
+Disallow: /funcionario-area.html
+Disallow: /login-funcionario.html
+
+# Localização do Sitemap oficial
+Sitemap: https://mixpromocao.com/sitemap.xml
+

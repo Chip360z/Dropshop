@@ -1,0 +1,588 @@
+/* ==========================================================================
+   CARROSSEL DE PROMOÇÕES SEMANAL DINÂMICO - MIX PROMOÇÃO
+   Arquivo: css/carrossel-semanal.css
+   ========================================================================== */
+
+.secao-carrossel-semanal {
+  width: 100%;
+  max-width: 1200px;
+  margin: 30px auto 45px;
+  padding: 0 16px;
+  box-sizing: border-box;
+}
+
+.secao-carrossel-semanal .section-header {
+  text-align: center;
+  margin-bottom: 22px;
+}
+
+.secao-carrossel-semanal .section-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(0, 114, 255, 0.1);
+  color: #0072ff;
+  padding: 6px 18px;
+  border-radius: 50px;
+  font-size: 0.85rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 8px;
+  border: 1px solid rgba(0, 114, 255, 0.2);
+}
+
+.secao-carrossel-semanal .section-title {
+  font-size: 2.1rem;
+  font-weight: 800;
+  color: #0f172a;
+  letter-spacing: -0.02em;
+  margin-bottom: 6px;
+}
+
+/* Se estiver em página escura (como index.html hero ou dark mode) */
+body.dark-mode .secao-carrossel-semanal .section-title,
+.secao-carrossel-semanal.dark-title .section-title {
+  color: #f8fafc;
+}
+
+.secao-carrossel-semanal .section-subtitle {
+  font-size: 0.98rem;
+  color: #64748b;
+}
+
+/* Barra de Navegação dos Dias */
+.secao-carrossel-semanal .days-nav-bar {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 22px;
+  overflow-x: auto;
+  padding: 6px 4px 12px;
+  scrollbar-width: none;
+}
+
+.secao-carrossel-semanal .days-nav-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.secao-carrossel-semanal .day-pill {
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  padding: 8px 16px;
+  border-radius: 50px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #64748b;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.25s ease;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+}
+
+.secao-carrossel-semanal .day-pill:hover {
+  border-color: #0072ff;
+  color: #0072ff;
+  transform: translateY(-2px);
+}
+
+.secao-carrossel-semanal .day-pill.active {
+  background: linear-gradient(135deg, #0072ff, #00d0ff) !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+  box-shadow: 0 4px 14px rgba(0, 114, 255, 0.35) !important;
+  font-weight: 700 !important;
+}
+
+.secao-carrossel-semanal .day-pill.today-badge::after {
+  content: 'HOJE';
+  background: #ff0055;
+  color: #ffffff;
+  font-size: 0.65rem;
+  padding: 2px 7px;
+  border-radius: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  margin-left: 5px;
+}
+
+.secao-carrossel-semanal .day-pill.active.today-badge::after {
+  background: #ffffff;
+  color: #ff0055;
+}
+
+/* Card Principal */
+.secao-carrossel-semanal .promo-card {
+  background: #ffffff;
+  border-radius: 24px;
+  box-shadow: 0 20px 40px -15px rgba(0, 114, 255, 0.12), 0 0 25px rgba(0,0,0,0.05);
+  border: 1px solid #e2e8f0;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  position: relative;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.secao-carrossel-semanal .promo-card:hover {
+  box-shadow: 0 25px 50px -12px rgba(0, 114, 255, 0.22);
+  transform: translateY(-4px);
+}
+
+/* Imagem */
+.secao-carrossel-semanal .promo-visual {
+  position: relative;
+  background: #0f172a;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 380px;
+}
+
+.secao-carrossel-semanal .promo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.6s ease;
+}
+
+.secao-carrossel-semanal .promo-card:hover .promo-img {
+  transform: scale(1.05);
+}
+
+.secao-carrossel-semanal .promo-visual::after {
+  display: none !important;
+}
+
+/* Badges sobrepostos (legado - ocultos na imagem) */
+.secao-carrossel-semanal .badge-corner,
+.secao-carrossel-semanal .badge-discount,
+.secao-carrossel-semanal .badge-frete-pill {
+  display: none !important;
+}
+
+/* Badges posicionados na área branca (promo-content) */
+.secao-carrossel-semanal .promo-badges-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.secao-carrossel-semanal .badge-relampago-content {
+  background: linear-gradient(135deg, #ff0055, #ff5e62);
+  color: #ffffff;
+  padding: 6px 14px;
+  border-radius: 50px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  box-shadow: 0 4px 12px rgba(255, 0, 85, 0.35);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-transform: uppercase;
+  animation: pulseRelampago 2.5s infinite;
+}
+
+@keyframes pulseRelampago {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.03); }
+}
+
+.secao-carrossel-semanal .badge-frete-content {
+  background: linear-gradient(135deg, #059669, #10b981);
+  color: #ffffff;
+  padding: 6px 14px;
+  border-radius: 50px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-transform: uppercase;
+}
+
+.secao-carrossel-semanal .badge-desconto-content {
+  background: #fef3c7;
+  color: #b45309;
+  border: 1px solid #fde68a;
+  padding: 5px 12px;
+  border-radius: 50px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  text-transform: uppercase;
+}
+
+/* Conteúdo */
+.secao-carrossel-semanal .promo-content {
+  padding: 34px 30px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.secao-carrossel-semanal .promo-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.secao-carrossel-semanal .day-highlight {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #0072ff;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.secao-carrossel-semanal .rating-box {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #f59e0b;
+}
+
+.secao-carrossel-semanal .rating-count {
+  color: #64748b;
+  font-weight: 500;
+  font-size: 0.8rem;
+}
+
+.secao-carrossel-semanal .promo-title {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1.25;
+  margin-bottom: 12px;
+}
+
+.secao-carrossel-semanal .promo-pequena-descricao {
+  font-size: 0.98rem;
+  color: #64748b;
+  line-height: 1.55;
+  margin-bottom: 22px;
+  font-weight: 500;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.secao-carrossel-semanal .promo-description,
+.secao-carrossel-semanal .promo-features {
+  display: none !important;
+}
+
+.secao-carrossel-semanal .feature-tag {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  color: #475569;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.secao-carrossel-semanal .feature-tag i {
+  color: #10b981;
+}
+
+/* Preço e Timer */
+.secao-carrossel-semanal .pricing-box {
+  background: #f8fafc;
+  border-radius: 16px;
+  padding: 16px 20px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 1px solid #edf2f7;
+}
+
+.secao-carrossel-semanal .price-values {
+  display: flex;
+  flex-direction: column;
+}
+
+.secao-carrossel-semanal .old-price {
+  font-size: 0.85rem;
+  color: #94a3b8;
+  text-decoration: line-through;
+  font-weight: 600;
+}
+
+.secao-carrossel-semanal .current-price {
+  font-size: 1.85rem;
+  font-weight: 900;
+  color: #0f172a;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.secao-carrossel-semanal .installments {
+  font-size: 0.8rem;
+  color: #10b981;
+  font-weight: 700;
+  margin-top: 2px;
+}
+
+.secao-carrossel-semanal .countdown-timer {
+  text-align: right;
+}
+
+.secao-carrossel-semanal .countdown-label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: #64748b;
+  letter-spacing: 0.05em;
+  margin-bottom: 4px;
+}
+
+.secao-carrossel-semanal .countdown-digits {
+  font-family: monospace;
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: #ff0055;
+  background: #ffe4e6;
+  padding: 4px 10px;
+  border-radius: 6px;
+  letter-spacing: 0.05em;
+  display: inline-block;
+}
+
+/* Ações */
+.secao-carrossel-semanal .promo-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.secao-carrossel-semanal .btn-buy {
+  flex: 1;
+  background: linear-gradient(135deg, #0072ff 0%, #00d0ff 100%);
+  color: white !important;
+  border: none;
+  padding: 15px 24px;
+  border-radius: 14px;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-decoration: none !important;
+  box-shadow: 0 8px 20px rgba(0, 114, 255, 0.35);
+  transition: all 0.3s ease;
+}
+
+.secao-carrossel-semanal .btn-buy:hover {
+  background: linear-gradient(135deg, #0056cc 0%, #00aaff 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 25px rgba(0, 114, 255, 0.45);
+}
+
+.secao-carrossel-semanal .btn-buy i {
+  font-size: 1.1rem;
+  transition: transform 0.25s ease;
+}
+
+.secao-carrossel-semanal .btn-buy:hover i {
+  transform: translateX(4px);
+}
+
+.secao-carrossel-semanal .btn-cart {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: #0f172a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 1.15rem;
+  transition: all 0.2s ease;
+}
+
+.secao-carrossel-semanal .btn-cart:hover {
+  border-color: #0072ff;
+  color: #0072ff;
+  background: #f0f7ff;
+}
+
+/* Responsividade */
+@media (max-width: 860px) {
+  .secao-carrossel-semanal .promo-card {
+    grid-template-columns: 1fr;
+  }
+  .secao-carrossel-semanal .promo-visual {
+    min-height: 260px;
+    max-height: 320px;
+  }
+  .secao-carrossel-semanal .promo-content {
+    padding: 24px 20px;
+  }
+  .secao-carrossel-semanal .section-title {
+    font-size: 1.6rem;
+  }
+  .secao-carrossel-semanal .promo-title {
+    font-size: 1.35rem;
+  }
+  .secao-carrossel-semanal .current-price {
+    font-size: 1.55rem;
+  }
+}
+
+/* ==========================================================================
+   CONTROLES DO CARROSSEL AUTOMÁTICO ROTATIVO (Auto-Slide, Setas e Dots)
+   ========================================================================== */
+
+.secao-carrossel-semanal .promo-carousel-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+/* Animação suave na troca automática */
+.secao-carrossel-semanal .promo-card.anim-fade {
+  animation: promoFadeIn 0.45s ease-out;
+}
+
+@keyframes promoFadeIn {
+  from {
+    opacity: 0.65;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Setas Laterais de Navegação */
+.secao-carrossel-semanal .promo-nav-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  color: #0f172a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  cursor: pointer;
+  z-index: 10;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+  transition: all 0.25s ease;
+  backdrop-filter: blur(8px);
+}
+
+.secao-carrossel-semanal .promo-nav-arrow:hover {
+  background: #0072ff;
+  color: #ffffff;
+  border-color: #0072ff;
+  transform: translateY(-50%) scale(1.1);
+  box-shadow: 0 10px 24px rgba(0, 114, 255, 0.35);
+}
+
+.secao-carrossel-semanal .promo-nav-arrow.prev {
+  left: -20px;
+}
+
+.secao-carrossel-semanal .promo-nav-arrow.next {
+  right: -20px;
+}
+
+@media (max-width: 900px) {
+  .secao-carrossel-semanal .promo-nav-arrow.prev {
+    left: 8px;
+  }
+  .secao-carrossel-semanal .promo-nav-arrow.next {
+    right: 8px;
+  }
+}
+
+/* Barra de Dots / Indicadores de Promoções */
+.secao-carrossel-semanal .promo-dots-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.secao-carrossel-semanal .promo-dot-indicator {
+  width: 10px;
+  height: 10px;
+  border-radius: 50px;
+  background: #cbd5e1;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  padding: 0;
+}
+
+.secao-carrossel-semanal .promo-dot-indicator.active {
+  width: 32px;
+  background: linear-gradient(135deg, #0072ff, #00d0ff);
+  box-shadow: 0 2px 8px rgba(0, 114, 255, 0.4);
+}
+
+/* Badge de Frete Grátis na Imagem */
+.secao-carrossel-semanal .badge-frete-pill {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  z-index: 2;
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: white;
+  padding: 6px 14px;
+  border-radius: 50px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Contador de promoções do dia */
+.secao-carrossel-semanal .promo-order-tag {
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+

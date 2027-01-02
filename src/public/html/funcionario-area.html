@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <script src="./js/device-mode.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>MIX-PROMOCAO - Área de Funcionários</title>
+  <link rel="stylesheet" href="/css/style-index.css" />
+  <link rel="stylesheet" href="/css/menu.css" />
+  <link rel="stylesheet" href="/css/logo.css" />
+  <link rel="stylesheet" href="/css/statusLogin.css" />
+  <link rel="stylesheet" href="/css/btn-topo.css" />
+  <link rel="stylesheet" href="/css/footer.css" />
+  <link rel="stylesheet" href="/css/admin-area.css" />
+  <link rel="stylesheet" href="/css/notificacao-pedidos.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="/css/responsive.css" />
+  <link rel="stylesheet" href="/css/chatbot-widget.css" />
+  <link rel="stylesheet" href="./css/responsive-universal.css" />
+  <link rel="stylesheet" href="./css/tema-mobile.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="logo">
+      <span class="logo-icon" aria-hidden="true">
+        <svg width="40" height="28" viewBox="0 0 64 44" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ícone carrinho">
+          <defs>
+            <linearGradient id="g1" x1="0" x2="1">
+              <stop offset="0%" stop-color="#00d0ff"/>
+              <stop offset="50%" stop-color="#00f0c6"/>
+              <stop offset="100%" stop-color="#6fe6c4"/>
+            </linearGradient>
+          </defs>
+          <path d="M6 6h6l6 22h34l8-16H20" stroke="url(#g1)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+          <circle cx="24" cy="36" r="3.6" fill="#00c6ff" />
+          <circle cx="46" cy="36" r="3.6" fill="#00c6ff" />
+        </svg>
+      </span>
+      <span class="logo-text">
+        <span class="mix">MIX</span><span class="promocao">PROMOCAO</span>
+      </span>
+    </div>
+
+    <nav class="menu" aria-label="Menu principal">
+      <ul>
+        <li><a href="index.html"><i class="fa-solid fa-house menu-link-icon" aria-hidden="true"></i><span>Inicio</span></a></li>
+        <li><a href="loja.html"><i class="fa-solid fa-store menu-link-icon" aria-hidden="true"></i><span>Nossa Loja</span></a></li>
+        <li><a href="QuemSomos.html"><i class="fa-solid fa-circle-info menu-link-icon" aria-hidden="true"></i><span>Sobre</span></a></li>
+        <li><a href="termos-de-servico.html"><i class="fa-solid fa-right-left menu-link-icon" aria-hidden="true"></i><span>Trocas e Devolucoes</span></a></li>
+        <li><a href="ajuda.html"><i class="fa-solid fa-circle-question menu-link-icon" aria-hidden="true"></i><span>Ajuda</span></a></li>
+      </ul>
+    </nav>
+
+    <!-- Botão Sair no canto direito -->
+    <button id="btnExitHeader" class="btn-header-exit" type="button" title="Sair do modo funcionário" aria-label="Sair">
+      <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
+      <span>Sair</span>
+    </button>
+  </header>
+
+  <main class="admin-area-main">
+    <section class="admin-area-hero">
+      <div class="admin-hero-top">
+        <div class="admin-area-eyebrow">
+          <span class="pulse-dot"></span>
+          <i class="fa-solid fa-headset" aria-hidden="true"></i>
+          <span>Painel do Funcionário</span>
+        </div>
+        <div class="admin-hero-date">
+          <i class="fa-regular fa-clock" aria-hidden="true"></i>
+          <span id="funcionarioCurrentDateTime">Carregando data e horário...</span>
+        </div>
+      </div>
+
+      <div class="admin-area-hero-layout">
+        <div class="admin-area-hero-copy">
+          <h1>Área do Funcionário <span class="hero-name-highlight">MIX-PROMOÇÃO</span></h1>
+          <p>Acesse rapidamente a Central de Atendimento para responder conversas e solicitações dos clientes em tempo real.</p>
+        </div>
+
+        <div class="admin-area-hero-profile" id="funcionarioHeroProfile">
+          <label class="admin-area-hero-photo-control" for="funcionarioFotoInput" title="Clique para alterar sua foto">
+            <img id="funcionarioHeroFoto" class="admin-area-hero-photo is-hidden" src="" alt="Foto do funcionário" style="display:none;" />
+            <span id="funcionarioPhotoFallbackIcon" class="admin-area-hero-photo-icon" aria-hidden="true" style="display:flex;">
+              <i class="fa-solid fa-user"></i>
+            </span>
+            <span class="admin-area-hero-photo-camera" aria-hidden="true" title="Alterar foto">
+              <i class="fa-solid fa-camera"></i>
+            </span>
+          </label>
+          <div class="admin-area-hero-meta">
+            <span class="admin-area-hero-role">Funcionário Conectado</span>
+            <strong id="funcionarioHeroNome">Funcionário</strong>
+            <label class="admin-area-hero-upload-btn" for="funcionarioFotoInput">
+              <i class="fa-solid fa-camera" aria-hidden="true"></i>
+              <span>Alterar Foto</span>
+            </label>
+            <input id="funcionarioFotoInput" class="admin-area-hero-file" type="file" accept="image/*" />
+            <span id="funcionarioFotoStatus" class="admin-area-hero-photo-status" role="status"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Grid de Cards Executivos do Funcionário: APENAS Central de Atendimento -->
+    <section class="admin-area-grid" id="adminCardsGrid">
+      <article class="admin-card card-theme-teal" data-category="atendimento">
+        <div class="admin-card-header">
+          <div class="admin-card-icon"><i class="fa-solid fa-headset" aria-hidden="true"></i></div>
+          <span class="card-category-badge">Atendimento ao Cliente</span>
+        </div>
+        <h2>Central de Atendimento</h2>
+        <p>Acesse o painel unificado de atendimento para interagir diretamente e responder aos clientes da loja em tempo real.</p>
+        <a class="admin-card-link" href="admin-chat-center.html">
+          <span>Abrir Atendimento</span>
+          <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+        </a>
+      </article>
+    </section>
+
+    <section class="admin-area-notes">
+      <h2>Atalhos Úteis</h2>
+      <ul>
+        <li>Acesse a Central de Atendimento para responder conversas e solicitações dos clientes em tempo real.</li>
+        <li>Se você sair da conta, a página volta a exigir login.</li>
+      </ul>
+    </section>
+    <!-- Banner de Segurança e Informações do Sistema -->
+    <section class="admin-area-security-banner">
+      <div class="security-banner-icon">
+        <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+      </div>
+      <div class="security-banner-content">
+        <h3>Ambiente Operacional Seguro & Monitorado</h3>
+        <p>Você está conectado como <strong id="funcionarioSecurityCargo">Funcionário Operacional</strong>. Todas as ações e atendimentos aos clientes ficam registrados com segurança no sistema.</p>
+        <div class="security-tags">
+          <span class="sec-tag"><i class="fa-solid fa-lock"></i> Sessão Protegida</span>
+          <span class="sec-tag"><i class="fa-solid fa-database"></i> Banco MySQL Conectado</span>
+          <span class="sec-tag"><i class="fa-solid fa-bolt"></i> API Node.js Ativa</span>
+          <span class="sec-tag"><i class="fa-solid fa-headset"></i> Atendimento em Tempo Real</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-top-bar"></div>
+    <div class="footer-main">
+      <div class="footer-brand">
+        <div class="footer-logo">
+          <span class="footer-logo-icon">??</span>
+          <span class="footer-logo-text"><span class="mix">MIX</span><span class="promo">PROMOCAO</span></span>
+        </div>
+        <p class="footer-desc">Oferecemos os melhores produtos com qualidade e preco justo. Promocoes exclusivas e ofertas imperdiveis todos os dias.</p>
+        <div class="footer-social">
+          <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+          <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+          <a href="#" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+          <a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+        </div>
+      </div>
+      <div class="footer-links">
+        <h4>Navegacao</h4>
+        <ul>
+          <li><a href="index.html"><i class="fa-solid fa-chevron-right"></i> Inicio</a></li>
+          <li><a href="loja.html"><i class="fa-solid fa-chevron-right"></i> Nossa Loja</a></li>
+          <li><a href="QuemSomos.html"><i class="fa-solid fa-chevron-right"></i> Sobre Nos</a></li>
+        </ul>
+      </div>
+      <div class="footer-links suporte">
+        <h4>Suporte</h4>
+        <ul>
+          <li><a href="termos-de-servico.html"><i class="fa-solid fa-chevron-right"></i> Termos de Serviço</a></li>
+          <li><a href="carrinho.html"><i class="fa-solid fa-chevron-right"></i> Meu Carrinho</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-bottom-inner">
+        <p>&copy; 2026 MIX-PROMOCAO. Todos os direitos reservados.</p>
+        <div class="footer-pagamentos">
+          <span>Pagamentos:</span>
+          <i class="fab fa-cc-visa"></i>
+          <i class="fab fa-cc-mastercard"></i>
+          <i class="fab fa-pix"></i>
+          <i class="fa-solid fa-barcode"></i>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/statusLogin.js"></script>
+  <script src="/js/logo.js"></script>
+  <script src="/js/btn-topo.js"></script>
+  <script src="/js/bloquear-copia.js"></script>
+  <script src="/js/funcionario-area.js"></script>
+  <script src="/js/admin-cards.js"></script>
+  <script src="/js/notificacao-pedidos.js"></script>
+  <script src="/js/responsive-nav.js"></script>
+  <script src="/js/chatbot-widget.js"></script>
+</body>
+</html>

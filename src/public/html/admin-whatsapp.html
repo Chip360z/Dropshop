@@ -1,0 +1,902 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <script src="./js/device-mode.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>WhatsApp Promocional & Automação com IA - MIX-PROMOÇÃO</title>
+
+  <link rel="stylesheet" href="./css/style-index.css" />
+  <link rel="stylesheet" href="./css/menu.css" />
+  <link rel="stylesheet" href="./css/logo.css" />
+  <link rel="stylesheet" href="./css/statusLogin.css" />
+  <link rel="stylesheet" href="./css/minhaConta.css" />
+  <link rel="stylesheet" href="./css/btn-topo.css" />
+  <link rel="stylesheet" href="./css/footer.css" />
+  <link rel="stylesheet" href="./css/admin-whatsapp.css" />
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="./css/responsive.css" />
+  <link rel="stylesheet" href="./css/responsive-universal.css" />
+  <link rel="stylesheet" href="./css/tema-mobile.css" />
+</head>
+<body class="wpp-admin-body">
+  <!-- Cabeçalho Principal -->
+  <header class="site-header">
+    <div class="logo">
+      <span class="logo-icon" aria-hidden="true">
+        <svg width="40" height="28" viewBox="0 0 64 44" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ícone carrinho">
+          <defs>
+            <linearGradient id="g1" x1="0" x2="1">
+              <stop offset="0%" stop-color="#00d0ff"/>
+              <stop offset="50%" stop-color="#00f0c6"/>
+              <stop offset="100%" stop-color="#6fe6c4"/>
+            </linearGradient>
+          </defs>
+          <path d="M6 8h8l7 22h26l6-16H20" stroke="url(#g1)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="25" cy="38" r="4" fill="#00e5ff"/>
+          <circle cx="45" cy="38" r="4" fill="#6fe6c4"/>
+        </svg>
+      </span>
+      <span class="logo-text">
+        <span class="mix">MIX</span><span class="promocao">PROMOÇÃO</span>
+      </span>
+    </div>
+
+    <nav class="menu" aria-label="Menu principal">
+      <ul>
+        <li><a href="./admin-area.html"><i class="fa-solid fa-gauge-high menu-link-icon" aria-hidden="true"></i><span>Painel Admin</span></a></li>
+        <li><a href="./admin-chat-center.html"><i class="fa-solid fa-headset menu-link-icon" aria-hidden="true"></i><span>Central Chat</span></a></li>
+        <li><a href="./admin-reclamacoes.html"><i class="fa-solid fa-clipboard-list menu-link-icon" aria-hidden="true"></i><span>Reclamações & SAC</span></a></li>
+        <li><a href="./loja.html"><i class="fa-solid fa-store menu-link-icon" aria-hidden="true"></i><span>Nossa Loja</span></a></li>
+      </ul>
+    </nav>
+
+    <!-- Controles do Topo (Data/Hora ao Vivo, Botão Painel e Logout) -->
+    <div class="header-right-controls">
+      <div class="header-clock-badge">
+        <i class="fa-regular fa-clock" aria-hidden="true"></i>
+        <span id="wppLiveClock">Carregando horário...</span>
+      </div>
+      <a href="./admin-area.html" class="btn-header-back" title="Voltar ao Painel Geral">
+        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+        <span>Painel</span>
+      </a>
+      <button id="btnExitHeader" class="btn-header-exit" type="button" title="Sair da Conta">
+        <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
+        <span>Sair</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="wpp-main-container">
+    <!-- Hero Executivo com Métricas Rápidas -->
+    <section class="wpp-executive-hero">
+      <div class="wpp-hero-topline">
+        <div class="wpp-hero-eyebrow">
+          <span class="pulse-dot-green"></span>
+          <i class="fab fa-whatsapp" aria-hidden="true"></i>
+          <span>Marketing Inteligente & Automação com IA • WhatsApp Suite</span>
+        </div>
+        <div class="wpp-hero-status-pill">
+          <i class="fa-solid fa-bolt" aria-hidden="true"></i>
+          <span>Motor de IA v2.5 Online</span>
+        </div>
+      </div>
+
+      <div class="wpp-hero-content">
+        <h1>WhatsApp Promocional & <span class="highlight-green">Automação de Ofertas IA</span></h1>
+        <p>Dispare ofertas inteligentes de <strong>2 produtos combinados</strong> da MixPromoção com inteligência artificial, visualize em tempo real no <strong>mockup realista de celular</strong> e sincronize <strong>automaticamente clientes cadastrados no Grupo VIP de WhatsApp</strong>.</p>
+      </div>
+
+      <!-- Barra de KPIs Executivos -->
+      <div class="wpp-hero-kpis">
+        <div class="wpp-kpi-card">
+          <div class="kpi-icon-wrap kpi-icon-emerald">
+            <i class="fa-solid fa-users" aria-hidden="true"></i>
+          </div>
+          <div class="kpi-data">
+            <span class="kpi-number" id="kpiTotalClientesBanco">0</span>
+            <span class="kpi-title">Clientes no Banco MySQL</span>
+          </div>
+        </div>
+
+        <div class="wpp-kpi-card">
+          <div class="kpi-icon-wrap kpi-icon-whatsapp">
+            <i class="fab fa-whatsapp" aria-hidden="true"></i>
+          </div>
+          <div class="kpi-data">
+            <span class="kpi-number" id="kpiClientesComWhats">0</span>
+            <span class="kpi-title">Clientes com WhatsApp</span>
+          </div>
+        </div>
+
+        <div class="wpp-kpi-card">
+          <div class="kpi-icon-wrap kpi-icon-cyan">
+            <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
+          </div>
+          <div class="kpi-data">
+            <span class="kpi-number" id="kpiModoIaStatus">Ativo</span>
+            <span class="kpi-title">Automação de 2 Produtos</span>
+          </div>
+        </div>
+
+        <div class="wpp-kpi-card">
+          <div class="kpi-icon-wrap kpi-icon-amber">
+            <i class="fa-solid fa-crown" aria-hidden="true"></i>
+          </div>
+          <div class="kpi-data">
+            <span class="kpi-number" id="kpiClientesNoGrupo">0</span>
+            <span class="kpi-title">Membros no Grupo VIP</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Barra de Abas de Navegação Principal -->
+    <nav class="wpp-tabs-bar" role="tablist" aria-label="Abas da Central de WhatsApp">
+      <button class="wpp-tab-btn active" data-tab="tab-automacao" role="tab" aria-selected="true">
+        <i class="fa-solid fa-wand-magic-sparkles"></i>
+        <span>1. Automação IA (2 Produtos)</span>
+        <span class="tab-indicator-dot"></span>
+      </button>
+
+      <button class="wpp-tab-btn" data-tab="tab-mockup" role="tab" aria-selected="false">
+        <i class="fa-solid fa-mobile-screen-button"></i>
+        <span>2. Mockup Celular (WhatsApp)</span>
+      </button>
+
+      <button class="wpp-tab-btn" data-tab="tab-grupovip" role="tab" aria-selected="false">
+        <i class="fa-solid fa-users-gear"></i>
+        <span>3. Grupo VIP & Clientes Cadastrados</span>
+        <span class="tab-counter-badge" id="tabBadgeClientes">0</span>
+      </button>
+
+      <button class="wpp-tab-btn" data-tab="tab-manual" role="tab" aria-selected="false">
+        <i class="fa-solid fa-paper-plane"></i>
+        <span>4. Disparo Manual & Histórico</span>
+      </button>
+    </nav>
+
+    <!-- =====================================================================
+         ABA 1: AUTOMAÇÃO IA DE OFERTAS DE 2 PRODUTOS DA LOJA MIX-PROMOÇÃO
+         ===================================================================== -->
+    <section id="tab-automacao" class="wpp-tab-content active" role="tabpanel">
+      <!-- Painel Superior: Status e Configuração do Modo IA -->
+      <div class="wpp-glass-card wpp-ia-control-card">
+        <div class="card-header-flex">
+          <div class="header-title-group">
+            <div class="header-icon-box glow-green">
+              <i class="fa-solid fa-robot"></i>
+            </div>
+            <div>
+              <h2>Modo Automação IA: Ofertas Duplas da MixPromoção</h2>
+              <p>A inteligência artificial analisa o catálogo da loja, seleciona estrategicamente 2 produtos e monta copies de alta conversão para o WhatsApp.</p>
+            </div>
+          </div>
+          <div class="ia-toggle-master">
+            <label class="switch-glow">
+              <input type="checkbox" id="toggleModoIaAutomatico" checked>
+              <span class="slider-glow"></span>
+            </label>
+            <div class="toggle-labels">
+              <strong id="labelModoIaStatus">Modo Automático: ATIVADO</strong>
+              <span id="sublabelModoIaStatus">Disparos programados ativos</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="ia-controls-grid">
+          <!-- Frequência de Disparos -->
+          <div class="control-box">
+            <label for="selectFrequenciaIa"><i class="fa-solid fa-clock"></i> Frequência dos Disparos Automáticos</label>
+            <select id="selectFrequenciaIa" class="wpp-select-dark">
+              <option value="diario_duplo" selected>☀️ Duplo Diário (10:00 e 18:00 - Recomendado)</option>
+              <option value="a_cada_2h">⚡ A cada 2 Horas (Modo Agressivo)</option>
+              <option value="a_cada_4h">⏱️ A cada 4 Horas (Horário Comercial)</option>
+              <option value="a_cada_6h">🕒 A cada 6 Horas</option>
+              <option value="flash_noturno">🌙 Flash Sale Noturno (20:00)</option>
+            </select>
+          </div>
+
+          <!-- Modo de Seleção dos 2 Produtos -->
+          <div class="control-box">
+            <label><i class="fa-solid fa-layer-group"></i> Modo de Escolha dos 2 Produtos</label>
+            <div class="radio-pill-group">
+              <label class="radio-pill active">
+                <input type="radio" name="modoEscolhaProdutos" value="ia_auto" checked>
+                <span><i class="fa-solid fa-wand-sparkles"></i> IA Escolhe 2 Produtos (Melhores Descontos)</span>
+              </label>
+              <label class="radio-pill">
+                <input type="radio" name="modoEscolhaProdutos" value="manual">
+                <span><i class="fa-solid fa-hand-pointer"></i> Escolha Manual no Catálogo</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Tom da Mensagem com IA -->
+          <div class="control-box">
+            <label><i class="fa-solid fa-palette"></i> Tom Persuasivo da Copy</label>
+            <div class="btn-chips-group" id="groupTomIa">
+              <button type="button" class="btn-chip active" data-tom="urgente"><i class="fa-solid fa-fire"></i> Urgente & Escassez</button>
+              <button type="button" class="btn-chip" data-tom="elegante"><i class="fa-solid fa-gem"></i> Exclusivo VIP</button>
+              <button type="button" class="btn-chip" data-tom="divertido"><i class="fa-solid fa-face-laugh-beam"></i> Divertido & Descontraído</button>
+              <button type="button" class="btn-chip" data-tom="flash"><i class="fa-solid fa-bolt"></i> Queima Relâmpago</button>
+            </div>
+          </div>
+
+          <!-- Estratégia de Venda do Combo -->
+          <div class="control-box">
+            <label><i class="fa-solid fa-tags"></i> Tipo de Estratégia da Oferta</label>
+            <div class="btn-chips-group" id="groupEstrategiaIa">
+              <button type="button" class="btn-chip active" data-estrategia="desconto"><i class="fa-solid fa-percent"></i> Desconto no Combo</button>
+              <button type="button" class="btn-chip" data-estrategia="frete"><i class="fa-solid fa-truck-fast"></i> Frete Grátis Duplo</button>
+              <button type="button" class="btn-chip" data-estrategia="leve2"><i class="fa-solid fa-gift"></i> Compre 1 Leve 2</button>
+              <button type="button" class="btn-chip" data-estrategia="cupom"><i class="fa-solid fa-ticket"></i> Cupom Exclusivo</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Seção: Até 5 Produtos com Desconto ou Frete Grátis da Loja MixPromoção -->
+      <div class="wpp-promo-products-section">
+        <div class="section-headline-flex">
+          <div class="section-headline-text">
+            <div class="headline-badge"><i class="fa-solid fa-tags"></i> OFERTAS COM DESCONTO OU FRETE GRÁTIS</div>
+            <h3>Até 5 Produtos Selecionados da Loja MixPromoção</h3>
+            <p>Envie cada produto individualmente com copy própria da IA, ou dispare todos os 5 sequencialmente (um de cada vez com intervalo):</p>
+          </div>
+          <div class="section-headline-actions">
+            <button type="button" class="btn-headline-action" id="btnSortearCincoProdutos" title="Recarregar ou sortear 5 ofertas da loja">
+              <i class="fa-solid fa-arrows-rotate"></i> Recarregar Produtos
+            </button>
+            <button type="button" class="btn-headline-action highlight-green" id="btnDispararCincoSequencial" title="Disparar cada um dos 5 produtos sequencialmente (um de cada vez com intervalo)">
+              <i class="fa-solid fa-paper-plane"></i> Enviar Todos os 5 (Um de Cada Vez)
+            </button>
+          </div>
+        </div>
+
+        <!-- Barra de Progresso do Envio Sequencial (Oculta por padrão) -->
+        <div class="sequential-progress-card" id="cardProgressoSequencial" style="display:none;">
+          <div class="progress-status-row">
+            <span id="txtProgressoSequencial"><i class="fa-solid fa-spinner fa-spin"></i> Disparando produto 1 de 5...</span>
+            <span id="txtProgressoPorcentagem" class="progress-percent">0%</span>
+          </div>
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="barProgressoFill" style="width:0%;"></div>
+          </div>
+        </div>
+
+        <!-- Grade de Até 5 Produtos Promocionais da Loja -->
+        <div class="five-products-grid" id="gridCincoProdutos">
+          <!-- Inserido dinamicamente via JS com os até 5 produtos reais da loja -->
+        </div>
+
+        <!-- Mensagem de Copywriting Gerada pela IA para o Produto Ativo -->
+        <div class="wpp-glass-card ia-generated-message-card">
+          <div class="message-card-top">
+            <div class="msg-title-wrap">
+              <i class="fa-solid fa-sparkles"></i>
+              <h4>Copy da IA para o Produto: <span id="labelNomeProdutoAtivo" style="color:var(--wpp-cyan); font-weight:800;">Carregando...</span></h4>
+            </div>
+            <div class="msg-actions">
+              <button type="button" class="btn-ia-action secondary" id="btnGerarNovaOfertaIa">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Gerar Outra Copy
+              </button>
+              <button type="button" class="btn-ia-action primary" id="btnIrParaMockup">
+                <i class="fa-solid fa-mobile-screen"></i> Ver no Celular
+              </button>
+              <button type="button" class="btn-ia-action highlight-test" id="btnDispararIaTeste" title="Disparar mensagem como teste para o grupo">
+                <i class="fa-solid fa-flask-vial"></i> Testar no Grupo
+              </button>
+              <button type="button" class="btn-ia-action success" id="btnDispararIaDireto">
+                <i class="fab fa-whatsapp"></i> Disparar Este Produto
+              </button>
+            </div>
+          </div>
+
+          <div class="ia-message-preview-box">
+            <textarea id="textoOfertaIa" rows="8" class="wpp-textarea-dark" placeholder="Aguardando geração da mensagem pela IA..."></textarea>
+            <div class="textarea-footer-info">
+              <span><i class="fa-solid fa-info-circle"></i> Mensagem individual para envio unitário deste produto. Sincronizada ao vivo com o mockup.</span>
+              <span id="charCountIa">0 caracteres</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         ABA 2: PRÉ-VISUALIZAÇÃO NO CELULAR (MOCKUP REALISTA DO WHATSAPP)
+         ===================================================================== -->
+    <section id="tab-mockup" class="wpp-tab-content" role="tabpanel">
+      <div class="mockup-page-layout">
+        <!-- Coluna Esquerda: Mockup Fiel do Smartphone -->
+        <div class="mockup-phone-column">
+          <!-- Navegador de Produtos no Mockup Celular -->
+          <div class="mockup-product-navigator">
+            <button type="button" class="btn-nav-mockup-prod" id="btnMockupPrevProd" title="Produto Anterior">
+              <i class="fa-solid fa-chevron-left"></i>
+            </button>
+            <div class="nav-mockup-indicator">
+              <span class="indicator-tag">PRODUTO NO CELULAR</span>
+              <strong id="mockupActiveProdTitle">Produto 1 de 5</strong>
+            </div>
+            <button type="button" class="btn-nav-mockup-prod" id="btnMockupNextProd" title="Próximo Produto">
+              <i class="fa-solid fa-chevron-right"></i>
+            </button>
+          </div>
+
+          <div class="phone-frame">
+            <!-- Notch / Ilha Dinâmica -->
+            <div class="phone-notch">
+              <div class="phone-speaker"></div>
+              <div class="phone-camera-dot"></div>
+            </div>
+
+            <!-- Barra Superior do Celular -->
+            <div class="phone-status-bar">
+              <span class="phone-time" id="phoneClock">09:41</span>
+              <div class="phone-status-icons">
+                <i class="fa-solid fa-signal"></i>
+                <i class="fa-solid fa-wifi"></i>
+                <i class="fa-solid fa-battery-full"></i>
+              </div>
+            </div>
+
+            <!-- Cabeçalho do Aplicativo WhatsApp -->
+            <div class="whatsapp-app-header">
+              <button type="button" class="wpp-btn-back" title="Voltar">
+                <i class="fa-solid fa-arrow-left"></i>
+              </button>
+              <div class="wpp-chat-avatar-wrap">
+                <img src="./img/logo.png" onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'40\' height=\'40\' viewBox=\'0 0 40 40\'%3E%3Crect width=\'40\' height=\'40\' rx=\'20\' fill=\'%23075e54\'/%3E%3Ctext x=\'50%25\' y=\'55%25\' dominant-baseline=\'middle\' text-anchor=\'middle\' fill=\'%23ffffff\' font-weight=\'bold\' font-size=\'14\'%3EMIX%3C/text%3E%3C/svg%3E';" alt="Avatar MixPromoção" class="wpp-chat-avatar" />
+              </div>
+              <div class="wpp-chat-contact-info">
+                <div class="contact-name-row">
+                  <strong class="contact-name">MIX-PROMOÇÃO</strong>
+                  <span class="verified-badge-wpp" title="Conta Comercial Verificada">
+                    <i class="fa-solid fa-circle-check"></i>
+                  </span>
+                </div>
+                <span class="contact-status" id="mockupStatusOnline">online</span>
+              </div>
+              <div class="wpp-header-actions">
+                <i class="fa-solid fa-video"></i>
+                <i class="fa-solid fa-phone"></i>
+                <i class="fa-solid fa-ellipsis-vertical"></i>
+              </div>
+            </div>
+
+            <!-- Tela de Mensagens do Chat com Doodles do WhatsApp -->
+            <div class="whatsapp-chat-screen" id="wppChatScreen">
+              <!-- Pill de Data Central -->
+              <div class="wpp-date-pill">
+                <span>HOJE</span>
+              </div>
+
+              <!-- Aviso de Criptografia -->
+              <div class="wpp-encryption-notice">
+                <i class="fa-solid fa-lock"></i>
+                <span>As mensagens são protegidas com a criptografia de ponta a ponta oficial da MIX-PROMOÇÃO.</span>
+              </div>
+
+              <!-- Balão de Mensagem da Loja -->
+              <div class="wpp-message-bubble incoming" id="wppMessageBubble">
+                <!-- Imagem do Produto no WhatsApp -->
+                <div class="wpp-bubble-media" id="mockupBubbleMedia">
+                  <div class="bubble-single-photo">
+                    <img id="mockupImgProduto" src="" alt="Produto em Destaque" />
+                    <span class="bubble-promo-badge badge-discount" id="mockupBadgeDesconto">-50% OFF</span>
+                    <span class="bubble-promo-badge badge-shipping" id="mockupBadgeFrete" style="display:none;"><i class="fa-solid fa-truck-fast"></i> Frete Grátis</span>
+                  </div>
+                </div>
+
+                <!-- Corpo do Texto Formatado do WhatsApp -->
+                <div class="wpp-bubble-text" id="mockupBubbleText">
+                  <!-- Inserido dinamicamente via JS com formatação real -->
+                </div>
+
+                <!-- Botões de Ação Interativos no WhatsApp -->
+                <div class="wpp-bubble-buttons">
+                  <a id="mockupBtnComprar" href="./loja.html" target="_blank" class="wpp-quick-reply-btn">
+                    <i class="fa-solid fa-bag-shopping"></i> Comprar na Loja
+                  </a>
+                  <a id="mockupBtnGrupo" href="#" target="_blank" class="wpp-quick-reply-btn btn-highlight-green">
+                    <i class="fab fa-whatsapp"></i> Entrar no Grupo VIP
+                  </a>
+                </div>
+
+                <!-- Metadados do Balão (Horário e Tiques Azuis) -->
+                <div class="wpp-bubble-footer">
+                  <span class="wpp-msg-time" id="mockupMsgTime">10:00</span>
+                  <span class="wpp-ticks-blue" title="Lida">
+                    <i class="fa-solid fa-check-double"></i>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Rodapé / Barra de Digitação Fictícia do WhatsApp -->
+            <div class="whatsapp-input-bar">
+              <i class="fa-regular fa-face-smile"></i>
+              <div class="fake-input">Mensagem</div>
+              <i class="fa-solid fa-paperclip"></i>
+              <i class="fa-solid fa-camera"></i>
+              <div class="fake-mic"><i class="fa-solid fa-microphone"></i></div>
+            </div>
+
+            <!-- Barra inferior home do celular -->
+            <div class="phone-home-indicator"></div>
+          </div>
+        </div>
+
+        <!-- Coluna Direita: Editor Interativo e Controles de Disparo -->
+        <div class="mockup-controls-column">
+          <div class="wpp-glass-card">
+            <div class="card-header-flex">
+              <div class="header-title-group">
+                <div class="header-icon-box glow-cyan">
+                  <i class="fa-solid fa-sliders"></i>
+                </div>
+                <div>
+                  <h3>Ajustes do Mockup & Disparo Imediato</h3>
+                  <p>Edite o texto abaixo para atualizar instantaneamente o celular à esquerda.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="mockup-editor-area">
+              <label for="editorTextoMockup"><i class="fa-solid fa-pen-to-square"></i> Texto da Mensagem (Atualização ao Vivo):</label>
+              <textarea id="editorTextoMockup" rows="12" class="wpp-textarea-dark" placeholder="Escreva a mensagem aqui..."></textarea>
+              
+              <!-- Atalhos rápidos de tags e formatação -->
+              <div class="formatting-tags-bar">
+                <span>Inserir Tags:</span>
+                <button type="button" class="tag-insert-btn" data-tag="{nome_cliente}">👤 Nome Cliente</button>
+                <button type="button" class="tag-insert-btn" data-tag="{produto_1}">📦 Produto 1</button>
+                <button type="button" class="tag-insert-btn" data-tag="{produto_2}">📦 Produto 2</button>
+                <button type="button" class="tag-insert-btn" data-tag="{preco_combo}">💰 Preço Combo</button>
+                <button type="button" class="tag-insert-btn" data-tag="{link_loja}">🔗 Link Loja</button>
+                <button type="button" class="tag-insert-btn" data-tag="{link_grupo}">📢 Link Grupo VIP</button>
+              </div>
+
+              <!-- Destino do Disparo -->
+              <div class="dispatch-target-box">
+                <label><i class="fa-solid fa-bullseye"></i> Selecionar Destino do Envio:</label>
+                <div class="target-radio-grid">
+                  <label class="target-radio-card active">
+                    <input type="radio" name="destinoDisparo" value="grupo_vip" checked>
+                    <div class="target-card-inner">
+                      <i class="fa-solid fa-crown"></i>
+                      <strong>Grupo VIP de Ofertas</strong>
+                      <span>Disparar para todos os membros do grupo</span>
+                    </div>
+                  </label>
+
+                  <label class="target-radio-card">
+                    <input type="radio" name="destinoDisparo" value="todos_clientes">
+                    <div class="target-card-inner">
+                      <i class="fa-solid fa-users"></i>
+                      <strong>Todos os Clientes do Banco</strong>
+                      <span>Envio individual para cada cliente com WhatsApp</span>
+                    </div>
+                  </label>
+
+                  <label class="target-radio-card">
+                    <input type="radio" name="destinoDisparo" value="manual_web">
+                    <div class="target-card-inner">
+                      <i class="fab fa-whatsapp"></i>
+                      <strong>Abrir no WhatsApp Web</strong>
+                      <span>Enviar pelo seu WhatsApp pessoal ou empresarial</span>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Seletor de Formato de Envio no WhatsApp (1 Único Balão) -->
+              <div class="control-box-transparent" style="margin-bottom: 14px;">
+                <label style="font-size: 0.85rem; font-weight: 700; color: var(--wpp-cyan); display: flex; align-items: center; gap: 6px; margin-bottom: 8px;">
+                  <i class="fa-solid fa-layer-group"></i> Formato de Envio no WhatsApp (1 Único Balão):
+                </label>
+                <div class="modo-envio-pills-row" id="groupModoEnvioWpp">
+                  <button type="button" class="btn-modo-pill active" data-modo="card_preview" id="pillModoCardPreview" title="Envia com o Cartão com Foto e Título no topo e o texto logo abaixo em 1 único balão (Estilo Ofertas Gamer)">
+                    <i class="fa-solid fa-id-card"></i> 🌟 1 Balão: Card Preview (Estilo Ofertas Gamer)
+                  </button>
+                  <button type="button" class="btn-modo-pill" data-modo="foto_legenda" id="pillModoFotoLegenda" title="Envia com a Foto grande em destaque no topo e o texto dentro da legenda da imagem em 1 único balão">
+                    <i class="fa-solid fa-image"></i> 📸 1 Balão: Foto + Legenda
+                  </button>
+                  <button type="button" class="btn-modo-pill" data-modo="texto_direto" id="pillModoTextoDireto" title="Abre o WhatsApp Web com o texto pré-preenchido no campo de mensagem">
+                    <i class="fab fa-whatsapp"></i> 💬 Texto Pré-preenchido
+                  </button>
+                </div>
+              </div>
+
+              <!-- Botões de Ação do Mockup -->
+              <div class="mockup-action-buttons">
+                <button type="button" class="btn-wpp-primary btn-teste-grupo" id="btnDispararTesteGrupo" title="Disparar teste para o grupo oficial com foto e legenda (1 único balão idêntico à prévia)">
+                  <i class="fa-solid fa-flask-vial"></i> 🧪 Disparar Teste para o Grupo (Foto + Texto)
+                </button>
+                <button type="button" class="btn-wpp-primary" id="btnDispararDoMockup">
+                  <i class="fab fa-whatsapp"></i> Disparar Este Produto
+                </button>
+                <button type="button" class="btn-wpp-primary" id="btnDispararMockupSequencial" style="background:linear-gradient(135deg, #10b981 0%, #059669 100%); border-color:#34d399;">
+                  <i class="fa-solid fa-paper-plane"></i> Enviar Todos os 5 (Um de Cada Vez)
+                </button>
+                <button type="button" class="btn-wpp-secondary" id="btnCopiarTextoMockup">
+                  <i class="fa-solid fa-copy"></i> Copiar Mensagem Formatada
+                </button>
+              </div>
+
+              <div id="statusDisparoMockup" class="status-message-box" style="display:none;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         ABA 3: GRUPO VIP & ADIÇÃO AUTOMÁTICA DE CLIENTES DO BANCO DE DADOS
+         ===================================================================== -->
+    <section id="tab-grupovip" class="wpp-tab-content" role="tabpanel">
+      <!-- Card Superior: Configurações do Grupo VIP e Auto-Adição no Cadastro -->
+      <div class="wpp-glass-card wpp-group-config-card">
+        <div class="card-header-flex">
+          <div class="header-title-group">
+            <div class="header-icon-box glow-amber">
+              <i class="fa-solid fa-users-rays"></i>
+            </div>
+            <div>
+              <h2>Integração & Adição Automática ao Grupo VIP</h2>
+              <p>Configure o Grupo de Ofertas da MixPromoção e ative a entrada automática de cada cliente que se cadastrar no banco de dados.</p>
+            </div>
+          </div>
+          <div class="group-save-action">
+            <button type="button" class="btn-save-group" id="btnSalvarConfigGrupo">
+              <i class="fa-solid fa-floppy-disk"></i> Salvar Configurações
+            </button>
+          </div>
+        </div>
+
+        <div class="group-settings-grid">
+          <!-- Nome do Grupo -->
+          <div class="control-box">
+            <label for="inputNomeGrupoVip"><i class="fa-solid fa-signature"></i> Nome do Grupo de WhatsApp:</label>
+            <input type="text" id="inputNomeGrupoVip" class="wpp-input-dark" value="🔥 MIX-PROMOÇÃO | Ofertas Secretas VIP" placeholder="Ex: 🔥 MIX-PROMOÇÃO Ofertas VIP" />
+          </div>
+
+          <!-- Link do Grupo -->
+          <div class="control-box">
+            <label for="inputLinkGrupoVip"><i class="fa-solid fa-link"></i> Link Oficial de Convite do Grupo:</label>
+            <div class="input-with-button">
+              <input type="url" id="inputLinkGrupoVip" class="wpp-input-dark" value="https://chat.whatsapp.com/B5TXNBobcURLLxSUnRCeEP" placeholder="https://chat.whatsapp.com/..." />
+              <button type="button" class="btn-input-action" id="btnTestarLinkGrupoVip" title="Abrir e Testar Link">
+                <i class="fa-solid fa-arrow-up-right-from-square"></i> Testar
+              </button>
+            </div>
+          </div>
+
+          <!-- URL Oficial da Loja para Links do WhatsApp -->
+          <div class="control-box">
+            <label for="inputUrlLojaPublica"><i class="fa-solid fa-store"></i> URL Oficial da Loja (Links dos Produtos):</label>
+            <div class="input-with-button">
+              <input type="url" id="inputUrlLojaPublica" class="wpp-input-dark" value="https://rodrigocezar-silva.github.io/Dropshop/loja.html" placeholder="https://mixpromocao.com.br/loja.html" />
+              <button type="button" class="btn-input-action" id="btnTestarUrlLojaPublica" title="Abrir e Testar Loja">
+                <i class="fa-solid fa-arrow-up-right-from-square"></i> Testar
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- O Switch Principal: Auto-Adicionar Clientes do Banco -->
+        <div class="auto-add-highlight-banner">
+          <div class="auto-add-left">
+            <div class="icon-pulse-shield">
+              <i class="fa-solid fa-user-plus"></i>
+            </div>
+            <div>
+              <strong class="banner-title">Adicionar Clientes Automaticamente ao Grupo VIP no Cadastro</strong>
+              <p class="banner-desc">Ao ativar este modo, sempre que um novo cliente se cadastrar na loja (banco de dados MySQL), ele é automaticamente registrado no Grupo VIP e recebe o convite de boas-vindas com ofertas exclusivas.</p>
+            </div>
+          </div>
+          <div class="auto-add-toggle">
+            <label class="switch-glow">
+              <input type="checkbox" id="toggleAutoAddClientesBanco" checked>
+              <span class="slider-glow"></span>
+            </label>
+            <span class="toggle-state-text" id="txtStatusAutoAdd">AUTOMAÇÃO ATIVA</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabela / Lista dos Clientes Cadastrados no Banco de Dados -->
+      <div class="wpp-glass-card wpp-clients-db-card">
+        <div class="db-card-header">
+          <div class="db-title-wrap">
+            <i class="fa-solid fa-database"></i>
+            <div>
+              <h3>Clientes Cadastrados no Banco de Dados MySQL</h3>
+              <p>Lista em tempo real dos clientes sincronizados com o sistema:</p>
+            </div>
+          </div>
+
+          <div class="db-header-actions">
+            <button type="button" class="btn-db-action" id="btnRecarregarClientesBanco">
+              <i class="fa-solid fa-rotate"></i> Recarregar do Banco
+            </button>
+            <button type="button" class="btn-db-action primary" id="btnAdicionarTodosAoGrupo">
+              <i class="fa-solid fa-user-check"></i> Sincronizar Todos no Grupo VIP
+            </button>
+            <button type="button" class="btn-db-action success" id="btnDispararConvitesLote">
+              <i class="fab fa-whatsapp"></i> Disparar Convites em Lote
+            </button>
+          </div>
+        </div>
+
+        <!-- Filtros e Busca da Tabela de Clientes -->
+        <div class="db-search-filters-bar">
+          <div class="search-input-wrap">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="buscaClienteBanco" placeholder="Buscar cliente por nome, telefone, email ou cidade..." class="wpp-input-search" />
+          </div>
+
+          <div class="filter-pills-row">
+            <button type="button" class="pill-filter active" data-filter="todos">Todos (<span id="countPillTodos">0</span>)</button>
+            <button type="button" class="pill-filter" data-filter="no_grupo">✅ No Grupo VIP (<span id="countPillNoGrupo">0</span>)</button>
+            <button type="button" class="pill-filter" data-filter="pendentes">⏳ Pendentes (<span id="countPillPendentes">0</span>)</button>
+            <button type="button" class="pill-filter" data-filter="sem_tel">⚠️ Sem Telefone (<span id="countPillSemTel">0</span>)</button>
+          </div>
+        </div>
+
+        <!-- Tabela Responsiva de Clientes -->
+        <div class="table-responsive-wrapper">
+          <table class="wpp-table-executiva">
+            <thead>
+              <tr>
+                <th style="width: 44px;"><input type="checkbox" id="chkSelecionarTodosClientes" title="Selecionar Todos"></th>
+                <th>Cliente</th>
+                <th>WhatsApp / Telefone</th>
+                <th>Cidade / Estado</th>
+                <th>Status no Grupo VIP</th>
+                <th style="text-align: right;">Ações de WhatsApp</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyClientesBanco">
+              <tr>
+                <td colspan="6" class="loading-state-row">
+                  <div class="loading-spinner"></div>
+                  <span>Carregando clientes cadastrados no banco de dados...</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         ABA 4: DISPARO MANUAL & HISTÓRICO DE MENSAGENS ENVIADAS
+         ===================================================================== -->
+    <section id="tab-manual" class="wpp-tab-content" role="tabpanel">
+      <div class="wpp-layout-manual">
+        <!-- Compositor Manual Livre -->
+        <div class="wpp-glass-card manual-composer-card">
+          <div class="card-header-flex">
+            <div class="header-title-group">
+              <div class="header-icon-box glow-green">
+                <i class="fa-solid fa-pen-nib"></i>
+              </div>
+              <div>
+                <h3>Compositor de Campanha Manual</h3>
+                <p>Crie mensagens avulsas personalizadas e anexe imagens ou vídeos promocionais.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Destinatários Manuais -->
+          <div class="control-box">
+            <label><i class="fa-solid fa-address-book"></i> Destinatários Selecionados:</label>
+            <div class="dest-add-manual-bar">
+              <input type="tel" id="inputAddTelefoneManual" class="wpp-input-dark" placeholder="Digite um telefone com DDD (ex: 11999998888) e tecle Enter..." />
+              <button type="button" class="btn-add-tel" id="btnAddTelefoneManual">
+                <i class="fa-solid fa-plus"></i> Adicionar
+              </button>
+            </div>
+            <div class="selected-tags-container" id="tagsDestinatariosManuais">
+              <span class="empty-tag-hint">Nenhum destinatário avulso adicionado. Use os clientes do banco ou digite acima.</span>
+            </div>
+          </div>
+
+          <!-- Mídias (Fotos / Vídeos) -->
+          <div class="control-box">
+            <label><i class="fa-solid fa-photo-film"></i> Imagens e Vídeos dos Produtos (Opcional):</label>
+            <div class="upload-dropzone" id="wppUploadDropzone">
+              <i class="fa-solid fa-cloud-arrow-up"></i>
+              <p>Arraste fotos ou vídeos aqui ou <span>clique para selecionar</span></p>
+              <input type="file" id="inputMidiasManuais" accept="image/*,video/*" multiple hidden />
+            </div>
+            <div class="media-preview-strip" id="previewMidiasManuais"></div>
+          </div>
+
+          <!-- Mensagem Livre -->
+          <div class="control-box">
+            <label for="textareaMensagemManual"><i class="fa-solid fa-comment-dots"></i> Mensagem do Disparo:</label>
+            <textarea id="textareaMensagemManual" rows="7" class="wpp-textarea-dark" placeholder="Escreva a mensagem personalizada para enviar..."></textarea>
+          </div>
+
+          <!-- Botão Enviar -->
+          <div class="manual-dispatch-actions">
+            <button type="button" class="btn-wpp-primary" id="btnEnviarMensagemManual">
+              <i class="fab fa-whatsapp"></i> Realizar Envio via WhatsApp
+            </button>
+          </div>
+        </div>
+
+        <!-- Histórico de Envios -->
+        <div class="wpp-glass-card history-card">
+          <div class="card-header-flex">
+            <div class="header-title-group">
+              <div class="header-icon-box glow-cyan">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+              </div>
+              <div>
+                <h3>Histórico de Disparos Realizados</h3>
+                <p>Registro das últimas campanhas e ofertas enviadas aos clientes:</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="history-list" id="listaHistoricoEnvios">
+            <p class="empty-history-text"><i class="fa-solid fa-inbox"></i> Nenhuma mensagem registrada ainda. Suas campanhas aparecerão aqui.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Rodapé Institucional -->
+  <footer class="site-footer">
+    <div class="footer-top-bar"></div>
+    <div class="footer-main">
+      <div class="footer-brand">
+        <div class="footer-logo">
+          <span class="footer-logo-icon">🛒</span>
+          <span class="footer-logo-text"><span class="mix">MIX</span><span class="promo">PROMOÇÃO</span></span>
+        </div>
+        <p class="footer-desc">Sistema Integrado de Marketing, Atendimento ao Cliente e Inteligência Artificial para E-commerce.</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-bottom-inner">
+        <p>&copy; 2026 MIX-PROMOÇÃO. Todos os direitos reservados. • Painel Administrativo Seguro</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal Assistente de Disparo Inteligente (1 Único Balão) -->
+  <div id="modalDisparoWhatsapp" class="wpp-modal-backdrop" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="modalDisparoTitulo">
+    <div class="wpp-modal-box">
+      <div class="wpp-modal-header">
+        <div class="modal-header-icon glow-green">
+          <i class="fab fa-whatsapp"></i>
+        </div>
+        <div>
+          <h3 id="modalDisparoTitulo">Disparo de Teste para o Grupo Oficial!</h3>
+          <p id="modalDisparoSubtitulo">Foto com selo de desconto e legenda prontas para envio idêntico ao modelo:</p>
+        </div>
+        <button type="button" class="btn-modal-close" id="btnFecharModalDisparo" aria-label="Fechar"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="wpp-modal-body">
+        <!-- Preview da Imagem com Selo (Idêntico ao Celular) -->
+        <div class="modal-preview-comparison">
+          <div class="preview-mini-img-wrap">
+            <img id="modalPreviewImgComSelo" src="" alt="Foto Oficial do Produto" />
+            <span class="preview-mini-badge" id="modalPreviewBadgeDesconto">-50% OFF</span>
+          </div>
+          <div class="preview-mini-text-snippet" id="modalPreviewTextSnippet">
+            Carregando prévia da mensagem formatada...
+          </div>
+        </div>
+
+        <!-- Cards Informativos do Formato Selecionado -->
+        <div class="envio-cards-grid">
+          <div class="envio-card active" id="modalCardPreviewInfo">
+            <div class="envio-card-badge"><i class="fa-solid fa-circle-check"></i> 1 ÚNICO BALÃO: FOTO COM SELO + LEGENDA NO WHATSAPP</div>
+            <div class="envio-card-title"><i class="fa-solid fa-laptop"></i> Como enviar no WhatsApp do Computador ou Web:</div>
+            <div class="envio-card-steps">
+              <div class="step-item"><span class="step-num">1</span> <span>Pedimos para abrir o <strong>WhatsApp do Computador</strong> (se instalado, confirme <em>"Abrir WhatsApp"</em> no aviso do navegador).</span></div>
+              <div class="step-item"><span class="step-num">2</span> <span>Na conversa do grupo, dê <strong>Ctrl + V</strong>: a foto oficial com selo abrirá com a legenda já preenchida!</span></div>
+              <div class="step-item"><span class="step-num">3</span> <span>Aperte <strong>Enter</strong>! A mensagem é enviada em <strong>1 ÚNICO BALÃO com foto e texto</strong>, idêntico à prévia do celular!</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Seletor de Onde Abrir: Computador (App), Web ou Celular -->
+        <div class="modal-destinos-bar">
+          <div class="destino-choice-label"><i class="fa-solid fa-paper-plane"></i> Escolha onde deseja abrir agora:</div>
+          <div class="destino-choice-buttons">
+            <button type="button" class="btn-choice-destino active" id="btnModalAbrirDesktop" title="Pede para abrir o WhatsApp Desktop instalado no computador">
+              <i class="fa-solid fa-desktop"></i> 💻 WhatsApp do PC (App)
+            </button>
+            <button type="button" class="btn-choice-destino" id="btnModalAbrirWeb" title="Abre no WhatsApp Web no navegador">
+              <i class="fa-solid fa-globe"></i> 🌐 WhatsApp Web
+            </button>
+            <button type="button" class="btn-choice-destino" id="btnModalAbrirMobile" title="Abre direto no WhatsApp do Celular">
+              <i class="fa-solid fa-mobile-screen"></i> 📱 No Celular
+            </button>
+          </div>
+        </div>
+
+        <!-- Box de Link Oficial Enviado -->
+        <div class="url-preview-info-box">
+          <div class="url-label"><i class="fa-solid fa-link"></i> Link Oficial que vai na mensagem:</div>
+          <div class="url-display" id="modalDisplayUrlProduto">https://rodrigocezar-silva.github.io/Dropshop/loja.html?busca=...</div>
+          <small class="url-hint"><i class="fa-solid fa-shield-check"></i> Link público oficial sem localhost. Abre a loja para todos os clientes do grupo!</small>
+        </div>
+      </div>
+
+      <div class="wpp-modal-footer">
+        <button type="button" class="btn-modal-secondary" id="btnModalCopiarFoto" title="Copiar foto com selo para a área de transferência">
+          <i class="fa-solid fa-image"></i> Copiar Foto com Selo
+        </button>
+        <button type="button" class="btn-modal-secondary" id="btnModalCopiarTexto" title="Copiar texto da mensagem">
+          <i class="fa-solid fa-copy"></i> Copiar Legenda
+        </button>
+        <button type="button" class="btn-modal-secondary" id="btnModalBaixarFoto" title="Baixar foto com selo para o computador">
+          <i class="fa-solid fa-download"></i> Baixar Foto
+        </button>
+        <button type="button" class="btn-modal-primary" id="btnModalAbrirWhatsApp">
+          <i class="fab fa-whatsapp"></i> Abrir WhatsApp Agora
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Escolha Manual de Produtos no Catálogo -->
+  <div id="modalEscolhaManualCatalogo" class="wpp-modal-backdrop" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="modalCatalogoTitulo">
+    <div class="wpp-modal-box" style="max-width: 860px; width: 95%;">
+      <div class="wpp-modal-header">
+        <div class="modal-header-icon glow-cyan">
+          <i class="fa-solid fa-hand-pointer"></i>
+        </div>
+        <div>
+          <h3 id="modalCatalogoTitulo">Escolha Manual de Produtos no Catálogo</h3>
+          <p>Clique em qualquer produto da loja para carregar no Mockup e disparar no WhatsApp:</p>
+        </div>
+        <button type="button" class="btn-modal-close" id="btnFecharModalCatalogo" aria-label="Fechar"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="wpp-modal-body">
+        <div class="catalogo-modal-search">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="inputBuscaModalCatalogo" placeholder="Buscar produto por nome, categoria..." />
+          <span id="contadorProdutosCatalogo" class="catalogo-count-badge">0 produtos</span>
+        </div>
+
+        <div class="catalogo-modal-grid" id="gridModalCatalogoProdutos">
+          <!-- Produtos renderizados dinamicamente pelo JavaScript -->
+        </div>
+      </div>
+
+      <div class="wpp-modal-footer">
+        <button type="button" class="btn-modal-secondary" id="btnRestaurarModoIa">
+          <i class="fa-solid fa-wand-sparkles"></i> Voltar para Seleção Automática da IA
+        </button>
+        <button type="button" class="btn-modal-primary" id="btnConfirmarFecharCatalogo">
+          <i class="fa-solid fa-check"></i> Concluir Escolha
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de Notificação Flutuante -->
+  <div id="wppToastNotification" class="wpp-toast" role="alert" aria-live="assertive"></div>
+
+  <!-- SCRIPTS -->
+  <script src="./js/statusLogin.js"></script>
+  <script src="./js/bloquear-copia.js"></script>
+  <script src="./js/admin-whatsapp.js"></script>
+  <script src="./js/responsive-nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <script src="./js/device-mode.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description"
+        content="MIX-PROMOÇÃO - Conheça nossa história, segmento de atuação e vendas de produtos nacionais e internacionais com entrega garantida." />
+  <title>MIX-PROMOÇÃO • Quem Somos</title>
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="./css/style-index.css">
+  <link rel="stylesheet" href="./css/carrinho.css" />
+  <link rel="stylesheet" href="./css/QuemSomos.css">
+  <link rel="stylesheet" href="./css/menu.css" />
+  <link rel="stylesheet" href="./css/logo.css" />
+  <link rel="stylesheet" href="./css/statusLogin.css" />
+  <link rel="stylesheet" href="./css/minhaConta.css" />
+  <link rel="stylesheet" href="./css/btn-topo.css" />
+  <link rel="stylesheet" href="./css/footer.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="./css/chatbot-widget.css" />
+  <link rel="stylesheet" href="./css/responsive.css" />
+  <link rel="stylesheet" href="./css/responsive-universal.css" />
+  <link rel="stylesheet" href="./css/tema-mobile.css" />
+  <link rel="stylesheet" href="./css/dark-theme.css" />
+  <script src="./js/theme-toggle.js"></script>
+</head>
+<body class="sobre-dark-body">
+  <!-- Cabeçalho -->
+  <header class="site-header">
+    <div style="display:flex; align-items:center; gap:10px;">
+      <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-label="Abrir Menu">
+        <span class="hamburger-box">
+          <span class="hamburger-inner"></span>
+        </span>
+        <span class="menu-toggle-label">MENU</span>
+      </button>
+
+      <div class="logo">
+        <span class="logo-icon">🛒</span>
+        <span class="logo-text">
+          <span class="mix">MIX</span><span class="promocao">PROMOÇÃO</span>
+        </span>
+      </div>
+    </div>
+
+    <!-- Menu -->
+    <nav class="menu" aria-label="Menu principal">
+      <ul>
+        <li><a href="./index.html"><i class="fa-solid fa-house menu-link-icon" aria-hidden="true"></i><span>Início</span></a></li>
+        <li><a href="./loja.html"><i class="fa-solid fa-store menu-link-icon" aria-hidden="true"></i><span>Nossa Loja</span></a></li>
+        <li><a href="./QuemSomos.html" class="active"><i class="fa-solid fa-circle-info menu-link-icon" aria-hidden="true"></i><span>Sobre</span></a></li>
+        <li><a href="./termos-de-servico.html"><i class="fa-solid fa-file-contract menu-link-icon" aria-hidden="true"></i><span>Termos de Serviço</span></a></li>
+        <li><a href="./ajuda.html"><i class="fa-solid fa-circle-question menu-link-icon" aria-hidden="true"></i><span>Ajuda</span></a></li>
+      </ul>
+    </nav>
+
+    <!-- Ícone do carrinho -->
+    <a href="./carrinho.html" class="cart-icon" aria-label="Carrinho de Compras">
+      <i class="fas fa-shopping-cart"></i>
+      <span id="cart-count">0</span>
+    </a>
+  </header>
+
+  <!-- Hero Sobre -->
+  <section class="sobre-hero">
+    <div class="sobre-hero-content">
+      <span class="sobre-badge"><i class="fa-solid fa-sparkles"></i> Nossa História &amp; Propósito</span>
+      <h1>Somos a <span class="destaque">MIX-PROMOÇÃO</span></h1>
+      <p>
+        Uma empresa de varejo digital multidepartamento que conecta você aos melhores produtos do mercado
+        <strong>nacional e internacional</strong> — unindo tecnologia, curadoria rigorosa, preços justos e entrega rastreada para todo o Brasil.
+      </p>
+    </div>
+  </section>
+
+  <main class="sobre-container">
+    <!-- História Profissional -->
+    <section aria-label="Nossa História">
+      <div class="historia-card">
+        <div class="historia-texto">
+          <h3><i class="fa-solid fa-landmark"></i> Como Nasceu a MIX-PROMOÇÃO</h3>
+          <p>
+            A <strong>MIX-PROMOÇÃO</strong> nasceu da visão de transformar a experiência de compra online no Brasil.
+            Percebemos que os consumidores enfrentavam dois extremos: lojas nacionais com preços altos ou compras
+            internacionais cheias de dúvidas sobre taxas, prazos e suporte pós-venda.
+          </p>
+          <p>
+            Atuando no segmento de <strong>e-commerce inteligente e curadoria multidepartamento</strong> — com foco em
+            <strong>Informática, Hardware, Periféricos Gamer, Eletrônicos, Casa &amp; Decoração e Utilidades</strong> —
+            estruturamos uma operação híbrida que integra centros de distribuição no Brasil e fornecedores globais homologados.
+          </p>
+          <p>
+            Hoje, atendemos clientes pelo <strong>Site Oficial</strong> e pelo <strong>Aplicativo Mobile</strong> com
+            atendimento inteligente 24h (MixIA + suporte humano), pagamentos seguros via PagBank (PIX com 10% OFF, cartão em até 12x e boleto) e transparência total em cada pedido.
+          </p>
+        </div>
+
+        <div class="historia-timeline">
+          <div class="timeline-step">
+            <strong>1. Curadoria &amp; Qualidade</strong>
+            <span>Selecionamos apenas itens testados e fornecedores com alto índice de aprovação em hardware, tecnologia e casa.</span>
+          </div>
+          <div class="timeline-step">
+            <strong>2. Operação Híbrida (Brasil + Exterior)</strong>
+            <span>Estoque nacional para despacho imediato e importação direta com transparência fiscal no checkout.</span>
+          </div>
+          <div class="timeline-step">
+            <strong>3. Tecnologia &amp; Atendimento 24h</strong>
+            <span>Acompanhamento em tempo real pelo site ou app, com suporte humanizado conectado direto à nossa central.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Operação Nacional e Internacional -->
+    <section aria-label="Produtos Nacionais e Internacionais">
+      <div class="sobre-section-head">
+        <h2>Operação <span>Nacional &amp; Internacional</span></h2>
+        <p>Transparência total para você escolher entre envio rápido no Brasil ou importação direta com o melhor custo-benefício.</p>
+      </div>
+
+      <div class="origem-grid">
+        <div class="origem-card nacional">
+          <span class="origem-pill">🇧🇷 BR NACIONAL</span>
+          <h3>Produtos com Estoque no Brasil</h3>
+          <p>
+            Itens selecionados de distribuidores nacionais com envio ágil, garantia local e isenção total de taxas alfandegárias.
+          </p>
+          <ul class="origem-list">
+            <li><i class="fa-solid fa-circle-check"></i> Frete Grátis automático em compras a partir de R$ 100,00</li>
+            <li><i class="fa-solid fa-circle-check"></i> Entrega rápida pelos Correios (PAC / SEDEX) e transportadoras</li>
+            <li><i class="fa-solid fa-circle-check"></i> Sem impostos extras ou surpresas na entrega</li>
+          </ul>
+        </div>
+
+        <div class="origem-card internacional">
+          <span class="origem-pill"><i class="fa-solid fa-plane-departure"></i> INTERNACIONAL</span>
+          <h3>Importação Direta &amp; Remessa Conforme</h3>
+          <p>
+            Acesso exclusivo a hardware, placas-mãe, controles gamer e gadgets globais direto dos melhores fabricantes internacionais.
+          </p>
+          <ul class="origem-list">
+            <li><i class="fa-solid fa-circle-check"></i> Imposto de Importação isento para o cliente na loja</li>
+            <li><i class="fa-solid fa-circle-check"></i> Cálculo transparente de ICMS (17%) já exibido no carrinho</li>
+            <li><i class="fa-solid fa-circle-check"></i> Rastreamento completo da origem até a sua residência</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Missão, Segmento e Visão -->
+    <section aria-label="Pilares da Empresa">
+      <div class="pilares-grid">
+        <div class="pilar-card">
+          <div class="pilar-icon"><i class="fa-solid fa-bullseye"></i></div>
+          <h3>Nossa Missão</h3>
+          <p>Democratizar o acesso a tecnologia, informática e produtos modernos com preços competitivos, segurança jurídica e atendimento humanizado.</p>
+        </div>
+        <div class="pilar-card">
+          <div class="pilar-icon"><i class="fa-solid fa-microchip"></i></div>
+          <h3>Nosso Segmento</h3>
+          <p>E-commerce multidepartamento especializado em Informática, Periféricos Gamer, Eletrônicos, Casa &amp; Decoração e soluções práticas para o dia a dia.</p>
+        </div>
+        <div class="pilar-card">
+          <div class="pilar-icon"><i class="fa-solid fa-eye"></i></div>
+          <h3>Nossa Visão</h3>
+          <p>Ser referência nacional em comércio eletrônico híbrido (nacional e internacional), reconhecida pela confiança, velocidade e inovação.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Números -->
+    <section class="sobre-stats" aria-label="Números da MIX-PROMOÇÃO">
+      <div class="stats-grid">
+        <div class="stat-item">
+          <span class="stat-numero">500+</span>
+          <span class="stat-label">Produtos Selecionados</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-numero">1.000+</span>
+          <span class="stat-label">Clientes Atendidos</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-numero">24h</span>
+          <span class="stat-label">Suporte Inteligente</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-numero">100%</span>
+          <span class="stat-label">Compra Protegida</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Diferenciais -->
+    <section aria-label="Diferenciais MIX-PROMOÇÃO">
+      <div class="sobre-section-head">
+        <h2>Por que escolher a <span>MIX-PROMOÇÃO</span>?</h2>
+        <p>Cada etapa da sua compra é pensada para oferecer tranquilidade, economia e suporte real.</p>
+      </div>
+      <div class="vantagens-grid">
+        <div class="vantagem-card">
+          <div class="vantagem-icon"><i class="fa-solid fa-shield-halved"></i></div>
+          <h4>Pagamento Seguro</h4>
+          <p>Integração oficial PagBank com PIX (10% OFF), cartão em até 12x e boleto bancário.</p>
+        </div>
+        <div class="vantagem-card">
+          <div class="vantagem-icon"><i class="fa-solid fa-tags"></i></div>
+          <h4>Ofertas &amp; Cupons</h4>
+          <p>Ofertas Relâmpago diárias e cupons exclusivos para primeira compra e clientes do app.</p>
+        </div>
+        <div class="vantagem-card">
+          <div class="vantagem-icon"><i class="fa-solid fa-mobile-screen-button"></i></div>
+          <h4>Site e App Integrados</h4>
+          <p>Mesma conta, mesmo carrinho e avaliações sincronizadas entre navegador e celular.</p>
+        </div>
+        <div class="vantagem-card">
+          <div class="vantagem-icon"><i class="fa-solid fa-headset"></i></div>
+          <h4>Suporte Completo</h4>
+          <p>Central de Atendimento dedicada com atendentes reais e MixIA disponíveis 24 horas.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="sobre-cta">
+      <h2>Pronto para aproveitar nossas ofertas?</h2>
+      <p>Explore nosso catálogo completo com produtos nacionais e internacionais e garanta 10% OFF no PIX.</p>
+      <div class="sobre-cta-actions">
+        <a href="./loja.html" class="sobre-btn-primary"><i class="fa-solid fa-store"></i> Explorar Nossa Loja</a>
+        <a href="./ajuda.html" class="sobre-btn-secondary"><i class="fa-solid fa-headset"></i> Central de Ajuda</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- Rodapé -->
+  <footer class="site-footer">
+    <div class="footer-top-bar"></div>
+
+    <!-- Barra de Vantagens e Confiança -->
+    <div class="footer-features">
+      <div class="footer-features-inner">
+        <div class="feature-item">
+          <div class="feature-icon"><i class="fa-solid fa-truck-fast"></i></div>
+          <div class="feature-text">
+            <h4>Frete Grátis</h4>
+            <p>Em compras acima de R$ 100</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon"><i class="fa-solid fa-shield-halved"></i></div>
+          <div class="feature-text">
+            <h4>Compra 100% Segura</h4>
+            <p>Seus dados protegidos por SSL</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon"><i class="fa-solid fa-credit-card"></i></div>
+          <div class="feature-text">
+            <h4>Até 12x no Cartão</h4>
+            <p>Ou com desconto no PIX</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon"><i class="fa-solid fa-rotate-left"></i></div>
+          <div class="feature-text">
+            <h4>Troca Sem Complicação</h4>
+            <p>7 dias para trocas fáceis</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-main">
+      <div class="footer-brand">
+        <div class="footer-logo">
+          <span class="footer-logo-icon">🛒</span>
+          <span class="footer-logo-text"><span class="mix">MIX</span><span class="promo">PROMOÇÃO</span></span>
+        </div>
+        <p class="footer-desc">Os melhores produtos, tecnologia e tendências com preços imbatíveis e entrega garantida para todo o Brasil.</p>
+        <div class="footer-social">
+          <a href="#" aria-label="Instagram" title="Instagram"><i class="fab fa-instagram"></i></a>
+          <a href="#" aria-label="WhatsApp" title="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+          <a href="#" aria-label="Facebook" title="Facebook"><i class="fab fa-facebook-f"></i></a>
+          <a href="#" aria-label="Twitter" title="Twitter"><i class="fab fa-twitter"></i></a>
+        </div>
+      </div>
+
+      <div class="footer-links">
+        <h4><i class="fa-solid fa-compass"></i> Navegação</h4>
+        <ul>
+          <li><a href="./index.html"><i class="fa-solid fa-chevron-right"></i> Início</a></li>
+          <li><a href="./loja.html"><i class="fa-solid fa-chevron-right"></i> Nossa Loja</a></li>
+          <li><a href="./QuemSomos.html"><i class="fa-solid fa-chevron-right"></i> Sobre Nós</a></li>
+          <li><a href="./termos-de-servico.html"><i class="fa-solid fa-chevron-right"></i> Termos de Serviço</a></li>
+          <li><a href="./termos-de-servico.html#privacidade"><i class="fa-solid fa-chevron-right"></i> Política de Privacidade</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-links">
+        <h4><i class="fa-solid fa-headset"></i> Atendimento</h4>
+        <ul>
+          <li><a href="./ajuda.html"><i class="fa-solid fa-chevron-right"></i> Central de Ajuda</a></li>
+          <li><a href="./termos-de-servico.html"><i class="fa-solid fa-chevron-right"></i> Termos de Serviço</a></li>
+          <li><a href="./carrinho.html"><i class="fa-solid fa-chevron-right"></i> Meu Carrinho</a></li>
+          <li><a href="./meu-perfil.html"><i class="fa-solid fa-chevron-right"></i> Minha Conta</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-links footer-seguranca">
+        <h4><i class="fa-solid fa-lock"></i> Segurança &amp; Selos</h4>
+        <div class="seguranca-item"><i class="fa-solid fa-shield-check"></i> <span>Site 100% Criptografado</span></div>
+        <div class="seguranca-item"><i class="fa-solid fa-circle-check"></i> <span>Google Safe Browsing</span></div>
+        <div class="seguranca-item"><i class="fa-solid fa-award"></i> <span>Qualidade Garantida</span></div>
+        <div class="seguranca-badges">
+          <span class="badge-seguro"><i class="fa-solid fa-lock"></i> SSL 256-BIT</span>
+          <span class="badge-seguro"><i class="fa-solid fa-shield"></i> COMPRA SEGURA</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="footer-bottom-inner">
+        <div class="footer-bottom-left">
+          <p>&copy; 2026 MIX-PROMOÇÃO. Todos os direitos reservados.</p>
+          <span class="footer-legal">CNPJ: 00.000.000/0001-00 • Mix Promoção E-commerce Ltda.</span>
+        </div>
+        <div class="footer-pagamentos">
+          <span>Formas de Pagamento:</span>
+          <div class="pagamento-icones">
+            <span class="badge-pagamento pix" title="PIX"><i class="fab fa-pix"></i> PIX</span>
+            <i class="fab fa-cc-visa" title="Visa"></i>
+            <i class="fab fa-cc-mastercard" title="Mastercard"></i>
+            <i class="fab fa-cc-amex" title="American Express"></i>
+            <i class="fa-solid fa-barcode" title="Boleto Bancário"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="./js/carrinho.js"></script>
+  <script src="./js/VoltaraoTopo.js"></script>
+  <script src="./js/statusLogin.js"></script>
+  <script src="./js/meu-perfil.js"></script>
+  <script src="./js/logo.js"></script>
+  <script src="./js/btn-topo.js"></script>
+  <script src="./js/bloquear-copia.js"></script>
+  <script src="./js/chatbot-widget.js"></script>
+  <script src="./js/responsive-nav.js"></script>
+</body>
+</html>

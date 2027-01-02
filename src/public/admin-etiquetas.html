@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Etiquetas de Devolução ao Fornecedor | Admin MIX-PROMOÇÃO</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="./css/tema-global.css" />
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #0c1f3d 0%, #060d1b 75%);
+      color: #e2e8f0;
+      min-height: 100vh;
+    }
+    .etq-header {
+      background: rgba(8, 19, 38, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.22);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .etq-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #fff;
+    }
+    .etq-brand i { color: #38bdf8; font-size: 1.3rem; }
+    .etq-nav {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .etq-nav a {
+      text-decoration: none;
+      color: #cbd5e1;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.05);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .etq-nav a:hover { border-color: #38bdf8; color: #fff; background: rgba(56, 189, 248, 0.14); }
+    .etq-wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 26px 18px 60px;
+    }
+    .etq-metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 860px) { .etq-metrics { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 480px) { .etq-metrics { grid-template-columns: 1fr; } }
+    .etq-metric-card {
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: 16px;
+      padding: 16px 18px;
+    }
+    .etq-metric-card span { font-size: 0.8rem; color: #94a3b8; font-weight: 600; display: block; margin-bottom: 6px; }
+    .etq-metric-card strong { font-size: 1.55rem; color: #fff; }
+
+    .etq-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 22px;
+      align-items: start;
+    }
+    @media (max-width: 960px) { .etq-grid { grid-template-columns: 1fr; } }
+
+    .etq-card {
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+    }
+    .etq-card-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .etq-card-title i {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #0284c7, #0ea5e9);
+      color: #fff;
+      font-size: 1.1rem;
+    }
+    .etq-card-title h2 { margin: 0; font-size: 1.15rem; color: #fff; }
+    .etq-card-title p { margin: 2px 0 0; font-size: 0.82rem; color: #94a3b8; }
+
+    .etq-form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 540px) { .etq-form-grid { grid-template-columns: 1fr; } }
+    .etq-full { grid-column: 1 / -1; }
+    .etq-field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+    }
+    .etq-field input,
+    .etq-field select,
+    .etq-field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      background: #081326;
+      color: #fff;
+      font-size: 0.88rem;
+      box-sizing: border-box;
+      outline: none;
+      font-family: inherit;
+    }
+    .etq-field input:focus,
+    .etq-field select:focus,
+    .etq-field textarea:focus { border-color: #38bdf8; }
+
+    .etq-btn-submit {
+      width: 100%;
+      margin-top: 14px;
+      padding: 13px 18px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 8px 22px rgba(16, 185, 129, 0.3);
+    }
+    .etq-btn-submit:hover { filter: brightness(1.08); }
+
+    .etq-filters {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .etq-filters input,
+    .etq-filters select {
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      background: #081326;
+      color: #fff;
+      font-size: 0.85rem;
+      outline: none;
+    }
+    .etq-filters input { flex: 1; min-width: 180px; }
+
+    .etq-item {
+      background: rgba(8, 19, 38, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .etq-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .etq-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .etq-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    .etq-btn-sm {
+      padding: 7px 12px;
+      border-radius: 9px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(56, 189, 248, 0.12);
+      color: #7dd3fc;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+    .etq-btn-sm.green { border-color: rgba(16, 185, 129, 0.45); background: rgba(16, 185, 129, 0.15); color: #34d399; }
+    .etq-btn-sm.red { border-color: rgba(239, 68, 68, 0.45); background: rgba(239, 68, 68, 0.14); color: #fca5a5; }
+  </style>
+</head>
+<body>
+  <header class="etq-header">
+    <div class="etq-brand">
+      <i class="fa-solid fa-tags"></i>
+      <span>Etiquetas de Devolução ao Fornecedor</span>
+    </div>
+    <nav class="etq-nav">
+      <a href="./admin-area.html"><i class="fa-solid fa-crown"></i> Painel Admin</a>
+      <a href="./admin-pedidos.html"><i class="fa-solid fa-clipboard-list"></i> Pedidos dos Clientes</a>
+    </nav>
+  </header>
+
+  <main class="etq-wrap">
+    <!-- Métricas -->
+    <section class="etq-metrics">
+      <div class="etq-metric-card">
+        <span>Total de Etiquetas</span>
+        <strong id="metTotalEtiquetas">0</strong>
+      </div>
+      <div class="etq-metric-card">
+        <span>Aguardando Postagem</span>
+        <strong id="metAguardando" style="color:#fbbf24;">0</strong>
+      </div>
+      <div class="etq-metric-card">
+        <span>Em Trânsito p/ Fornecedor</span>
+        <strong id="metTransito" style="color:#38bdf8;">0</strong>
+      </div>
+      <div class="etq-metric-card">
+        <span>Concluídas / Reembolsadas</span>
+        <strong id="metConcluidas" style="color:#34d399;">0</strong>
+      </div>
+    </section>
+
+    <div class="etq-grid">
+      <!-- Formulário -->
+      <section class="etq-card">
+        <div class="etq-card-title" style="justify-content:space-between;flex-wrap:wrap;gap:10px;">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <i class="fa-solid fa-file-arrow-up"></i>
+            <div>
+              <h2>Nova Etiqueta de Reenvio</h2>
+              <p>Anexe a etiqueta ou código de postagem reversa para devolver o produto ao fornecedor.</p>
+            </div>
+          </div>
+          <button type="button" id="btnPreencherEtiquetaTeste" style="display:none;padding:8px 12px;border-radius:10px;border:1px dashed rgba(56,189,248,0.55);background:rgba(56,189,248,0.12);color:#7dd3fc;font-size:0.78rem;font-weight:700;cursor:pointer;align-items:center;gap:6px;">
+            <i class="fa-solid fa-flask"></i> Modo Teste
+          </button>
+        </div>
+
+        <form id="formEtiquetaFornecedor">
+          <div class="etq-form-grid">
+            <div class="etq-field etq-full">
+              <label for="etqPedidoSelect">Vincular Pedido do Cliente (opcional)</label>
+              <select id="etqPedidoSelect">
+                <option value="">-- Selecione um pedido ou preencha manualmente --</option>
+              </select>
+            </div>
+
+            <div class="etq-field">
+              <label for="etqPedidoId">Nº do Pedido *</label>
+              <input type="text" id="etqPedidoId" placeholder="Ex: PED-12345" required />
+            </div>
+
+            <div class="etq-field">
+              <label for="etqClienteNome">Nome do Cliente *</label>
+              <input type="text" id="etqClienteNome" placeholder="Nome do comprador" required />
+            </div>
+
+            <div class="etq-field">
+              <label for="etqClienteTel">WhatsApp do Cliente</label>
+              <input type="text" id="etqClienteTel" placeholder="(11) 99999-9999" />
+            </div>
+
+            <div class="etq-field">
+              <label for="etqProduto">Produto Devolvido *</label>
+              <input type="text" id="etqProduto" placeholder="Nome do produto" required />
+            </div>
+
+            <div class="etq-field">
+              <label for="etqFornecedor">Fornecedor *</label>
+              <select id="etqFornecedor" required>
+                <option value="Shopee">Shopee</option>
+                <option value="Mercado Livre">Mercado Livre</option>
+                <option value="AliExpress">AliExpress</option>
+                <option value="Amazon">Amazon</option>
+                <option value="Shein">Shein</option>
+                <option value="Temu">Temu</option>
+                <option value="Outro Fornecedor">Outro Fornecedor</option>
+              </select>
+            </div>
+
+            <div class="etq-field">
+              <label for="etqTransportadora">Transportadora / Envio *</label>
+              <select id="etqTransportadora" required>
+                <option value="Correios (Logística Reversa)">Correios (Logística Reversa)</option>
+                <option value="Correios PAC">Correios PAC</option>
+                <option value="Correios SEDEX">Correios SEDEX</option>
+                <option value="Jadlog">Jadlog</option>
+                <option value="Agência Shopee / ML">Agência Shopee / Mercado Livre</option>
+              </select>
+            </div>
+
+            <div class="etq-field etq-full">
+              <label for="etqCodigo">Código da Etiqueta / Autorização de Postagem *</label>
+              <input type="text" id="etqCodigo" placeholder="Ex: 2948102938 ou BR123456789BR" required />
+            </div>
+
+            <div class="etq-field etq-full">
+              <label for="etqLinkFornecedor">Link do Pedido no Fornecedor (opcional)</label>
+              <input type="url" id="etqLinkFornecedor" placeholder="https://..." />
+            </div>
+
+            <div class="etq-field etq-full">
+              <label for="etqArquivo">Anexar Arquivo da Etiqueta (PDF ou Imagem)</label>
+              <input type="file" id="etqArquivo" accept=".pdf,image/*" />
+              <small id="etqArquivoInfo" style="display:block;color:#94a3b8;font-size:0.75rem;margin-top:4px;"></small>
+            </div>
+
+            <div class="etq-field etq-full">
+              <label for="etqUrl">Ou Link Externo da Etiqueta (opcional)</label>
+              <input type="url" id="etqUrl" placeholder="https://link-da-etiqueta.pdf" />
+            </div>
+
+            <div class="etq-field etq-full">
+              <label for="etqObs">Instruções / Observações</label>
+              <textarea id="etqObs" rows="2" placeholder="Ex: Embale o produto com a nota fiscal e poste em uma agência dos Correios em até 5 dias úteis."></textarea>
+            </div>
+          </div>
+
+          <button type="submit" class="etq-btn-submit">
+            <i class="fa-solid fa-paper-plane"></i> Salvar e Gerar Etiqueta
+          </button>
+        </form>
+      </section>
+
+      <!-- Lista de Etiquetas -->
+      <section class="etq-card">
+        <div class="etq-card-title">
+          <i class="fa-solid fa-boxes-packing"></i>
+          <div>
+            <h2>Etiquetas Cadastradas</h2>
+            <p>Acompanhe as devoluções, baixe a etiqueta ou envie direto ao cliente no WhatsApp.</p>
+          </div>
+        </div>
+
+        <div class="etq-filters">
+          <input type="text" id="etqBusca" placeholder="Buscar por pedido, cliente, código ou fornecedor..." />
+          <select id="etqFiltroStatus">
+            <option value="todos">Todos os status</option>
+            <option value="Aguardando Postagem">Aguardando Postagem</option>
+            <option value="Em Trânsito p/ Fornecedor">Em Trânsito p/ Fornecedor</option>
+            <option value="Recebido pelo Fornecedor">Recebido pelo Fornecedor</option>
+            <option value="Reembolso Concluído">Reembolso Concluído</option>
+          </select>
+        </div>
+
+        <div id="listaEtiquetas"></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="./js/admin-etiquetas.js"></script>
+</body>
+</html>

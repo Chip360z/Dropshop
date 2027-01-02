@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <script src="./js/device-mode.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="Área do Cliente MIX-PROMOÇÃO — Gerencie seus dados, pedidos, cancelamentos, reclamações e avaliações." />
+  <title>Área do Cliente | MIX-PROMOÇÃO</title>
+
+  <!-- CSS Base -->
+  <link rel="stylesheet" href="./css/style-index.css" />
+  <link rel="stylesheet" href="./css/logo.css" />
+  <link rel="stylesheet" href="./css/meu-perfil.css" />
+  <link rel="stylesheet" href="./css/statusLogin.css" />
+  <link rel="stylesheet" href="./css/btn-topo.css" />
+  <link rel="stylesheet" href="./css/footer.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="./css/chatbot-widget.css" />
+  <link rel="stylesheet" href="./css/responsive.css" />
+  <link rel="stylesheet" href="./css/popup.css" />
+  <link rel="stylesheet" href="./css/admin-reclamacoes.css" />
+  <link rel="stylesheet" href="./css/admin-email.css" />
+  <link rel="stylesheet" href="./css/lightbox.css" />
+  <link rel="stylesheet" href="./css/responsive-universal.css" />
+  <link rel="stylesheet" href="./css/tema-mobile.css" />
+
+  <style>
+    /* =========================================================================
+       REDESIGN EXECUTIVO — ÁREA DO CLIENTE (DARK GLASSMORPHISM)
+       ========================================================================= */
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top center, #0d2346 0%, #060d1b 65%) !important;
+      color: #e2e8f0 !important;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+    }
+
+    /* Hero Banner */
+    .banner-personalizado {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.14) 0%, rgba(15, 23, 42, 0.92) 60%, rgba(16, 185, 129, 0.1) 100%) !important;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.22);
+      padding: 36px 20px 32px !important;
+      text-align: center;
+    }
+    .banner-personalizado .conteudo-banner {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+    .banner-personalizado .banner-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      color: #7dd3fc;
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .banner-personalizado h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.8rem, 3.5vw, 2.5rem);
+      font-weight: 900;
+      color: #ffffff !important;
+      letter-spacing: 0.5px;
+    }
+    .banner-personalizado p {
+      margin: 0 auto 20px;
+      max-width: 600px;
+      color: #cbd5e1 !important;
+      font-size: 0.96rem;
+    }
+    .banner-acoes {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .banner-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0284c7, #0ea5e9);
+      color: #fff !important;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.9rem;
+      box-shadow: 0 8px 22px rgba(14, 165, 233, 0.28);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .banner-link:hover { transform: translateY(-2px); filter: brightness(1.08); }
+    .banner-link-secundario {
+      background: rgba(255, 255, 255, 0.08) !important;
+      border: 1px solid rgba(255, 255, 255, 0.18) !important;
+      box-shadow: none !important;
+    }
+
+    /* Main Container */
+    .cliente-dashboard {
+      max-width: 1220px !important;
+      margin: 0 auto !important;
+      padding: 26px 18px 60px !important;
+    }
+
+    /* Topbar */
+    .cliente-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+      padding: 20px 24px;
+      border-radius: 20px;
+      background: rgba(15, 23, 42, 0.85) !important;
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+    }
+    .cliente-topbar-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #38bdf8 !important;
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .cliente-topbar h2 {
+      margin: 0 0 4px !important;
+      font-size: 1.45rem !important;
+      font-weight: 800 !important;
+      color: #ffffff !important;
+    }
+    .cliente-topbar p {
+      margin: 0 !important;
+      font-size: 0.9rem !important;
+      color: #94a3b8 !important;
+    }
+    .cliente-topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .cliente-mini-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0284c7, #0ea5e9);
+      color: #ffffff !important;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.86rem;
+      border: none;
+      cursor: pointer;
+    }
+    .cliente-mini-link-outline {
+      background: rgba(255, 255, 255, 0.08) !important;
+      border: 1px solid rgba(255, 255, 255, 0.2) !important;
+      color: #f8fafc !important;
+    }
+    .cliente-mini-link-logout {
+      background: linear-gradient(135deg, #ef4444, #dc2626) !important;
+    }
+
+    /* Container Principal */
+    .container-conta {
+      background: rgba(15, 23, 42, 0.86) !important;
+      border: 1px solid rgba(56, 189, 248, 0.22) !important;
+      border-radius: 24px !important;
+      padding: 24px !important;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45) !important;
+      color: #e2e8f0 !important;
+    }
+
+    /* Abas */
+    .tabs {
+      display: flex !important;
+      gap: 8px !important;
+      flex-wrap: wrap !important;
+      background: rgba(8, 19, 38, 0.85) !important;
+      border: 1px solid rgba(255, 255, 255, 0.08) !important;
+      padding: 8px !important;
+      border-radius: 16px !important;
+      margin-bottom: 24px !important;
+    }
+    .tab-btn {
+      flex: 1;
+      min-width: 145px;
+      padding: 11px 14px !important;
+      border-radius: 11px !important;
+      border: none !important;
+      background: transparent !important;
+      color: #94a3b8 !important;
+      font-weight: 700 !important;
+      font-size: 0.86rem !important;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+    .tab-btn:hover {
+      color: #ffffff !important;
+      background: rgba(255, 255, 255, 0.06) !important;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #0284c7, #0ea5e9) !important;
+      color: #ffffff !important;
+      box-shadow: 0 6px 18px rgba(14, 165, 233, 0.35) !important;
+    }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; animation: fadeInTab 0.22s ease; }
+    @keyframes fadeInTab {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Visão Geral */
+    .overview-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 920px) { .overview-grid { grid-template-columns: 1fr; } }
+
+    .overview-profile-card,
+    .overview-stat-card,
+    .perfil-sidebar-card,
+    .perfil-main-card,
+    .compra-mini-card,
+    .pedido-card {
+      background: rgba(8, 19, 38, 0.84) !important;
+      border: 1px solid rgba(56, 189, 248, 0.2) !important;
+      border-radius: 18px !important;
+      color: #e2e8f0 !important;
+    }
+    .overview-profile-card {
+      padding: 28px 24px !important;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 16px;
+    }
+    .overview-avatar-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .overview-avatar, .foto-perfil {
+      width: 96px !important;
+      height: 96px !important;
+      border-radius: 50% !important;
+      object-fit: cover;
+      border: 3px solid #38bdf8 !important;
+      background: #0f172a;
+    }
+    .overview-badge {
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #34d399 !important;
+      font-size: 0.74rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .overview-profile-content { width: 100%; }
+    .overview-kicker { margin: 0 0 4px; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.7px; color: #38bdf8; font-weight: 800; }
+    .overview-profile-content h3 { margin: 0 0 6px !important; font-size: 1.38rem !important; color: #ffffff !important; }
+    .overview-muted { margin: 0 0 12px; color: #94a3b8 !important; font-size: 0.88rem; }
+    .overview-chips { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 18px; }
+    .overview-chip {
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #cbd5e1;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .overview-actions-top {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .overview-actions-top .btn-lg {
+      flex: 1;
+      min-width: 140px;
+      white-space: nowrap;
+    }
+    .overview-delete {
+      display: flex;
+      justify-content: center;
+      margin-top: 6px;
+    }
+
+    .overview-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 560px) { .overview-stats-grid { grid-template-columns: 1fr; } }
+    .overview-stat-card { padding: 18px !important; }
+    .stat-card-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .stat-icon-wrap {
+      width: 36px; height: 36px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; color: #fff;
+    }
+    .stat-icon-wrap.cyan { background: linear-gradient(135deg, #06b6d4, #0284c7); }
+    .stat-icon-wrap.blue { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+    .stat-icon-wrap.green { background: linear-gradient(135deg, #10b981, #059669); }
+    .stat-icon-wrap.purple { background: linear-gradient(135deg, #8b5cf6, #6d28d9); }
+    .overview-stat-label { font-size: 0.8rem; color: #94a3b8; font-weight: 700; }
+    .overview-stat-card strong { display: block; font-size: 1.15rem; color: #ffffff !important; margin-bottom: 4px; word-break: break-word; }
+    .overview-stat-card p { margin: 0; font-size: 0.78rem; color: #94a3b8; }
+
+    /* Botões Gerais do Perfil */
+    .botoes-perfil { display: flex; flex-direction: column; gap: 10px; }
+    .overview-actions-top { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn-alterar, .btn-senha, .btn-avaliacoes, .compras-link {
+      padding: 10px 16px !important;
+      border-radius: 11px !important;
+      border: none !important;
+      font-weight: 700 !important;
+      font-size: 0.86rem !important;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      text-decoration: none;
+      color: #fff !important;
+    }
+    .btn-alterar, .compras-link { background: linear-gradient(135deg, #0284c7, #0ea5e9) !important; }
+    .btn-senha { background: linear-gradient(135deg, #10b981, #059669) !important; }
+    .btn-avaliacoes { background: linear-gradient(135deg, #f59e0b, #d97706) !important; }
+    .btn-excluir {
+      margin-top: 10px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    /* Dados do Cliente (Form) */
+    .perfil-layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 860px) { .perfil-layout { grid-template-columns: 1fr; } }
+    .perfil-sidebar-card { padding: 24px 18px !important; text-align: center; }
+    .perfil-sidebar-card h3 { margin: 12px 0 4px; color: #fff !important; font-size: 1.12rem; }
+    .perfil-sidebar-card p { margin: 0 0 14px; color: #94a3b8 !important; font-size: 0.84rem; word-break: break-all; }
+    .custom-upload {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #7dd3fc;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    #inputFotoCliente { display: none; }
+    .perfil-sidebar-info {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      display: grid;
+      gap: 10px;
+      text-align: left;
+    }
+    .perfil-sidebar-info span { display: block; font-size: 0.75rem; color: #94a3b8; }
+    .perfil-sidebar-info strong { font-size: 0.88rem; color: #f8fafc; }
+
+    .perfil-main-card { padding: 24px !important; }
+    .form-section { margin-bottom: 24px; }
+    .form-section-header {
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .form-section-header h3 { margin: 0 0 3px; color: #fff !important; font-size: 1.08rem; }
+    .form-section-header p { margin: 0; color: #94a3b8 !important; font-size: 0.83rem; }
+    .form-grid.two-columns {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 640px) { .form-grid.two-columns { grid-template-columns: 1fr; } }
+    .campo-full { grid-column: 1 / -1; }
+    .campo label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #cbd5e1 !important;
+      margin-bottom: 6px;
+    }
+    .input-icon { position: relative; }
+    .input-icon i {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #38bdf8;
+      font-size: 0.9rem;
+    }
+    .input-icon input {
+      width: 100%;
+      padding: 11px 13px 11px 38px !important;
+      border-radius: 10px !important;
+      border: 1px solid rgba(56, 189, 248, 0.28) !important;
+      background: #0f172a !important;
+      color: #f8fafc !important;
+      font-size: 0.9rem !important;
+      box-sizing: border-box;
+      outline: none;
+    }
+    .input-icon input:not([readonly]) {
+      border-color: #38bdf8 !important;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.18);
+    }
+
+    /* Headers de Abas (Pedidos, Cancelados, Reclamações, Avaliações) */
+    .compras-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .compras-header h2 { margin: 0 0 4px !important; color: #ffffff !important; font-size: 1.28rem !important; }
+    .compras-header p { margin: 0 !important; color: #94a3b8 !important; font-size: 0.88rem !important; }
+
+    .compras-resumo-cards {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 540px) { .compras-resumo-cards { grid-template-columns: 1fr; } }
+    .compra-mini-card { padding: 16px 18px !important; }
+    .compra-mini-card span { display: block; font-size: 0.8rem; color: #94a3b8 !important; margin-bottom: 4px; }
+    .compra-mini-card strong { font-size: 1.35rem; color: #ffffff !important; }
+
+    .lista-compras { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+    .lista-vazia {
+      padding: 28px 20px;
+      text-align: center;
+      border-radius: 16px;
+      background: rgba(8, 19, 38, 0.75);
+      border: 1px dashed rgba(56, 189, 248, 0.28);
+      color: #cbd5e1;
+      font-size: 0.92rem;
+    }
+
+    .pedido-card { padding: 20px !important; }
+    .pedido-card-topo { display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .pedido-card-id h3 { margin: 0; color: #fff !important; font-size: 1.05rem; }
+    .pedido-card-id small { color: #94a3b8; }
+    .pedido-card-descricao { margin: 6px 0 0; color: #cbd5e1; font-size: 0.86rem; }
+    .pedido-card-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 14px 0; padding: 0 !important; background: transparent !important; }
+    .pedido-card-meta > div {
+      padding: 12px 14px !important;
+      border-radius: 12px !important;
+      background: rgba(15, 23, 42, 0.88) !important;
+      border: 1px solid rgba(56, 189, 248, 0.2) !important;
+    }
+    .pedido-card-meta span { display: block; font-size: 0.76rem; color: #94a3b8 !important; margin-bottom: 4px; }
+    .pedido-card-meta strong { color: #f8fafc !important; font-size: 0.94rem !important; }
+    .btn-nfe-bloqueado {
+      background: rgba(148, 163, 184, 0.14) !important;
+      border: 1px solid rgba(148, 163, 184, 0.28) !important;
+      color: #cbd5e1 !important;
+      padding: 6px 12px !important;
+      border-radius: 8px !important;
+      font-size: 0.76rem !important;
+    }
+    .btn-rastrear-pedido {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #0284c7, #0ea5e9);
+      color: #ffffff !important;
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 700;
+      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.3);
+      transition: filter 0.18s ease, transform 0.15s ease;
+    }
+    .btn-rastrear-pedido:hover {
+      filter: brightness(1.1);
+      transform: translateY(-1px);
+    }
+    .pedido-cliente-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .pedido-cliente-bloco { padding: 12px; border-radius: 12px; background: rgba(15, 23, 42, 0.65); border: 1px solid rgba(255,255,255,0.07); }
+    .pedido-cliente-bloco span { display: block; font-size: 0.75rem; color: #38bdf8; font-weight: 700; margin-bottom: 4px; }
+    .pedido-cliente-bloco strong { color: #fff; font-size: 0.88rem; }
+    .pedido-cliente-bloco p { margin: 3px 0 0; color: #cbd5e1; font-size: 0.82rem; }
+    .pedido-item { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 12px; background: rgba(15, 23, 42, 0.85); margin-top: 8px; }
+    .pedido-item img { width: 54px; height: 54px; border-radius: 10px; object-fit: cover; }
+    .pedido-item-info { flex: 1; min-width: 0; }
+    .pedido-item-info h4 { margin: 2px 0; color: #fff; font-size: 0.92rem; }
+    .pedido-item-info small, .pedido-item-info p { color: #94a3b8; margin: 0; font-size: 0.8rem; }
+    .pedido-item-preco { text-align: right; }
+    .pedido-item-preco strong { display: block; color: #34d399; }
+    .pedido-item-preco small { color: #94a3b8; }
+
+    /* Empty states (Reclamações / Avaliações) */
+    .empty-state-suporte, .empty-state-avaliacoes {
+      background: rgba(8, 19, 38, 0.75) !important;
+      border: 1px dashed rgba(56, 189, 248, 0.25) !important;
+      border-radius: 16px !important;
+      color: #cbd5e1 !important;
+    }
+    .empty-state-suporte h3, .empty-state-avaliacoes h3 {
+      color: #ffffff !important;
+    }
+    .empty-state-suporte p, .empty-state-avaliacoes p {
+      color: #94a3b8 !important;
+    }
+  </style>
+</head>
+<body>
+  <!-- Banner -->
+  <section class="banner-personalizado">
+    <div class="conteudo-banner">
+      <span class="banner-badge"><i class="fa-solid fa-crown"></i> Painel Exclusivo</span>
+      <h1>Área do Cliente</h1>
+      <p>Acompanhe seus dados cadastrais, pedidos, preferências e histórico em um só lugar.</p>
+      <div class="banner-acoes">
+        <a href="./loja.html" class="banner-link"><i class="fa-solid fa-bag-shopping"></i> Continuar comprando</a>
+        <a href="./carrinho.html" class="banner-link banner-link-secundario"><i class="fa-solid fa-cart-shopping"></i> Ver carrinho</a>
+      </div>
+    </div>
+  </section>
+
+  <main class="cliente-dashboard">
+    <section class="cliente-topbar">
+      <div>
+        <span class="cliente-topbar-tag"><i class="fa-solid fa-sparkles"></i> Painel do Cliente</span>
+        <h2>Seu espaço na MIX-PROMOÇÃO</h2>
+        <p>Confira seu cadastro, ajuste preferências e acompanhe tudo em tempo real.</p>
+      </div>
+      <div class="cliente-topbar-actions">
+        <a href="./index.html" class="cliente-mini-link"><i class="fa-solid fa-house"></i><span>Início</span></a>
+        <a href="./atendimento.html?novo=1" id="btnSuporteTopbar" class="cliente-mini-link cliente-mini-link-outline" onclick="return window.irParaPaginaAtendimento ? window.irParaPaginaAtendimento(event) : true;" title="Abrir Canal de Atendimento Online"><i class="fa-solid fa-headset"></i><span>Suporte</span></a>
+        <button id="btnExitTopbar" class="cliente-mini-link cliente-mini-link-logout" type="button" title="Sair da conta"><i class="fa-solid fa-right-from-bracket"></i><span>Sair</span></button>
+      </div>
+    </section>
+
+    <div class="container-conta" id="painelCliente">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="visao-geral"><i class="fa-solid fa-gauge-high"></i> Visão Geral</button>
+        <button class="tab-btn" data-tab="perfil"><i class="fa-solid fa-id-card"></i> Dados do Cliente</button>
+        <button class="tab-btn" data-tab="compras"><i class="fa-solid fa-boxes-packing"></i> Pedidos e Itens</button>
+        <button class="tab-btn" data-tab="cancelados"><i class="fa-solid fa-ban"></i> Pedidos Cancelados</button>
+        <button class="tab-btn" data-tab="reclamacoes"><i class="fa-solid fa-comments"></i> Reclamações</button>
+        <button class="tab-btn" data-tab="avaliacoes"><i class="fa-solid fa-star"></i> Produtos Avaliados</button>
+      </div>
+
+      <section class="tab-content active" id="visao-geral">
+        <div class="overview-grid">
+          <article class="overview-profile-card">
+            <div class="overview-avatar-wrap">
+              <img id="fotoClienteResumo" class="overview-avatar" src="" alt="Foto do cliente">
+              <span class="overview-badge" id="resumoStatusConta"><i class="fa-solid fa-circle-check"></i> <span>Conta ativa</span></span>
+            </div>
+            <div class="overview-profile-content">
+              <p class="overview-kicker">Bem-vindo de volta</p>
+              <h3 id="resumoNome">Cliente MIX-PROMOÇÃO</h3>
+              <p id="resumoEmail" class="overview-muted"><i class="fa-solid fa-envelope"></i> <span>Seu e-mail aparecerá aqui.</span></p>
+              <div class="overview-chips">
+                <span class="overview-chip" id="resumoEstado"><i class="fa-solid fa-location-dot"></i> <span>Estado não informado</span></span>
+                <span class="overview-chip" id="resumoBairro"><i class="fa-solid fa-building"></i> <span>Bairro não informado</span></span>
+              </div>
+              <div class="overview-actions botoes-perfil">
+                <div class="overview-actions-top">
+                  <button type="button" class="btn-alterar btn-lg" id="btnIrParaDados" title="Editar dados cadastrais"><i class="fa-solid fa-user-pen"></i> Editar Dados</button>
+                  <button type="button" class="btn-senha btn-lg" id="btnIrParaPedidos" title="Ver histórico de pedidos"><i class="fa-solid fa-boxes-packing"></i> Meus Pedidos</button>
+                  <button type="button" class="btn-avaliacoes btn-lg" id="btnIrParaAvaliacoes" title="Ver produtos avaliados"><i class="fa-solid fa-star"></i> Minhas Avaliações</button>
+                </div>
+              </div>
+              <div class="overview-delete">
+                <button type="button" class="btn-excluir btn-sm" id="btnExcluirConta">
+                  <i class="fa fa-trash"></i> Excluir Conta
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <div class="overview-stats-grid">
+            <article class="overview-stat-card accent-cyan">
+              <div class="stat-card-header">
+                <div class="stat-icon-wrap cyan"><i class="fa-solid fa-fingerprint"></i></div>
+                <span class="overview-stat-label">ID do cliente</span>
+              </div>
+              <strong id="resumoClienteId">--</strong>
+              <p>Identificação da sua conta no sistema.</p>
+            </article>
+
+            <article class="overview-stat-card accent-blue">
+              <div class="stat-card-header">
+                <div class="stat-icon-wrap blue"><i class="fa-solid fa-phone"></i></div>
+                <span class="overview-stat-label">Contato principal</span>
+              </div>
+              <strong id="resumoTelefone">Não informado</strong>
+              <p>Canal mais rápido para atualizações do pedido.</p>
+            </article>
+
+            <article class="overview-stat-card accent-green">
+              <div class="stat-card-header">
+                <div class="stat-icon-wrap green"><i class="fa-solid fa-bag-shopping"></i></div>
+                <span class="overview-stat-label">Itens vinculados</span>
+              </div>
+              <strong id="resumoCompras">0 itens</strong>
+              <p>Produtos encontrados no seu carrinho ou histórico local.</p>
+            </article>
+
+            <article class="overview-stat-card accent-dark">
+              <div class="stat-card-header">
+                <div class="stat-icon-wrap purple"><i class="fa-solid fa-sliders"></i></div>
+                <span class="overview-stat-label">Preferência padrão</span>
+              </div>
+              <strong id="resumoAbaPreferida">Visão Geral</strong>
+              <p>Aba que abre primeiro no seu painel.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab-content" id="perfil">
+        <div class="perfil-layout">
+          <aside class="perfil-sidebar-card">
+            <img id="fotoClienteSidebar" class="foto-perfil" src="" alt="Foto Cliente Sidebar">
+            <h3 id="perfilSidebarNome">Cliente</h3>
+            <p id="perfilSidebarEmail">email@cliente.com</p>
+
+            <div class="campo alterar-foto">
+              <label class="custom-upload" for="inputFotoCliente"><i class="fa-solid fa-camera"></i><span>Alterar foto</span></label>
+              <input type="file" id="inputFotoCliente" accept="image/*">
+            </div>
+
+            <div class="perfil-sidebar-info">
+              <div>
+                <span>Telefone</span>
+                <strong id="perfilSidebarTelefone">Não informado</strong>
+              </div>
+              <div>
+                <span>Estado</span>
+                <strong id="perfilSidebarEstado">Não informado</strong>
+              </div>
+            </div>
+          </aside>
+
+          <div class="perfil-main-card">
+            <form class="perfil-form" id="perfilForm">
+              <section class="form-section">
+                <div class="form-section-header">
+                  <h3>Dados pessoais</h3>
+                  <p>Atualize as informações principais da sua conta.</p>
+                </div>
+
+                <div class="form-grid two-columns">
+                  <div class="campo campo-full">
+                    <label for="nomeCliente">Nome Completo</label>
+                    <div class="input-icon">
+                      <i class="fa fa-user"></i>
+                      <input type="text" id="nomeCliente" readonly placeholder="Nome Completo">
+                    </div>
+                  </div>
+
+                  <div class="campo">
+                    <label for="emailCliente">Email</label>
+                    <div class="input-icon">
+                      <i class="fa fa-envelope"></i>
+                      <input type="email" id="emailCliente" readonly placeholder="Email">
+                    </div>
+                  </div>
+
+                  <div class="campo">
+                    <label for="telefoneCliente">Telefone</label>
+                    <div class="input-icon">
+                      <i class="fa fa-phone"></i>
+                      <input type="text" id="telefoneCliente" readonly placeholder="Telefone">
+                    </div>
+                  </div>
+
+                  <div class="campo">
+                    <label for="cpfCliente">CPF</label>
+                    <div class="input-icon">
+                      <i class="fa fa-id-card"></i>
+                      <input type="text" id="cpfCliente" readonly placeholder="CPF">
+                    </div>
+                  </div>
+
+                  <div class="campo campo-full">
+                    <label for="dataNascimentoCliente">Data de nascimento</label>
+                    <div class="input-icon">
+                      <i class="fa fa-calendar"></i>
+                      <input type="date" id="dataNascimentoCliente" readonly>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <section class="form-section">
+                <div class="form-section-header">
+                  <h3>Endereço</h3>
+                  <p>Mantenha seu endereço correto para facilitar suas entregas.</p>
+                </div>
+
+                <div class="form-grid two-columns">
+                  <div class="campo campo-full">
+                    <label for="ruaCliente">Rua</label>
+                    <div class="input-icon">
+                      <i class="fa fa-home"></i>
+                      <input type="text" id="ruaCliente" readonly placeholder="Rua">
+                    </div>
+                  </div>
+
+                  <div class="campo">
+                    <label for="bairroCliente">Bairro</label>
+                    <div class="input-icon">
+                      <i class="fa fa-map-marker-alt"></i>
+                      <input type="text" id="bairroCliente" readonly placeholder="Bairro">
+                    </div>
+                  </div>
+
+                  <div class="campo">
+                    <label for="numeroCliente">Número</label>
+                    <div class="input-icon">
+                      <i class="fa fa-hashtag"></i>
+                      <input type="text" id="numeroCliente" readonly placeholder="Número">
+                    </div>
+                  </div>
+
+                  <div class="campo">
+                    <label for="complementoCliente">Complemento</label>
+                    <div class="input-icon">
+                      <i class="fa fa-building"></i>
+                      <input type="text" id="complementoCliente" readonly placeholder="Complemento">
+                    </div>
+                  </div>
+
+                  <div class="campo">
+                    <label for="cidadeCliente">Cidade</label>
+                    <div class="input-icon">
+                      <i class="fa fa-city"></i>
+                      <input type="text" id="cidadeCliente" readonly placeholder="Cidade">
+                    </div>
+                  </div>
+                  <div class="campo">
+                    <label for="estadoCliente">Estado</label>
+                    <div class="input-icon">
+                      <i class="fa fa-flag"></i>
+                      <input type="text" id="estadoCliente" readonly placeholder="Estado">
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <section class="form-section security-section">
+                <div class="form-section-header">
+                  <h3>Segurança da conta</h3>
+                  <p>Defina uma nova senha sempre que desejar reforçar sua proteção.</p>
+                </div>
+
+                <div class="form-grid two-columns">
+                  <div class="campo">
+                    <label for="novaSenhaCliente">Nova senha</label>
+                    <div class="input-icon">
+                      <i class="fa fa-lock"></i>
+                      <input type="password" id="novaSenhaCliente" placeholder="Nova senha" readonly>
+                    </div>
+                    <small id="forcaSenha" class="senha-meter"></small>
+                  </div>
+
+                  <div class="campo">
+                    <label for="confirmarSenhaCliente">Confirmar senha</label>
+                    <div class="input-icon">
+                      <i class="fa fa-lock"></i>
+                      <input type="password" id="confirmarSenhaCliente" placeholder="Confirmar senha" readonly>
+                    </div>
+                    <small id="mensagemConfirmacao" class="senha-msg"></small>
+                  </div>
+                </div>
+              </section>
+
+              <div class="botoes-perfil" style="flex-direction:row;flex-wrap:wrap;">
+                <button type="button" class="btn-alterar" id="btnAlterarDados">
+                  <i class="fa fa-edit"></i> Alterar Dados
+                </button>
+                <button type="button" class="btn-senha" id="btnAlterarSenha">
+                  <i class="fa fa-key"></i> Alterar Senha
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab-content" id="compras">
+        <div class="compras-header">
+          <div>
+            <h2>Pedidos e itens do cliente</h2>
+            <p>Acompanhe seus pedidos realizados, status de envio, notas fiscais e solicitações.</p>
+          </div>
+          <a href="./carrinho.html" class="compras-link"><i class="fa-solid fa-cart-shopping"></i><span>Abrir carrinho</span></a>
+        </div>
+
+        <div class="compras-resumo-cards">
+          <article class="compra-mini-card">
+            <span>Pedidos registrados</span>
+            <strong id="totalItensCompras">0</strong>
+          </article>
+          <article class="compra-mini-card">
+            <span>Total movimentado</span>
+            <strong id="subtotalCompras">R$ 0,00</strong>
+          </article>
+        </div>
+
+        <ul class="lista-compras" id="listaCompras"></ul>
+      </section>
+
+      <section class="tab-content" id="cancelados">
+        <div class="compras-header">
+          <div>
+            <h2>Pedidos cancelados</h2>
+            <p>Lista de pedidos que foram cancelados e não serão entregues.</p>
+          </div>
+          <a href="./politica-reembolso.html" class="compras-link"><i class="fa-solid fa-rotate-left"></i><span>Política de Reembolso</span></a>
+        </div>
+
+        <div class="compras-resumo-cards">
+          <article class="compra-mini-card">
+            <span>Pedidos cancelados</span>
+            <strong id="totalCancelados">0</strong>
+          </article>
+          <article class="compra-mini-card">
+            <span>Valor cancelado</span>
+            <strong id="valorCancelados">R$ 0,00</strong>
+          </article>
+        </div>
+
+        <ul class="lista-compras lista-cancelados" id="listaCancelados"></ul>
+      </section>
+
+      <!-- Aba Reclamações -->
+      <section class="tab-content" id="reclamacoes">
+        <div class="compras-header">
+          <div>
+            <h2>Reclamações e Protocolos</h2>
+            <p>Acompanhe suas solicitações enviadas e o status de resposta da ouvidoria.</p>
+          </div>
+          <button type="button" id="btnNovaReclamacaoModal" class="compras-link" style="cursor:pointer; border:none;"><i class="fa-solid fa-plus-circle"></i><span>Nova Reclamação</span></button>
+        </div>
+        <div id="listaReclamacoesCliente" class="lista-reclamacoes-cliente">
+          <div class="empty-state-suporte" style="text-align:center; padding:36px 20px;">
+            <i class="fa-solid fa-clipboard-check" style="font-size:2.4rem; color:#38bdf8; margin-bottom:12px; display:inline-block;"></i>
+            <h3>Nenhuma reclamação registrada</h3>
+            <p>Todas as suas interações estão em dia. Teve algum imprevisto com sua compra ou entrega?</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Aba Produtos Avaliados / Comentários -->
+      <section class="tab-content" id="avaliacoes">
+        <div class="compras-header">
+          <div>
+            <h2>Produtos Avaliados e Comentários</h2>
+            <p>Confira todos os produtos que você avaliou, suas notas, opiniões e mídias enviadas.</p>
+          </div>
+          <a href="./loja.html" class="compras-link"><i class="fa-solid fa-bag-shopping"></i><span>Explorar Loja</span></a>
+        </div>
+
+        <div class="compras-resumo-cards">
+          <article class="compra-mini-card">
+            <span>Avaliações Feitas</span>
+            <strong id="totalAvaliacoesCliente">0</strong>
+          </article>
+          <article class="compra-mini-card">
+            <span>Média das Avaliações</span>
+            <strong id="mediaNotasCliente">--</strong>
+          </article>
+        </div>
+
+        <div id="listaAvaliacoesCliente" class="lista-avaliacoes-cliente">
+          <div class="empty-state-avaliacoes" style="text-align:center; padding:40px 20px;">
+            <i class="fa-regular fa-star" style="font-size:2.8rem; color:#f59e0b; margin-bottom:14px; display:inline-block;"></i>
+            <h3>Nenhum produto avaliado ainda</h3>
+            <p style="max-width:440px; margin:0 auto 18px;">Assim que você comentar e avaliar os produtos na loja, eles aparecerão organizados aqui.</p>
+            <a href="./loja.html" class="compras-link"><i class="fa-solid fa-bag-shopping"></i> Ir às compras</a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Popup -->
+  <div id="popupSucesso" class="popup-sucesso"></div>
+
+  <!-- Rodapé -->
+  <footer class="site-footer">
+    <div class="footer-top-bar"></div>
+    <div class="footer-main">
+      <div class="footer-brand">
+        <div class="footer-logo">
+          <span class="footer-logo-icon">🛒</span>
+          <span class="footer-logo-text"><span class="mix">MIX</span><span class="promo">PROMOÇÃO</span></span>
+        </div>
+        <p class="footer-desc">Os melhores produtos, tecnologia e tendências com preços imbatíveis e entrega garantida para todo o Brasil.</p>
+      </div>
+
+      <div class="footer-links">
+        <h4><i class="fa-solid fa-compass"></i> Navegação</h4>
+        <ul>
+          <li><a href="./index.html"><i class="fa-solid fa-chevron-right"></i> Início</a></li>
+          <li><a href="./loja.html"><i class="fa-solid fa-chevron-right"></i> Nossa Loja</a></li>
+          <li><a href="./politica-reembolso.html"><i class="fa-solid fa-chevron-right"></i> Política de Reembolso</a></li>
+          <li><a href="./contato.html"><i class="fa-solid fa-chevron-right"></i> Fale Conosco</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-links">
+        <h4><i class="fa-solid fa-headset"></i> Atendimento</h4>
+        <ul>
+          <li><a href="./ajuda.html"><i class="fa-solid fa-chevron-right"></i> Central de Ajuda</a></li>
+          <li><a href="./termos-de-servico.html"><i class="fa-solid fa-chevron-right"></i> Termos de Serviço</a></li>
+          <li><a href="./carrinho.html"><i class="fa-solid fa-chevron-right"></i> Meu Carrinho</a></li>
+          <li><a href="./meu-perfil.html"><i class="fa-solid fa-chevron-right"></i> Minha Conta</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="footer-bottom-inner">
+        <div class="footer-bottom-left">
+          <p>&copy; 2027 MIX-PROMOÇÃO. Todos os direitos reservados.</p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="./js/VoltaraoTopo.js"></script>
+  <script src="./js/popup.js"></script>
+  <script src="./js/contatos.js"></script>
+  <script src="./js/email-cliente.js"></script>
+  <script src="./js/carrinho.js"></script>
+  <script src="./js/meu-perfil.js"></script>
+  <script src="./js/meu-perfil-suporte.js" defer></script>
+  <script src="./js/logo.js"></script>
+  <script src="./js/btn-topo.js"></script>
+  <script src="./js/bloquear-copia.js"></script>
+  <script src="./js/chatbot-widget.js"></script>
+  <script src="./js/lightbox.js"></script>
+  <script src="./js/responsive-nav.js"></script>
+</body>
+</html>
