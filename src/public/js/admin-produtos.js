@@ -1,0 +1,349 @@
+document.addEventListener("DOMContentLoaded", () => {
+  const isLocal = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
+  const apiBase = isLocal ? "http://localhost:3000" : window.location.origin;
+  const DEFAULT_IMG = "https://placehold.co/400x400?text=Produto";
+
+  let produtos = [];
+
+  function mostrarPopupSucesso(titulo, msg, erro = false) {
+    const old = document.getElementById("apToastPopup");
+    if (old) old.remove();
+    const box = document.createElement("div");
+    box.id = "apToastPopup";
+    box.style.cssText = `position:fixed;top:22px;right:22px;z-index:10100;background:${erro ? "#7f1d1d" : "#064e3b"};color:#fff;border:1px solid ${erro ? "#ef4444" : "#10b981"};border-radius:14px;padding:14px 18px;box-shadow:0 18px 40px rgba(0,0,0,0.5);max-width:360px;font-family:'Segoe UI',sans-serif;`;
+    box.innerHTML = `<strong style="display:block;margin-bottom:4px;">${titulo}</strong><span style="font-size:0.86rem;opacity:0.95;">${msg}</span>`;
+    document.body.appendChild(box);
+    setTimeout(() => box.remove(), 4000);
+  }
+
+  function parsePreco(v) {
+    if (typeof v === "number") return isNaN(v) ? 0 : v;
+    const s = String(v || "").replace(/R\$/gi, "").trim();
+    if (s.includes(",")) return parseFloat(s.replace(/\./g, "").replace(",", ".")) || 0;
+    return parseFloat(s) || 0;
+  }
+
+  function formatarMoeda(v) {
+    return parsePreco(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  }
+
+  document.getElementById("btnExitHeader")?.addEventListener("click", () => {
+    const isDesktopExe = (navigator.userAgent && navigator.userAgent.indexOf("MixPromocaoAdminDesktop") !== -1) || window.mixDesktopApp === true;
+    window.location.href = isDesktopExe ? "./admin-login.html?deslogar=1" : "./index.html?deslogar=1";
+  });
+
+  // Abas do Modal
+  document.querySelectorAll(".ap-modal-tab").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".ap-modal-tab").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".ap-mtab-pane").forEach(p => { p.style.display = "none"; });
+      btn.classList.add("active");
+      const alvo = document.getElementById(btn.getAttribute("data-mtab"));
+      if (alvo) alvo.style.display = "block";
+    });
+  });
+
+  // Toggle Super Oferta Tempo
+  const chkSuper = document.getElementById("editSuperOferta");
+  const boxTempo = document.getElementById("boxSuperOfertaTempo");
+  chkSuper?.addEventListener("change", () => {
+    if (boxTempo) boxTempo.style.display = chkSuper.checked ? "block" : "none";
+  });
+
+  // Calculadora de Lucro Dropshipping
+  function recalcularLucro() {
+    const venda = parsePreco(document.getElementById("editPrecoAtual")?.value);
+    const custo = parsePreco(document.getElementById("editCustoBase")?.value);
+    const frete = parsePreco(document.getElementById("editFreteMedio")?.value);
+    const extra = parsePreco(document.getElementById("editCustosExtra")?.value);
+    const lucro = venda - (custo + frete + extra);
+    const margem = venda > 0 ? Math.round((lucro / venda) * 100) : 0;
+    const elL = document.getElementById("calcLucroTexto");
+    const elM = document.getElementById("calcMargemTexto");
+    if (elL) elL.textContent = formatarMoeda(lucro);
+    if (elM) elM.textContent = `${margem}%`;
+  }
+  ["editPrecoAtual", "editCustoBase", "editFreteMedio", "editCustosExtra"].forEach(id => {
+    document.getElementById(id)?.addEventListener("input", recalcularLucro);
+  });
+
+  // Gerar SKU
+  document.getElementById("btnGerarSku")?.addEventListener("click", () => {
+    const num = Math.floor(1000 + Math.random() * 9000);
+    const sub = Math.floor(100 + Math.random() * 900);
+    const el = document.getElementById("editSku");
+    if (el) el.value = `SKU-${num}-${sub}`;
+  });
+
+  // Testar Link Fornecedor
+  document.getElementById("btnTestarLinkFornecedor")?.addEventListener("click", () => {
+    const link = document.getElementById("editLinkFornecedor")?.value.trim();
+    if (link) window.open(link, "_blank");
+    else mostrarPopupSucesso("Aviso", "Cole um link de fornecedor primeiro.", true);
+  });
+
+  // Gerar Descrição com IA
+  document.getElementById("btnGerarDescricaoIA")?.addEventListener("click", async () => {
+    const nome = document.getElementById("editNome")?.value.trim();
+    if (!nome) {
+      mostrarPopupSucesso("Atenção", "Preencha o Nome do Produto na Aba 1 antes de gerar a descrição.", true);
+      return;
+    }
+    const btn = document.getElementById("btnGerarDescricaoIA");
+    if (btn) btn.disabled = true;
+    try {
+      const r = await fetch(`${apiBase}/api/ia/gerar-descricao`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          nome,
+          categoriaValor: document.getElementById("editCategoria")?.value || "outros",
+          precoAtual: document.getElementById("editPrecoAtual")?.value || "",
+          precoAntigo: document.getElementById("editPrecoAntigo")?.value || ""
+        })
+      });
+      const d = await r.json();
+      if (r.ok && d.descricao) {
+        document.getElementById("editDescricao").value = d.descricao;
+        mostrarPopupSucesso("✨ Descrição Gerada", "Descrição vendedora com emojis preenchida!");
+      } else {
+        mostrarPopupSucesso("Erro", d.mensagem || "Não foi possível gerar a descrição.", true);
+      }
+    } catch (_) {
+      mostrarPopupSucesso("Erro", "Servidor offline.", true);
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  });
+
+  function atualizarKpis() {
+    document.getElementById("kpiTotalProd").textContent = String(produtos.length);
+    document.getElementById("kpiFlashProd").textContent = String(produtos.filter(p => p.ofertaRelampago || p.oferta_relampago).length);
+    document.getElementById("kpiFreteProd").textContent = String(produtos.filter(p => p.freteGratis || p.frete_gratis).length);
+    document.getElementById("kpiInterProd").textContent = String(produtos.filter(p => p.internacional || p.origem === "internacional").length);
+  }
+
+  function renderizarGrid() {
+    const grid = document.getElementById("gridProdutosAdmin");
+    if (!grid) return;
+    const busca = (document.getElementById("buscaProdutoAdmin")?.value || "").trim().toLowerCase();
+    const cat = document.getElementById("filtroCategoriaAdmin")?.value || "";
+
+    const filtrados = produtos.filter(p => {
+      const matchTexto = !busca || (p.nome || "").toLowerCase().includes(busca) || (p.sku || "").toLowerCase().includes(busca);
+      const matchCat = !cat || (p.categoria || "outros") === cat;
+      return matchTexto && matchCat;
+    });
+
+    if (filtrados.length === 0) {
+      grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:40px;color:#94a3b8;">Nenhum produto encontrado. Clique em <strong>+ Novo Produto</strong> para cadastrar!</div>`;
+      return;
+    }
+
+    grid.innerHTML = filtrados.map(p => {
+      const isInter = Boolean(p.internacional || p.origem === "internacional");
+      const isFrete = Boolean(p.freteGratis || p.frete_gratis);
+      const isFlash = Boolean(p.ofertaRelampago || p.oferta_relampago);
+      const pAnt = parsePreco(p.precoAntigo || p.preco_antigo);
+      const pAtu = parsePreco(p.precoAtual || p.preco_atual);
+
+      return `
+        <div class="ap-card">
+          <div class="ap-card-img-wrap">
+            <img src="${p.imagem || DEFAULT_IMG}" alt="${p.nome}" onerror="this.src='${DEFAULT_IMG}';" />
+            <div class="ap-card-badges">
+              <span class="ap-badge ${isInter ? "ap-badge-inter" : ""}">${isInter ? "✈️ Internacional" : "🇧🇷 Nacional"}</span>
+              ${isFrete ? `<span class="ap-badge ap-badge-frete">🚚 Frete Grátis</span>` : ""}
+              ${isFlash ? `<span class="ap-badge ap-badge-flash">⚡ Relâmpago</span>` : ""}
+            </div>
+          </div>
+          <div class="ap-card-body">
+            <span class="ap-card-sku">${p.sku || `SKU-${p.id}`} • Estoque: ${p.quantidade || 1}</span>
+            <h4 class="ap-card-title">${p.nome}</h4>
+            <div class="ap-card-prices">
+              ${pAnt > pAtu ? `<span class="ap-price-old">${formatarMoeda(pAnt)}</span>` : ""}
+              <span class="ap-price-new">${formatarMoeda(pAtu)}</span>
+            </div>
+            <div class="ap-card-actions">
+              <button type="button" class="ap-btn ap-btn-edit" data-id="${p.id}"><i class="fa-solid fa-pen-to-square"></i> Editar</button>
+              <button type="button" class="ap-btn ap-btn-del" data-id="${p.id}" title="Excluir Produto"><i class="fa-solid fa-trash-can"></i></button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    grid.querySelectorAll(".ap-btn-edit").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const prod = produtos.find(x => String(x.id) === String(btn.getAttribute("data-id")));
+        if (prod) abrirModalProduto(prod);
+      });
+    });
+
+    grid.querySelectorAll(".ap-btn-del").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const id = btn.getAttribute("data-id");
+        if (!confirm("Deseja realmente excluir este produto do site e do app?")) return;
+        try {
+          const token = localStorage.getItem("token") || "";
+          const r = await fetch(`${apiBase}/api/produtos/${id}`, {
+            method: "DELETE",
+            headers: token ? { Authorization: `Bearer ${token}` } : {}
+          });
+          if (r.ok) {
+            mostrarPopupSucesso("🗑️ Excluído", "Produto removido do site e do aplicativo!");
+            await carregarProdutos();
+          } else {
+            mostrarPopupSucesso("Erro", "Não foi possível excluir o produto.", true);
+          }
+        } catch (_) {
+          mostrarPopupSucesso("Erro", "Falha de conexão com o servidor.", true);
+        }
+      });
+    });
+  }
+
+  async function carregarProdutos() {
+    try {
+      const r = await fetch(`${apiBase}/api/produtos`);
+      const d = await r.json();
+      produtos = Array.isArray(d) ? d : (d.produtos || []);
+      try { localStorage.setItem("loja", JSON.stringify(produtos)); } catch (_) {}
+      atualizarKpis();
+      renderizarGrid();
+    } catch (_) {
+      mostrarPopupSucesso("Erro", "Não foi possível carregar os produtos.", true);
+    }
+  }
+
+  const overlay = document.getElementById("modalProdutoOverlay");
+  function fecharModal() {
+    if (overlay) overlay.style.display = "none";
+  }
+
+  function abrirModalProduto(p = null) {
+    document.getElementById("formProdutoAdmin")?.reset();
+    document.querySelector('.ap-modal-tab[data-mtab="tab-vitrine"]')?.click();
+    document.getElementById("modalProdutoTitulo").innerHTML = p
+      ? `<i class="fa-solid fa-pen-to-square"></i> Editar Produto`
+      : `<i class="fa-solid fa-plus-circle"></i> Novo Produto (Site & App)`;
+
+    document.getElementById("editProdutoId").value = p ? p.id : "";
+    if (p) {
+      document.getElementById("editNome").value = p.nome || "";
+      document.getElementById("editSku").value = p.sku || "";
+      document.getElementById("editQuantidade").value = p.quantidade || 1;
+      document.getElementById("editCategoria").value = p.categoria || "outros";
+      document.getElementById("editSubcategoria").value = p.subcategoria || "";
+      document.getElementById("editPrecoAntigo").value = p.precoAntigo || p.preco_antigo || "";
+      document.getElementById("editPrecoAtual").value = p.precoAtual || p.preco_atual || "";
+      document.getElementById("editDesconto").value = p.desconto || "";
+      document.getElementById("editLinkFornecedor").value = p.linkFornecedor || p.link_fornecedor || "";
+      document.getElementById("editInternacional").checked = Boolean(p.internacional || p.origem === "internacional");
+      document.getElementById("editFreteGratis").checked = Boolean(p.freteGratis || p.frete_gratis);
+      document.getElementById("editOfertaRelampago").checked = Boolean(p.ofertaRelampago || p.oferta_relampago);
+      const isSuper = Boolean(p.superOferta || p.super_oferta);
+      document.getElementById("editSuperOferta").checked = isSuper;
+      if (boxTempo) boxTempo.style.display = isSuper ? "block" : "none";
+      document.getElementById("editSuperOfertaTempo").value = p.superOfertaTempo || p.super_oferta_tempo || 6;
+      document.getElementById("editCustoBase").value = p.custoBase || p.custo_base || "";
+      document.getElementById("editFreteMedio").value = p.freteMedio || p.frete_medio || "";
+      document.getElementById("editCustosExtra").value = p.custosExtra || p.custos_extra || "";
+      document.getElementById("editImagem").value = p.imagem || "";
+      document.getElementById("editNomeDetalhes").value = p.nomeDetalhes || p.nome_detalhes || "";
+      document.getElementById("editVideo").value = p.video || "";
+      document.getElementById("editDescricao").value = p.descricao || "";
+
+      const pag = Array.isArray(p.pagamento) ? p.pagamento : [];
+      document.getElementById("editPagamento").value = pag.join("\n");
+
+      const extras = Array.isArray(p.imagensExtras) ? p.imagensExtras : [];
+      for (let i = 1; i <= 5; i++) {
+        const el = document.getElementById(`editImagemExtra${i}`);
+        if (el) el.value = extras[i - 1] || "";
+      }
+      document.getElementById("editCores").value = Array.isArray(p.cores) ? p.cores.join(", ") : (p.cores || "");
+      document.getElementById("editTamanhos").value = Array.isArray(p.tamanhos) ? p.tamanhos.join(", ") : (p.tamanhos || "");
+    } else {
+      if (boxTempo) boxTempo.style.display = "none";
+      document.getElementById("btnGerarSku")?.click();
+    }
+    recalcularLucro();
+    if (overlay) overlay.style.display = "flex";
+  }
+
+  document.getElementById("btnNovoProduto")?.addEventListener("click", () => abrirModalProduto(null));
+  document.getElementById("btnFecharModalProduto")?.addEventListener("click", fecharModal);
+  document.getElementById("btnCancelarModalProduto")?.addEventListener("click", fecharModal);
+  overlay?.addEventListener("click", (e) => { if (e.target === overlay) fecharModal(); });
+
+  document.getElementById("formProdutoAdmin")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const id = document.getElementById("editProdutoId").value.trim();
+    const isInter = document.getElementById("editInternacional").checked;
+    const extras = [];
+    for (let i = 1; i <= 5; i++) {
+      const v = document.getElementById(`editImagemExtra${i}`)?.value.trim();
+      if (v) extras.push(v);
+    }
+
+    const payload = {
+      nome: document.getElementById("editNome").value.trim(),
+      sku: document.getElementById("editSku").value.trim(),
+      quantidade: Number(document.getElementById("editQuantidade").value) || 1,
+      categoria: document.getElementById("editCategoria").value || "outros",
+      subcategoria: document.getElementById("editSubcategoria").value.trim(),
+      precoAntigo: document.getElementById("editPrecoAntigo").value.trim(),
+      precoAtual: document.getElementById("editPrecoAtual").value.trim(),
+      desconto: document.getElementById("editDesconto").value.trim(),
+      linkFornecedor: document.getElementById("editLinkFornecedor").value.trim(),
+      origem: isInter ? "internacional" : "nacional",
+      internacional: isInter,
+      freteGratis: document.getElementById("editFreteGratis").checked,
+      ofertaRelampago: document.getElementById("editOfertaRelampago").checked,
+      superOferta: document.getElementById("editSuperOferta").checked,
+      superOfertaTempo: Number(document.getElementById("editSuperOfertaTempo").value) || 6,
+      custoBase: document.getElementById("editCustoBase").value.trim(),
+      freteMedio: document.getElementById("editFreteMedio").value.trim(),
+      custosExtra: document.getElementById("editCustosExtra").value.trim(),
+      imagem: document.getElementById("editImagem").value.trim(),
+      nomeDetalhes: document.getElementById("editNomeDetalhes").value.trim(),
+      video: document.getElementById("editVideo").value.trim(),
+      descricao: document.getElementById("editDescricao").value.trim(),
+      pagamento: document.getElementById("editPagamento").value.split("\n").map(s => s.trim()).filter(Boolean),
+      imagensExtras: extras,
+      cores: document.getElementById("editCores").value.split(",").map(s => s.trim()).filter(Boolean),
+      tamanhos: document.getElementById("editTamanhos").value.split(",").map(s => s.trim()).filter(Boolean)
+    };
+
+    try {
+      const token = localStorage.getItem("token") || "";
+      const url = id ? `${apiBase}/api/produtos/${id}` : `${apiBase}/api/produtos`;
+      const method = id ? "PUT" : "POST";
+      const r = await fetch(url, {
+        method,
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {})
+        },
+        body: JSON.stringify(payload)
+      });
+      const d = await r.json();
+      if (r.ok && (d.sucesso || d.produto || d.id)) {
+        fecharModal();
+        mostrarPopupSucesso("✅ Salvo com Sucesso!", "Produto atualizado no banco de dados (Site e App)!");
+        await carregarProdutos();
+      } else {
+        mostrarPopupSucesso("Erro ao Salvar", d.mensagem || "Verifique os campos obrigatórios.", true);
+      }
+    } catch (_) {
+      mostrarPopupSucesso("Erro", "Servidor offline.", true);
+    }
+  });
+
+  document.getElementById("buscaProdutoAdmin")?.addEventListener("input", renderizarGrid);
+  document.getElementById("filtroCategoriaAdmin")?.addEventListener("change", renderizarGrid);
+  document.getElementById("btnRecarregarProdutos")?.addEventListener("click", carregarProdutos);
+
+  carregarProdutos();
+});
