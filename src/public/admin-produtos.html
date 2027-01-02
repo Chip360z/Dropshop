@@ -244,6 +244,8 @@
           <option value="informatica">Informática</option>
           <option value="eletrica">Elétrica</option>
           <option value="moda">Moda</option>
+          <option value="moda-feminina">Moda Feminina</option>
+          <option value="moda-masculina">Moda Masculina</option>
           <option value="moda-infantil">Moda Infantil</option>
           <option value="acessorios">Acessórios</option>
           <option value="casa">Casa & Decoração</option>
@@ -308,6 +310,8 @@
                 <option value="informatica">Informática</option>
                 <option value="eletrica">Elétrica</option>
                 <option value="moda">Moda</option>
+                <option value="moda-feminina">Moda Feminina</option>
+                <option value="moda-masculina">Moda Masculina</option>
                 <option value="moda-infantil">Moda Infantil</option>
                 <option value="acessorios">Acessórios</option>
                 <option value="casa">Casa & Decoração</option>
@@ -319,8 +323,9 @@
             </div>
 
             <div class="ap-field">
-              <label for="editSubcategoria">Subcategoria (opcional)</label>
-              <input type="text" id="editSubcategoria" placeholder="Ex: Controles, Periféricos..." />
+              <label for="editSubcategoria">Subcategoria (selecione ou digite)</label>
+              <input type="text" id="editSubcategoria" list="listaSubcategorias" placeholder="Escolha ou digite a subcategoria..." autocomplete="off" />
+              <datalist id="listaSubcategorias"></datalist>
             </div>
 
             <div class="ap-field">
@@ -416,7 +421,7 @@
           </div>
         </div>
 
-        <!-- ABA 3: PRECIFICAÇÃO & LUCRO -->
+        <!-- ABA 3: PRECIFICAÇÃO & LUCRO DROPSHIPPING -->
         <div id="tab-automacao" class="ap-mtab-pane" style="display:none;">
           <div class="ap-form-grid">
             <div class="ap-field">
@@ -427,14 +432,43 @@
               <label for="editFreteMedio">Frete do Fornecedor (R$)</label>
               <input type="text" id="editFreteMedio" placeholder="Ex: 25,00" />
             </div>
-            <div class="ap-field ap-full">
+            <div class="ap-field">
               <label for="editCustosExtra">Taxas / Impostos Extras (R$)</label>
               <input type="text" id="editCustosExtra" placeholder="Ex: 15,00" />
             </div>
+            <div class="ap-field">
+              <label for="editTaxaGateway">Taxa Cartão / PIX / Gateway (%)</label>
+              <input type="number" id="editTaxaGateway" step="0.1" min="0" max="40" value="4.99" />
+            </div>
+
             <div class="ap-field ap-full">
-              <div class="ap-profit-box">
-                <span style="font-size:0.92rem;">Lucro Líquido Estimado: <strong id="calcLucroTexto" style="color:#34d399;font-size:1.1rem;">R$ 0,00</strong></span>
-                <span style="font-size:0.92rem;">Margem: <strong id="calcMargemTexto" style="color:#38bdf8;font-size:1.1rem;">0%</strong></span>
+              <label for="editMargemLucro">Margem de Lucro Desejada (%) — para calcular Preço de Venda Ideal:</label>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <input type="number" id="editMargemLucro" min="0" max="500" value="35" style="max-width:120px;" />
+                <button type="button" class="btn-headline-action ap-margem-preset" data-m="20">+20%</button>
+                <button type="button" class="btn-headline-action ap-margem-preset" data-m="35">+35%</button>
+                <button type="button" class="btn-headline-action ap-margem-preset" data-m="50">+50%</button>
+                <button type="button" class="btn-headline-action ap-margem-preset" data-m="80">+80%</button>
+                <button type="button" class="btn-headline-action ap-margem-preset" data-m="100">+100%</button>
+              </div>
+            </div>
+
+            <div class="ap-field ap-full">
+              <div class="ap-profit-box" style="flex-direction:column;align-items:stretch;gap:10px;">
+                <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:0.86rem;">
+                  <span>Custo Total (Produto + Frete + Extras): <strong id="calcCustoTotalTexto">R$ 0,00</strong></span>
+                  <span>Taxa Gateway: <strong id="calcTaxaGatewayTexto" style="color:#fbbf24;">R$ 0,00</strong></span>
+                </div>
+                <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:0.94rem;">
+                  <span>Lucro Líquido Real: <strong id="calcLucroTexto" style="color:#34d399;font-size:1.12rem;">R$ 0,00</strong></span>
+                  <span>Margem Real: <strong id="calcMargemTexto" style="color:#38bdf8;font-size:1.12rem;">0%</strong></span>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.12);">
+                  <span style="font-size:0.9rem;">💡 Preço de Venda Sugerido: <strong id="calcPrecoSugeridoTexto" style="color:#34d399;font-size:1.15rem;">R$ 0,00</strong></span>
+                  <button type="button" id="btnAplicarPrecoSugerido" class="btn-headline-action highlight-green" style="padding:8px 14px;font-size:0.84rem;">
+                    <i class="fa-solid fa-check"></i> Aplicar Preço Sugerido na Vitrine
+                  </button>
+                </div>
               </div>
             </div>
           </div>

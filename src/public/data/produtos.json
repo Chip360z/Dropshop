@@ -1,5 +1,44 @@
 [
   {
+    "id": 120001,
+    "sku": "SKU-7374-546",
+    "nome": "Painel Nairóbi Tv 32 36 40 42 46 48",
+    "nomeDetalhes": "Painel Nairóbi Tv 32 36 40 42 46 48\" Ripado Liso Decoração Sala Prateleira Nicho - Várias Cores OFERTA DE NATAL",
+    "categoria": "casa",
+    "subcategoria": "Decoração",
+    "precoAntigo": "R$ 280,06",
+    "precoAtual": "R$ 280,06",
+    "desconto": "",
+    "imagem": "https://down-br.img.susercontent.com/file/br-11134207-7r98o-lw8x6gm81ytuf8@resize_w450_nl.webp",
+    "video": "https://down-ws-br.vod.susercontent.com/api/v4/11110105/mms/br-11110105-6ke14-lktzw0bb2vo6e4.16000081692906294.mp4",
+    "descricao": "✨ PAINEL NAIRÓBI TV 32 36 40 42 46 48 ✨\n\nSe você procura qualidade superior, praticidade e excelente custo-benefício, o **Painel Nairóbi Tv 32 36 40 42 46 48** é a escolha ideal! Projetado para atender suas necessidades com excelência, ele une tecnologia, design e durabilidade.\n\n───────────────────────────────────────\n✨ PRINCIPAIS DESTAQUES & BENEFÍCIOS:\n🚀 Alta Performance: Padrão elevado de rendimento e estabilidade.\n💎 Acabamento Premium: Construção reforçada com matérias-primas de alta durabilidade.\n🛡️ Qualidade Assegurada: Rigorosos testes de fábrica para máxima confiança.\n👌 Praticidade no Dia a Dia: Simples de usar, ergonômico e moderno.\n\n───────────────────────────────────────\n📋 ESPECIFICAÇÕES TÉCNICAS:\n• Item: Painel Nairóbi Tv 32 36 40 42 46 48\n• Categoria: Geral\n• Disponibilidade: Pronta Entrega (1 unidades em estoque)\n• Garantia: 90 dias contra defeitos de fabricação\n• Condição: Produto 100% Novo e Lacrado na Caixa\n\n───────────────────────────────────────\n💰 CONDIÇÕES ESPECIAIS:\n🔥 Preço Promocional: Apenas R$280,06!\n\n───────────────────────────────────────\n🚚 ENVIO & ENTREGA SEGURA:\n📦 Despacho Rápido: Embalagem reforçada anti-impacto com código de rastreamento.\n🔒 Compra 100% Protegida: Garantia de recebimento ou seu dinheiro de volta.\n\n⚡ GARANTA O SEU AGORA MESMO! ⚡\nUnidades limitadas com preço promocional. Aproveite enquanto durar o estoque!",
+    "pagamento": [
+      "💳 Cartão de crédito (até 12x)",
+      "🏦 Boleto bancário",
+      "📱 PIX com 10% OFF"
+    ],
+    "imagensExtras": [
+      "https://down-br.img.susercontent.com/file/br-11134207-7r98o-lw8x6gm81ytuf8@resize_w450_nl.webp",
+      "https://down-br.img.susercontent.com/file/br-11134207-7r98o-lw8x6gm81ytuf8.webp",
+      "https://down-br.img.susercontent.com/file/br-11134207-7r98o-lw8x6gm8hf2qeb.webp",
+      "https://down-br.img.susercontent.com/file/br-11134207-7r98o-lw8x6gjg7fed2b.webp",
+      "https://down-br.img.susercontent.com/file/br-11134207-7r98o-lw8x6gm81ynpd1.webp"
+    ],
+    "quantidade": 1000,
+    "dataCadastro": "02/01/2027, 11:14",
+    "visualizacoes": 29,
+    "custoBase": 280.06,
+    "freteMedio": 15,
+    "custosExtra": 5,
+    "freteGratis": false,
+    "ofertaRelampago": false,
+    "superOferta": false,
+    "superOfertaTempo": 6,
+    "origem": "nacional",
+    "internacional": false,
+    "linkFornecedor": "https://shopee.com.br/product/499949755/23195558378?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAM9dEZZVNpxvXrUGcjVO0WjIEexM2sPjeldRS8DhBpKG9Yt8Isgf37ekYL6mXKyIJOOzMH5Y3ZCSDcgNH5qmNpcGhlcnRleHTEcgAAAAxXfhqvSjalFMryfdLHERkkV6NMkFai8WWeP18vHnCHPkuCyplsdhMEXW3oAaifwPVxH0-HdbbF1Dvb3XdkFaXkSnIDA9Adul-RfwqlOrELSvJ-zs5GYS_ysqajXhc0M9V3kR1M7ee9ZHBbmwaaOQ&gad_source=1&gad_campaignid=23353217471&gbraid=0AAAAACoEtRkq1Fk7mx5bW9VJnPivkbwQQ&gclid=Cj0KCQiA3eLZBhCOARIsALiLcIfHwXaU2490Zjar2JAFoh5ikw0_ELPQ7Hx6io2fWobq_NuFEjLvmCIaAqrtEALw_wcB"
+  },
+  {
     "id": 60001,
     "sku": "8222-811",
     "nome": "Placa-mãe MACHINIST X99 RS9",
@@ -74,44 +113,5 @@
     "origem": "nacional",
     "internacional": false,
     "linkFornecedor": "https://pt.aliexpress.com/item/1005007023244359.html?spm=a2g0o.productlist.main.1.96fb1665GYuXYi&algo_pvid=f69d6ef9-aee5-472f-9ac7-fc0f032ecad4&algo_exp_id=f69d6ef9-aee5-472f-9ac7-fc0f032ecad4-0&pdp_ext_f=%7B%22order%22%3A%225528%22%2C%22spu_best_type%22%3A%22price%22%2C%22eval%22%3A%221%22%2C%22fromPage%22%3A%22search%22%7D&pdp_npi=6%40dis%21BRL%21299.16%21243.09%21%21%2148.40%2139.33%21%40210311c217988298030334233e0f9b%2112000039121085485%21sea%21BR%210%21ABX%211%210%21n_tag%3A-29910%3Bd%3A5b2017d0%3Bm03_new_user%3A-29895%3BpisId%3A5000000224090352&curPageLogUid=GJ5QLgDArihA&utparam-url=scene%3Asearch%7Cquery_from%3A%7Cx_object_id%3A1005007023244359%7C_p_origin_prod%3A"
-  },
-  {
-    "id": 120001,
-    "sku": "SKU-7374-546",
-    "nome": "Painel Ripado Nairóbi Tv até 60",
-    "nomeDetalhes": "Painel Ripado Nairóbi Tv até 60 Polegadas Com Nicho Inferior Prateleira Superior Home Suspenso Suporte Parede Sala",
-    "categoria": "casa",
-    "subcategoria": "Decoração",
-    "precoAntigo": "R$ 227,05",
-    "precoAtual": "R$ 266,68",
-    "desconto": "",
-    "imagem": "https://down-br.img.susercontent.com/file/br-11134207-820lw-muiix0jhtczlc9.webp",
-    "video": "",
-    "descricao": "✨ PAINEL RIPADO NAIRÓBI TV ATÉ 60 ✨\n\n⭐ Painel Ripado Nairóbi Tv até 60 Polegadas Com Nicho Inferior Prateleira Superior Home Suspenso Suporte Parede Sala\n\nSe você procura qualidade superior, praticidade e excelente custo-benefício, o **Painel Ripado Nairóbi Tv até 60** é a escolha ideal! Projetado para atender suas necessidades com excelência, ele une tecnologia, design e durabilidade.\n\n───────────────────────────────────────\n✨ PRINCIPAIS DESTAQUES & BENEFÍCIOS:\n🚀 Alta Performance: Padrão elevado de rendimento e estabilidade.\n💎 Acabamento Premium: Construção reforçada com matérias-primas de alta durabilidade.\n🛡️ Qualidade Assegurada: Rigorosos testes de fábrica para máxima confiança.\n👌 Praticidade no Dia a Dia: Simples de usar, ergonômico e moderno.\n📸 Fidelidade Visual Total: Produto idêntico às imagens do anúncio (1 fotos com riqueza de detalhes).\n🎬 Demonstração em Vídeo: Acompanhe o funcionamento prático através do vídeo demonstrativo.\n\n───────────────────────────────────────\n📋 ESPECIFICAÇÕES TÉCNICAS:\n• Item: Painel Ripado Nairóbi Tv até 60\n• Categoria: Casa & Decoração (Decoração)\n• Disponibilidade: Pronta Entrega (1 unidades em estoque)\n• Garantia: 90 dias contra defeitos de fabricação\n• Condição: Produto 100% Novo e Lacrado na Caixa\n\n───────────────────────────────────────\n💰 CONDIÇÕES ESPECIAIS:\n🔥 Preço Promocional: Apenas R$227,05 (15% OFF)!\n• 💳 Cartão de crédito (até 12x)\n• 🏦 Boleto bancário\n• 📱 PIX com 10% OFF\n\n───────────────────────────────────────\n🚚 ENVIO & ENTREGA SEGURA:\n📦 Despacho Rápido: Embalagem reforçada anti-impacto com código de rastreamento.\n🔒 Compra 100% Protegida: Garantia de recebimento ou seu dinheiro de volta.\n\n⚡ GARANTA O SEU AGORA MESMO! ⚡\nUnidades limitadas com preço promocional. Aproveite enquanto durar o estoque!",
-    "pagamento": [
-      "💳 Cartão de crédito (até 12x)",
-      "🏦 Boleto bancário",
-      "📱 PIX com 10% OFF"
-    ],
-    "imagensExtras": [
-      "https://down-br.img.susercontent.com/file/br-11134207-820lw-muiix0jhtczlc9@resize_w450_nl.webp",
-      "https://down-br.img.susercontent.com/file/br-11134207-820le-mu50kthw1o1s5a@resize_w450_nl.webp",
-      "https://down-br.img.susercontent.com/file/br-11134207-820m6-mtvtq2mm69kycc@resize_w450_nl.webp",
-      "https://down-br.img.susercontent.com/file/br-11134207-820lo-muiix0jhryf54c@resize_w450_nl.webp",
-      "https://down-br.img.susercontent.com/file/br-11134207-820ll-muiix0jhqjupfd.webp"
-    ],
-    "quantidade": 1000,
-    "dataCadastro": "02/01/2027, 09:22",
-    "visualizacoes": 27,
-    "custoBase": 227,
-    "freteMedio": 15,
-    "custosExtra": 5,
-    "freteGratis": false,
-    "ofertaRelampago": false,
-    "superOferta": false,
-    "superOfertaTempo": 6,
-    "origem": "nacional",
-    "internacional": false,
-    "linkFornecedor": ""
   }
 ]

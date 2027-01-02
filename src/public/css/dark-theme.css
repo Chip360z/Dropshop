@@ -86,6 +86,11 @@ html:not(.theme-light) .card-produto-info h3,
 html:not(.theme-light) .card-produto-info h2,
 html:not(.theme-light) .produto-info h1,
 html:not(.theme-light) .produto-info h2,
+html:not(.theme-light) #detalheTitulo,
+html:not(.theme-light) .produto-titulo-principal,
+html:not(.theme-light) .produto-topo-header h1,
+html:not(.theme-light) .produto-info-col h1,
+html:not(.theme-light) .produto-info-col h2,
 html:not(.theme-light) .resumo-card h2,
 html:not(.theme-light) .resumo-card h3,
 html:not(.theme-light) .item-carrinho h3,
@@ -93,6 +98,15 @@ html:not(.theme-light) .carrinho-header-bar h2,
 html:not(.theme-light) .carrinho-card .card-nome,
 html:not(.theme-light) .carrinho-vazio h3 {
   color: #ffffff !important;
+}
+
+html:not(.theme-light) .produto-breadcrumb,
+html:not(.theme-light) .produto-breadcrumb span,
+html:not(.theme-light) .produto-breadcrumb i {
+  color: #cbd5e1 !important;
+}
+html:not(.theme-light) .produto-breadcrumb a {
+  color: #38bdf8 !important;
 }
 
 /* Textos de alta visibilidade no Carrinho (Tema Dark) */

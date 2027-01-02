@@ -50,21 +50,94 @@
     if (boxTempo) boxTempo.style.display = chkSuper.checked ? "block" : "none";
   });
 
-  // Calculadora de Lucro Dropshipping
+  // Subcategorias dinâmicas por categoria
+  const SUBCATEGORIAS_MAP = {
+    "eletronicos": ["Smartphones", "Fones & Áudio", "Smartwatches", "TVs & Monitores", "Câmeras", "Controles & Games"],
+    "informatica": ["Notebooks", "Placas-Mãe & Hardware", "Teclados & Mouses", "SSDs & Memórias", "Roteadores", "Periféricos"],
+    "eletrica": ["Iluminação LED", "Tomadas & Interruptores", "Ferramentas Elétricas", "Nobreaks & Fontes", "Cabos & Fios"],
+    "moda": ["Camisetas", "Calças", "Jaquetas & Moletons", "Calçados", "Moda Íntima"],
+    "moda-feminina": ["Vestidos", "Blusas & Croppeds", "Calças Femininas", "Saias & Shorts", "Calçados Femininos", "Bolsas Femininas", "Moda Praia & Lingerie"],
+    "moda-masculina": ["Camisetas Masculinas", "Camisas Sociais & Polo", "Calças & Jeans", "Bermudas & Shorts", "Tênis & Sapatos", "Jaquetas & Moletons", "Cuecas & Meias"],
+    "moda-infantil": ["Roupas Menina", "Roupas Menino", "Bebês & Enxoval", "Calçados Infantis", "Conjuntos Infantis"],
+    "acessorios": ["Relógios", "Óculos", "Carteiras & Cintos", "Mochilas & Bolsas", "Semijoias & Bijuterias", "Capinhas & Películas"],
+    "casa": ["Painéis & Móveis", "Decoração", "Cozinha & Utensílios", "Cama, Mesa & Banho", "Organização"],
+    "esportes": ["Academia & Fitness", "Ciclismo", "Futebol", "Corrida", "Suplementos & Garrafas"],
+    "beleza": ["Perfumes", "Maquiagem", "Cuidados com a Pele", "Cabelos & Barba", "Secadores & Chapinhas"],
+    "brinquedos": ["Bonecos & Bonecas", "Jogos de Tabuleiro", "Carrinhos & Controle Remoto", "Educativos", "Pelúcias"],
+    "outros": ["Automotivo", "Pet Shop", "Papelaria", "Utilidades Gerais"]
+  };
+
+  function atualizarSubcategoriasDatalist() {
+    const cat = document.getElementById("editCategoria")?.value || "outros";
+    const dl = document.getElementById("listaSubcategorias");
+    if (!dl) return;
+    const itens = SUBCATEGORIAS_MAP[cat] || SUBCATEGORIAS_MAP.outros;
+    dl.innerHTML = itens.map(s => `<option value="${s}"></option>`).join("");
+  }
+  document.getElementById("editCategoria")?.addEventListener("change", atualizarSubcategoriasDatalist);
+  atualizarSubcategoriasDatalist();
+
+  // Calculadora de Lucro & Precificação Dropshipping
+  let ultimoPrecoSugerido = 0;
   function recalcularLucro() {
     const venda = parsePreco(document.getElementById("editPrecoAtual")?.value);
     const custo = parsePreco(document.getElementById("editCustoBase")?.value);
     const frete = parsePreco(document.getElementById("editFreteMedio")?.value);
     const extra = parsePreco(document.getElementById("editCustosExtra")?.value);
-    const lucro = venda - (custo + frete + extra);
+    const taxaPct = parseFloat(document.getElementById("editTaxaGateway")?.value || "4.99") || 0;
+    const margemAlvo = parseFloat(document.getElementById("editMargemLucro")?.value || "35") || 0;
+
+    const custoTotal = custo + frete + extra;
+    const taxaValorVenda = venda * (taxaPct / 100);
+    const lucro = venda - custoTotal - taxaValorVenda;
     const margem = venda > 0 ? Math.round((lucro / venda) * 100) : 0;
+
+    const divisorGateway = Math.max(0.1, 1 - (taxaPct / 100));
+    const precoSugerido = custoTotal > 0 ? ((custoTotal * (1 + (margemAlvo / 100))) / divisorGateway) : 0;
+    ultimoPrecoSugerido = precoSugerido;
+
+    const elCT = document.getElementById("calcCustoTotalTexto");
+    const elTG = document.getElementById("calcTaxaGatewayTexto");
     const elL = document.getElementById("calcLucroTexto");
     const elM = document.getElementById("calcMargemTexto");
-    if (elL) elL.textContent = formatarMoeda(lucro);
+    const elPS = document.getElementById("calcPrecoSugeridoTexto");
+
+    if (elCT) elCT.textContent = formatarMoeda(custoTotal);
+    if (elTG) elTG.textContent = formatarMoeda(taxaValorVenda);
+    if (elL) {
+      elL.textContent = formatarMoeda(lucro);
+      elL.style.color = lucro >= 0 ? "#34d399" : "#f87171";
+    }
     if (elM) elM.textContent = `${margem}%`;
+    if (elPS) elPS.textContent = formatarMoeda(precoSugerido);
   }
-  ["editPrecoAtual", "editCustoBase", "editFreteMedio", "editCustosExtra"].forEach(id => {
+  ["editPrecoAtual", "editCustoBase", "editFreteMedio", "editCustosExtra", "editTaxaGateway", "editMargemLucro"].forEach(id => {
     document.getElementById(id)?.addEventListener("input", recalcularLucro);
+  });
+
+  document.querySelectorAll(".ap-margem-preset").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const m = btn.getAttribute("data-m");
+      const el = document.getElementById("editMargemLucro");
+      if (el && m) {
+        el.value = m;
+        recalcularLucro();
+      }
+    });
+  });
+
+  document.getElementById("btnAplicarPrecoSugerido")?.addEventListener("click", () => {
+    if (ultimoPrecoSugerido <= 0) {
+      mostrarPopupSucesso("Aviso", "Informe o Custo Base do produto para calcular o preço sugerido.", true);
+      return;
+    }
+    const elVenda = document.getElementById("editPrecoAtual");
+    if (elVenda) {
+      elVenda.value = ultimoPrecoSugerido.toFixed(2).replace(".", ",");
+      recalcularLucro();
+      atualizarPreviewCardAoVivo();
+      mostrarPopupSucesso("✅ Preço Aplicado!", `Preço de venda atualizado para ${formatarMoeda(ultimoPrecoSugerido)}.`);
+    }
   });
 
   // Pré-visualização ao vivo do card da loja + miniaturas das fotos
@@ -360,6 +433,7 @@
       document.getElementById("btnGerarSku")?.click();
     }
     recalcularLucro();
+    atualizarSubcategoriasDatalist();
     atualizarPreviewCardAoVivo();
     if (overlay) overlay.style.display = "flex";
   }
