@@ -234,7 +234,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
           <span class="drawer-menu-title"><i class="fa-solid fa-boxes-stacked"></i> Gestão & Estoque</span>
           <ul class="drawer-nav-list drawer-admin-cards">
-            <li><a href="${rootPath}admin-adicionar-produto.html" class="drawer-nav-card"><i class="fa-solid fa-plus-circle"></i> <span>Adicionar Produto</span></a></li>
             <li><a href="${rootPath}admin-produtos.html" class="drawer-nav-card"><i class="fa-solid fa-pen-to-square"></i> <span>Editar & Excluir Produtos</span></a></li>
             <li><a href="${rootPath}controle-estoque.html" class="drawer-nav-card"><i class="fa-solid fa-warehouse"></i> <span>Controle de Estoque</span></a></li>
             <li><a href="${rootPath}admin-estatisticas.html" class="drawer-nav-card"><i class="fa-solid fa-chart-line"></i> <span>Estatísticas da Loja</span></a></li>
