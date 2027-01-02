@@ -204,10 +204,14 @@
   });
 
   function atualizarKpis() {
-    document.getElementById("kpiTotalProd").textContent = String(produtos.length);
-    document.getElementById("kpiFlashProd").textContent = String(produtos.filter(p => p.ofertaRelampago || p.oferta_relampago).length);
-    document.getElementById("kpiFreteProd").textContent = String(produtos.filter(p => p.freteGratis || p.frete_gratis).length);
-    document.getElementById("kpiInterProd").textContent = String(produtos.filter(p => p.internacional || p.origem === "internacional").length);
+    const k1 = document.getElementById("kpiTotalProd");
+    const k2 = document.getElementById("kpiFlashProd");
+    const k3 = document.getElementById("kpiFreteProd");
+    const k4 = document.getElementById("kpiInterProd");
+    if (k1) k1.textContent = String(produtos.length);
+    if (k2) k2.textContent = String(produtos.filter(p => p.ofertaRelampago || p.oferta_relampago).length);
+    if (k3) k3.textContent = String(produtos.filter(p => p.freteGratis || p.frete_gratis).length);
+    if (k4) k4.textContent = String(produtos.filter(p => p.internacional || p.origem === "internacional").length);
   }
 
   function renderizarGrid() {

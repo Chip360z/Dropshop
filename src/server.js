@@ -74,8 +74,18 @@ const axios = require("axios");
 
 const app = express();
 
+if (process.env.MIX_LIVE_PUBLIC_DIR && fs.existsSync(process.env.MIX_LIVE_PUBLIC_DIR)) {
+  app.use(express.static(process.env.MIX_LIVE_PUBLIC_DIR));
+}
+
 app.get("/api/versao", (req, res) => {
   try {
+    if (process.env.MIX_LIVE_VERSION_FILE && fs.existsSync(process.env.MIX_LIVE_VERSION_FILE)) {
+      const liveInfo = JSON.parse(fs.readFileSync(process.env.MIX_LIVE_VERSION_FILE, "utf8"));
+      if (liveInfo && liveInfo.versao) {
+        return res.json({ sucesso: true, versao: liveInfo.versao });
+      }
+    }
     const raw = fs.readFileSync(path.join(__dirname, "..", "package.json"), "utf8");
     const pkg = JSON.parse(raw);
     return res.json({ sucesso: true, versao: `V${pkg.version || "1.0.88"}` });

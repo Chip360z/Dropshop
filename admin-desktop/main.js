@@ -1,8 +1,9 @@
-const { app, BrowserWindow, shell, dialog } = require("electron");
+const { app, BrowserWindow, shell } = require("electron");
 const path = require("path");
 const fs = require("fs");
 const http = require("http");
-const { spawn } = require("child_process");
+const { spawn, execFile } = require("child_process");
+const axios = require("axios");
 
 let autoUpdater = null;
 try {
@@ -11,10 +12,40 @@ try {
 
 const SERVER_PORT = Number(process.env.PORT || 3000);
 const ADMIN_START_URL = `http://localhost:${SERVER_PORT}/admin-login.html`;
-const UPDATE_RECORD_FILE = path.join(app.getPath("userData"), "mix-last-update.json");
+const USER_DATA_DIR = app.getPath("userData");
+const LIVE_UPDATE_ROOT = path.join(USER_DATA_DIR, "live-update");
+const LIVE_PUBLIC_DIR = path.join(LIVE_UPDATE_ROOT, "src", "public");
+const LIVE_VERSION_FILE = path.join(USER_DATA_DIR, "mix-live-version.json");
+const UPDATE_RECORD_FILE = path.join(USER_DATA_DIR, "mix-last-update.json");
+
+const GITHUB_PKG_URL = "https://raw.githubusercontent.com/Chip360z/Dropshop/main/package.json";
+const GITHUB_TAR_URL = "https://codeload.github.com/Chip360z/Dropshop/tar.gz/refs/heads/main";
 
 let mainWindow = null;
 let serverProcess = null;
+let atualizacaoEmAndamento = false;
+
+function obterVersaoAtualNoApp() {
+  try {
+    if (fs.existsSync(LIVE_VERSION_FILE)) {
+      const info = JSON.parse(fs.readFileSync(LIVE_VERSION_FILE, "utf8"));
+      if (info && info.version) return String(info.version).replace(/^V/i, "");
+    }
+  } catch (_) {}
+  return app.getVersion();
+}
+
+function compararVersoes(a, b) {
+  const pa = String(a || "0.0.0").replace(/^V/i, "").split(".").map(n => parseInt(n, 10) || 0);
+  const pb = String(b || "0.0.0").replace(/^V/i, "").split(".").map(n => parseInt(n, 10) || 0);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const va = pa[i] || 0;
+    const vb = pb[i] || 0;
+    if (va > vb) return 1;
+    if (va < vb) return -1;
+  }
+  return 0;
+}
 
 function verificarServidorAtivo() {
   return new Promise((resolve) => {
@@ -31,9 +62,18 @@ function verificarServidorAtivo() {
 }
 
 function iniciarComElectronNode(serverEntry) {
+  if (!fs.existsSync(LIVE_PUBLIC_DIR)) {
+    fs.mkdirSync(LIVE_PUBLIC_DIR, { recursive: true });
+  }
   serverProcess = spawn(process.execPath, [serverEntry], {
     cwd: path.join(__dirname, ".."),
-    env: { ...process.env, PORT: String(SERVER_PORT), ELECTRON_RUN_AS_NODE: "1" },
+    env: {
+      ...process.env,
+      PORT: String(SERVER_PORT),
+      ELECTRON_RUN_AS_NODE: "1",
+      MIX_LIVE_PUBLIC_DIR: LIVE_PUBLIC_DIR,
+      MIX_LIVE_VERSION_FILE: LIVE_VERSION_FILE
+    },
     stdio: "ignore",
     windowsHide: true
   });
@@ -76,7 +116,7 @@ function mostrarBarraProgressoNoApp(versaoAntiga, versaoNova, pct, detalhe) {
         box.style.cssText = "position:fixed;bottom:20px;right:20px;z-index:999999;width:360px;max-width:92vw;background:linear-gradient(145deg,#0f172a,#1e1b4b);color:#fff;border:1px solid rgba(56,189,248,0.55);border-radius:16px;padding:14px 16px;box-shadow:0 18px 45px rgba(0,0,0,0.6);font-family:'Segoe UI',sans-serif;";
         box.innerHTML =
           '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:13px;font-weight:800;">' +
-            '<span>🚀 Atualizando MIX-PROMOÇÃO Admin</span>' +
+            '<span>🚀 Atualizando Online (Sem Reiniciar)</span>' +
             '<span id="mixExeUpdatePct" style="color:#38bdf8;">0%</span>' +
           '</div>' +
           '<div id="mixExeUpdateVers" style="font-size:12px;color:#cbd5e1;margin-bottom:8px;"></div>' +
@@ -116,7 +156,7 @@ function exibirNotificacaoPosAtualizacao() {
         toast.style.cssText = "position:fixed;top:22px;right:22px;z-index:999999;width:390px;max-width:92vw;background:linear-gradient(145deg,#064e3b,#0f172a);color:#fff;border:1px solid #10b981;border-radius:16px;padding:16px 18px;box-shadow:0 20px 50px rgba(0,0,0,0.6);font-family:'Segoe UI',sans-serif;";
         toast.innerHTML =
           '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
-            '<strong style="font-size:14px;color:#34d399;">🎉 Aplicativo Atualizado com Sucesso!</strong>' +
+            '<strong style="font-size:14px;color:#34d399;">🎉 Atualização Online Concluída!</strong>' +
             '<button onclick="this.parentElement.parentElement.remove()" style="background:transparent;border:none;color:#94a3b8;font-size:18px;cursor:pointer;">&times;</button>' +
           '</div>' +
           '<div style="font-size:12.5px;color:#e2e8f0;line-height:1.5;">' +
@@ -132,61 +172,86 @@ function exibirNotificacaoPosAtualizacao() {
   } catch (_) {}
 }
 
-function configurarAutoUpdate() {
-  if (!autoUpdater || !app.isPackaged) return;
+async function verificarAtualizacaoOnlineGitHub() {
+  if (atualizacaoEmAndamento) return;
+  try {
+    const resp = await axios.get(`${GITHUB_PKG_URL}?t=${Date.now()}`, { timeout: 8000 });
+    const remoteVersion = resp.data && resp.data.version ? String(resp.data.version).replace(/^V/i, "") : "";
+    const localVersion = obterVersaoAtualNoApp();
 
-  const versaoAtual = app.getVersion();
-  let novaVersao = versaoAtual;
+    if (!remoteVersion || compararVersoes(remoteVersion, localVersion) <= 0) {
+      return;
+    }
 
-  autoUpdater.autoDownload = true;
-  autoUpdater.autoInstallOnAppQuit = true;
+    atualizacaoEmAndamento = true;
+    mostrarBarraProgressoNoApp(localVersion, remoteVersion, 5, "Nova versão encontrada! Baixando arquivos...");
 
-  autoUpdater.on("update-available", (info) => {
-    novaVersao = (info && info.version) ? info.version : novaVersao;
-    mostrarBarraProgressoNoApp(versaoAtual, novaVersao, 5, "Conectando ao GitHub para baixar atualização...");
-  });
-
-  autoUpdater.on("download-progress", (progress) => {
-    const pct = progress && typeof progress.percent === "number" ? progress.percent : 0;
-    const mbDone = progress && progress.transferred ? (progress.transferred / (1024 * 1024)).toFixed(1) : "0.0";
-    const mbTotal = progress && progress.total ? (progress.total / (1024 * 1024)).toFixed(1) : "?";
-    mostrarBarraProgressoNoApp(versaoAtual, novaVersao, pct, `Baixando: ${mbDone} MB / ${mbTotal} MB`);
-  });
-
-  autoUpdater.on("update-downloaded", (info) => {
-    novaVersao = (info && info.version) ? info.version : novaVersao;
-    mostrarBarraProgressoNoApp(versaoAtual, novaVersao, 100, "✅ Download concluído! Pronto para instalar.");
-    try {
-      fs.writeFileSync(UPDATE_RECORD_FILE, JSON.stringify({
-        versaoAntiga: versaoAtual,
-        versaoNova: novaVersao,
-        data: new Date().toISOString()
-      }), "utf8");
-    } catch (_) {}
-
-    dialog.showMessageBox(mainWindow, {
-      type: "info",
-      title: "Atualização Pronta • MIX-PROMOÇÃO Admin",
-      message: `Atualização baixada: V${versaoAtual} ➔ V${novaVersao}`,
-      detail: "Deseja reiniciar o aplicativo agora para concluir a instalação da nova versão?",
-      buttons: ["Atualizar e Reiniciar", "Depois"],
-      defaultId: 0,
-      cancelId: 1
-    }).then((res) => {
-      if (res.response === 0) {
-        autoUpdater.quitAndInstall(true, true);
+    const tarFile = path.join(USER_DATA_DIR, "mix-update.tar.gz");
+    const dl = await axios.get(GITHUB_TAR_URL, {
+      responseType: "arraybuffer",
+      timeout: 45000,
+      onDownloadProgress: (ev) => {
+        const pct = ev.total ? Math.min(85, Math.round((ev.loaded / ev.total) * 80) + 5) : 45;
+        const mb = (ev.loaded / (1024 * 1024)).toFixed(1);
+        mostrarBarraProgressoNoApp(localVersion, remoteVersion, pct, `Baixando atualização online (${mb} MB)...`);
       }
-    }).catch(() => {});
-  });
+    });
 
-  autoUpdater.on("error", () => {});
+    fs.writeFileSync(tarFile, Buffer.from(dl.data));
+    mostrarBarraProgressoNoApp(localVersion, remoteVersion, 92, "Aplicando arquivos atualizados...");
 
-  setTimeout(() => {
-    autoUpdater.checkForUpdates().catch(() => {});
-  }, 4000);
-  setInterval(() => {
-    autoUpdater.checkForUpdates().catch(() => {});
-  }, 30 * 60 * 1000);
+    if (!fs.existsSync(LIVE_UPDATE_ROOT)) {
+      fs.mkdirSync(LIVE_UPDATE_ROOT, { recursive: true });
+    }
+
+    await new Promise((resolve, reject) => {
+      execFile("tar", ["-xzf", tarFile, "--strip-components=1", "-C", LIVE_UPDATE_ROOT, "*/src/public"], { windowsHide: true }, (err) => {
+        if (err) return reject(err);
+        resolve();
+      });
+    });
+
+    try { fs.unlinkSync(tarFile); } catch (_) {}
+
+    fs.writeFileSync(LIVE_VERSION_FILE, JSON.stringify({
+      version: remoteVersion,
+      versao: `V${remoteVersion}`,
+      atualizadoEm: new Date().toISOString()
+    }), "utf8");
+
+    fs.writeFileSync(UPDATE_RECORD_FILE, JSON.stringify({
+      versaoAntiga: localVersion,
+      versaoNova: remoteVersion,
+      data: new Date().toISOString()
+    }), "utf8");
+
+    mostrarBarraProgressoNoApp(localVersion, remoteVersion, 100, "✅ 100% Atualizado! Aplicando tela...");
+
+    setTimeout(() => {
+      atualizacaoEmAndamento = false;
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.reloadIgnoringCache();
+      }
+    }, 800);
+  } catch (_) {
+    atualizacaoEmAndamento = false;
+  }
+}
+
+function configurarAutoUpdate() {
+  // 1. Atualização online instantânea das telas/scripts sem reiniciar nem reinstalar o .exe
+  setTimeout(verificarAtualizacaoOnlineGitHub, 3500);
+  setInterval(verificarAtualizacaoOnlineGitHub, 5 * 60 * 1000);
+
+  // 2. Se houver atualização nativa do binário Electron, baixa silenciosamente para aplicar apenas quando fechar o app
+  if (autoUpdater && app.isPackaged) {
+    autoUpdater.autoDownload = true;
+    autoUpdater.autoInstallOnAppQuit = true;
+    autoUpdater.on("error", () => {});
+    setTimeout(() => {
+      autoUpdater.checkForUpdates().catch(() => {});
+    }, 8000);
+  }
 }
 
 async function criarJanelaAdmin() {
@@ -214,12 +279,10 @@ async function criarJanelaAdmin() {
   mainWindow.loadURL(ADMIN_START_URL);
 
   mainWindow.webContents.on("did-finish-load", () => {
-    if (app.isPackaged) {
-      const vExe = app.getVersion();
-      mainWindow.webContents.executeJavaScript(
-        `(function(){ var el = document.getElementById("adminVersaoTexto"); if (el) el.textContent = "V${vExe}"; })();`
-      ).catch(() => {});
-    }
+    const vAtual = obterVersaoAtualNoApp();
+    mainWindow.webContents.executeJavaScript(
+      `(function(){ var el = document.getElementById("adminVersaoTexto"); if (el) el.textContent = "V${vAtual}"; })();`
+    ).catch(() => {});
     exibirNotificacaoPosAtualizacao();
   });
 
