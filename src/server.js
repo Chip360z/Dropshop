@@ -76,7 +76,8 @@ const app = express();
 
 app.get("/api/versao", (req, res) => {
   try {
-    const pkg = require(path.join(__dirname, "..", "package.json"));
+    const raw = fs.readFileSync(path.join(__dirname, "..", "package.json"), "utf8");
+    const pkg = JSON.parse(raw);
     return res.json({ sucesso: true, versao: `V${pkg.version || "1.0.88"}` });
   } catch (_) {
     return res.json({ sucesso: true, versao: "V1.0.88" });

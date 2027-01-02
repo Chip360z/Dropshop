@@ -214,6 +214,12 @@ async function criarJanelaAdmin() {
   mainWindow.loadURL(ADMIN_START_URL);
 
   mainWindow.webContents.on("did-finish-load", () => {
+    if (app.isPackaged) {
+      const vExe = app.getVersion();
+      mainWindow.webContents.executeJavaScript(
+        `(function(){ var el = document.getElementById("adminVersaoTexto"); if (el) el.textContent = "V${vExe}"; })();`
+      ).catch(() => {});
+    }
     exibirNotificacaoPosAtualizacao();
   });
 

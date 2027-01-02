@@ -10,6 +10,7 @@ const swPath = path.join(rootDir, "src", "public", "sw.js");
 const pwaRegPath = path.join(rootDir, "src", "public", "js", "pwa-register.js");
 const mobileAppHtmlPath = path.join(rootDir, "mobile-app", "index.html");
 const mobileAppJsPath = path.join(rootDir, "mobile-app", "js", "app.js");
+const adminLoginPath = path.join(rootDir, "src", "public", "admin-login.html");
 const gradlePath = path.join(rootDir, "android", "app", "build.gradle");
 
 function run(cmd) {
@@ -82,6 +83,13 @@ function updateAppVersions(newVersion) {
   replaceInFile(
     mobileAppHtmlPath,
     /(id="drawerVersion"[^>]*>MIX-PROMOÇÃO )V[^<]+(<\/)/g,
+    `$1V${newVersion}$2`
+  );
+
+  // Tela de Login Admin (.exe e web)
+  replaceInFile(
+    adminLoginPath,
+    /(id="adminVersaoTexto"[^>]*>)V[^<]+(<\/)/g,
     `$1V${newVersion}$2`
   );
 
