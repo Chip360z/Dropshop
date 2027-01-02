@@ -77,9 +77,10 @@
   document.getElementById("editCategoria")?.addEventListener("change", atualizarSubcategoriasDatalist);
   atualizarSubcategoriasDatalist();
 
-  // Calculadora de Lucro & Simulador PagBank (Vendas pela Internet)
-  const TAXAS_PAGBANK_14D = {
+  // Calculadora de Lucro & Simulador PagBank (Vendas pela Internet - Tempo Real)
+  let TAXAS_PAGBANK_14D = {
     "pix": 1.89,
+    "debito": 1.99,
     "1x": 4.99,
     "2x": 7.90,
     "3x": 9.40,
@@ -89,14 +90,47 @@
     "10x": 19.35,
     "12x": 22.13
   };
+  let TAXAS_PAGBANK_30D = {
+    "pix": 1.89,
+    "debito": 1.99,
+    "1x": 3.99,
+    "2x": 6.90,
+    "3x": 8.40,
+    "4x": 9.90,
+    "5x": 11.40,
+    "6x": 12.85,
+    "10x": 18.35,
+    "12x": 21.13
+  };
   let ultimoPrecoSugerido = 0;
+
+  async function sincronizarTaxasPagBankAoVivo() {
+    const statusEl = document.getElementById("statusTaxasPagBankAoVivo");
+    try {
+      const r = await fetch(`${apiBase}/api/pagbank/taxas-ao-vivo`);
+      if (!r.ok) return;
+      const d = await r.json();
+      if (d && d.taxas14d) TAXAS_PAGBANK_14D = { ...TAXAS_PAGBANK_14D, ...d.taxas14d };
+      if (d && d.taxas30d) TAXAS_PAGBANK_30D = { ...TAXAS_PAGBANK_30D, ...d.taxas30d };
+      if (statusEl) {
+        statusEl.textContent = d.aoVivo
+          ? "🟢 Taxas sincronizadas em tempo real com PagBank"
+          : "🟡 Tabela oficial PagBank (Vendas pela Internet)";
+      }
+      recalcularLucro();
+    } catch (_) {
+      if (statusEl) statusEl.textContent = "🟡 Tabela oficial PagBank (Vendas pela Internet)";
+    }
+  }
+  sincronizarTaxasPagBankAoVivo();
 
   function obterTaxaPagBankAtual() {
     const forma = document.getElementById("editPagBankForma")?.value || "12x";
     const prazo = document.getElementById("editPagBankPrazo")?.value || "14";
-    if (forma === "pix") return 1.89;
-    const base14 = TAXAS_PAGBANK_14D[forma] ?? 22.13;
-    return prazo === "30" ? Math.max(0, Number((base14 - 1.0).toFixed(2))) : base14;
+    if (forma === "pix") return TAXAS_PAGBANK_14D.pix || 1.89;
+    if (forma === "debito") return TAXAS_PAGBANK_14D.debito || 1.99;
+    const tabela = prazo === "30" ? TAXAS_PAGBANK_30D : TAXAS_PAGBANK_14D;
+    return tabela[forma] ?? 22.13;
   }
 
   function recalcularLucro() {

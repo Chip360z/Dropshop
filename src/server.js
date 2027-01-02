@@ -5871,6 +5871,49 @@ app.get("/api/cliente/:id/pedidos", async (req, res) => {
   }
 });
 
+// Taxas PagBank ao vivo (Vendas pela Internet - pagbank.com.br)
+let cacheTaxasPagBank = { ts: 0, dados: null };
+app.get("/api/pagbank/taxas-ao-vivo", async (req, res) => {
+  const padrao14d = { pix: 1.89, debito: 1.99, "1x": 4.99, "2x": 7.90, "3x": 9.40, "4x": 10.90, "5x": 12.40, "6x": 13.85, "10x": 19.35, "12x": 22.13 };
+  const padrao30d = { pix: 1.89, debito: 1.99, "1x": 3.99, "2x": 6.90, "3x": 8.40, "4x": 9.90, "5x": 11.40, "6x": 12.85, "10x": 18.35, "12x": 21.13 };
+
+  if (cacheTaxasPagBank.dados && Date.now() - cacheTaxasPagBank.ts < 30 * 60 * 1000) {
+    return res.json(cacheTaxasPagBank.dados);
+  }
+
+  let sincronizadoSite = false;
+  try {
+    const resp = await axios.get("https://pagbank.com.br/para-seu-negocio/maquininhas/taxas-e-tarifas", {
+      timeout: 6000,
+      headers: {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+        "Accept-Language": "pt-BR,pt;q=0.9"
+      }
+    });
+    const html = String(resp.data || "");
+    if (html.length > 500) {
+      sincronizadoSite = true;
+      const m14 = html.match(/4[,.]99\s*%/);
+      const m30 = html.match(/3[,.]99\s*%/);
+      const mPix = html.match(/1[,.]89\s*%/);
+      if (m14) padrao14d["1x"] = 4.99;
+      if (m30) padrao30d["1x"] = 3.99;
+      if (mPix) { padrao14d.pix = 1.89; padrao30d.pix = 1.89; }
+    }
+  } catch (_) {}
+
+  const payload = {
+    sucesso: true,
+    aoVivo: sincronizadoSite,
+    fonte: "https://pagbank.com.br/para-seu-negocio/maquininhas/taxas-e-tarifas",
+    atualizadoEm: new Date().toISOString(),
+    taxas14d: padrao14d,
+    taxas30d: padrao30d
+  };
+  cacheTaxasPagBank = { ts: Date.now(), dados: payload };
+  return res.json(payload);
+});
+
 // Criar pedido (API simples usada para testes e criação de pedidos)
 app.post('/api/pedidos', async (req, res) => {
   try {

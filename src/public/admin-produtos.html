@@ -454,6 +454,7 @@
               <label for="editPagBankForma">Simulador PagBank (Internet)</label>
               <select id="editPagBankForma">
                 <option value="pix">PIX (1,89% • Na hora)</option>
+                <option value="debito">Débito (1,99% • Na hora)</option>
                 <option value="1x">Cartão 1x à vista</option>
                 <option value="2x">Cartão 2 parcelas</option>
                 <option value="3x">Cartão 3 parcelas</option>
@@ -492,6 +493,10 @@
                 <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:0.86rem;">
                   <span>Custo Total (Produto + Frete + Extras): <strong id="calcCustoTotalTexto">R$ 0,00</strong></span>
                   <span>Taxa PagBank (<span id="calcPagBankPctTexto">22,13%</span>): <strong id="calcTaxaGatewayTexto" style="color:#fbbf24;">R$ 0,00</strong></span>
+                </div>
+                <div style="font-size:0.75rem;color:#94a3b8;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+                  <span id="statusTaxasPagBankAoVivo">🔄 Sincronizando taxas PagBank em tempo real...</span>
+                  <a href="https://pagbank.com.br/para-seu-negocio/maquininhas/taxas-e-tarifas" target="_blank" style="color:#38bdf8;text-decoration:underline;">Abrir Simulador Oficial PagBank</a>
                 </div>
                 <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:0.9rem;background:rgba(56,189,248,0.1);padding:8px 10px;border-radius:8px;">
                   <span>🏦 Você recebe do PagBank: <strong id="calcPagBankRecebeTexto" style="color:#38bdf8;font-size:1.06rem;">R$ 0,00</strong></span>
