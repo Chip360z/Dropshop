@@ -7085,6 +7085,144 @@ app.post("/api/whatsapp/config", express.json(), (req, res) => {
   }
 });
 
+// ---------------- INSTAGRAM PROMOCIONAL & PUBLICAÇÃO AUTOMÁTICA (GRAPH API) ---------------- //
+const IG_CONFIG_FILE = path.join(__dirname, "..", "data", "instagram-config.json");
+
+function readIgConfig() {
+  try {
+    if (fs.existsSync(IG_CONFIG_FILE)) {
+      return JSON.parse(fs.readFileSync(IG_CONFIG_FILE, "utf8")) || {};
+    }
+  } catch (_) {}
+  return {};
+}
+
+function writeIgConfig(cfg) {
+  const dir = path.dirname(IG_CONFIG_FILE);
+  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(IG_CONFIG_FILE, JSON.stringify(cfg, null, 2), "utf8");
+}
+
+app.get("/api/instagram/config", (req, res) => {
+  const cfg = readIgConfig();
+  return res.json({
+    sucesso: true,
+    username: cfg.username || "mixpromocao",
+    igUserId: cfg.igUserId || process.env.INSTAGRAM_USER_ID || "",
+    lojaUrl: cfg.lojaUrl || "",
+    temToken: Boolean(cfg.accessToken || process.env.INSTAGRAM_ACCESS_TOKEN)
+  });
+});
+
+app.post("/api/instagram/config", express.json(), (req, res) => {
+  try {
+    const atual = readIgConfig();
+    const novo = {
+      username: req.body?.username !== undefined ? String(req.body.username).replace(/^@/, "").trim() : (atual.username || "mixpromocao"),
+      igUserId: req.body?.igUserId !== undefined ? String(req.body.igUserId).trim() : (atual.igUserId || ""),
+      accessToken: req.body?.accessToken !== undefined ? String(req.body.accessToken).trim() : (atual.accessToken || ""),
+      lojaUrl: req.body?.lojaUrl !== undefined ? String(req.body.lojaUrl).trim() : (atual.lojaUrl || "")
+    };
+    writeIgConfig(novo);
+    return res.json({ sucesso: true, mensagem: "Configuração do Instagram salva no servidor!" });
+  } catch (err) {
+    return res.status(500).json({ sucesso: false, mensagem: "Erro ao salvar configuração do Instagram." });
+  }
+});
+
+app.post("/api/instagram/publicar-oferta", express.json({ limit: "15mb" }), async (req, res) => {
+  try {
+    const {
+      igUserId,
+      accessToken,
+      imagemBase64,
+      imagemUrl,
+      legenda,
+      tipo
+    } = req.body || {};
+
+    const cfg = readIgConfig();
+    const userId = String(igUserId || cfg.igUserId || process.env.INSTAGRAM_USER_ID || "").trim();
+    const token = String(accessToken || cfg.accessToken || process.env.INSTAGRAM_ACCESS_TOKEN || "").trim();
+
+    if (!userId || !token) {
+      return res.status(400).json({
+        sucesso: false,
+        precisaConfigurar: true,
+        mensagem: "Configure o ID da Conta Comercial e o Token de Acesso na aba 'Configurar Instagram' para publicar automaticamente."
+      });
+    }
+
+    let urlPublicaImagem = String(imagemUrl || "").trim();
+
+    // Se veio imagem gerada com selo em Base64, salva em public/uploads/ig-temp/ para gerar URL HTTPS acessível
+    if (imagemBase64 && imagemBase64.includes("base64,")) {
+      try {
+        const tempDir = path.join(__dirname, "public", "uploads", "ig-temp");
+        if (!fs.existsSync(tempDir)) fs.mkdirSync(tempDir, { recursive: true });
+        const fileName = `ig_oferta_${Date.now()}.png`;
+        const filePath = path.join(tempDir, fileName);
+        const rawBuf = Buffer.from(imagemBase64.split("base64,")[1], "base64");
+        const pngBuf = await sharp(rawBuf).png().toBuffer();
+        fs.writeFileSync(filePath, pngBuf);
+
+        const host = req.get("host") || "";
+        const isLocalHost = /localhost|127\.0\.0\.1/i.test(host);
+        if (!isLocalHost && host) {
+          urlPublicaImagem = `${req.protocol}://${host}/uploads/ig-temp/${fileName}`;
+        }
+      } catch (imgErr) {
+        console.warn("[INSTAGRAM] Falha ao salvar imagem temporária:", imgErr.message);
+      }
+    }
+
+    if (!/^https:\/\//i.test(urlPublicaImagem)) {
+      return res.status(400).json({
+        sucesso: false,
+        mensagem: "A API oficial do Instagram exige uma URL HTTPS pública para a imagem (em localhost use 'Baixar Arte HD + Copiar Legenda' ou publique em seu domínio HTTPS)."
+      });
+    }
+
+    const mediaPayload = {
+      image_url: urlPublicaImagem,
+      access_token: token
+    };
+    if (String(tipo || "").toUpperCase() === "STORIES") {
+      mediaPayload.media_type = "STORIES";
+    } else {
+      mediaPayload.caption = legenda || "";
+    }
+
+    const createResp = await axios.post(
+      `https://graph.facebook.com/v21.0/${encodeURIComponent(userId)}/media`,
+      mediaPayload,
+      { timeout: 20000 }
+    );
+    const creationId = createResp.data?.id;
+    if (!creationId) {
+      return res.status(502).json({ sucesso: false, mensagem: "Instagram não retornou o ID de criação da mídia." });
+    }
+
+    const pubResp = await axios.post(
+      `https://graph.facebook.com/v21.0/${encodeURIComponent(userId)}/media_publish`,
+      { creation_id: creationId, access_token: token },
+      { timeout: 20000 }
+    );
+
+    return res.json({
+      sucesso: true,
+      idPublicacao: pubResp.data?.id || creationId,
+      mensagem: "Oferta publicada automaticamente no Instagram!"
+    });
+  } catch (err) {
+    const msgMeta = err.response?.data?.error?.message || err.message;
+    return res.status(500).json({
+      sucesso: false,
+      mensagem: `Erro ao publicar no Instagram: ${msgMeta}`
+    });
+  }
+});
+
 // ---------------- BOT WHATSAPP GRATUITO INTEGRADO (whatsapp-web.js) ---------------- //
 let wppBotClient = null;
 let wppBotReady = false;

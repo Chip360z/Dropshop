@@ -274,9 +274,9 @@
     const base = deduplicarProdutos(itens).filter(p => !isProdutoIndesejado(p));
     if (base.length === 0) return;
 
-    // Se houver menos de 3 produtos no total:
+    // Se houver até 5 produtos no total:
     // Exibe cada produto rigorosamente UMA ÚNICA VEZ, centralizado e sem repetição na tela!
-    if (base.length < 3) {
+    if (base.length <= 5) {
       container.style.animation = "none";
       container.style.transform = "none";
       container.style.justifyContent = "center";
@@ -292,7 +292,7 @@
       return;
     }
 
-    // Se houver 3 ou mais produtos distintos no total:
+    // Se houver 6 ou mais produtos distintos no total:
     // Aplica o marquee infinito duplicando a lista completa [...base, ...base]
     container.style.display = "flex";
     container.style.flexDirection = "row";

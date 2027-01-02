@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <script src="./js/device-mode.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Instagram Promocional & Automação com IA - MIX-PROMOÇÃO</title>
+
+  <link rel="stylesheet" href="./css/style-index.css" />
+  <link rel="stylesheet" href="./css/menu.css" />
+  <link rel="stylesheet" href="./css/logo.css" />
+  <link rel="stylesheet" href="./css/statusLogin.css" />
+  <link rel="stylesheet" href="./css/minhaConta.css" />
+  <link rel="stylesheet" href="./css/btn-topo.css" />
+  <link rel="stylesheet" href="./css/footer.css" />
+  <link rel="stylesheet" href="./css/admin-whatsapp.css" />
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="./css/responsive.css" />
+  <link rel="stylesheet" href="./css/responsive-universal.css" />
+  <link rel="stylesheet" href="./css/tema-mobile.css" />
+
+  <style>
+    .ig-grad-text {
+      background: linear-gradient(135deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .ig-grad-btn {
+      background: linear-gradient(135deg, #f09433 0%, #e6683c 25%, #dc2743 55%, #bc1888 100%) !important;
+      color: #ffffff !important;
+      border: none !important;
+      box-shadow: 0 8px 24px rgba(220, 39, 67, 0.35);
+    }
+    .ig-grad-btn:hover { filter: brightness(1.08); }
+    .ig-hero-eyebrow {
+      border-color: rgba(220, 39, 67, 0.45) !important;
+      background: rgba(220, 39, 67, 0.14) !important;
+      color: #fda4af !important;
+    }
+    .pulse-dot-ig {
+      width: 9px; height: 9px; border-radius: 50%;
+      background: #f43f5e;
+      box-shadow: 0 0 10px #f43f5e;
+      display: inline-block;
+    }
+    .ig-phone-screen {
+      background: #0b0f17 !important;
+      color: #f8fafc;
+      padding: 0 !important;
+      overflow-y: auto;
+    }
+    .ig-app-topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 14px; border-bottom: 1px solid rgba(255,255,255,0.08);
+      background: #0b0f17; font-size: 14px; font-weight: 800;
+    }
+    .ig-post-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 9px 12px;
+    }
+    .ig-post-user { display: flex; align-items: center; gap: 9px; }
+    .ig-avatar-ring {
+      width: 34px; height: 34px; border-radius: 50%; padding: 2px;
+      background: linear-gradient(135deg, #f09433, #dc2743, #bc1888);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .ig-avatar-ring img {
+      width: 100%; height: 100%; border-radius: 50%; object-fit: cover; background: #0f172a;
+    }
+    .ig-post-media-box {
+      position: relative; width: 100%; aspect-ratio: 1 / 1; background: #111827; overflow: hidden;
+    }
+    .ig-post-media-box img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+    .ig-post-actions {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 12px 6px; font-size: 18px; color: #f8fafc;
+    }
+    .ig-post-actions-left { display: flex; gap: 14px; }
+    .ig-post-caption-area {
+      padding: 0 12px 14px; font-size: 12.2px; line-height: 1.45; color: #e2e8f0;
+    }
+    .ig-post-caption-area a { color: #60a5fa; word-break: break-all; }
+    .ig-hashtag { color: #f472b6; font-weight: 600; }
+    .wpp-tab-btn.active {
+      background: linear-gradient(135deg, #dc2743, #bc1888) !important;
+      color: #fff !important;
+      border-color: transparent !important;
+    }
+  </style>
+</head>
+<body class="wpp-admin-body">
+  <header class="site-header">
+    <div class="logo">
+      <span class="logo-icon" aria-hidden="true">🛒</span>
+      <span class="logo-text">
+        <span class="mix">MIX</span><span class="promocao">PROMOÇÃO</span>
+      </span>
+    </div>
+
+    <nav class="menu" aria-label="Menu principal">
+      <ul>
+        <li><a href="./admin-area.html"><i class="fa-solid fa-gauge-high menu-link-icon"></i><span>Painel Admin</span></a></li>
+        <li><a href="./admin-whatsapp.html"><i class="fab fa-whatsapp menu-link-icon"></i><span>WhatsApp IA</span></a></li>
+        <li><a href="./loja.html"><i class="fa-solid fa-store menu-link-icon"></i><span>Nossa Loja</span></a></li>
+      </ul>
+    </nav>
+
+    <div class="header-right-controls">
+      <div class="header-clock-badge">
+        <i class="fa-regular fa-clock"></i>
+        <span id="igLiveClock">Carregando...</span>
+      </div>
+      <a href="./admin-area.html" class="btn-header-back">
+        <i class="fa-solid fa-arrow-left"></i>
+        <span>Painel</span>
+      </a>
+      <button id="btnExitHeader" class="btn-header-exit" type="button">
+        <i class="fa-solid fa-right-from-bracket"></i>
+        <span>Sair</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="wpp-main-container">
+    <!-- Hero Executivo -->
+    <section class="wpp-executive-hero">
+      <div class="wpp-hero-topline">
+        <div class="wpp-hero-eyebrow ig-hero-eyebrow">
+          <span class="pulse-dot-ig"></span>
+          <i class="fab fa-instagram"></i>
+          <span>Marketing Inteligente & Automação com IA • Instagram Suite</span>
+        </div>
+        <div class="wpp-hero-status-pill">
+          <i class="fa-solid fa-bolt"></i>
+          <span>Motor de IA Instagram Online</span>
+        </div>
+      </div>
+
+      <div class="wpp-hero-content">
+        <h1>Instagram Promocional & <span class="ig-grad-text">Automação de Ofertas IA</span></h1>
+        <p>Selecione produtos da loja, visualize em tempo real no <strong>mockup realista do Instagram</strong> com selo de desconto HD e publique <strong>automaticamente no Feed ou Stories</strong> com legendas e hashtags geradas por IA.</p>
+      </div>
+
+      <div class="wpp-hero-kpis">
+        <div class="wpp-kpi-card">
+          <div class="kpi-icon-wrap" style="background:rgba(244,63,94,0.16);color:#fb7185;">
+            <i class="fa-solid fa-boxes-stacked"></i>
+          </div>
+          <div class="kpi-data">
+            <span class="kpi-number" id="kpiTotalProdutosLoja">0</span>
+            <span class="kpi-title">Produtos na Loja</span>
+          </div>
+        </div>
+
+        <div class="wpp-kpi-card">
+          <div class="kpi-icon-wrap" style="background:rgba(168,85,247,0.16);color:#c084fc;">
+            <i class="fab fa-instagram"></i>
+          </div>
+          <div class="kpi-data">
+            <span class="kpi-number" id="kpiProdutosSelecionados">0</span>
+            <span class="kpi-title">Selecionados (até 5)</span>
+          </div>
+        </div>
+
+        <div class="wpp-kpi-card">
+          <div class="kpi-icon-wrap kpi-icon-cyan">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+          </div>
+          <div class="kpi-data">
+            <span class="kpi-number">Ativo</span>
+            <span class="kpi-title">Publicação Automática IA</span>
+          </div>
+        </div>
+
+        <div class="wpp-kpi-card">
+          <div class="kpi-icon-wrap" style="background:rgba(251,146,60,0.16);color:#fb923c;">
+            <i class="fa-solid fa-at"></i>
+          </div>
+          <div class="kpi-data">
+            <span class="kpi-number" id="kpiIgUsername" style="font-size:1.05rem;">@mixpromocao</span>
+            <span class="kpi-title" id="kpiIgStatusSub">Conta Conectada</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Abas de Navegação -->
+    <div class="wpp-tabs-nav">
+      <button class="wpp-tab-btn active" data-tab="tab-gerador">
+        <i class="fa-solid fa-wand-magic-sparkles"></i>
+        <span>1. Produtos & Legenda IA</span>
+      </button>
+      <button class="wpp-tab-btn" data-tab="tab-mockup">
+        <i class="fab fa-instagram"></i>
+        <span>2. Mockup Instagram & Publicar</span>
+      </button>
+      <button class="wpp-tab-btn" data-tab="tab-config">
+        <i class="fa-solid fa-gear"></i>
+        <span>3. Configurar Instagram Automático</span>
+      </button>
+    </div>
+
+    <!-- ABA 1: PRODUTOS & GERADOR IA -->
+    <section id="tab-gerador" class="wpp-tab-content active">
+      <div class="wpp-grid-layout-2">
+        <div class="wpp-glass-card">
+          <div class="card-header-flex">
+            <div class="header-title-group">
+              <div class="header-icon-box" style="background:rgba(244,63,94,0.16);color:#fb7185;">
+                <i class="fa-solid fa-tags"></i>
+              </div>
+              <div>
+                <h3>Produtos para Postar no Instagram (Até 5)</h3>
+                <p>Escolha automaticamente pela IA ou selecione manualmente do catálogo.</p>
+              </div>
+            </div>
+            <button id="btnRecarregarCatalogoIg" type="button" class="btn-outline-sm">
+              <i class="fa-solid fa-rotate"></i> Atualizar
+            </button>
+          </div>
+
+          <div class="wpp-mode-selector">
+            <label class="mode-option-card">
+              <input type="radio" name="modoEscolhaIg" value="ia_auto" checked />
+              <div class="mode-option-inner">
+                <i class="fa-solid fa-robot"></i>
+                <div>
+                  <strong>Seleção Automática IA</strong>
+                  <span>Melhores descontos da loja (até 5)</span>
+                </div>
+              </div>
+            </label>
+            <label class="mode-option-card">
+              <input type="radio" name="modoEscolhaIg" value="manual" />
+              <div class="mode-option-inner">
+                <i class="fa-solid fa-hand-pointer"></i>
+                <div>
+                  <strong>Seleção Manual</strong>
+                  <span>Escolher produtos específicos</span>
+                </div>
+              </div>
+            </label>
+          </div>
+
+          <div style="margin-bottom:12px;">
+            <button id="btnAbrirModalProdutosIg" type="button" class="btn-primary-full ig-grad-btn" style="padding:10px 14px;font-size:0.88rem;">
+              <i class="fa-solid fa-plus-circle"></i> + Adicionar / Escolher Produtos da Loja (Até 5)
+            </button>
+          </div>
+
+          <div class="selected-products-duo-grid" id="containerProdutosIg"></div>
+        </div>
+
+        <div class="wpp-glass-card">
+          <div class="card-header-flex">
+            <div class="header-title-group">
+              <div class="header-icon-box glow-purple">
+                <i class="fa-solid fa-brain"></i>
+              </div>
+              <div>
+                <h3>Copywriting & Hashtags Instagram IA</h3>
+                <p>Legenda otimizada com emojis, preço e hashtags para alcance orgânico.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="ia-config-group">
+            <label>Estilo da Postagem:</label>
+            <div class="ia-chip-group" id="groupTomIaIg">
+              <button type="button" class="btn-chip active" data-tom="urgente">🔥 Imperdível</button>
+              <button type="button" class="btn-chip" data-tom="elegante">✨ Vitrine VIP</button>
+              <button type="button" class="btn-chip" data-tom="divertido">🚀 Viral / Reels</button>
+              <button type="button" class="btn-chip" data-tom="flash">⚡ Oferta 24h</button>
+            </div>
+          </div>
+
+          <div class="ia-actions-bar">
+            <button id="btnGerarLegendaIaIg" type="button" class="btn-primary-full ig-grad-btn">
+              <i class="fa-solid fa-wand-magic-sparkles"></i> Gerar Legenda + Hashtags com IA
+            </button>
+          </div>
+
+          <div class="ia-preview-box">
+            <div class="ia-preview-header">
+              <span><i class="fab fa-instagram"></i> Legenda do Post:</span>
+              <span id="charCountIg" class="char-counter">0 caracteres</span>
+            </div>
+            <textarea id="textoOfertaIaIg" rows="11" placeholder="Selecione um produto para gerar a legenda do Instagram..."></textarea>
+          </div>
+
+          <div class="ia-bottom-cta">
+            <button id="btnIrMockupIg" type="button" class="btn-secondary-full">
+              <span>Visualizar no Mockup & Publicar</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 2: MOCKUP INSTAGRAM AO VIVO & PUBLICAÇÃO -->
+    <section id="tab-mockup" class="wpp-tab-content">
+      <div class="wpp-mockup-workspace">
+        <!-- Coluna Esquerda: Mockup Celular Instagram -->
+        <div class="phone-mockup-column">
+          <div class="smartphone-frame">
+            <div class="phone-status-bar">
+              <span class="status-time" id="phoneStatusTimeIg">10:00</span>
+              <div class="phone-notch">
+                <span class="notch-camera"></span>
+              </div>
+              <div class="status-icons">
+                <i class="fa-solid fa-signal"></i>
+                <i class="fa-solid fa-wifi"></i>
+                <i class="fa-solid fa-battery-full"></i>
+              </div>
+            </div>
+
+            <div class="whatsapp-chat-screen ig-phone-screen">
+              <div class="ig-app-topbar">
+                <span><i class="fab fa-instagram"></i> Instagram</span>
+                <div style="display:flex;gap:12px;">
+                  <i class="fa-regular fa-square-plus"></i>
+                  <i class="fa-regular fa-heart"></i>
+                  <i class="fa-regular fa-paper-plane"></i>
+                </div>
+              </div>
+
+              <div class="ig-post-header">
+                <div class="ig-post-user">
+                  <div class="ig-avatar-ring">
+                    <img src="./img/logo.png" onerror="this.style.display='none';" alt="Avatar" />
+                  </div>
+                  <div>
+                    <div style="font-size:12.5px;font-weight:700;display:flex;align-items:center;gap:4px;">
+                      <span id="igMockupUsername">mixpromocao</span>
+                      <i class="fa-solid fa-circle-check" style="color:#38bdf8;font-size:11px;"></i>
+                    </div>
+                    <div style="font-size:10.5px;color:#94a3b8;">Patrocinado • Loja Oficial</div>
+                  </div>
+                </div>
+                <i class="fa-solid fa-ellipsis"></i>
+              </div>
+
+              <div class="ig-post-media-box">
+                <img id="igMockupImgProduto" src="" alt="Produto Instagram" />
+                <span class="bubble-promo-badge badge-discount" id="igMockupBadgeDesconto">-50% OFF</span>
+              </div>
+
+              <div class="ig-post-actions">
+                <div class="ig-post-actions-left">
+                  <i class="fa-solid fa-heart" style="color:#f43f5e;"></i>
+                  <i class="fa-regular fa-comment"></i>
+                  <i class="fa-regular fa-paper-plane"></i>
+                </div>
+                <i class="fa-regular fa-bookmark"></i>
+              </div>
+
+              <div style="padding:0 12px 4px;font-size:11.5px;font-weight:700;">Curtido por clientes da MIX-PROMOÇÃO</div>
+
+              <div class="ig-post-caption-area" id="igMockupCaptionHtml"></div>
+            </div>
+
+            <div class="phone-home-indicator"></div>
+          </div>
+        </div>
+
+        <!-- Coluna Direita: Controles de Publicação Automática -->
+        <div class="mockup-controls-column">
+          <div class="wpp-glass-card">
+            <div class="card-header-flex">
+              <div class="header-title-group">
+                <div class="header-icon-box" style="background:rgba(244,63,94,0.16);color:#fb7185;">
+                  <i class="fa-solid fa-sliders"></i>
+                </div>
+                <div>
+                  <h3>Edição ao Vivo & Publicação Automática</h3>
+                  <p>Edite a legenda abaixo e publique direto no Feed ou Stories do Instagram.</p>
+                </div>
+              </div>
+            </div>
+
+            <div id="mockupProdutoSelectorBar" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;"></div>
+
+            <div class="live-editor-wrap">
+              <textarea id="editorTextoMockupIg" rows="9" placeholder="Edite a legenda do Instagram..."></textarea>
+            </div>
+
+            <div class="dispatch-actions-panel" style="display:flex;flex-direction:column;gap:10px;">
+              <button id="btnPublicarFeedIg" type="button" class="btn-primary-full ig-grad-btn" style="padding:14px;font-size:1rem;">
+                <i class="fab fa-instagram"></i> Publicar Post Automático no Feed (Foto + Legenda)
+              </button>
+
+              <button id="btnPublicarStoriesIg" type="button" class="btn-secondary-full" style="border-color:rgba(244,63,94,0.5);">
+                <i class="fa-solid fa-circle-plus"></i> Publicar nos Stories Automático
+              </button>
+
+              <button id="btnPublicarTodosIg" type="button" class="btn-secondary-full" style="border-color:rgba(168,85,247,0.5);">
+                <i class="fa-solid fa-layer-group"></i> Publicar Todos os Selecionados (Até 5) Automaticamente
+              </button>
+
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button id="btnBaixarArteIg" type="button" class="btn-outline-sm" style="flex:1;justify-content:center;padding:10px;">
+                  <i class="fa-solid fa-download"></i> Baixar Arte HD (1080x1080)
+                </button>
+                <button id="btnCopiarLegendaIg" type="button" class="btn-outline-sm" style="flex:1;justify-content:center;padding:10px;">
+                  <i class="fa-regular fa-copy"></i> Copiar Legenda + Hashtags
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="wpp-glass-card">
+            <div class="card-header-flex">
+              <div class="header-title-group">
+                <div class="header-icon-box glow-emerald"><i class="fa-solid fa-clock-rotate-left"></i></div>
+                <div>
+                  <h3>Histórico de Publicações Instagram</h3>
+                  <p>Registro dos últimos posts enviados.</p>
+                </div>
+              </div>
+            </div>
+            <div id="igHistoricoLista" style="display:flex;flex-direction:column;gap:8px;max-height:200px;overflow-y:auto;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 3: CONFIGURAR INSTAGRAM AUTOMÁTICO -->
+    <section id="tab-config" class="wpp-tab-content">
+      <div class="wpp-glass-card" style="max-width:760px;margin:0 auto;">
+        <div class="card-header-flex">
+          <div class="header-title-group">
+            <div class="header-icon-box" style="background:rgba(244,63,94,0.16);color:#fb7185;">
+              <i class="fab fa-instagram"></i>
+            </div>
+            <div>
+              <h3>Configurar Envio Automático (Instagram Graph API Oficial)</h3>
+              <p>Conecte sua conta comercial do Instagram para publicar fotos com selo e legenda 100% automático.</p>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div>
+            <label style="display:block;font-weight:700;margin-bottom:6px;">@Usuário do Instagram da Loja:</label>
+            <input id="inputIgUsername" type="text" placeholder="Ex: mixpromocao" style="width:100%;padding:11px 14px;border-radius:10px;border:1px solid rgba(255,255,255,0.15);background:rgba(15,23,42,0.85);color:#fff;" />
+          </div>
+
+          <div>
+            <label style="display:block;font-weight:700;margin-bottom:6px;">ID da Conta Comercial Instagram (IG User ID):</label>
+            <input id="inputIgUserId" type="text" placeholder="Ex: 17841400000000000" style="width:100%;padding:11px 14px;border-radius:10px;border:1px solid rgba(255,255,255,0.15);background:rgba(15,23,42,0.85);color:#fff;" />
+          </div>
+
+          <div>
+            <label style="display:block;font-weight:700;margin-bottom:6px;">Token de Acesso Meta (Graph API):</label>
+            <input id="inputIgAccessToken" type="password" placeholder="Cole seu Access Token permanente do Meta Developers" style="width:100%;padding:11px 14px;border-radius:10px;border:1px solid rgba(255,255,255,0.15);background:rgba(15,23,42,0.85);color:#fff;" />
+          </div>
+
+          <div>
+            <label style="display:block;font-weight:700;margin-bottom:6px;">URL Oficial da Loja (para colocar na legenda):</label>
+            <input id="inputIgUrlLoja" type="url" placeholder="https://rodrigocezar-silva.github.io/Dropshop/loja.html" style="width:100%;padding:11px 14px;border-radius:10px;border:1px solid rgba(255,255,255,0.15);background:rgba(15,23,42,0.85);color:#fff;" />
+          </div>
+
+          <button id="btnSalvarConfigIg" type="button" class="btn-primary-full ig-grad-btn" style="padding:13px;">
+            <i class="fa-solid fa-floppy-disk"></i> Salvar Configurações do Instagram
+          </button>
+
+          <div style="background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.3);border-radius:12px;padding:14px;font-size:0.86rem;line-height:1.55;color:#cbd5e1;">
+            <strong>📘 Como conseguir o ID e Token gratuitos (Meta Oficial):</strong><br/>
+            1. Transforme seu Instagram em <strong>Conta Comercial / Criador de Conteúdo</strong> e vincule a uma Página do Facebook.<br/>
+            2. Acesse <strong>developers.facebook.com</strong> → crie um App → adicione <strong>Instagram Graph API</strong>.<br/>
+            3. Gere o Token com as permissões <code>instagram_basic</code> e <code>instagram_content_publish</code> e cole acima.<br/>
+            <em>Dica: Mesmo sem token configurado, você pode usar o botão <strong>"Baixar Arte HD + Copiar Legenda"</strong> na Aba 2 para postar em segundos!</em>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Escolha Manual de Produtos -->
+  <div id="modalCatalogoIg" style="display:none;position:fixed;inset:0;z-index:10050;background:rgba(5,10,20,0.78);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:16px;">
+    <div style="width:100%;max-width:680px;background:#0f172a;border:1px solid rgba(244,63,94,0.45);border-radius:20px;padding:20px;color:#fff;max-height:85vh;display:flex;flex-direction:column;gap:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="margin:0;"><i class="fa-solid fa-boxes-stacked"></i> Escolher Produtos (Até 5)</h3>
+        <button id="btnFecharModalIg" type="button" style="background:rgba(255,255,255,0.1);border:none;color:#fff;width:32px;height:32px;border-radius:50%;cursor:pointer;">&times;</button>
+      </div>
+      <input id="inputBuscaModalIg" type="search" placeholder="Buscar produto por nome..." style="width:100%;padding:10px 14px;border-radius:10px;border:1px solid rgba(255,255,255,0.15);background:#1e293b;color:#fff;" />
+      <div id="listaModalProdutosIg" style="overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;padding-right:4px;"></div>
+      <button id="btnConfirmarModalIg" type="button" class="btn-primary-full ig-grad-btn" style="padding:11px;">Confirmar Seleção</button>
+    </div>
+  </div>
+
+  <script src="./js/admin-instagram.js"></script>
+</body>
+</html>

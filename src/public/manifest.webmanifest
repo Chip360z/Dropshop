@@ -2,7 +2,7 @@
   "name": "MIX-PROMOÇÃO | Loja Virtual",
   "short_name": "MIX-PROMOÇÃO",
   "id": "./index.html",
-  "version": "1.0.87",
+  "version": "1.0.88",
   "description": "Loja virtual MIX-PROMOÇÃO - Ofertas exclusivas, catálogo de produtos, carrinho e pedidos.",
   "start_url": "./index.html",
   "scope": "./",
