@@ -447,13 +447,19 @@
               <input type="text" id="editCustosExtra" placeholder="Ex: 15,00" />
             </div>
             <div class="ap-field ap-full">
-              <label class="ap-check-row" style="justify-content:space-between;flex-wrap:wrap;gap:10px;border-color:rgba(16,185,129,0.35);background:rgba(16,185,129,0.08);">
-                <span style="display:flex;align-items:center;gap:8px;">
+              <div class="ap-check-row" style="justify-content:space-between;flex-wrap:wrap;gap:10px;border-color:rgba(16,185,129,0.35);background:rgba(16,185,129,0.08);">
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin:0;">
                   <input type="checkbox" id="editIncluirFreteNoPreco" />
                   <span>🚚 Embutir Frete no Valor do Produto (para oferecer <strong>Frete Grátis</strong> sem prejuízo)</span>
-                </span>
-                <input type="text" id="editFreteEmbutido" placeholder="Valor do Frete (Ex: 25,00)" style="max-width:190px;display:none;" />
-              </label>
+                </label>
+                <div id="boxFreteEmbutidoOpcoes" style="display:none;gap:8px;flex-wrap:wrap;align-items:center;width:100%;margin-top:6px;">
+                  <input type="text" id="editFreteEmbutido" placeholder="Valor do Frete (Ex: 24,00)" style="flex:1;min-width:160px;padding:9px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.18);background:#091020;color:#fff;" />
+                  <select id="editTipoFreteGratis" style="flex:1.2;min-width:210px;padding:9px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.18);background:#091020;color:#fff;">
+                    <option value="nacional">🇧🇷 Frete Grátis Nacional (3 a 7 dias úteis)</option>
+                    <option value="internacional">✈️ Frete Grátis Internacional (10 a 18 dias úteis)</option>
+                  </select>
+                </div>
+              </div>
             </div>
             <div class="ap-field">
               <label for="editPagBankForma">Simulador PagBank (Internet)</label>

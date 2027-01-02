@@ -1063,10 +1063,11 @@ function inicializarPaginaProduto() {
     if (isFreteGratis) {
       if (cepRow) cepRow.style.display = "none";
       const prazoGratis = isInter ? "10 a 18 dias úteis" : "3 a 7 dias úteis";
+      const tituloFreteGratis = isInter ? "✈️ Frete Grátis Internacional" : '<i class="fa-solid fa-truck-fast"></i> Frete Grátis';
       resultadoEl.innerHTML = `
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:10px;background:rgba(16,185,129,0.14);border:1px solid rgba(52,211,153,0.35);">
           <div>
-            <strong style="display:block;font-size:0.86rem;color:#6ee7b7;"><i class="fa-solid fa-truck-fast"></i> Frete Grátis</strong>
+            <strong style="display:block;font-size:0.86rem;color:#6ee7b7;">${tituloFreteGratis}</strong>
             <span style="font-size:0.76rem;color:#cbd5e1;">Prazo estimado de chegada: <strong>${prazoGratis}</strong></span>
           </div>
           <span style="font-weight:800;font-size:0.8rem;color:#042f2e;background:#34d399;padding:4px 9px;border-radius:6px;">GRÁTIS</span>

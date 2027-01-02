@@ -190,11 +190,14 @@
   });
 
   const chkIncluirFrete = document.getElementById("editIncluirFreteNoPreco");
+  const boxFreteOpcoes = document.getElementById("boxFreteEmbutidoOpcoes");
   const inpFreteEmbutido = document.getElementById("editFreteEmbutido");
+  const selTipoFreteGratis = document.getElementById("editTipoFreteGratis");
   const chkFreteGratisVitrine = document.getElementById("editFreteGratis");
+  const chkInterVitrine = document.getElementById("editInternacional");
 
   chkIncluirFrete?.addEventListener("change", () => {
-    if (inpFreteEmbutido) inpFreteEmbutido.style.display = chkIncluirFrete.checked ? "block" : "none";
+    if (boxFreteOpcoes) boxFreteOpcoes.style.display = chkIncluirFrete.checked ? "flex" : "none";
     if (chkFreteGratisVitrine && chkIncluirFrete.checked) {
       chkFreteGratisVitrine.checked = true;
     }
@@ -207,10 +210,23 @@
     }
   });
 
+  selTipoFreteGratis?.addEventListener("change", () => {
+    if (chkInterVitrine) {
+      chkInterVitrine.checked = selTipoFreteGratis.value === "internacional";
+      atualizarPreviewCardAoVivo();
+    }
+  });
+
+  chkInterVitrine?.addEventListener("change", () => {
+    if (selTipoFreteGratis) {
+      selTipoFreteGratis.value = chkInterVitrine.checked ? "internacional" : "nacional";
+    }
+  });
+
   chkFreteGratisVitrine?.addEventListener("change", () => {
     if (chkIncluirFrete && chkFreteGratisVitrine.checked && !chkIncluirFrete.checked) {
       chkIncluirFrete.checked = true;
-      if (inpFreteEmbutido) inpFreteEmbutido.style.display = "block";
+      if (boxFreteOpcoes) boxFreteOpcoes.style.display = "flex";
     }
     recalcularLucro();
   });
@@ -620,8 +636,11 @@
       if (elChkFreteEmb && elFreteEmb) {
         const temFreteEmb = Boolean(freteVal && parsePreco(freteVal) > 0);
         elChkFreteEmb.checked = temFreteEmb;
-        elFreteEmb.style.display = temFreteEmb ? "block" : "none";
+        if (boxFreteOpcoes) boxFreteOpcoes.style.display = temFreteEmb ? "flex" : "none";
         elFreteEmb.value = freteVal;
+      }
+      if (selTipoFreteGratis) {
+        selTipoFreteGratis.value = (p.internacional || p.origem === "internacional") ? "internacional" : "nacional";
       }
       document.getElementById("editImagem").value = p.imagem || "";
       document.getElementById("editNomeDetalhes").value = p.nomeDetalhes || p.nome_detalhes || "";
