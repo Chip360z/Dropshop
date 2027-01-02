@@ -1,5 +1,6 @@
 const { app, BrowserWindow, shell, dialog } = require("electron");
 const path = require("path");
+const fs = require("fs");
 const http = require("http");
 const { spawn } = require("child_process");
 
@@ -10,6 +11,7 @@ try {
 
 const SERVER_PORT = Number(process.env.PORT || 3000);
 const ADMIN_START_URL = `http://localhost:${SERVER_PORT}/admin-login.html`;
+const UPDATE_RECORD_FILE = path.join(app.getPath("userData"), "mix-last-update.json");
 
 let mainWindow = null;
 let serverProcess = null;
@@ -62,19 +64,111 @@ function ehRotaAdmin(url) {
   );
 }
 
+function mostrarBarraProgressoNoApp(versaoAntiga, versaoNova, pct, detalhe) {
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  const percent = Math.max(0, Math.min(100, Math.round(pct || 0)));
+  const js = `
+    (function(){
+      var box = document.getElementById("mixExeUpdateBar");
+      if (!box) {
+        box = document.createElement("div");
+        box.id = "mixExeUpdateBar";
+        box.style.cssText = "position:fixed;bottom:20px;right:20px;z-index:999999;width:360px;max-width:92vw;background:linear-gradient(145deg,#0f172a,#1e1b4b);color:#fff;border:1px solid rgba(56,189,248,0.55);border-radius:16px;padding:14px 16px;box-shadow:0 18px 45px rgba(0,0,0,0.6);font-family:'Segoe UI',sans-serif;";
+        box.innerHTML =
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:13px;font-weight:800;">' +
+            '<span>🚀 Atualizando MIX-PROMOÇÃO Admin</span>' +
+            '<span id="mixExeUpdatePct" style="color:#38bdf8;">0%</span>' +
+          '</div>' +
+          '<div id="mixExeUpdateVers" style="font-size:12px;color:#cbd5e1;margin-bottom:8px;"></div>' +
+          '<div style="width:100%;height:10px;background:rgba(255,255,255,0.12);border-radius:999px;overflow:hidden;">' +
+            '<div id="mixExeUpdateFill" style="width:0%;height:100%;background:linear-gradient(90deg,#00d0ff,#10b981);transition:width 0.25s ease;"></div>' +
+          '</div>' +
+          '<div id="mixExeUpdateInfo" style="font-size:11px;color:#94a3b8;margin-top:6px;"></div>';
+        document.body.appendChild(box);
+      }
+      var elVers = document.getElementById("mixExeUpdateVers");
+      var elPct = document.getElementById("mixExeUpdatePct");
+      var elFill = document.getElementById("mixExeUpdateFill");
+      var elInfo = document.getElementById("mixExeUpdateInfo");
+      if (elVers) elVers.innerHTML = "Versão atual: <strong>V${versaoAntiga}</strong> ➔ Nova: <strong style='color:#34d399;'>V${versaoNova}</strong>";
+      if (elPct) elPct.textContent = "${percent}%";
+      if (elFill) elFill.style.width = "${percent}%";
+      if (elInfo) elInfo.textContent = ${JSON.stringify(detalhe || "Baixando atualização do GitHub...")};
+    })();
+  `;
+  mainWindow.webContents.executeJavaScript(js).catch(() => {});
+}
+
+function exibirNotificacaoPosAtualizacao() {
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  try {
+    if (!fs.existsSync(UPDATE_RECORD_FILE)) return;
+    const reg = JSON.parse(fs.readFileSync(UPDATE_RECORD_FILE, "utf8"));
+    fs.unlinkSync(UPDATE_RECORD_FILE);
+    if (!reg || !reg.versaoAntiga || !reg.versaoNova) return;
+
+    const js = `
+      (function(){
+        var old = document.getElementById("mixExeUpdatedToast");
+        if (old) old.remove();
+        var toast = document.createElement("div");
+        toast.id = "mixExeUpdatedToast";
+        toast.style.cssText = "position:fixed;top:22px;right:22px;z-index:999999;width:390px;max-width:92vw;background:linear-gradient(145deg,#064e3b,#0f172a);color:#fff;border:1px solid #10b981;border-radius:16px;padding:16px 18px;box-shadow:0 20px 50px rgba(0,0,0,0.6);font-family:'Segoe UI',sans-serif;";
+        toast.innerHTML =
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
+            '<strong style="font-size:14px;color:#34d399;">🎉 Aplicativo Atualizado com Sucesso!</strong>' +
+            '<button onclick="this.parentElement.parentElement.remove()" style="background:transparent;border:none;color:#94a3b8;font-size:18px;cursor:pointer;">&times;</button>' +
+          '</div>' +
+          '<div style="font-size:12.5px;color:#e2e8f0;line-height:1.5;">' +
+            'O sistema foi atualizado automaticamente pelo GitHub:<br/>' +
+            '<span style="color:#fca5a5;">Versão antiga: <strong>V${reg.versaoAntiga}</strong></span> &nbsp;➔&nbsp; ' +
+            '<span style="color:#34d399;">Nova versão: <strong>V${reg.versaoNova}</strong></span>' +
+          '</div>';
+        document.body.appendChild(toast);
+        setTimeout(function(){ if (toast.parentNode) toast.remove(); }, 12000);
+      })();
+    `;
+    mainWindow.webContents.executeJavaScript(js).catch(() => {});
+  } catch (_) {}
+}
+
 function configurarAutoUpdate() {
   if (!autoUpdater || !app.isPackaged) return;
+
+  const versaoAtual = app.getVersion();
+  let novaVersao = versaoAtual;
 
   autoUpdater.autoDownload = true;
   autoUpdater.autoInstallOnAppQuit = true;
 
+  autoUpdater.on("update-available", (info) => {
+    novaVersao = (info && info.version) ? info.version : novaVersao;
+    mostrarBarraProgressoNoApp(versaoAtual, novaVersao, 5, "Conectando ao GitHub para baixar atualização...");
+  });
+
+  autoUpdater.on("download-progress", (progress) => {
+    const pct = progress && typeof progress.percent === "number" ? progress.percent : 0;
+    const mbDone = progress && progress.transferred ? (progress.transferred / (1024 * 1024)).toFixed(1) : "0.0";
+    const mbTotal = progress && progress.total ? (progress.total / (1024 * 1024)).toFixed(1) : "?";
+    mostrarBarraProgressoNoApp(versaoAtual, novaVersao, pct, `Baixando: ${mbDone} MB / ${mbTotal} MB`);
+  });
+
   autoUpdater.on("update-downloaded", (info) => {
-    const versaoNova = info && info.version ? `V${info.version}` : "nova versão";
+    novaVersao = (info && info.version) ? info.version : novaVersao;
+    mostrarBarraProgressoNoApp(versaoAtual, novaVersao, 100, "✅ Download concluído! Pronto para instalar.");
+    try {
+      fs.writeFileSync(UPDATE_RECORD_FILE, JSON.stringify({
+        versaoAntiga: versaoAtual,
+        versaoNova: novaVersao,
+        data: new Date().toISOString()
+      }), "utf8");
+    } catch (_) {}
+
     dialog.showMessageBox(mainWindow, {
       type: "info",
-      title: "Atualização Disponível • MIX-PROMOÇÃO Admin",
-      message: `A atualização (${versaoNova}) foi baixada do GitHub!`,
-      detail: "Deseja reiniciar o aplicativo agora para aplicar a nova versão?",
+      title: "Atualização Pronta • MIX-PROMOÇÃO Admin",
+      message: `Atualização baixada: V${versaoAtual} ➔ V${novaVersao}`,
+      detail: "Deseja reiniciar o aplicativo agora para concluir a instalação da nova versão?",
       buttons: ["Atualizar e Reiniciar", "Depois"],
       defaultId: 0,
       cancelId: 1
@@ -87,7 +181,6 @@ function configurarAutoUpdate() {
 
   autoUpdater.on("error", () => {});
 
-  // Verifica na abertura e a cada 30 minutos
   setTimeout(() => {
     autoUpdater.checkForUpdates().catch(() => {});
   }, 4000);
@@ -119,6 +212,10 @@ async function criarJanelaAdmin() {
   mainWindow.webContents.setUserAgent(`${uaAtual} MixPromocaoAdminDesktop`);
 
   mainWindow.loadURL(ADMIN_START_URL);
+
+  mainWindow.webContents.on("did-finish-load", () => {
+    exibirNotificacaoPosAtualizacao();
+  });
 
   mainWindow.webContents.on("will-navigate", (event, url) => {
     if ((url.startsWith(`http://localhost:${SERVER_PORT}`) || url.startsWith(`http://127.0.0.1:${SERVER_PORT}`)) && !ehRotaAdmin(url)) {
